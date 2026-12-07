@@ -31,8 +31,6 @@ public final class ReloadService {
             plugin.menus().reloadSettings();
             plugin.integrations().refresh();
             plugin.modules().applyConfiguration();
-            plugin.service(com.sourceadmin.modules.moderation.ModerationService.class)
-                    .ifPresent(com.sourceadmin.modules.moderation.ModerationService::reload);
             plugin.service(com.sourceadmin.modules.community.ReportService.class)
                     .ifPresent(com.sourceadmin.modules.community.ReportService::reload);
             plugin.service(com.sourceadmin.modules.community.HelpopService.class)
