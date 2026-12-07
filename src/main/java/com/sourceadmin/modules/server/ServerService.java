@@ -27,10 +27,6 @@ public final class ServerService {
     public record CommandEntry(String id, String command, String material, String name, boolean confirm) {
     }
 
-    public record Performance(double tps1, double tps5, double tps15, double mspt, long usedMb, long maxMb,
-                              int players, int entities, int chunks) {
-    }
-
     private static final int HISTORY_SIZE = 50;
 
     private final SourceAdmin plugin;
@@ -213,23 +209,6 @@ public final class ServerService {
         synchronized (history) {
             return new ArrayList<>(history);
         }
-    }
-
-    // ------------------------------------------------------------------ performance
-
-    public Performance performance() {
-        double[] tps = Bukkit.getTPS();
-        Runtime runtime = Runtime.getRuntime();
-        int entities = 0;
-        int chunks = 0;
-        for (World world : Bukkit.getWorlds()) {
-            entities += world.getEntityCount();
-            chunks += world.getChunkCount();
-        }
-        long used = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024);
-        return new Performance(tps.length > 0 ? tps[0] : 20.0, tps.length > 1 ? tps[1] : 20.0, tps.length > 2 ? tps[2] : 20.0,
-                Bukkit.getAverageTickTime(), used, runtime.maxMemory() / (1024 * 1024),
-                Bukkit.getOnlinePlayers().size(), entities, chunks);
     }
 
     public List<Player> online() {
