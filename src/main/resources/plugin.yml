@@ -3,7 +3,7 @@ main: com.sourceadmin.SourceAdmin
 version: '${project.version}'
 api-version: '1.21'
 authors: [SourceAdmin]
-description: Advanced GUI-first administration and moderation plugin
+description: Advanced administration and staff management plugin
 softdepend: [PlaceholderAPI, LuckPerms]
 libraries:
   - org.xerial:sqlite-jdbc:${sqlite.version}
@@ -121,9 +121,6 @@ permissions:
       sourceadmin.staff.freeze: true
       sourceadmin.staff.list: true
       sourceadmin.staff.notify: true
-      sourceadmin.moderation.view: true
-      sourceadmin.moderation.bypass: true
-      sourceadmin.moderation.alerts: true
       sourceadmin.report.manage: true
       sourceadmin.helpop.manage: true
       sourceadmin.suggest.manage: true
@@ -143,7 +140,6 @@ permissions:
       sourceadmin.items.*: true
       sourceadmin.punishments.*: true
       sourceadmin.staff.*: true
-      sourceadmin.moderation.*: true
       sourceadmin.world.*: true
       sourceadmin.server.*: true
       sourceadmin.logs.*: true
@@ -217,41 +213,6 @@ permissions:
       sourceadmin.staff.freeze: true
       sourceadmin.staff.list: true
       sourceadmin.staff.notify: true
-  sourceadmin.moderation.*:
-    description: All moderation permissions
-    default: false
-    children:
-      sourceadmin.moderation.view: true
-      sourceadmin.moderation.bypass: true
-      sourceadmin.moderation.alerts: true
-  sourceadmin.world.*:
-    description: All world permissions
-    default: false
-    children:
-      sourceadmin.world.view: true
-      sourceadmin.world.manage: true
-  sourceadmin.permissions.*:
-    description: All permissions permissions
-    default: false
-    children:
-      sourceadmin.permissions.manage: true
-      sourceadmin.permissions.self: true
-      sourceadmin.permissions.escalate: true
-  sourceadmin.server.*:
-    description: All server permissions
-    default: false
-    children:
-      sourceadmin.server.manage: true
-      sourceadmin.server.operators: true
-      sourceadmin.server.restart: true
-      sourceadmin.server.commands: true
-      sourceadmin.server.maintenance: true
-  sourceadmin.logs.*:
-    description: All logs permissions
-    default: false
-    children:
-      sourceadmin.logs.view: true
-      sourceadmin.logs.export: true
   sourceadmin.menu:
     description: "Open the main menu and use /admin"
     default: false
@@ -407,15 +368,6 @@ permissions:
     default: false
   sourceadmin.staff.notify:
     description: "Is staff: receives staff notifications"
-    default: false
-  sourceadmin.moderation.view:
-    description: "View moderation status and violations"
-    default: false
-  sourceadmin.moderation.bypass:
-    description: "Bypass chat moderation"
-    default: false
-  sourceadmin.moderation.alerts:
-    description: "Receive chat moderation alerts"
     default: false
   sourceadmin.report:
     description: "Create reports"
