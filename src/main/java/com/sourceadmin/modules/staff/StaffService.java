@@ -260,12 +260,24 @@ public final class StaffService {
     /** Restores the saved state. Works on the main thread; used on exit, quit and shutdown. */
     public void exitStaffMode(Player player, boolean announce) {
         UUID id = player.getUniqueId();
-        ModeState state = inMode.remove(id);
+        ModeState state = inMode.get(id);
         if (state == null) {
             return;
         }
+        // Delete the recovery snapshot before restoring the inventory. If persistence fails,
+        // keep staff mode active rather than risk restoring twice after a restart.
+        try {
+            repository.deleteBlocking(id);
+        } catch (java.sql.SQLException ex) {
+            plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Could not safely exit staff mode for " + id + "; recovery data was retained.", ex);
+            plugin.languages().send(player, "messages.internal-error");
+            return;
+        }
+        if (!inMode.remove(id, state)) {
+            return;
+        }
         restore(player, state.contents(), state.gameMode(), state.location(), state.allowFlight());
-        repository.delete(id);
         if (vanished.contains(id)) {
             applyVanish(player, false);
         }
