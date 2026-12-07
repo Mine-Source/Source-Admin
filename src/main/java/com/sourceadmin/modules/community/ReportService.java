@@ -139,6 +139,7 @@ public final class ReportService {
 
     public void setStatus(CommandSender actor, long id, Status status, String resolution, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.REPORT_MANAGE)) {
+            afterwards.run();
             return;
         }
         String note = resolution == null ? null : CommunityText.limit(resolution, 200);
