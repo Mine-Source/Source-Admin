@@ -10,8 +10,6 @@ modules:
     enabled: true
   staff:
     enabled: true
-  moderation:
-    enabled: true
   reports:
     enabled: true
   helpop:
