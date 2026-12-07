@@ -350,10 +350,8 @@ public final class PlayerToolsService {
     }
 
     public List<PotionEffectType> effectTypes() {
-        List<PotionEffectType> types = new ArrayList<>();
-        for (PotionEffectType type : Registry.POTION_EFFECT_TYPE) {
-            types.add(type);
-        }
+        List<PotionEffectType> types = new ArrayList<>(
+                RegistryAccess.registryAccess().getRegistry(RegistryKey.MOB_EFFECT).stream().toList());
         types.sort((a, b) -> a.getKey().getKey().compareTo(b.getKey().getKey()));
         return types;
     }
