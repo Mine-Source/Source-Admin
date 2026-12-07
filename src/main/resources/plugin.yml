@@ -233,10 +233,6 @@ permissions:
     children:
       sourceadmin.world.view: true
       sourceadmin.world.manage: true
-  sourceadmin.regions.*:
-    description: All regions permissions
-    default: false
-    children:
   sourceadmin.permissions.*:
     description: All permissions permissions
     default: false
