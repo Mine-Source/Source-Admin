@@ -32,6 +32,13 @@ class RateLimiterTest {
     }
 
     @Test
+    void extremelyLargeCooldownDoesNotOverflowIntoNoCooldown() {
+        RateLimiter<String> limiter = new RateLimiter<>(Long.MAX_VALUE);
+        assertTrue(limiter.tryAcquire("key"));
+        assertFalse(limiter.tryAcquire("key"));
+    }
+
+    @Test
     void zeroCooldownAllowsImmediateRepeatedAttempts() {
         RateLimiter<String> limiter = new RateLimiter<>(0L);
         assertTrue(limiter.tryAcquire("key"));
