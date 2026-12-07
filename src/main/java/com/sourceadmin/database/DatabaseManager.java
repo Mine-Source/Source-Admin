@@ -52,6 +52,14 @@ public final class DatabaseManager implements AutoCloseable {
     }
 
     public void open() throws SQLException {
+        synchronized (lifecycleLock) {
+            if (closeRequested.get()) {
+                throw new SQLException("Database is already closing or closed");
+            }
+            if (connection != null) {
+                throw new SQLException("Database is already open");
+            }
+        }
         try {
             Class.forName("org.sqlite.JDBC");
         } catch (ClassNotFoundException ex) {
@@ -200,10 +208,11 @@ public final class DatabaseManager implements AutoCloseable {
                         if (current != null) {
                             current.close();
                         }
-                        connection = null;
                         closeTask.complete(null);
                     } catch (SQLException ex) {
                         closeTask.completeExceptionally(ex);
+                    } finally {
+                        connection = null;
                     }
                 });
                 executor.shutdown();
