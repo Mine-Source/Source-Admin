@@ -28,6 +28,7 @@ class PluginDescriptorTest {
             assertFalse(descriptor.contains("sourceadmin.tools.spawn"));
             assertFalse(descriptor.contains("sourceadmin.tools.top"));
             assertFalse(descriptor.contains("sourceadmin.server.performance"));
+            assertFalse(descriptor.contains("sourceadmin.moderation."));
         }
     }
 }
