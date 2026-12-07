@@ -32,6 +32,10 @@ public final class WorldService {
     }
 
     private boolean allowed(CommandSender actor) {
+        if (plugin.permissions().has(actor, Permissions.WORLD_MANAGE)
+                || plugin.permissions().has(actor, Permissions.SERVER_MANAGE)) {
+            return true;
+        }
         return plugin.permissions().require(actor, Permissions.WORLD_MANAGE);
     }
 
