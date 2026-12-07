@@ -111,12 +111,30 @@ public final class SnapshotService {
                             }
                             SnapshotRepository.Claimed data = claimed.get();
                             if (!target.isOnline() || !target.getUniqueId().equals(data.uuid())) {
-                                repository.releaseClaim(snapshotId);
+                                releaseClaim(snapshotId);
                                 plugin.languages().send(actor, "messages.player-offline");
                                 return;
                             }
-                            ItemStack[] restored = ItemStack.deserializeItemsFromBytes(data.data());
-                            target.getInventory().setContents(restored);
+                            final ItemStack[] restored;
+                            try {
+                                restored = ItemStack.deserializeItemsFromBytes(data.data());
+                            } catch (RuntimeException ex) {
+                                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                                        "Snapshot #" + snapshotId + " contains invalid inventory data.", ex);
+                                releaseClaim(snapshotId);
+                                plugin.languages().send(actor, "messages.internal-error");
+                                return;
+                            }
+                            try {
+                                target.getInventory().setContents(restored);
+                            } catch (RuntimeException ex) {
+                                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                                        "Could not apply snapshot #" + snapshotId + " to " + target.getUniqueId()
+                                                + "; a pre-restore backup #" + backupId + " was saved.", ex);
+                                releaseClaim(snapshotId);
+                                plugin.languages().send(actor, "messages.internal-error");
+                                return;
+                            }
                             plugin.languages().send(actor, "player.snapshots.restored",
                                     Placeholders.of("player", target.getName()));
                             plugin.audit().ifPresent(a -> a.log(actor, "player.snapshot.restore", target.getUniqueId(),
