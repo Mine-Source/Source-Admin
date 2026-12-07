@@ -1,14 +1,28 @@
 package com.sourceadmin.integrations.discord;
 
 import org.junit.jupiter.api.Test;
+import org.yaml.snakeyaml.Yaml;
 
 import java.net.URI;
+import java.io.InputStream;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DiscordWebhookServiceTest {
+
+    @Test
+    void webhookIsDisabledByDefaultAndStaffChatMirroringIsOptIn() throws Exception {
+        try (InputStream input = getClass().getClassLoader().getResourceAsStream("discord.yml")) {
+            Map<?, ?> config = (Map<?, ?>) new Yaml().load(input);
+            assertEquals(Boolean.FALSE, config.get("enabled"));
+            Map<?, ?> events = (Map<?, ?>) config.get("events");
+            assertEquals(Boolean.FALSE, events.get("staff-chat"));
+            assertEquals(Boolean.FALSE, events.get("suggestions"));
+        }
+    }
 
     @Test
     void acceptsOnlyHttpsDiscordWebhookEndpoints() {
