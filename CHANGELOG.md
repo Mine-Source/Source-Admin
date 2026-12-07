@@ -1,22 +1,18 @@
 # Changelog
 
-## 1.0.0
-First complete release (stages 1-7 of the development plan).
+## 1.0.0 — pre-production candidate
 
-- **Foundation:** modular core (`ModuleManager`, `ServiceRegistry`), safe config reload with bundled defaults,
-  es_ES/en_US with per-player language, central sounds, reusable GUI framework (pagination, confirmations,
-  session validation, rate limiting, permission re-check on every click), SQLite with versioned migrations,
-  WAL, async executor and startup backups.
-- **Player management and tools:** player menu, offline profile, heal/feed/kill/clear, gamemode, fly, god, speeds,
-  max health, jump, optional attack damage, experience, potion effects, teleport/bring/back, top, spawn,
-  skulls, virtual anvil/enchanting table/workbench, ender chest, invsee/endersee (online), item editor and repair,
-  mob spawner, entity manager, armor creator, inventory snapshots with single-use restore, internal player notes.
-- **Punishments:** ban/tempban/unban, mute/tempmute/unmute, kick, warn, history, recidivism notices, persistent expiry.
-- **Staff:** staff mode with persistent state recovery, vanish, freeze, staff chat, staff list.
-- **Moderation:** anti-advertising, word filter, anti-flood, anti-caps, repeated messages, anti-spam, staff alerts.
-- **Community:** Report Center, HelpOP with private conversation, suggestions with voting; notifications on join.
-- **World and server:** worlds, time, weather, difficulty, PvP, spawn limits, game rules, whitelist, operators,
-  announcements, maintenance mode, restart/shutdown countdown, performance, command center.
-- **Integrations (optional):** WorldGuard/WorldEdit region manager, LuckPerms manager, PlaceholderAPI expansion.
-- **Audit:** every administrative action is logged; browser with real pagination, filters and CSV export.
-- GitHub Actions workflow (build and automatic release).
+This version is a development baseline for controlled server testing. It is **not yet certified for production**; real-server compatibility, GUI flows, recovery after abrupt termination, and multi-plugin interaction still require validation.
+
+- **Foundation:** modular core, safe configuration reload, Spanish/English language files, sound settings, reusable GUI framework, SQLite migrations, WAL and startup backups.
+- **Player administration:** profiles, online inventory inspection, snapshots, internal notes, player state tools, item editing/repair, mob tools and armor creator. Inventory destructive actions require a successful durable backup.
+- **Punishments:** ban/tempban/unban, mute/tempmute/unmute, kick, warn, history and persistent expiry. Login checks fail closed if punishment storage cannot be verified.
+- **Staff:** staff mode with persisted recovery state, vanish, freeze and staff chat.
+- **Moderation:** advertising, word, flood, caps, repeated-message and spam checks with staff alerts.
+- **Community:** reports, HelpOP conversations and suggestions with persistence.
+- **Server administration:** whitelist, operators, announcements, maintenance, configured command center and shutdown/restart countdown.
+- **Optional integrations:** LuckPerms and PlaceholderAPI.
+- **Audit:** administrative action history with search and CSV export.
+- **Ecosystem boundaries:** no economy/Vault money, warps/homes/RTP/spawn ownership, region protection, performance profiling, cosmetics or minigames.
+- **CI:** Java 21 build and verification; tagged releases are published only when the tag matches the Maven version and verification succeeds.
+
