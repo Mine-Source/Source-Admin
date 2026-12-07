@@ -236,15 +236,6 @@ gui:
     title: <dark_blue><bold>Flags del objeto</bold>
   mob-spawn:
     title: <dark_blue><bold>Generador de mobs</bold>
-  moderation:
-    title: <dark_blue><bold>Moderación del chat</bold>
-    name: <white>{type}
-    lore:
-    - '<gray>Jugador: <white>{player}</white>'
-    - '<gray>Mensaje: <white>{message}</white>'
-    - <gray>{date}
-    status-name: <aqua><bold>Filtros activos</bold>
-    filter-line: '<gray>{filter}: {state}'
   operators:
     title: <dark_blue><bold>Operadores</bold>
     name: <gold>{player}
@@ -548,8 +539,6 @@ modules:
     description: Baneos, muteos, expulsiones y advertencias con historial.
   staff:
     description: Modo staff, vanish, freeze y chat de staff.
-  moderation:
-    description: Filtros anti-spam, anti-flood, mayúsculas, palabras y publicidad.
   reports:
     description: Reportes de jugadores revisados por el staff.
   helpop:
@@ -557,7 +546,7 @@ modules:
   suggestions:
     description: Sugerencias con votación opcional.
   world:
-    description: Información de mundos, hora, clima y límites de aparición.
+    description: Información de mundos, hora, clima y PvP.
   server:
     description: Control del servidor, mantenimiento, reinicios y rendimiento.
   regions:
@@ -699,12 +688,6 @@ icons:
     - <gray>Staff conectado y modo staff.
     - ''
     - <yellow>Clic para abrir
-  main-moderation:
-    name: <aqua><bold>Moderación del chat</bold>
-    lore:
-    - <gray>Filtros y últimas infracciones.
-    - ''
-    - <yellow>Clic para abrir
   main-reports:
     name: <aqua><bold>Centro de Reportes</bold>
     lore:
@@ -727,7 +710,7 @@ icons:
     name: <aqua><bold>Mundos</bold>
     lore:
     - <gray>Hora, clima, dificultad
-    - <gray>y límites de aparición.
+    - <gray>y PvP.
     - ''
     - <yellow>Clic para abrir
   main-server:
@@ -735,12 +718,6 @@ icons:
     lore:
     - <gray>Whitelist, mantenimiento,
     - <gray>reinicios y más.
-    - ''
-    - <yellow>Clic para abrir
-  main-regions:
-    name: <aqua><bold>Regiones</bold>
-    lore:
-    - <gray>Regiones de WorldGuard.
     - ''
     - <yellow>Clic para abrir
   main-permissions:
@@ -1909,24 +1886,6 @@ staff:
     mode-on: <green>Modo staff activado. Tu inventario fue guardado.
     mode-off: <green>Modo staff desactivado. Tu inventario fue restaurado.
     mode-recovered: <yellow>Se recuperó y restauró tu estado de modo staff.
-moderation:
-  kind:
-    advertising: publicidad
-    word: palabra bloqueada
-    flood: flood de caracteres
-    caps: exceso de mayúsculas
-    repeated: mensaje repetido
-    spam: spam
-  blocked:
-    advertising: <red>La publicidad no está permitida.
-    word: <red>Cuida tu lenguaje.
-    flood: <red>No hagas flood en el chat.
-    caps: <red>No uses tantas mayúsculas.
-    repeated: <red>No repitas tu mensaje.
-    spam: <red>Estás escribiendo demasiado rápido.
-  fixed:
-    caps: <yellow>Tu mensaje se convirtió a minúsculas.
-  alert: <dark_gray>[<red>Mod</red>] <aqua>{player}</aqua> <gray>({type}):</gray> <white>{message}
 report:
   msg:
     self: <red>No puedes reportarte a ti mismo.
@@ -2065,19 +2024,6 @@ maintenance:
   notify:
     'on': <gray><white>{player}</white> activó el modo mantenimiento.
     'off': <gray><white>{player}</white> desactivó el modo mantenimiento.
-regions:
-  msg:
-    created: <green>Región <aqua>{region}</aqua> creada desde tu selección de WorldEdit.
-    no-selection: <red>Haz primero una selección de WorldEdit (pos1 y pos2).
-    invalid-id: <red>Nombre de región inválido (solo letras, números, - y _).
-    exists: <red>La región <aqua>{region}</aqua> ya existe.
-    no-manager: <red>WorldGuard no tiene gestor de regiones para este mundo.
-    deleted: <green>Región <aqua>{region}</aqua> eliminada.
-    not-found: <red>Región <aqua>{region}</aqua> no encontrada.
-    domain: <green>{action} <aqua>{player}</aqua> ({kind}) en <aqua>{region}</aqua>.
-    flag-changed: '<green>Flag <white>{flag}</white> de <aqua>{region}</aqua>: <gray>{before}</gray> → <white>{after}</white>.'
-    flag-failed: <red>La flag <white>{flag}</white> no está disponible en esta versión de WorldGuard.
-    flags-cleared: <green>Eliminadas <white>{count}</white> flag(s) de <aqua>{region}</aqua>.
 perms:
   msg:
     done: '<green>Permisos actualizados para <aqua>{subject}</aqua>: <white>{detail}</white>.'
