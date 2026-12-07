@@ -2,7 +2,7 @@
 
 `sourceadmin.admin` (default: op) grants every administrative node below except `sourceadmin.permissions.self` and `sourceadmin.permissions.escalate`.
 Player-facing nodes (`report`, `helpop`, `suggest`) default to **true**; everything else defaults to **false**.
-Wildcards `sourceadmin.player.*`, `tools.*`, `items.*`, `punishments.*`, `staff.*`, `moderation.*`, `world.*`, `permissions.*`, `server.*`, `logs.*` are declared in `plugin.yml`.
+Wildcards `sourceadmin.player.*`, `tools.*`, `items.*`, `punishments.*`, `staff.*`, `world.*`, `permissions.*`, `server.*`, `logs.*` are declared in `plugin.yml`.
 
 Permissions are checked when a menu opens **and** again on every click, confirmation and command execution.
 
@@ -61,9 +61,6 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.staff.freeze` | Freeze players |
 | `sourceadmin.staff.list` | View online staff |
 | `sourceadmin.staff.notify` | Is staff: receives staff notifications |
-| `sourceadmin.moderation.view` | View moderation status and violations |
-| `sourceadmin.moderation.bypass` | Bypass chat moderation |
-| `sourceadmin.moderation.alerts` | Receive chat moderation alerts |
 | `sourceadmin.report` | Create reports |
 | `sourceadmin.report.manage` | Manage reports |
 | `sourceadmin.helpop` | Create HelpOP requests |
