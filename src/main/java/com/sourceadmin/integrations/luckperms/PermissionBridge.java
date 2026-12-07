@@ -36,6 +36,11 @@ public interface PermissionBridge {
 
     boolean groupExists(String name);
 
+    /** True when adding child -> parent would create a cycle in the group inheritance graph. */
+    default boolean wouldCreateGroupCycle(String child, String parent) {
+        return child != null && child.equalsIgnoreCase(parent);
+    }
+
     List<GroupInfo> groups();
 
     List<String> tracks();
