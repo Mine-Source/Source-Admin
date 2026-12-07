@@ -127,11 +127,6 @@ icons:
     name: lang:icons.main-staff.name
     lore:
     - lang:icons.main-staff.lore
-  main-moderation:
-    material: IRON_BARS
-    name: lang:icons.main-moderation.name
-    lore:
-    - lang:icons.main-moderation.lore
   main-reports:
     material: BOOK
     name: lang:icons.main-reports.name
