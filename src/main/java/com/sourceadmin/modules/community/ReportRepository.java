@@ -51,41 +51,79 @@ public final class ReportRepository {
                 rs.getLong(15), rs.getLong(16), rs.getString(17));
     }
 
+    private static long insert(Connection conn, Report r) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO reports(reporter_uuid, reporter_name, target_uuid, target_name, reason, description, "
+                        + "status, world, x, y, z, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, r.reporterUuid().toString());
+            ps.setString(2, r.reporterName());
+            ps.setString(3, r.targetUuid().toString());
+            ps.setString(4, r.targetName());
+            ps.setString(5, r.reason());
+            if (r.description() == null) {
+                ps.setNull(6, Types.VARCHAR);
+            } else {
+                ps.setString(6, r.description());
+            }
+            ps.setString(7, Status.PENDING.name());
+            if (r.hasLocation()) {
+                ps.setString(8, r.world());
+                ps.setDouble(9, r.x());
+                ps.setDouble(10, r.y());
+                ps.setDouble(11, r.z());
+            } else {
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.REAL);
+                ps.setNull(10, Types.REAL);
+                ps.setNull(11, Types.REAL);
+            }
+            ps.setLong(12, r.createdAt());
+            ps.setLong(13, r.createdAt());
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new SQLException("Report insert did not return a generated ID");
+                }
+                return keys.getLong(1);
+            }
+        }
+    }
+
     public CompletableFuture<Long> create(Report r) {
-        return database.supply(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO reports(reporter_uuid, reporter_name, target_uuid, target_name, reason, description, "
-                            + "status, world, x, y, z, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, r.reporterUuid().toString());
-                ps.setString(2, r.reporterName());
-                ps.setString(3, r.targetUuid().toString());
-                ps.setString(4, r.targetName());
-                ps.setString(5, r.reason());
-                if (r.description() == null) {
-                    ps.setNull(6, Types.VARCHAR);
-                } else {
-                    ps.setString(6, r.description());
-                }
-                ps.setString(7, Status.PENDING.name());
-                if (r.hasLocation()) {
-                    ps.setString(8, r.world());
-                    ps.setDouble(9, r.x());
-                    ps.setDouble(10, r.y());
-                    ps.setDouble(11, r.z());
-                } else {
-                    ps.setNull(8, Types.VARCHAR);
-                    ps.setNull(9, Types.REAL);
-                    ps.setNull(10, Types.REAL);
-                    ps.setNull(11, Types.REAL);
-                }
-                ps.setLong(12, r.createdAt());
-                ps.setLong(13, r.createdAt());
-                ps.executeUpdate();
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    return keys.next() ? keys.getLong(1) : -1L;
+        return database.transaction(conn -> insert(conn, r));
+    }
+
+    /**
+     * Checks the open-report quota and duplicate target inside the same transaction as insertion.
+     * Returns -1 for quota reached and -2 for an existing open report against this target.
+     */
+    public CompletableFuture<Long> createIfEligible(Report report, int maxOpen, boolean detectDuplicates) {
+        int safeLimit = Math.max(1, Math.min(50, maxOpen));
+        return database.transaction(conn -> {
+            try (PreparedStatement count = conn.prepareStatement(
+                    "SELECT COUNT(*) FROM reports WHERE reporter_uuid = ? AND status IN ('PENDING','IN_REVIEW')")) {
+                count.setString(1, report.reporterUuid().toString());
+                try (ResultSet rs = count.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) >= safeLimit) {
+                        return -1L;
+                    }
                 }
             }
+            if (detectDuplicates) {
+                try (PreparedStatement duplicate = conn.prepareStatement(
+                        "SELECT 1 FROM reports WHERE reporter_uuid = ? AND target_uuid = ? "
+                                + "AND status IN ('PENDING','IN_REVIEW') LIMIT 1")) {
+                    duplicate.setString(1, report.reporterUuid().toString());
+                    duplicate.setString(2, report.targetUuid().toString());
+                    try (ResultSet rs = duplicate.executeQuery()) {
+                        if (rs.next()) {
+                            return -2L;
+                        }
+                    }
+                }
+            }
+            return insert(conn, report);
         });
     }
 
