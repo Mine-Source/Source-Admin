@@ -277,13 +277,15 @@ public final class StaffService {
         if (state == null) {
             return;
         }
-        restore(player, state.contents(), state.gameMode(), state.location(), state.allowFlight(), state.flying());
         try {
+            restore(player, state.contents(), state.gameMode(), state.location(), state.allowFlight(), state.flying());
             repository.deleteBlocking(id);
-        } catch (java.sql.SQLException ex) {
+        } catch (java.sql.SQLException | RuntimeException ex) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Staff-mode recovery row could not be cleared for " + id + "; disconnecting to preserve recovery.", ex);
-            player.kick(plugin.languages().component(player, "messages.internal-error"));
+                    "Staff-mode recovery could not be completed for " + id + "; disconnecting to preserve recovery.", ex);
+            if (player.isOnline()) {
+                player.kick(plugin.languages().component(player, "messages.internal-error"));
+            }
             return;
         }
         if (state.vanishedBefore() && !vanished.contains(id)) {
@@ -349,13 +351,15 @@ public final class StaffService {
                 } catch (IllegalArgumentException ex) {
                     mode = GameMode.SURVIVAL;
                 }
-                restore(player, contents, mode, location, data.allowFlight(), data.flying());
                 try {
+                    restore(player, contents, mode, location, data.allowFlight(), data.flying());
                     repository.deleteBlocking(id);
-                } catch (java.sql.SQLException ex) {
+                } catch (java.sql.SQLException | RuntimeException ex) {
                     plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                            "Could not clear recovered staff-mode row for " + id + "; disconnecting for safe retry.", ex);
-                    player.kick(plugin.languages().component(player, "messages.internal-error"));
+                            "Could not finish staff-mode recovery for " + id + "; disconnecting for safe retry.", ex);
+                    if (player.isOnline()) {
+                        player.kick(plugin.languages().component(player, "messages.internal-error"));
+                    }
                     return;
                 }
                 if (data.vanishedBefore()) {
