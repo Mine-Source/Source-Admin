@@ -20,6 +20,7 @@ import com.sourceadmin.gui.IconFactory;
 import com.sourceadmin.gui.MenuLayout;
 import com.sourceadmin.gui.MenuManager;
 import com.sourceadmin.integrations.IntegrationManager;
+import com.sourceadmin.integrations.discord.DiscordWebhookService;
 import com.sourceadmin.listeners.PlayerConnectionListener;
 import com.sourceadmin.modules.audit.AuditModule;
 import com.sourceadmin.modules.audit.AuditService;
@@ -70,6 +71,7 @@ public final class SourceAdmin extends JavaPlugin {
     private PlayerSettingsService settings;
     private ReloadService reloader;
     private IntegrationManager integrations;
+    private DiscordWebhookService discord;
     private ModuleManager modules;
     private ChatPromptService prompts;
     private PlayerLookupService lookup;
@@ -88,6 +90,8 @@ public final class SourceAdmin extends JavaPlugin {
     private void bootstrap() throws Exception {
         configuration = new ConfigurationManager(this);
         configuration.reload();
+        discord = new DiscordWebhookService(this);
+        discord.reload();
 
         database = openDatabase();
         new MigrationManager(database, getLogger()).migrate();
@@ -202,6 +206,9 @@ public final class SourceAdmin extends JavaPlugin {
         if (menus != null) {
             menus.closeAll();
         }
+        if (discord != null) {
+            discord.disable();
+        }
         if (modules != null) {
             modules.disableAll();
         }
@@ -270,6 +277,10 @@ public final class SourceAdmin extends JavaPlugin {
 
     public IntegrationManager integrations() {
         return integrations;
+    }
+
+    public DiscordWebhookService discord() {
+        return discord;
     }
 
     public ModuleManager modules() {
