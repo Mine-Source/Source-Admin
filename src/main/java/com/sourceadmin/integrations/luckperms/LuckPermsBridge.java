@@ -14,6 +14,9 @@ import net.luckperms.api.track.Track;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -146,6 +149,34 @@ public final class LuckPermsBridge implements PermissionBridge {
     @Override
     public boolean groupExists(String name) {
         return luckPerms.getGroupManager().getGroup(name) != null;
+    }
+
+    @Override
+    public boolean wouldCreateGroupCycle(String child, String parent) {
+        if (child == null || parent == null || child.equalsIgnoreCase(parent)) {
+            return true;
+        }
+        return reachesGroup(parent, child, new HashSet<>());
+    }
+
+    private boolean reachesGroup(String current, String target, Set<String> visited) {
+        String key = current.toLowerCase(Locale.ROOT);
+        if (key.equals(target.toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        if (!visited.add(key)) {
+            return false;
+        }
+        Group group = luckPerms.getGroupManager().getGroup(current);
+        if (group == null) {
+            return false;
+        }
+        for (InheritanceNode parent : group.getNodes(NodeType.INHERITANCE)) {
+            if (reachesGroup(parent.getGroupName(), target, visited)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
