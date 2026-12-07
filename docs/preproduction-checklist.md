@@ -58,6 +58,8 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 
 ### Punishments and player lookup
 
+- [ ] Confirm SourceAdmin is the only active punishment authority on this staging server. Do not enable LiteBans, AdvancedBan or LibertyBans as a second authority until a tested provider adapter exists; command ownership and enforcement can otherwise conflict.
+
 - [ ] Test permanent and temporary bans, unban, permanent and temporary mute, unmute, kick, warn and history.
 - [ ] Test valid combined durations and malformed/overflowing durations; invalid input must not turn into a permanent punishment.
 - [ ] Test global mute against normal chat, `/msg`, `/r`, `/conv`, `/mail` and namespaced command labels used by SourceChat; add any custom communication command aliases to `punishments.yml`.
