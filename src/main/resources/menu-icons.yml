@@ -157,11 +157,6 @@ icons:
     name: lang:icons.main-server.name
     lore:
     - lang:icons.main-server.lore
-  main-regions:
-    material: WOODEN_AXE
-    name: lang:icons.main-regions.name
-    lore:
-    - lang:icons.main-regions.lore
   main-permissions:
     material: NAME_TAG
     name: lang:icons.main-permissions.name
@@ -417,21 +412,6 @@ icons:
     name: lang:icons.tool-enderchest.name
     lore:
     - lang:icons.tool-enderchest.lore
-  tool-top:
-    material: LADDER
-    name: lang:icons.tool-top.name
-    lore:
-    - lang:icons.tool-top.lore
-  tool-spawn:
-    material: COMPASS
-    name: lang:icons.tool-spawn.name
-    lore:
-    - lang:icons.tool-spawn.lore
-  tool-spawn-set:
-    material: RED_BED
-    name: lang:icons.tool-spawn-set.name
-    lore:
-    - lang:icons.tool-spawn-set.lore
   tool-repair-hand:
     material: IRON_INGOT
     name: lang:icons.tool-repair-hand.name
@@ -472,16 +452,6 @@ icons:
     name: lang:icons.tool-my-eq.name
     lore:
     - lang:icons.tool-my-eq.lore
-  tool-spawn-reset:
-    material: BARRIER
-    name: lang:icons.tool-spawn-reset.name
-    lore:
-    - lang:icons.tool-spawn-reset.lore
-  tool-back:
-    material: RECOVERY_COMPASS
-    name: lang:icons.tool-back.name
-    lore:
-    - lang:icons.tool-back.lore
   punish-ban:
     material: BARRIER
     name: lang:icons.punish-ban.name
@@ -772,11 +742,6 @@ icons:
     name: lang:icons.world-info.name
     lore:
     - lang:icons.world-info.lore
-  world-teleport:
-    material: ENDER_PEARL
-    name: lang:icons.world-teleport.name
-    lore:
-    - lang:icons.world-teleport.lore
   world-difficulty:
     material: IRON_SWORD
     name: lang:icons.world-difficulty.name
@@ -787,11 +752,6 @@ icons:
     name: lang:icons.world-pvp.name
     lore:
     - lang:icons.world-pvp.lore
-  world-limits:
-    material: SPAWNER
-    name: lang:icons.world-limits.name
-    lore:
-    - lang:icons.world-limits.lore
   time-day:
     material: YELLOW_CONCRETE
     name: lang:icons.time-day.name
@@ -867,11 +827,6 @@ icons:
     name: lang:icons.server-commands.name
     lore:
     - lang:icons.server-commands.lore
-  server-performance:
-    material: REDSTONE
-    name: lang:icons.server-performance.name
-    lore:
-    - lang:icons.server-performance.lore
   server-restart:
     material: ORANGE_CONCRETE
     name: lang:icons.server-restart.name
@@ -982,56 +937,6 @@ icons:
     name: lang:icons.perms-parent-add.name
     lore:
     - lang:icons.perms-parent-add.lore
-  regions-create:
-    material: WOODEN_AXE
-    name: lang:icons.regions-create.name
-    lore:
-    - lang:icons.regions-create.lore
-  regions-sort:
-    material: HOPPER
-    name: lang:icons.regions-sort.name
-    lore:
-    - lang:icons.regions-sort.lore
-  region-info:
-    material: GRASS_BLOCK
-    name: lang:icons.region-info.name
-    lore:
-    - lang:icons.region-info.lore
-  region-owners:
-    material: GOLDEN_HELMET
-    name: lang:icons.region-owners.name
-    lore:
-    - lang:icons.region-owners.lore
-  region-members:
-    material: LEATHER_HELMET
-    name: lang:icons.region-members.name
-    lore:
-    - lang:icons.region-members.lore
-  region-flags:
-    material: WHITE_BANNER
-    name: lang:icons.region-flags.name
-    lore:
-    - lang:icons.region-flags.lore
-  region-teleport:
-    material: ENDER_PEARL
-    name: lang:icons.region-teleport.name
-    lore:
-    - lang:icons.region-teleport.lore
-  region-clear-flags:
-    material: LAVA_BUCKET
-    name: lang:icons.region-clear-flags.name
-    lore:
-    - lang:icons.region-clear-flags.lore
-  region-delete:
-    material: TNT
-    name: lang:icons.region-delete.name
-    lore:
-    - lang:icons.region-delete.lore
-  region-domain-add:
-    material: LIME_DYE
-    name: lang:icons.region-domain-add.name
-    lore:
-    - lang:icons.region-domain-add.lore
   flags-protection:
     material: SHIELD
     name: lang:icons.flags-protection.name
