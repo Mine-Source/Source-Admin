@@ -103,6 +103,7 @@ public final class DiscordWebhookService {
         try {
             scheduler.runTaskAsynchronously(plugin, this::sendNext);
         } catch (RuntimeException ex) {
+            clearPending();
             draining.set(false);
             plugin.getLogger().fine("Could not schedule Discord notification delivery (" + ex.getClass().getSimpleName() + ").");
         }
@@ -155,7 +156,7 @@ public final class DiscordWebhookService {
     }
 
     private void scheduleNextAfterDelay() {
-        if (!plugin.isEnabled() || !settings.enabled()) {
+        if (!active || !settings.enabled()) {
             clearPending();
             draining.set(false);
             return;
