@@ -18,6 +18,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -34,6 +36,8 @@ public final class DatabaseManager implements AutoCloseable {
     private final boolean wal;
     private final Logger logger;
     private final ExecutorService executor;
+    private final Object lifecycleLock = new Object();
+    private final AtomicBoolean closeRequested = new AtomicBoolean();
     private volatile Connection connection;
 
     public DatabaseManager(Path file, boolean wal, Logger logger) {
@@ -62,35 +66,50 @@ public final class DatabaseManager implements AutoCloseable {
             throw new SQLException("Could not create database folder", ex);
         }
         Connection opened = DriverManager.getConnection("jdbc:sqlite:" + file.toAbsolutePath());
-        try (Statement statement = opened.createStatement()) {
-            statement.execute("PRAGMA foreign_keys = ON");
-            statement.execute("PRAGMA busy_timeout = 5000");
-            if (wal) {
-                statement.execute("PRAGMA journal_mode = WAL");
-                statement.execute("PRAGMA synchronous = NORMAL");
+        try {
+            try (Statement statement = opened.createStatement()) {
+                statement.execute("PRAGMA foreign_keys = ON");
+                statement.execute("PRAGMA busy_timeout = 5000");
+                if (wal) {
+                    statement.execute("PRAGMA journal_mode = WAL");
+                    statement.execute("PRAGMA synchronous = NORMAL");
+                }
             }
+            this.connection = opened;
+        } catch (SQLException ex) {
+            try {
+                opened.close();
+            } catch (SQLException closeError) {
+                ex.addSuppressed(closeError);
+            }
+            throw ex;
         }
-        this.connection = opened;
     }
 
     /** Runs a database operation asynchronously on the database thread. */
     public <T> CompletableFuture<T> supply(SqlFunction<Connection, T> function) {
         CompletableFuture<T> future = new CompletableFuture<>();
-        try {
-            executor.execute(() -> {
-                try {
-                    Connection current = connection;
-                    if (current == null) {
-                        throw new IllegalStateException("Database is not open");
+        synchronized (lifecycleLock) {
+            if (closeRequested.get()) {
+                future.completeExceptionally(new IllegalStateException("Database is closing or closed"));
+                return future;
+            }
+            try {
+                executor.execute(() -> {
+                    try {
+                        Connection current = connection;
+                        if (current == null) {
+                            throw new IllegalStateException("Database is not open");
+                        }
+                        future.complete(function.apply(current));
+                    } catch (Throwable throwable) {
+                        logger.log(Level.SEVERE, "Database operation failed", throwable);
+                        future.completeExceptionally(throwable);
                     }
-                    future.complete(function.apply(current));
-                } catch (Throwable throwable) {
-                    logger.log(Level.SEVERE, "Database operation failed", throwable);
-                    future.completeExceptionally(throwable);
-                }
-            });
-        } catch (RejectedExecutionException ex) {
-            future.completeExceptionally(ex);
+                });
+            } catch (RejectedExecutionException ex) {
+                future.completeExceptionally(ex);
+            }
         }
         return future;
     }
@@ -104,8 +123,12 @@ public final class DatabaseManager implements AutoCloseable {
                 T result = function.apply(conn);
                 conn.commit();
                 return result;
-            } catch (SQLException | RuntimeException ex) {
-                conn.rollback();
+            } catch (SQLException | RuntimeException | Error ex) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackError) {
+                    ex.addSuppressed(rollbackError);
+                }
                 throw ex;
             } finally {
                 conn.setAutoCommit(previous);
@@ -163,24 +186,40 @@ public final class DatabaseManager implements AutoCloseable {
 
     @Override
     public void close() {
-        executor.shutdown();
-        try {
-            if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
-                logger.warning("Database tasks did not finish in time; forcing shutdown.");
-                executor.shutdownNow();
+        CompletableFuture<Void> closeTask = new CompletableFuture<>();
+        synchronized (lifecycleLock) {
+            if (!closeRequested.compareAndSet(false, true)) {
+                return;
             }
-        } catch (InterruptedException ex) {
-            executor.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
-        Connection current = connection;
-        if (current != null) {
             try {
-                current.close();
-            } catch (SQLException ex) {
-                logger.log(Level.WARNING, "Error closing the database connection", ex);
+                // Queue the close behind every accepted database operation. The JDBC connection
+                // is only ever closed by the same dedicated thread that owns it.
+                executor.execute(() -> {
+                    Connection current = connection;
+                    try {
+                        if (current != null) {
+                            current.close();
+                        }
+                        connection = null;
+                        closeTask.complete(null);
+                    } catch (SQLException ex) {
+                        closeTask.completeExceptionally(ex);
+                    }
+                });
+                executor.shutdown();
+            } catch (RejectedExecutionException ex) {
+                closeTask.completeExceptionally(ex);
             }
-            connection = null;
+        }
+        try {
+            closeTask.get(10, TimeUnit.SECONDS);
+        } catch (TimeoutException ex) {
+            logger.warning("Database shutdown is still waiting for queued work; the connection will close on its owner thread when that work completes.");
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            logger.warning("Interrupted while waiting for the database owner thread to close the connection.");
+        } catch (java.util.concurrent.ExecutionException ex) {
+            logger.log(Level.WARNING, "Error closing the database connection", ex.getCause());
         }
     }
 }
