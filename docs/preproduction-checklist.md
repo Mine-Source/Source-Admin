@@ -60,7 +60,7 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 
 - [ ] Test permanent and temporary bans, unban, permanent and temporary mute, unmute, kick, warn and history.
 - [ ] Test valid combined durations and malformed/overflowing durations; invalid input must not turn into a permanent punishment.
-- [ ] Test mute against normal chat and namespaced chat commands used by SourceChat; add any custom public-chat command aliases to `punishments.yml`.
+- [ ] Test global mute against normal chat, `/msg`, `/r`, `/conv`, `/mail` and namespaced command labels used by SourceChat; add any custom communication command aliases to `punishments.yml`.
 - [ ] Confirm staff chat and private support/report commands behave according to the server's moderation policy.
 - [ ] Test expiry after restart and revoke of active punishments.
 - [ ] Simulate an unavailable/corrupt punishment database during login; login verification must fail closed rather than bypass an active ban.
@@ -89,7 +89,7 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 
 ### Ecosystem separation
 
-- [ ] SourceChat remains the owner of chat formatting, public channels and filters. SourceAdmin only enforces administrative punishments/mutes and its separate staff-only channel; verify staff messages never enter the public chat pipeline.
+- [ ] SourceChat remains the owner of chat formatting, public channels, filters and local chat-only mute (`/chatmute`). SourceAdmin owns global punishments, HelpOP, reports and staff chat. Verify global mutes also block SourceChat private-message and mail commands, and staff messages never enter the public chat pipeline.
 - [ ] SourceWarp remains the owner of warps, homes, RTP and spawn. SourceAdmin has no spawn teleport or spawn editor.
 - [ ] SourceCore remains the owner of Essentials, Protection and Performance. SourceAdmin has no region protection, spawn limits or performance profiler.
 - [ ] SourceEconomy, SourceCosmetic and SourceGames retain their own domains; SourceAdmin must not add economy/Vault, pets/cosmetics or minigames.
