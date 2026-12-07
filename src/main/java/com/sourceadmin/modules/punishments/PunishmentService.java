@@ -277,7 +277,6 @@ public final class PunishmentService {
             return Optional.of(plugin.languages().componentFor(plugin.languages().defaultLanguage(),
                     "messages.internal-error", Placeholders.EMPTY));
         }
-        return Optional.empty();
     }
 
     /** @return the effective mute of the player, clearing it if it has expired */
