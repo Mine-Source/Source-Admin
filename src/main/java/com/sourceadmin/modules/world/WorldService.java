@@ -7,17 +7,12 @@ import org.bukkit.Difficulty;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.SpawnCategory;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** World operations (difficulty, time, weather, PvP, spawn limits). Main thread only. */
 public final class WorldService {
-
-    public static final SpawnCategory[] LIMITED = {
-            SpawnCategory.MONSTER, SpawnCategory.ANIMAL, SpawnCategory.WATER_ANIMAL,
-            SpawnCategory.AMBIENT, SpawnCategory.AXOLOTL};
 
     public enum Weather { CLEAR, RAIN, THUNDER }
 
@@ -45,17 +40,6 @@ public final class WorldService {
             plugin.sounds().play(player, "success");
         }
         plugin.audit().ifPresent(a -> a.log(actor, "world." + action, null, world.getName() + " " + details));
-    }
-
-    public void teleport(Player actor, World world) {
-        if (!allowed(actor)) {
-            return;
-        }
-        actor.teleportAsync(world.getSpawnLocation().add(0.5, 0.0, 0.5)).thenAccept(ok -> plugin.sync(() -> {
-            if (ok) {
-                done(actor, world, "teleport", "spawn");
-            }
-        }));
     }
 
     public void cycleDifficulty(CommandSender actor, World world) {
@@ -110,13 +94,4 @@ public final class WorldService {
         done(actor, world, "pvp", String.valueOf(world.getPVP()));
     }
 
-    /** Spawn limits are changed at runtime only; Bukkit does not persist them (set them in bukkit.yml for that). */
-    public void adjustSpawnLimit(CommandSender actor, World world, SpawnCategory category, int delta) {
-        if (!allowed(actor)) {
-            return;
-        }
-        int value = Math.max(0, Math.min(500, world.getSpawnLimit(category) + delta));
-        world.setSpawnLimit(category, value);
-        done(actor, world, "spawn-limit", category.name() + "=" + value);
-    }
 }
