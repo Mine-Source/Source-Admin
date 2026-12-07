@@ -67,7 +67,6 @@ public final class Permissions {
     public static final String SUGGEST_MANAGE = "sourceadmin.suggest.manage";
     public static final String WORLD_VIEW = "sourceadmin.world.view";
     public static final String WORLD_MANAGE = "sourceadmin.world.manage";
-    public static final String REGIONS_MANAGE = "sourceadmin.regions.manage";
     public static final String PERMISSIONS_MANAGE = "sourceadmin.permissions.manage";
     public static final String PERMISSIONS_SELF = "sourceadmin.permissions.self";
     public static final String PERMISSIONS_ESCALATE = "sourceadmin.permissions.escalate";
