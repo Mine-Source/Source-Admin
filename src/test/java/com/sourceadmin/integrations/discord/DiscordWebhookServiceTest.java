@@ -33,10 +33,10 @@ class DiscordWebhookServiceTest {
     @Test
     void payloadEscapesJsonAndDisablesDiscordMentions() {
         String payload = DiscordWebhookService.buildPayload("SourceAdmin", "Line \"one\"\\two\n@everyone @here");
-        assertTrue(payload.contains("\\\"content\\\":"));
-        assertTrue(payload.contains("\\\"allowed_mentions\\\":{\\\"parse\\\":[]}"));
-        assertTrue(payload.contains("@\\u200beveryone"));
-        assertTrue(payload.contains("@\\u200bhere"));
+        assertTrue(payload.contains("\"content\":"));
+        assertTrue(payload.contains("\"allowed_mentions\":{\"parse\":[]}"));
+        assertTrue(payload.contains("@\u200beveryone"));
+        assertTrue(payload.contains("@\u200bhere"));
         assertTrue(payload.contains("\\\\two\\n"));
     }
 
