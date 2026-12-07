@@ -50,7 +50,7 @@ public final class PunishmentListener implements Listener {
     }
 
     static boolean isBlockedCommand(String message, List<String> blocked) {
-        if (message == null || message.length() < 2 || message.charAt(0) != '/') {
+        if (message == null || message.length() < 2 || message.charAt(0) != '/' || blocked == null || blocked.isEmpty()) {
             return false;
         }
         String commandLine = message.substring(1).stripLeading();
