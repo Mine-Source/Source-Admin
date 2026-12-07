@@ -40,11 +40,13 @@ public final class SuggestionService {
     }
 
     public void reload() {
-        cooldown.setCooldownMillis(cfg().getLong("cooldown-seconds", 120L) * 1000L);
+        long seconds = Math.max(0L, Math.min(3600L, cfg().getLong("cooldown-seconds", 120L)));
+        cooldown.setCooldownMillis(seconds * 1000L);
     }
 
     public void forget(UUID uuid) {
-        cooldown.remove(uuid);
+        // Retain active cooldowns across reconnects; only discard expired entries.
+        cooldown.cleanup();
     }
 
     public boolean votingEnabled() {
@@ -68,7 +70,7 @@ public final class SuggestionService {
     }
 
     public int maxLength() {
-        return Math.max(10, cfg().getInt("max-length", 300));
+        return Math.max(10, Math.min(2000, cfg().getInt("max-length", 300)));
     }
 
     public void submit(Player player, String category, String text) {
@@ -76,16 +78,18 @@ public final class SuggestionService {
             return;
         }
         String cleaned = CommunityText.limit(text, maxLength());
-        if (cleaned.length() < cfg().getInt("min-length", 10)) {
-            plugin.languages().send(player, "suggest.msg.too-short", Placeholders.of("min", String.valueOf(cfg().getInt("min-length", 10))));
+        int minLength = Math.max(1, Math.min(maxLength(), cfg().getInt("min-length", 10)));
+        if (cleaned.length() < minLength) {
+            plugin.languages().send(player, "suggest.msg.too-short", Placeholders.of("min", String.valueOf(minLength)));
             return;
         }
+        cooldown.cleanup();
         if (!cooldown.tryAcquire(player.getUniqueId())) {
             plugin.languages().send(player, "suggest.msg.cooldown");
             return;
         }
         String normalized = CommunityText.normalize(cleaned);
-        int max = Math.max(1, cfg().getInt("max-pending-per-player", 5));
+        int max = Math.max(1, Math.min(50, cfg().getInt("max-pending-per-player", 5)));
         CompletableFuture<Long> chain = repository.countPending(player.getUniqueId()).thenCompose(pending -> {
             if (pending >= max) {
                 return CompletableFuture.<Long>completedFuture(LIMIT);
@@ -97,17 +101,21 @@ public final class SuggestionService {
         chain.whenComplete((id, error) -> plugin.sync(() -> {
             if (error != null) {
                 cooldown.remove(player.getUniqueId());
-                plugin.languages().send(player, "messages.internal-error");
+                if (player.isOnline()) plugin.languages().send(player, "messages.internal-error");
                 return;
             }
             if (id == LIMIT || id == DUPLICATE) {
                 cooldown.remove(player.getUniqueId());
-                plugin.languages().send(player, id == LIMIT ? "suggest.msg.limit" : "suggest.msg.duplicate");
-                plugin.sounds().play(player, "error");
+                if (player.isOnline()) {
+                    plugin.languages().send(player, id == LIMIT ? "suggest.msg.limit" : "suggest.msg.duplicate");
+                    plugin.sounds().play(player, "error");
+                }
                 return;
             }
-            plugin.languages().send(player, "suggest.msg.sent", Placeholders.of("id", String.valueOf(id)));
-            plugin.sounds().play(player, "success");
+            if (player.isOnline()) {
+                plugin.languages().send(player, "suggest.msg.sent", Placeholders.of("id", String.valueOf(id)));
+                plugin.sounds().play(player, "success");
+            }
             plugin.notifications().notifyStaff(Permissions.SUGGEST_MANAGE, player.getUniqueId(), "suggest.notify.new",
                     Placeholders.of("id", String.valueOf(id), "player", player.getName(), "text", cleaned));
             plugin.audit().ifPresent(a -> a.log(player, "suggestion.create", player.getUniqueId(), "#" + id));
