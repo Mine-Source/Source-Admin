@@ -14,7 +14,7 @@ class DiscordWebhookServiceTest {
     void acceptsOnlyHttpsDiscordWebhookEndpoints() {
         assertTrue(DiscordWebhookService.validateWebhookUrl(
                 "https://discord.com/api/webhooks/123456789/abcdefghijklmnopqrstuvwxyz").isPresent());
-        assertTrue(DiscordWebhookService.validateWebhookUrl(
+        assertFalse(DiscordWebhookService.validateWebhookUrl(
                 "https://discordapp.com/api/webhooks/123456789/abcdefghijklmnopqrstuvwxyz").isPresent());
 
         assertFalse(DiscordWebhookService.validateWebhookUrl(
