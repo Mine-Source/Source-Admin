@@ -43,11 +43,13 @@ public final class ReportService {
     }
 
     public void reload() {
-        cooldown.setCooldownMillis(cfg().getLong("cooldown-seconds", 60L) * 1000L);
+        long seconds = Math.max(0L, Math.min(3600L, cfg().getLong("cooldown-seconds", 60L)));
+        cooldown.setCooldownMillis(seconds * 1000L);
     }
 
     public void forget(UUID uuid) {
-        cooldown.remove(uuid);
+        // Retain active cooldowns across reconnects; only discard expired entries.
+        cooldown.cleanup();
     }
 
     /** Plain-text label for a reason id from reports.yml, or the id itself for free text. */
@@ -59,7 +61,7 @@ public final class ReportService {
     }
 
     public int maxDescription() {
-        return Math.max(10, cfg().getInt("max-description-length", 200));
+        return Math.max(10, Math.min(2000, cfg().getInt("max-description-length", 200)));
     }
 
     public void submit(Player reporter, Player target, String reason, String description) {
@@ -74,6 +76,7 @@ public final class ReportService {
             plugin.languages().send(reporter, "report.msg.offline");
             return;
         }
+        cooldown.cleanup();
         if (!cooldown.tryAcquire(reporter.getUniqueId())) {
             plugin.languages().send(reporter, "report.msg.cooldown");
             return;
@@ -100,17 +103,21 @@ public final class ReportService {
         chain.whenComplete((id, error) -> plugin.sync(() -> {
             if (error != null) {
                 cooldown.remove(reporter.getUniqueId());
-                plugin.languages().send(reporter, "messages.internal-error");
+                if (reporter.isOnline()) plugin.languages().send(reporter, "messages.internal-error");
                 return;
             }
             if (id == LIMIT || id == DUPLICATE) {
                 cooldown.remove(reporter.getUniqueId());
-                plugin.languages().send(reporter, id == LIMIT ? "report.msg.limit" : "report.msg.duplicate");
-                plugin.sounds().play(reporter, "error");
+                if (reporter.isOnline()) {
+                    plugin.languages().send(reporter, id == LIMIT ? "report.msg.limit" : "report.msg.duplicate");
+                    plugin.sounds().play(reporter, "error");
+                }
                 return;
             }
-            plugin.languages().send(reporter, "report.msg.sent", Placeholders.of("id", String.valueOf(id)));
-            plugin.sounds().play(reporter, "success");
+            if (reporter.isOnline()) {
+                plugin.languages().send(reporter, "report.msg.sent", Placeholders.of("id", String.valueOf(id)));
+                plugin.sounds().play(reporter, "success");
+            }
             plugin.notifications().notifyStaff(Permissions.REPORT_MANAGE, reporter.getUniqueId(), "report.notify.new",
                     Placeholders.of("id", String.valueOf(id), "player", reporter.getName(),
                             "target", target.getName(), "reason", draft.reason()));
