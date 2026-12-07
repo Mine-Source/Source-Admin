@@ -38,6 +38,7 @@ public final class DiscordWebhookService {
     private final ConcurrentLinkedQueue<String> pending = new ConcurrentLinkedQueue<>();
     private final AtomicInteger pendingCount = new AtomicInteger();
     private final AtomicBoolean draining = new AtomicBoolean();
+    private final AtomicBoolean queueFullLogged = new AtomicBoolean();
     private volatile Settings settings = Settings.disabled();
 
     private record Settings(boolean enabled, URI webhook, String username, Map<String, Boolean> events) {
@@ -89,7 +90,9 @@ public final class DiscordWebhookService {
         String payload = buildPayload(current.username(), content);
         if (pendingCount.incrementAndGet() > MAX_PENDING) {
             pendingCount.decrementAndGet();
-            plugin.getLogger().warning("Discord notification queue is full; an event was not delivered.");
+            if (queueFullLogged.compareAndSet(false, true)) {
+                plugin.getLogger().warning("Discord notification queue is full; new events are being skipped until it drains.");
+            }
             return;
         }
         pending.add(payload);
@@ -129,6 +132,9 @@ public final class DiscordWebhookService {
             return;
         }
         pendingCount.updateAndGet(value -> Math.max(0, value - 1));
+        if (pendingCount.get() < MAX_PENDING / 2) {
+            queueFullLogged.set(false);
+        }
 
         Settings current = settings;
         if (current.webhook() == null) {
@@ -177,6 +183,7 @@ public final class DiscordWebhookService {
     private void clearPending() {
         pending.clear();
         pendingCount.set(0);
+        queueFullLogged.set(false);
     }
 
     /** Stops new outbound requests during plugin shutdown. Already accepted requests are bounded by timeout. */
