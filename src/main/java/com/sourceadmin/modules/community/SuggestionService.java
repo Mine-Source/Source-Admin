@@ -159,6 +159,8 @@ public final class SuggestionService {
                 Suggestion s = found.get();
                 plugin.languages().send(actor, "suggest.msg.status", Placeholders.of("id", String.valueOf(id), "status", status.name()));
                 plugin.audit().ifPresent(a -> a.log(actor, "suggestion.status", s.authorUuid(), "#" + id + " " + status));
+                plugin.discord().send("suggestions", "Suggestion #" + id + " marked **" + status.name()
+                        + "** by **" + actor.getName() + "**" + (cleaned == null ? "" : ". Response: " + cleaned));
                 Player author = plugin.getServer().getPlayer(s.authorUuid());
                 if (author != null) {
                     notifyAuthor(author, s);
