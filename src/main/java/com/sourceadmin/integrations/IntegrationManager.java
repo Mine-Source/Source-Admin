@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Detects optional plugins listed in integrations.yml. In this version integrations are only
- * detected and displayed; no feature depends on them yet.
+ * Provides an immutable availability snapshot for optional plugins listed in integrations.yml.
+ * Feature modules still bind to the official provider API and must check availability before use.
  */
 public final class IntegrationManager {
 
