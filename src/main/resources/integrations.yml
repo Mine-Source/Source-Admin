@@ -1,10 +1,9 @@
-# Optional integrations. SourceAdmin works without any of them.
-# In this version they are only detected and shown in /admin modules.
-# Setting enabled to false makes SourceAdmin ignore the plugin even if installed.
+# Optional integrations. SourceAdmin works without them.
+# Only integrations with implemented feature bridges are listed here.
+# WorldGuard and WorldEdit are optional requirements of the disabled-by-default
+# regions module. LuckPerms and PlaceholderAPI provide their respective modules.
 integrations:
   PlaceholderAPI:
-    enabled: true
-  Vault:
     enabled: true
   WorldGuard:
     enabled: true
