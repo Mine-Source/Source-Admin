@@ -43,14 +43,8 @@ public final class WorldDetailMenu extends Menu {
         Placeholders ph = WorldMenu.info(plugin, viewer, world);
         String perm = Permissions.WORLD_MANAGE;
         put(4, plugin.icons().build(viewer, "world-info", ph), null);
-        item("teleport", "world-teleport", ph, 10, "navigate", perm, click -> {
-            viewer.closeInventory();
-            plugin.service(WorldService.class).ifPresent(s -> s.teleport(viewer, world));
-        });
         item("difficulty", "world-difficulty", ph, 11, "navigate", perm, act(s -> s.cycleDifficulty(viewer, world)));
         item("pvp", "world-pvp", ph, 12, "toggle", perm, act(s -> s.togglePvp(viewer, world)));
-        item("limits", "world-limits", ph, 13, "navigate", perm,
-                click -> plugin.menus().open(viewer, new WorldLimitsMenu(plugin, viewer, this, world)));
         item("time-day", "time-day", ph, 19, "navigate", perm, act(s -> s.setTime(viewer, world, 1000L, "day")));
         item("time-noon", "time-noon", ph, 20, "navigate", perm, act(s -> s.setTime(viewer, world, 6000L, "noon")));
         item("time-night", "time-night", ph, 21, "navigate", perm, act(s -> s.setTime(viewer, world, 13000L, "night")));
