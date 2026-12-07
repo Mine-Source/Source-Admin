@@ -1,0 +1,11 @@
+{
+  "name": "source-ecosystem-player-smoke",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "mineflayer": "4.39.0"
+  }
+}
