@@ -44,6 +44,7 @@ public final class StaffService {
     private final Map<UUID, ModeState> inMode = new ConcurrentHashMap<>();
     private final Set<UUID> entering = ConcurrentHashMap.newKeySet();
     private final Set<UUID> recovering = ConcurrentHashMap.newKeySet();
+    private volatile boolean stopping;
 
     public StaffService(SourceAdmin plugin, StaffModeRepository repository) {
         this.plugin = plugin;
@@ -213,7 +214,7 @@ public final class StaffService {
     }
 
     public void enterStaffMode(Player player) {
-        if (!plugin.permissions().require(player, Permissions.STAFF_MODE)) {
+        if (stopping || !plugin.permissions().require(player, Permissions.STAFF_MODE)) {
             return;
         }
         UUID id = player.getUniqueId();
@@ -238,7 +239,9 @@ public final class StaffService {
                 state.flying(), state.vanishedBefore());
 
         repository.save(id, saved).whenComplete((v, error) -> plugin.sync(() -> {
-            entering.remove(id);
+            if (stopping || !entering.remove(id)) {
+                return;
+            }
             if (error != null) {
                 if (player.isOnline()) {
                     plugin.languages().send(player, "messages.internal-error");
@@ -330,11 +333,14 @@ public final class StaffService {
     /** Recovers an interrupted staff session before the player can enter staff mode again. */
     public void restoreFromDatabase(Player player) {
         UUID id = player.getUniqueId();
-        if (inMode.containsKey(id) || !recovering.add(id)) {
+        if (stopping || inMode.containsKey(id) || !recovering.add(id)) {
             return;
         }
         repository.load(id).whenComplete((saved, error) -> plugin.sync(() -> {
             try {
+                if (stopping) {
+                    return;
+                }
                 if (error != null) {
                     plugin.getLogger().log(java.util.logging.Level.SEVERE,
                             "Could not load staff-mode recovery data for " + id, error);
@@ -385,6 +391,13 @@ public final class StaffService {
                 recovering.remove(id);
             }
         }));
+    }
+
+    public void shutdown() {
+        stopping = true;
+        entering.clear();
+        recovering.clear();
+        exitAll();
     }
 
     public void exitAll() {
