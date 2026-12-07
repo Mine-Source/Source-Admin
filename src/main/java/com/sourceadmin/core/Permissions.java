@@ -56,9 +56,6 @@ public final class Permissions {
     public static final String STAFF_FREEZE = "sourceadmin.staff.freeze";
     public static final String STAFF_LIST = "sourceadmin.staff.list";
     public static final String STAFF_NOTIFY = "sourceadmin.staff.notify";
-    public static final String MODERATION_VIEW = "sourceadmin.moderation.view";
-    public static final String MODERATION_BYPASS = "sourceadmin.moderation.bypass";
-    public static final String MODERATION_ALERTS = "sourceadmin.moderation.alerts";
     public static final String REPORT = "sourceadmin.report";
     public static final String REPORT_MANAGE = "sourceadmin.report.manage";
     public static final String HELPOP = "sourceadmin.helpop";
