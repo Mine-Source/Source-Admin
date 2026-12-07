@@ -254,6 +254,8 @@ public final class PunishmentService {
                     plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY,
                             actor instanceof Player player ? player.getUniqueId() : null, "punish.notify." + name, ph);
                     plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + name, target.uuid(), cleaned));
+                    plugin.discord().send("punishments", "Punishment " + name.toUpperCase(java.util.Locale.ROOT)
+                            + " applied to **" + target.name() + "** by **" + actor.getName() + "**. Reason: " + cleaned);
                 }));
     }
 
