@@ -9,7 +9,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.Registry;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -620,7 +621,7 @@ public final class PlayerToolsService {
         if (parts.length >= 1) {
             NamespacedKey key = NamespacedKey.fromString(parts[0].toLowerCase(Locale.ROOT));
             if (key != null) {
-                enchantment = Registry.ENCHANTMENT.get(key);
+                enchantment = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(key);
             }
         }
         int level;
@@ -793,7 +794,7 @@ public final class PlayerToolsService {
             return;
         }
         int level = Math.max(0, Math.min(cfg().getInt("enchanting.max-level", 10), cfg().getInt("armor-creator.protection-level", 4)));
-        Enchantment protection = Registry.ENCHANTMENT.get(NamespacedKey.minecraft("protection"));
+        Enchantment protection = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(NamespacedKey.minecraft("protection"));
         for (String piece : new String[]{"HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"}) {
             Material material = Material.matchMaterial(tier + "_" + piece);
             if (material == null) {
