@@ -22,9 +22,9 @@ public final class PunishmentModule extends BaseModule {
         PunishmentRepository repository = new PunishmentRepository(plugin.database());
         PunishmentService service = provide(PunishmentService.class, new PunishmentService(plugin, repository));
         listen(new PunishmentListener(plugin, service));
-        repository.expireDue(System.currentTimeMillis());
+        expireSafely(repository, "startup");
         housekeeping = plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin,
-                () -> repository.expireDue(System.currentTimeMillis()), 6000L, 6000L);
+                () -> expireSafely(repository, "scheduled cleanup"), 6000L, 6000L);
         // Players already online (module enabled after startup or via reload) need their mute loaded.
         for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
             final java.util.UUID uuid = player.getUniqueId();
@@ -39,6 +39,20 @@ public final class PunishmentModule extends BaseModule {
                             mute.ifPresent(service::loadMute);
                         }
                     }));
+        }
+    }
+
+    private void expireSafely(PunishmentRepository repository, String source) {
+        try {
+            repository.expireDue(System.currentTimeMillis()).whenComplete((expired, error) -> {
+                if (error != null) {
+                    plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                            "Punishment expiry failed during " + source + ".", error);
+                }
+            });
+        } catch (RuntimeException ex) {
+            plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Could not schedule punishment expiry during " + source + ".", ex);
         }
     }
 
