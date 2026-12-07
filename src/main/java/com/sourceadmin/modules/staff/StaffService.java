@@ -243,6 +243,8 @@ public final class StaffService {
                 return;
             }
             if (error != null) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Could not persist staff-mode recovery state for " + id, error);
                 if (player.isOnline()) {
                     plugin.languages().send(player, "messages.internal-error");
                 }
