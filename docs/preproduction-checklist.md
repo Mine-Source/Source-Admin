@@ -89,7 +89,7 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 
 ### Ecosystem separation
 
-- [ ] SourceChat remains the owner of chat formatting, channels and filters. SourceAdmin only enforces administrative punishments/mutes and private staff chat.
+- [ ] SourceChat remains the owner of chat formatting, public channels and filters. SourceAdmin only enforces administrative punishments/mutes and its separate staff-only channel; verify staff messages never enter the public chat pipeline.
 - [ ] SourceWarp remains the owner of warps, homes, RTP and spawn. SourceAdmin has no spawn teleport or spawn editor.
 - [ ] SourceCore remains the owner of Essentials, Protection and Performance. SourceAdmin has no region protection, spawn limits or performance profiler.
 - [ ] SourceEconomy, SourceCosmetic and SourceGames retain their own domains; SourceAdmin must not add economy/Vault, pets/cosmetics or minigames.
