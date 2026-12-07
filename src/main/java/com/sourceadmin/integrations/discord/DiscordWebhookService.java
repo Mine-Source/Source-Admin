@@ -194,6 +194,7 @@ public final class DiscordWebhookService {
         active = false;
         settings = Settings.disabled();
         clearPending();
+        client.shutdownNow();
     }
 
     static Optional<URI> validateWebhookUrl(String value) {
