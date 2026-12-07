@@ -1,6 +1,6 @@
 # Modules can be enabled independently. Apply changes with /admin reload.
-# World and WorldGuard region administration are disabled by default to keep
-# world/spawn/protection ownership with SourceWarp and SourceCore.
+# The optional world-control module is disabled by default. Spawn and protection
+# ownership remain with SourceWarp and SourceCore.
 modules:
   audit:
     enabled: true
@@ -22,8 +22,6 @@ modules:
     enabled: false
   server:
     enabled: true
-  regions:
-    enabled: false
   permissions:
     enabled: true
   placeholders:
