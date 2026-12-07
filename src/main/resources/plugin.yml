@@ -145,7 +145,6 @@ permissions:
       sourceadmin.staff.*: true
       sourceadmin.moderation.*: true
       sourceadmin.world.*: true
-      sourceadmin.permissions.*: true
       sourceadmin.server.*: true
       sourceadmin.logs.*: true
       sourceadmin.helpop: true
