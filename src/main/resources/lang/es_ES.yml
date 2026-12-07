@@ -384,6 +384,7 @@ gui:
   punish-reasons:
     title: '<dark_blue><bold>{type}: {player}</bold>'
     permanent: Permanente
+    invalid-duration: <red>Duración inválida: no se puede aplicar esta razón.
     name: <aqua>{reason}
     lore:
     - '<gray>Tipo: <white>{type}</white>'
