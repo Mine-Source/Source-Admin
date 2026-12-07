@@ -86,7 +86,7 @@ class MigrationManagerTest {
             assertTrue(loaded.vanishedBefore());
             assertEquals("world", loaded.world());
             assertEquals(64.0, loaded.y(), 0.001);
-            repository.deleteBlocking(uuid);
+            assertTrue(repository.delete(uuid).join(), "Recovery snapshot should be deleted asynchronously");
         } finally {
             database.close();
         }
