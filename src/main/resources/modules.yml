@@ -1,6 +1,6 @@
-# Enable or disable modules independently. Changes apply with /admin reload.
-# Modules that need an optional plugin (regions, permissions, placeholders) show as "unavailable"
-# in /admin modules while that plugin is missing.
+# Modules can be enabled independently. Apply changes with /admin reload.
+# World and WorldGuard region administration are disabled by default to keep
+# world/spawn/protection ownership with SourceWarp and SourceCore.
 modules:
   audit:
     enabled: true
@@ -19,11 +19,11 @@ modules:
   suggestions:
     enabled: true
   world:
-    enabled: true
+    enabled: false
   server:
     enabled: true
   regions:
-    enabled: true
+    enabled: false
   permissions:
     enabled: true
   placeholders:
