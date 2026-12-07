@@ -36,8 +36,6 @@ public final class Permissions {
     public static final String TOOLS_WORKBENCH = "sourceadmin.tools.workbench";
     public static final String TOOLS_ENDERCHEST = "sourceadmin.tools.enderchest";
     public static final String TOOLS_TOP = "sourceadmin.tools.top";
-    public static final String TOOLS_SPAWN = "sourceadmin.tools.spawn";
-    public static final String TOOLS_SPAWN_SET = "sourceadmin.tools.spawn.set";
     public static final String TOOLS_MOBSPAWN = "sourceadmin.tools.mobspawn";
     public static final String TOOLS_ENTITIES = "sourceadmin.tools.entities";
     public static final String TOOLS_ARMOR = "sourceadmin.tools.armor";
@@ -79,7 +77,6 @@ public final class Permissions {
     public static final String SERVER_RESTART = "sourceadmin.server.restart";
     public static final String SERVER_COMMANDS = "sourceadmin.server.commands";
     public static final String SERVER_MAINTENANCE = "sourceadmin.server.maintenance";
-    public static final String SERVER_PERFORMANCE = "sourceadmin.server.performance";
     public static final String MAINTENANCE_BYPASS = "sourceadmin.maintenance.bypass";
     public static final String LOGS_VIEW = "sourceadmin.logs.view";
     public static final String LOGS_EXPORT = "sourceadmin.logs.export";
