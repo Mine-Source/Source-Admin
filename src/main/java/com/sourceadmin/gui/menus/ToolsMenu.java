@@ -36,16 +36,6 @@ public final class ToolsMenu extends Menu {
         item("enchanting", "tool-enchanting", none, 11, "navigate", Permissions.TOOLS_ENCHANTING, use(t -> t.openEnchanting(viewer)));
         item("workbench", "tool-workbench", none, 12, "navigate", Permissions.TOOLS_WORKBENCH, use(t -> t.openWorkbench(viewer)));
         item("enderchest", "tool-enderchest", none, 13, "navigate", Permissions.TOOLS_ENDERCHEST, use(t -> t.openOwnEnderChest(viewer)));
-        item("top", "tool-top", none, 14, "navigate", Permissions.TOOLS_TOP, use(t -> {
-            viewer.closeInventory();
-            t.top(viewer);
-        }));
-        item("back-teleport", "tool-back", Placeholders.of("count", String.valueOf(
-                plugin.service(PlayerToolsService.class).map(t -> t.historySize(viewer)).orElse(0))),
-                16, "navigate", Permissions.PLAYER_TELEPORT, use(t -> {
-                    viewer.closeInventory();
-                    t.back(viewer);
-                }));
 
         item("repair-hand", "tool-repair-hand", none, 21, "navigate", Permissions.ITEMS_REPAIR, use(t -> t.repairHand(viewer)));
         item("repair-all", "tool-repair-all", none, 22, "navigate", Permissions.ITEMS_REPAIR, use(t -> t.repairInventory(viewer, false)));
