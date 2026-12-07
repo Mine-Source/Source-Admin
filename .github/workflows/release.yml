@@ -59,9 +59,10 @@ jobs:
           echo "Release artifact: ${jars[0]}"
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: SourceAdmin ${{ github.ref_name }}
-          generate_release_notes: true
-          fail_on_unmatched_files: true
-          files: target/SourceAdmin-*.jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" target/SourceAdmin-*.jar \
+            --title "SourceAdmin ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag
