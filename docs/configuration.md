@@ -12,7 +12,6 @@
 | `tools.yml` | limits for speed, health, attack damage, effects, enchants, mobs, snapshots |
 | `punishments.yml` | reasons and preset durations, muted-command blocklist |
 | `staff.yml` | staff mode, vanish, staff chat format |
-| `moderation.yml` | anti-spam, flood, caps, words, advertising, repeated messages, alerts |
 | `reports.yml` / `helpop.yml` / `suggestions.yml` | rules, cooldowns, limits, categories, voting |
 | `server.yml` | announcements, restart countdown, game rule list, command center |
 | `lang/es_ES.yml`, `lang/en_US.yml` | all visible text |
