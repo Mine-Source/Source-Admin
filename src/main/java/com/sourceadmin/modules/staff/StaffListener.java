@@ -18,7 +18,9 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -54,6 +56,20 @@ public final class StaffListener implements Listener {
         if (service.isRecovering(event.getPlayer().getUniqueId())) {
             event.setCancelled(true);
             plugin.languages().send(event.getPlayer(), "messages.internal-error");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onRecoveringInventoryOpen(InventoryOpenEvent event) {
+        if (event.getPlayer() instanceof Player player && service.isRecovering(player.getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onRecoveringConsume(PlayerItemConsumeEvent event) {
+        if (service.isRecovering(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
         }
     }
 
@@ -240,6 +256,10 @@ public final class StaffListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
     public void onChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
+        if (service.isRecovering(player.getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
         if (!service.inStaffChat(player.getUniqueId())) {
             return;
         }
