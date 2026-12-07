@@ -1,0 +1,190 @@
+package com.sourceadmin.database;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.List;
+import java.util.logging.Logger;
+
+/**
+ * Versioned schema migrations. Every migration runs in its own transaction and is recorded
+ * in schema_version. Never edit an existing migration: add a new one.
+ */
+public final class MigrationManager {
+
+    public record Migration(int version, String description, List<String> statements) {
+    }
+
+    private static final List<Migration> MIGRATIONS = List.of(
+            new Migration(1, "Initial schema: players, preferences, audit logs", List.of(
+                    "CREATE TABLE players ("
+                            + "uuid TEXT PRIMARY KEY, "
+                            + "name TEXT NOT NULL, "
+                            + "first_seen INTEGER NOT NULL, "
+                            + "last_seen INTEGER NOT NULL)",
+                    "CREATE INDEX idx_players_name ON players(name COLLATE NOCASE)",
+                    "CREATE TABLE player_preferences ("
+                            + "uuid TEXT PRIMARY KEY, "
+                            + "language TEXT, "
+                            + "sounds_enabled INTEGER NOT NULL DEFAULT 1, "
+                            + "updated_at INTEGER NOT NULL)",
+                    "CREATE TABLE audit_logs ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "timestamp INTEGER NOT NULL, "
+                            + "actor_uuid TEXT, "
+                            + "actor_name TEXT NOT NULL, "
+                            + "action TEXT NOT NULL, "
+                            + "target_uuid TEXT, "
+                            + "details TEXT)",
+                    "CREATE INDEX idx_audit_timestamp ON audit_logs(timestamp)",
+                    "CREATE INDEX idx_audit_actor ON audit_logs(actor_uuid)",
+                    "CREATE INDEX idx_audit_target ON audit_logs(target_uuid)",
+                    "CREATE INDEX idx_audit_action ON audit_logs(action)"
+            )),
+            new Migration(2, "Punishments, player notes, inventory snapshots, staff mode", List.of(
+                    "CREATE TABLE punishments ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "uuid TEXT NOT NULL, name TEXT NOT NULL, "
+                            + "type TEXT NOT NULL, reason TEXT NOT NULL, "
+                            + "actor_uuid TEXT, actor_name TEXT NOT NULL, "
+                            + "created_at INTEGER NOT NULL, expires_at INTEGER, "
+                            + "active INTEGER NOT NULL DEFAULT 1, "
+                            + "revoked_at INTEGER, revoked_by TEXT, revoke_reason TEXT)",
+                    "CREATE INDEX idx_punish_uuid ON punishments(uuid, type, active)",
+                    "CREATE INDEX idx_punish_created ON punishments(created_at)",
+                    "CREATE TABLE player_notes ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "uuid TEXT NOT NULL, text TEXT NOT NULL, "
+                            + "author_uuid TEXT, author_name TEXT NOT NULL, "
+                            + "created_at INTEGER NOT NULL, edited_at INTEGER, edited_by TEXT)",
+                    "CREATE INDEX idx_notes_uuid ON player_notes(uuid)",
+                    "CREATE TABLE inventory_snapshots ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "uuid TEXT NOT NULL, kind TEXT NOT NULL, "
+                            + "created_at INTEGER NOT NULL, created_by TEXT NOT NULL, "
+                            + "data BLOB NOT NULL, restored_at INTEGER)",
+                    "CREATE INDEX idx_snapshots_uuid ON inventory_snapshots(uuid, created_at)",
+                    "CREATE TABLE staff_mode ("
+                            + "uuid TEXT PRIMARY KEY, data BLOB NOT NULL, gamemode TEXT NOT NULL, "
+                            + "world TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, "
+                            + "yaw REAL NOT NULL, pitch REAL NOT NULL, allow_flight INTEGER NOT NULL, "
+                            + "created_at INTEGER NOT NULL)"
+            )),
+            new Migration(3, "Community: reports, HelpOP, suggestions", List.of(
+                    "CREATE TABLE reports ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "reporter_uuid TEXT NOT NULL, reporter_name TEXT NOT NULL, "
+                            + "target_uuid TEXT NOT NULL, target_name TEXT NOT NULL, "
+                            + "reason TEXT NOT NULL, description TEXT, status TEXT NOT NULL, "
+                            + "assigned_uuid TEXT, assigned_name TEXT, "
+                            + "world TEXT, x REAL, y REAL, z REAL, "
+                            + "created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, "
+                            + "resolution TEXT, reporter_notified INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE INDEX idx_reports_status ON reports(status, created_at)",
+                    "CREATE INDEX idx_reports_reporter ON reports(reporter_uuid)",
+                    "CREATE INDEX idx_reports_target ON reports(target_uuid)",
+                    "CREATE TABLE report_comments ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "report_id INTEGER NOT NULL REFERENCES reports(id) ON DELETE CASCADE, "
+                            + "author_uuid TEXT, author_name TEXT NOT NULL, text TEXT NOT NULL, "
+                            + "created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_report_comments ON report_comments(report_id)",
+                    "CREATE TABLE helpop_tickets ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "player_uuid TEXT NOT NULL, player_name TEXT NOT NULL, "
+                            + "category TEXT NOT NULL, subject TEXT NOT NULL, priority TEXT NOT NULL, "
+                            + "status TEXT NOT NULL, assigned_uuid TEXT, assigned_name TEXT, "
+                            + "created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_helpop_status ON helpop_tickets(status, created_at)",
+                    "CREATE INDEX idx_helpop_player ON helpop_tickets(player_uuid)",
+                    "CREATE TABLE helpop_messages ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "ticket_id INTEGER NOT NULL REFERENCES helpop_tickets(id) ON DELETE CASCADE, "
+                            + "author_uuid TEXT, author_name TEXT NOT NULL, staff INTEGER NOT NULL, "
+                            + "text TEXT NOT NULL, created_at INTEGER NOT NULL, "
+                            + "player_notified INTEGER NOT NULL DEFAULT 1)",
+                    "CREATE INDEX idx_helpop_messages ON helpop_messages(ticket_id)",
+                    "CREATE TABLE suggestions ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "author_uuid TEXT NOT NULL, author_name TEXT NOT NULL, "
+                            + "category TEXT NOT NULL, text TEXT NOT NULL, text_norm TEXT NOT NULL, "
+                            + "status TEXT NOT NULL, response TEXT, "
+                            + "created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, "
+                            + "author_notified INTEGER NOT NULL DEFAULT 1)",
+                    "CREATE INDEX idx_suggestions_status ON suggestions(status, created_at)",
+                    "CREATE INDEX idx_suggestions_author ON suggestions(author_uuid)",
+                    "CREATE INDEX idx_suggestions_norm ON suggestions(text_norm)",
+                    "CREATE TABLE suggestion_votes ("
+                            + "suggestion_id INTEGER NOT NULL REFERENCES suggestions(id) ON DELETE CASCADE, "
+                            + "voter_uuid TEXT NOT NULL, created_at INTEGER NOT NULL, "
+                            + "PRIMARY KEY (suggestion_id, voter_uuid))",
+                    "CREATE TABLE suggestion_comments ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + "suggestion_id INTEGER NOT NULL REFERENCES suggestions(id) ON DELETE CASCADE, "
+                            + "author_uuid TEXT, author_name TEXT NOT NULL, text TEXT NOT NULL, "
+                            + "created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_suggestion_comments ON suggestion_comments(suggestion_id)"
+            ))
+    );
+
+    private final DatabaseManager database;
+    private final Logger logger;
+
+    public MigrationManager(DatabaseManager database, Logger logger) {
+        this.database = database;
+        this.logger = logger;
+    }
+
+    public static int latestVersion() {
+        return MIGRATIONS.get(MIGRATIONS.size() - 1).version();
+    }
+
+    public void migrate() throws SQLException {
+        database.supplyBlocking(conn -> {
+            applyAll(conn);
+            return null;
+        });
+    }
+
+    private void applyAll(Connection conn) throws SQLException {
+        try (Statement statement = conn.createStatement()) {
+            statement.execute("CREATE TABLE IF NOT EXISTS schema_version ("
+                    + "version INTEGER PRIMARY KEY, description TEXT NOT NULL, applied_at INTEGER NOT NULL)");
+        }
+        int current;
+        try (Statement statement = conn.createStatement();
+             ResultSet rs = statement.executeQuery("SELECT COALESCE(MAX(version), 0) FROM schema_version")) {
+            current = rs.next() ? rs.getInt(1) : 0;
+        }
+        for (Migration migration : MIGRATIONS) {
+            if (migration.version() <= current) {
+                continue;
+            }
+            logger.info("Applying database migration " + migration.version() + ": " + migration.description());
+            boolean previous = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+            try {
+                try (Statement statement = conn.createStatement()) {
+                    for (String sql : migration.statements()) {
+                        statement.execute(sql);
+                    }
+                }
+                try (PreparedStatement insert = conn.prepareStatement(
+                        "INSERT INTO schema_version(version, description, applied_at) VALUES(?, ?, ?)")) {
+                    insert.setInt(1, migration.version());
+                    insert.setString(2, migration.description());
+                    insert.setLong(3, System.currentTimeMillis());
+                    insert.executeUpdate();
+                }
+                conn.commit();
+            } catch (SQLException | RuntimeException ex) {
+                conn.rollback();
+                throw ex;
+            } finally {
+                conn.setAutoCommit(previous);
+            }
+        }
+    }
+}

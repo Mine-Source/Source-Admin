@@ -1,0 +1,70 @@
+package com.sourceadmin.gui.menus;
+
+import com.sourceadmin.SourceAdmin;
+import com.sourceadmin.core.Permissions;
+import com.sourceadmin.gui.Menu;
+import com.sourceadmin.integrations.luckperms.PermissionBridge.Subject;
+import com.sourceadmin.modules.permissions.PermissionService;
+import com.sourceadmin.utilities.Placeholders;
+import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Player;
+
+import java.util.Locale;
+
+/** A LuckPerms user or group: permissions, parents, search of registered nodes and tracks. */
+public final class SubjectMenu extends Menu {
+
+    private final Subject subject;
+
+    public SubjectMenu(SourceAdmin plugin, Player viewer, Menu parent, Subject subject) {
+        super(plugin, viewer, "perms-subject", parent);
+        this.subject = subject;
+    }
+
+    @Override
+    protected int rows() {
+        return 4;
+    }
+
+    @Override
+    protected Component title() {
+        return plugin.languages().component(viewer, subject.group() ? "gui.perms-subject.title-group" : "gui.perms-subject.title-user",
+                Placeholders.of("name", subject.name()));
+    }
+
+    private static String[] parse(String input) {
+        String[] parts = input.trim().split("\\s+");
+        String node = parts[0];
+        boolean value = parts.length < 2 || !parts[1].equalsIgnoreCase("false");
+        return new String[]{node, String.valueOf(value)};
+    }
+
+    @Override
+    protected void build() {
+        PermissionService service = plugin.service(PermissionService.class).orElse(null);
+        if (service == null) {
+            back(31);
+            return;
+        }
+        String perm = Permissions.PERMISSIONS_MANAGE;
+        Placeholders ph = Placeholders.of("name", subject.name(), "id", subject.id());
+        put(4, plugin.icons().build(viewer, subject.group() ? "perms-info-group" : "perms-info-user", ph), null);
+        item("permissions", "perms-nodes", ph, 10, "navigate", perm, click -> NodeListMenu.open(plugin, viewer, this, subject));
+        item("parents", "perms-parents", ph, 11, "navigate", perm, click -> ParentsMenu.open(plugin, viewer, this, subject));
+        item("add", "perms-add", ph, 12, "navigate", perm, click ->
+                plugin.prompts().ask(viewer, "prompts.perms-add", Placeholders.EMPTY, text -> {
+                    String[] parts = parse(text);
+                    plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-add",
+                            Placeholders.of("node", parts[0], "value", parts[1], "subject", subject.name()), perm,
+                            p -> service.setPermission(p, subject, parts[0], Boolean.parseBoolean(parts[1]), () -> { })));
+                }));
+        item("registered", "perms-registered", ph, 13, "navigate", perm, click ->
+                plugin.prompts().ask(viewer, "prompts.perms-search", Placeholders.EMPTY, text ->
+                        plugin.menus().open(viewer, new RegisteredNodesMenu(plugin, viewer, this, subject, text.toLowerCase(Locale.ROOT)))));
+        if (!subject.group()) {
+            item("tracks", "perms-tracks", ph, 14, "navigate", perm,
+                    click -> plugin.menus().open(viewer, new TrackMenu(plugin, viewer, this, subject)));
+        }
+        back(31);
+    }
+}
