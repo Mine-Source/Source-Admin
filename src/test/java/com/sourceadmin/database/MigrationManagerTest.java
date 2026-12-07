@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MigrationManagerTest {
@@ -76,6 +77,9 @@ class MigrationManagerTest {
                     new byte[]{1, 2, 3}, "SURVIVAL", "world", 1.0, 64.0, 2.0,
                     90.0f, 10.0f, true, true, true);
             repository.save(uuid, saved).join();
+            assertThrows(java.util.concurrent.CompletionException.class,
+                    () -> repository.save(uuid, saved).join(),
+                    "An unresolved recovery row must never be overwritten");
             StaffModeRepository.Saved loaded = repository.load(uuid).join().orElseThrow();
             assertTrue(loaded.allowFlight());
             assertTrue(loaded.flying());
