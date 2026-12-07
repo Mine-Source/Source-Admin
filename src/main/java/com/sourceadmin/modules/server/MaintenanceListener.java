@@ -17,6 +17,13 @@ public final class MaintenanceListener implements Listener {
         this.service = service;
     }
 
+    /**
+     * Retained for permission-aware maintenance bypass: Paper's replacement
+     * connection-validation event exposes a PlayerProfile rather than Bukkit's
+     * Permissible context, so permission providers cannot be evaluated here
+     * without blocking login on an external lookup.
+     */
+    @SuppressWarnings("deprecation")
     @EventHandler(priority = EventPriority.HIGH)
     public void onLogin(PlayerLoginEvent event) {
         if (service.enabled() && !event.getPlayer().hasPermission(Permissions.MAINTENANCE_BYPASS)) {
