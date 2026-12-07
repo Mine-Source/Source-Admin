@@ -1,5 +1,6 @@
 # SourceAdmin
 
+**Versión de preproducción:** `1.1.0-rc.1`  
 **ES** · [English below](#english)
 
 Administración avanzada y gestión de staff para **Paper 1.21.11 / Java 21**. SourceAdmin concentra las herramientas del equipo administrativo: perfiles y herramientas de gestión de jugadores, sanciones persistentes, staff mode, vanish, freeze, reportes, HelpOP, sugerencias, notas internas y auditoría.
@@ -10,7 +11,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 
 - **SourceEconomy:** no incluye economía, saldos, pagos, tiendas ni comandos Vault de dinero.
 - **SourceWarp:** no administra warps, homes, RTP ni el sistema de spawn del servidor.
-- **SourceChat:** es propietario del formato, canales, filtros y moderación del chat. SourceAdmin no duplica esos sistemas; conserva la aplicación administrativa de sanciones/mute y un canal privado exclusivo para el staff.
+- **SourceChat:** es propietario del formato, canales, filtros y moderación del chat. SourceAdmin no duplica esos sistemas; conserva la aplicación administrativa de sanciones globales y un canal privado exclusivo para el staff. HelpOP y reportes también pertenecen a SourceAdmin.
 - **SourceCosmetic:** no incluye cosméticos, mascotas, partículas, emotes ni efectos visuales de jugador.
 - **SourceGames:** no incluye minijuegos, eventos ni recompensas de juegos.
 - **SourceCore:** es propietario de Essentials, Protection y Performance. SourceAdmin no duplica esas funciones ni incluye gestión de regiones, teletransporte al spawn o edición del spawn; esos dominios pertenecen a SourceCore/SourceWarp. El módulo `world` permanece desactivado por defecto.
@@ -39,7 +40,7 @@ Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` par
 
 - Push a `main`/`master` y pull requests: compilan y guardan el JAR como artifact. **No crean releases.**
 - Una etiqueta `vX.Y.Z` ejecuta el workflow de publicación. La versión debe coincidir con `pom.xml`; si no coincide o falla la compilación, no se publica.
-- Para la versión actual: `git tag v1.0.0 && git push origin v1.0.0`.
+- Para publicar una versión estable, actualiza `pom.xml` a `X.Y.Z` y publica la etiqueta coincidente `vX.Y.Z`. La versión `1.1.0-rc.1` es solo de preproducción.
 - La publicación utiliza el `GITHUB_TOKEN` del workflow con permiso `contents: write`; no requiere un token personal.
 
 ## Limitaciones conocidas
@@ -59,7 +60,7 @@ Advanced administration and staff management for **Paper 1.21.11 / Java 21**. So
 
 ### Source ecosystem boundaries
 
-SourceAdmin deliberately leaves these domains to their owners: economy/Vault money (SourceEconomy); warps, homes, RTP and spawn (SourceWarp); chat formatting, public channels, filters and moderation (SourceChat); cosmetics, pets and emotes (SourceCosmetic); minigames and events (SourceGames); and Essentials, Protection and Performance (SourceCore). SourceAdmin retains administrative punishment/mute enforcement and a private staff-only communication channel. Region protection and spawn ownership are excluded; the optional world-control module is disabled by default.
+SourceAdmin deliberately leaves these domains to their owners: economy/Vault money (SourceEconomy); warps, homes, RTP and spawn (SourceWarp); chat formatting, public channels, filters and moderation (SourceChat); cosmetics, pets and emotes (SourceCosmetic); minigames and events (SourceGames); and Essentials, Protection and Performance (SourceCore). SourceAdmin retains global administrative punishments, HelpOP/report workflows and private staff-only communication. Region protection and spawn ownership are excluded; the optional world-control module is disabled by default.
 
 ### Features
 
@@ -71,7 +72,7 @@ Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms
 
 ### GitHub Actions
 
-Pushes and pull requests build the JAR and upload it as an artifact; they do not publish releases. Pushing a `vX.Y.Z` tag builds and publishes a GitHub Release only if the tag matches the Maven version and the build succeeds. For the current version: `git tag v1.0.0 && git push origin v1.0.0`.
+Pushes and pull requests build the JAR and upload it as an artifact; they do not publish releases. Pushing a `vX.Y.Z` tag builds and publishes a GitHub Release only if the tag matches the Maven version and the build succeeds. For a stable release, set `pom.xml` to `X.Y.Z` and push the matching `vX.Y.Z` tag. `1.1.0-rc.1` is a preproduction version only.
 
 ### Known limitations
 
