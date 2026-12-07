@@ -22,6 +22,8 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
@@ -38,6 +40,21 @@ public final class StaffListener implements Listener {
     public StaffListener(SourceAdmin plugin, StaffService service) {
         this.plugin = plugin;
         this.service = service;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onRecoveringDamage(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player player && service.isRecovering(player.getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onRecoveringCommand(PlayerCommandPreprocessEvent event) {
+        if (service.isRecovering(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+            plugin.languages().send(event.getPlayer(), "messages.internal-error");
+        }
     }
 
     // ------------------------------------------------------------------ join / quit
