@@ -13,7 +13,8 @@ public final class RateLimiter<K> {
     }
 
     public void setCooldownMillis(long cooldownMillis) {
-        this.cooldownNanos = Math.max(0L, cooldownMillis) * 1_000_000L;
+        long safeMillis = Math.min(Math.max(0L, cooldownMillis), Long.MAX_VALUE / 2_000_000L);
+        this.cooldownNanos = safeMillis * 1_000_000L;
     }
 
     /** Returns true and records the attempt if the key is not on cooldown. */
