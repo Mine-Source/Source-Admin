@@ -59,7 +59,22 @@ public final class DatabaseManager implements AutoCloseable {
             if (connection != null) {
                 throw new SQLException("Database is already open");
             }
-            openConnection();
+            try {
+                // Create and configure SQLite on the same executor that owns all later JDBC work.
+                executor.submit(() -> {
+                    openConnection();
+                    return null;
+                }).get();
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                throw new SQLException("Interrupted while opening the database", ex);
+            } catch (ExecutionException ex) {
+                Throwable cause = ex.getCause();
+                if (cause instanceof SQLException sql) {
+                    throw sql;
+                }
+                throw new SQLException("Could not open the database", cause);
+            }
         }
     }
 
