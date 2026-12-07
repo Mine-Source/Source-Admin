@@ -62,6 +62,10 @@ public final class StaffListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
+        if (service.isRecovering(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
         if (!service.isFrozen(event.getPlayer().getUniqueId())) {
             return;
         }
@@ -74,21 +78,24 @@ public final class StaffListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-        if (service.isFrozen(event.getPlayer().getUniqueId())) {
+        if (service.isRecovering(event.getPlayer().getUniqueId())
+                || service.isFrozen(event.getPlayer().getUniqueId())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-        if (service.isFrozen(event.getPlayer().getUniqueId()) || service.isTool(event.getItemInHand())) {
+        if (service.isRecovering(event.getPlayer().getUniqueId())
+                || service.isFrozen(event.getPlayer().getUniqueId()) || service.isTool(event.getItemInHand())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onAttack(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Player player && service.isFrozen(player.getUniqueId())) {
+        if (event.getDamager() instanceof Player player
+                && (service.isRecovering(player.getUniqueId()) || service.isFrozen(player.getUniqueId()))) {
             event.setCancelled(true);
         }
     }
@@ -98,6 +105,10 @@ public final class StaffListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
+        if (service.isRecovering(player.getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
         if (service.isFrozen(player.getUniqueId()) && !service.inStaffMode(player.getUniqueId())) {
             event.setUseInteractedBlock(Event.Result.DENY);
             event.setUseItemInHand(Event.Result.DENY);
@@ -131,7 +142,7 @@ public final class StaffListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteractEntity(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
-        if (service.isFrozen(player.getUniqueId())) {
+        if (service.isRecovering(player.getUniqueId()) || service.isFrozen(player.getUniqueId())) {
             event.setCancelled(true);
             return;
         }
@@ -154,7 +165,8 @@ public final class StaffListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
-        if (service.isFrozen(event.getPlayer().getUniqueId())
+        if (service.isRecovering(event.getPlayer().getUniqueId())
+                || service.isFrozen(event.getPlayer().getUniqueId())
                 || service.isTool(event.getItemDrop().getItemStack())
                 || service.inStaffMode(event.getPlayer().getUniqueId())) {
             event.setCancelled(true);
@@ -164,14 +176,16 @@ public final class StaffListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
         if (event.getEntity() instanceof Player player
-                && (service.isFrozen(player.getUniqueId()) || service.inStaffMode(player.getUniqueId()))) {
+                && (service.isRecovering(player.getUniqueId()) || service.isFrozen(player.getUniqueId())
+                || service.inStaffMode(player.getUniqueId()))) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSwap(PlayerSwapHandItemsEvent event) {
-        if (service.isFrozen(event.getPlayer().getUniqueId())
+        if (service.isRecovering(event.getPlayer().getUniqueId())
+                || service.isFrozen(event.getPlayer().getUniqueId())
                 || service.isTool(event.getMainHandItem()) || service.isTool(event.getOffHandItem())) {
             event.setCancelled(true);
         }
@@ -179,7 +193,8 @@ public final class StaffListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
-        if (event.getWhoClicked() instanceof Player player && service.isFrozen(player.getUniqueId())) {
+        if (event.getWhoClicked() instanceof Player player
+                && (service.isRecovering(player.getUniqueId()) || service.isFrozen(player.getUniqueId()))) {
             event.setCancelled(true);
         }
     }
@@ -189,7 +204,7 @@ public final class StaffListener implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
-        if (service.isFrozen(player.getUniqueId())) {
+        if (service.isRecovering(player.getUniqueId()) || service.isFrozen(player.getUniqueId())) {
             event.setCancelled(true);
             return;
         }
