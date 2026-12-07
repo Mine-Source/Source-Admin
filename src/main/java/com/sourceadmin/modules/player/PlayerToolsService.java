@@ -714,7 +714,7 @@ public final class PlayerToolsService {
     }
 
     public int maxSpawnAmount() {
-        return Math.max(1, cfg().getInt("mob-spawn.max-amount", 20));
+        return Math.max(1, Math.min(100, cfg().getInt("mob-spawn.max-amount", 20)));
     }
 
     public void spawnMobs(Player actor, EntityType type, int amount) {
@@ -726,8 +726,9 @@ public final class PlayerToolsService {
             return;
         }
         int count = Math.max(1, Math.min(maxSpawnAmount(), amount));
-        Location location = actor.getTargetBlockExact(30) != null
-                ? actor.getTargetBlockExact(30).getLocation().add(0.5, 1.0, 0.5)
+        Block targetBlock = actor.getTargetBlockExact(30);
+        Location location = targetBlock != null
+                ? targetBlock.getLocation().add(0.5, 1.0, 0.5)
                 : actor.getLocation();
         for (int i = 0; i < count; i++) {
             location.getWorld().spawnEntity(location, type);
@@ -738,7 +739,7 @@ public final class PlayerToolsService {
     }
 
     public int entityRadius() {
-        return Math.max(1, cfg().getInt("entities.radius", 32));
+        return Math.max(1, Math.min(64, cfg().getInt("entities.radius", 32)));
     }
 
     private static boolean isSafeToRemove(Entity entity) {
