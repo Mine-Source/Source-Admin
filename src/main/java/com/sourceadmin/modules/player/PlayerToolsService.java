@@ -125,11 +125,23 @@ public final class PlayerToolsService {
         if (!allowed(actor, Permissions.PLAYER_CLEAR)) {
             return;
         }
-        snapshots.capture(target, "CLEAR", actor.getName());
-        target.getInventory().clear();
-        target.getInventory().setArmorContents(new ItemStack[4]);
-        target.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
-        done(actor, "clear", target, "snapshot taken");
+        snapshots.capture(target, "CLEAR", actor.getName()).whenComplete((snapshotId, error) -> plugin.sync(() -> {
+            if (error != null || snapshotId == null || snapshotId <= 0L) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Inventory clear aborted because its recovery snapshot could not be stored for "
+                                + target.getUniqueId(), error);
+                plugin.languages().send(actor, "messages.internal-error");
+                return;
+            }
+            if (!target.isOnline()) {
+                plugin.languages().send(actor, "messages.player-offline");
+                return;
+            }
+            target.getInventory().clear();
+            target.getInventory().setArmorContents(new ItemStack[4]);
+            target.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
+            done(actor, "clear", target, "snapshot #" + snapshotId);
+        }));
     }
 
     public void setGameMode(CommandSender actor, Player target, GameMode mode) {
