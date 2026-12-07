@@ -208,7 +208,12 @@ public final class AuditLogMenu extends Menu {
     /** CSV-safe field; leading = + - @ are neutralised to avoid spreadsheet formula injection. */
     private static String csv(String value) {
         String text = value == null ? "" : value;
-        if (!text.isEmpty() && "=+-@".indexOf(text.charAt(0)) >= 0) {
+        int first = 0;
+        while (first < text.length() && Character.isWhitespace(text.charAt(first))) {
+            first++;
+        }
+        if (first < text.length() && ("=+-@".indexOf(text.charAt(first)) >= 0
+                || text.charAt(first) == '\t' || text.charAt(first) == '\r')) {
             text = "'" + text;
         }
         return "\"" + text.replace("\"", "\"\"") + "\"";
