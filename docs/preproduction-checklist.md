@@ -41,10 +41,10 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 - [ ] Enter and exit staff mode with a non-empty inventory, armor, offhand, a non-default game mode, flight permission, active flight and a non-default location.
 - [ ] Verify every original item and state is restored exactly once.
 - [ ] Enter staff mode and disconnect; reconnect and verify automatic recovery.
-- [ ] Enter staff mode and stop the test server abruptly; restart and verify recovery before the player can move, interact, open inventories or run commands.
+- [ ] Enter staff mode and stop the test server abruptly; restart and verify recovery before the player can move, interact, consume items, open inventories, chat or run commands.
 - [ ] Repeat while the player was already vanished; the original vanish state must be preserved.
 - [ ] Simulate a storage failure during entry/exit/recovery. The plugin must not overwrite an unresolved recovery row; affected players must be disconnected safely rather than allowed to continue with an uncertain inventory.
-- [ ] Toggle staff mode and reload/disable the module while players are online; no staff tools or recovery rows are left behind.
+- [ ] Toggle staff mode and reload/disable the module while players are online; no staff tools or recovery rows are left behind. Confirm exit/recovery does not block the main thread on SQLite; the player stays locked until the async recovery-row deletion succeeds.
 
 ### Inventory snapshots and player tools
 
