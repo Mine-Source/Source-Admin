@@ -242,6 +242,10 @@ public final class PunishmentService {
             return ban.map(b -> screen(uuid, "punish.screen.ban", b));
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
+            plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Login punishment verification was interrupted for " + uuid + "; denying login to fail closed.", ex);
+            return Optional.of(plugin.languages().componentFor(plugin.languages().defaultLanguage(),
+                    "messages.internal-error", Placeholders.EMPTY));
         } catch (Exception ex) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
                     "Could not verify login punishments for " + uuid + "; denying login to fail closed.", ex);
