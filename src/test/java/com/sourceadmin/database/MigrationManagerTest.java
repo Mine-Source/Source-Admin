@@ -52,7 +52,7 @@ class MigrationManagerTest {
             assertEquals(MigrationManager.latestVersion(), currentVersion);
             assertTrue(tables.containsAll(Set.of(
                     "schema_version", "punishments", "staff_mode", "inventory_snapshots",
-                    "reports", "helpop_requests", "suggestions", "audit_log"
+                    "reports", "helpop_tickets", "suggestions", "audit_logs"
             )), "All core persistence tables must exist after migrations");
         } finally {
             database.close();
