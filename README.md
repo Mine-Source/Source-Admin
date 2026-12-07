@@ -13,7 +13,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **SourceChat:** no gestiona formato, canales, chat social ni filtros que pertenezcan al sistema de chat. La moderación administrativa propia de SourceAdmin se limita a sus controles de sanción y revisión.
 - **SourceCosmetic:** no incluye cosméticos, mascotas, partículas, emotes ni efectos visuales de jugador.
 - **SourceGames:** no incluye minijuegos, eventos ni recompensas de juegos.
-- **SourceCore:** no implementa Essentials, protección de regiones ni herramientas de rendimiento. Los módulos `world` y `regions` se mantienen desactivados por defecto para evitar solapamientos.
+- **SourceCore:** no implementa Essentials, protección de regiones ni herramientas de rendimiento. SourceAdmin no incluye gestión de regiones, teletransporte al spawn ni edición del spawn; esos dominios pertenecen a SourceWarp/SourceCore. El módulo `world` permanece desactivado por defecto.
 
 ## Funcionalidades
 
@@ -23,7 +23,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **Comunidad:** reportes, HelpOP y sugerencias con almacenamiento persistente.
 - **Servidor:** mantenimiento, whitelist, operadores, anuncios, apagado/reinicio con cuenta atrás y centro de comandos configurado.
 - **Auditoría:** registro persistente de acciones administrativas con búsqueda/exportación.
-- **Integraciones opcionales:** LuckPerms y PlaceholderAPI; WorldGuard/WorldEdit solo para el módulo de regiones, que está desactivado por defecto.
+- **Integraciones opcionales:** LuckPerms y PlaceholderAPI.
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
 Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` para los detalles vigentes.
@@ -48,7 +48,7 @@ Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` par
 - Los inventarios de jugadores desconectados no se modifican.
 - Las sanciones requieren que SourceAdmin conozca el UUID del jugador.
 - Plantillas/clonado avanzado de objetos, edición completa de atributos, carga/descarga de mundos, integración de economía Vault y herramientas de profiling no forman parte de la versión.
-- El módulo `world` y el módulo `regions` permanecen desactivados por defecto para respetar la separación del ecosistema. No los actives si SourceWarp/SourceCore son responsables de esas funciones.
+- El módulo `world` permanece desactivado por defecto. La gestión de regiones, protección y spawn no forma parte de SourceAdmin.
 - El reinicio del proceso requiere que el sistema de inicio del servidor vuelva a levantarlo.
 
 ---
@@ -59,7 +59,7 @@ Advanced administration and moderation for **Paper 1.21.11 / Java 21**. SourceAd
 
 ### Source ecosystem boundaries
 
-SourceAdmin deliberately does not implement economy/Vault money features (SourceEconomy), warps/homes/RTP/spawn ownership (SourceWarp), social chat systems (SourceChat), cosmetics/pets/emotes (SourceCosmetic), minigames/events (SourceGames), or Essentials/protection/performance systems (SourceCore). The `world` and `regions` modules are disabled by default to avoid overlapping ownership.
+SourceAdmin deliberately does not implement economy/Vault money features (SourceEconomy), warps/homes/RTP/spawn ownership (SourceWarp), social chat systems (SourceChat), cosmetics/pets/emotes (SourceCosmetic), minigames/events (SourceGames), or Essentials/protection/performance systems (SourceCore). Region protection and spawn ownership are intentionally excluded. The optional world-control module is disabled by default.
 
 ### Features
 
@@ -75,4 +75,4 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 
 ### Known limitations
 
-SQLite only; offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. World and WorldGuard region modules are disabled by default to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+SQLite only; offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
