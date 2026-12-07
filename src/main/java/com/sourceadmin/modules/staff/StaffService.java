@@ -171,6 +171,7 @@ public final class StaffService {
             }
         }
         plugin.getServer().getConsoleSender().sendMessage(line);
+        plugin.discord().send("staff-chat", "[Staff] " + sender.getName() + ": " + message);
     }
 
     // ------------------------------------------------------------------ staff mode
