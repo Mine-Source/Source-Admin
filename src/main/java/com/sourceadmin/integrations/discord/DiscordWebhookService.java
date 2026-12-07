@@ -63,13 +63,13 @@ public final class DiscordWebhookService {
         if (username == null || username.isBlank()) {
             username = "SourceAdmin";
         }
-        settings = new Settings(enabled, webhook.orElse(null), truncate(username, 80), events);
+        settings = new Settings(enabled, webhook.orElse(null), sanitizeUsername(username), events);
     }
 
     /** Sends one configured event without blocking the calling server thread. */
     public void send(String event, String content) {
         Settings current = settings;
-        if (!current.enabled() || current.webhook() == null
+        if (event == null || !current.enabled() || current.webhook() == null
                 || !Boolean.TRUE.equals(current.events().get(event))
                 || content == null || content.isBlank()) {
             return;
@@ -173,6 +173,18 @@ public final class DiscordWebhookService {
             }
         }
         return escaped.toString();
+    }
+
+    private static String sanitizeUsername(String value) {
+        StringBuilder safe = new StringBuilder();
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c >= 0x20 && c != 0x7f) {
+                safe.append(c);
+            }
+        }
+        String username = truncate(safe.toString().trim(), 80);
+        return username.isBlank() ? "SourceAdmin" : username;
     }
 
     private static String truncate(String value, int max) {
