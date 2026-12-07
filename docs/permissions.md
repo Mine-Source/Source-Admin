@@ -2,7 +2,7 @@
 
 `sourceadmin.admin` (default: op) grants every administrative node below except `sourceadmin.permissions.self` and `sourceadmin.permissions.escalate`.
 Player-facing nodes (`report`, `helpop`, `suggest`) default to **true**; everything else defaults to **false**.
-Wildcards `sourceadmin.player.*`, `tools.*`, `items.*`, `punishments.*`, `staff.*`, `moderation.*`, `world.*`, `regions.*`, `permissions.*`, `server.*`, `logs.*` are declared in `plugin.yml`.
+Wildcards `sourceadmin.player.*`, `tools.*`, `items.*`, `punishments.*`, `staff.*`, `moderation.*`, `world.*`, `permissions.*`, `server.*`, `logs.*` are declared in `plugin.yml`.
 
 Permissions are checked when a menu opens **and** again on every click, confirmation and command execution.
 
@@ -15,7 +15,7 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.modules.view` | View modules and integrations |
 | `sourceadmin.reload` | Reload configuration |
 | `sourceadmin.player.view` | View player profiles and the player menu |
-| `sourceadmin.player.teleport` | Teleport to players and use teleport history |
+| `sourceadmin.player.teleport` | Teleport to players or a selected location |
 | `sourceadmin.player.bring` | Bring players to you |
 | `sourceadmin.player.heal` | Heal and feed players |
 | `sourceadmin.player.feed` | Feed players |
@@ -40,9 +40,6 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.tools.enchanting` | Open a virtual enchanting table |
 | `sourceadmin.tools.workbench` | Open a virtual workbench |
 | `sourceadmin.tools.enderchest` | Open your own ender chest |
-| `sourceadmin.tools.top` | Teleport to the highest safe block |
-| `sourceadmin.tools.spawn` | Teleport to spawn |
-| `sourceadmin.tools.spawn.set` | Set or reset the world spawn |
 | `sourceadmin.tools.mobspawn` | Spawn mobs |
 | `sourceadmin.tools.entities` | Inspect and remove nearby entities |
 | `sourceadmin.tools.armor` | Use the armor creator |
@@ -75,7 +72,6 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.suggest.manage` | Manage suggestions |
 | `sourceadmin.world.view` | View worlds |
 | `sourceadmin.world.manage` | Manage worlds |
-| `sourceadmin.regions.manage` | Manage WorldGuard regions |
 | `sourceadmin.permissions.manage` | Manage permissions through LuckPerms |
 | `sourceadmin.permissions.self` | Edit own permissions |
 | `sourceadmin.permissions.escalate` | Grant permissions you do not have |
@@ -84,7 +80,6 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.server.restart` | Restart and shut down the server |
 | `sourceadmin.server.commands` | Use the command center |
 | `sourceadmin.server.maintenance` | Manage maintenance mode |
-| `sourceadmin.server.performance` | View server performance |
 | `sourceadmin.maintenance.bypass` | Join during maintenance |
 | `sourceadmin.logs.view` | View audit logs |
 | `sourceadmin.logs.export` | Export audit logs |
