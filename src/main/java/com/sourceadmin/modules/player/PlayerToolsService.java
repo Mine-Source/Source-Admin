@@ -387,12 +387,19 @@ public final class PlayerToolsService {
     // ------------------------------------------------------------------ teleports and locations
 
     private void teleport(CommandSender actor, Player who, Location destination, String action, Player involved) {
-        who.teleportAsync(destination).thenAccept(success -> plugin.sync(() -> {
-            if (success) {
-                plugin.languages().send(actor, "player.msg." + action,
-                        Placeholders.of("player", involved.getName()));
-                plugin.audit().ifPresent(audit -> audit.log(actor, "player." + action, involved.getUniqueId(), null));
+        Location safeDestination = destination.clone();
+        who.teleportAsync(safeDestination).whenComplete((success, error) -> plugin.sync(() -> {
+            if (error != null) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING,
+                        "Administrative teleport failed for " + who.getUniqueId(), error);
             }
+            if (error != null || !Boolean.TRUE.equals(success)) {
+                plugin.languages().send(actor, "messages.internal-error");
+                return;
+            }
+            plugin.languages().send(actor, "player.msg." + action,
+                    Placeholders.of("player", involved.getName()));
+            plugin.audit().ifPresent(audit -> audit.log(actor, "player." + action, involved.getUniqueId(), null));
         }));
     }
 
