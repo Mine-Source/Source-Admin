@@ -46,8 +46,6 @@ snapshots:
   # Snapshots kept per player; older ones are deleted automatically.
   keep: 20
 
-teleport:
-  history-size: 10
 
 armor-creator:
   # Protection level applied to created armor pieces (0 = no enchantment, capped by enchanting.max-level).
