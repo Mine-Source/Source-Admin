@@ -1,0 +1,311 @@
+package com.sourceadmin;
+
+import com.sourceadmin.commands.AdminCommand;
+import com.sourceadmin.core.ConfigurationManager;
+import com.sourceadmin.core.LanguageManager;
+import com.sourceadmin.core.ModuleManager;
+import com.sourceadmin.core.NotificationManager;
+import com.sourceadmin.core.PermissionManager;
+import com.sourceadmin.core.PlayerSettingsService;
+import com.sourceadmin.core.PreferenceService;
+import com.sourceadmin.core.ReloadService;
+import com.sourceadmin.core.ServiceRegistry;
+import com.sourceadmin.core.SoundManager;
+import com.sourceadmin.database.DatabaseManager;
+import com.sourceadmin.database.MigrationManager;
+import com.sourceadmin.database.repository.AuditRepository;
+import com.sourceadmin.database.repository.PlayerRepository;
+import com.sourceadmin.database.repository.PreferenceRepository;
+import com.sourceadmin.gui.IconFactory;
+import com.sourceadmin.gui.MenuLayout;
+import com.sourceadmin.gui.MenuManager;
+import com.sourceadmin.integrations.IntegrationManager;
+import com.sourceadmin.listeners.PlayerConnectionListener;
+import com.sourceadmin.modules.audit.AuditModule;
+import com.sourceadmin.modules.audit.AuditService;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.SQLException;
+import java.util.Optional;
+import com.sourceadmin.core.ChatPromptService;
+import com.sourceadmin.core.PlayerLookupService;
+import com.sourceadmin.commands.CommunityCommands;
+import com.sourceadmin.commands.InspectCommands;
+import com.sourceadmin.commands.PunishCommand;
+import com.sourceadmin.commands.StaffCommands;
+import com.sourceadmin.modules.PlaceholderModule;
+import com.sourceadmin.modules.community.CommunityModules;
+import com.sourceadmin.modules.moderation.ModerationModule;
+import com.sourceadmin.modules.permissions.PermissionsModule;
+import com.sourceadmin.modules.player.PlayerToolsModule;
+import com.sourceadmin.modules.punishments.PunishmentModule;
+import com.sourceadmin.modules.regions.RegionsModule;
+import com.sourceadmin.modules.server.ServerModule;
+import com.sourceadmin.modules.staff.StaffModule;
+import com.sourceadmin.modules.staff.StaffService;
+import com.sourceadmin.modules.world.WorldModule;
+import org.bukkit.command.TabExecutor;
+import java.util.logging.Level;
+
+/** SourceAdmin entry point: wires the core services together and shuts them down cleanly. */
+public final class SourceAdmin extends JavaPlugin {
+
+    private final ServiceRegistry services = new ServiceRegistry();
+
+    private ConfigurationManager configuration;
+    private DatabaseManager database;
+    private PlayerRepository playerRepository;
+    private PreferenceService preferences;
+    private LanguageManager languages;
+    private SoundManager sounds;
+    private PermissionManager permissions;
+    private NotificationManager notifications;
+    private MenuLayout layout;
+    private IconFactory icons;
+    private MenuManager menus;
+    private PlayerSettingsService settings;
+    private ReloadService reloader;
+    private IntegrationManager integrations;
+    private ModuleManager modules;
+    private ChatPromptService prompts;
+    private PlayerLookupService lookup;
+
+    @Override
+    public void onEnable() {
+        try {
+            bootstrap();
+            getLogger().info("SourceAdmin " + getPluginMeta().getVersion() + " enabled.");
+        } catch (Exception ex) {
+            getLogger().log(Level.SEVERE, "SourceAdmin could not start and will be disabled.", ex);
+            getServer().getPluginManager().disablePlugin(this);
+        }
+    }
+
+    private void bootstrap() throws Exception {
+        configuration = new ConfigurationManager(this);
+        configuration.reload();
+
+        database = openDatabase();
+        new MigrationManager(database, getLogger()).migrate();
+
+        playerRepository = new PlayerRepository(database);
+        preferences = new PreferenceService(this, new PreferenceRepository(database));
+        languages = new LanguageManager(this);
+        languages.reload();
+        sounds = new SoundManager(this);
+        sounds.reload();
+        permissions = new PermissionManager(this);
+        notifications = new NotificationManager(this);
+        layout = new MenuLayout(this);
+        icons = new IconFactory(this);
+        menus = new MenuManager(this);
+        settings = new PlayerSettingsService(this);
+        reloader = new ReloadService(this);
+        integrations = new IntegrationManager(this);
+        integrations.refresh();
+        prompts = new ChatPromptService(this);
+        lookup = new PlayerLookupService(this);
+
+        modules = new ModuleManager(this);
+        modules.register(new AuditModule(this, new AuditRepository(database)));
+        modules.register(new PlayerToolsModule(this));
+        modules.register(new PunishmentModule(this));
+        modules.register(new StaffModule(this));
+        modules.register(new ModerationModule(this));
+        modules.register(new CommunityModules.Reports(this));
+        modules.register(new CommunityModules.Helpop(this));
+        modules.register(new CommunityModules.Suggestions(this));
+        modules.register(new WorldModule(this));
+        modules.register(new ServerModule(this));
+        modules.register(new RegionsModule(this));
+        modules.register(new PermissionsModule(this));
+        modules.register(new PlaceholderModule(this));
+        modules.applyConfiguration();
+
+        getServer().getPluginManager().registerEvents(menus, this);
+        getServer().getPluginManager().registerEvents(prompts, this);
+        getServer().getPluginManager().registerEvents(new PlayerConnectionListener(this), this);
+        registerCommands();
+
+        getServer().getScheduler().runTaskTimer(this, preferences::cleanup, 6000L, 6000L);
+        for (Player player : getServer().getOnlinePlayers()) {
+            preferences.ensureLoaded(player.getUniqueId());
+        }
+    }
+
+    private DatabaseManager openDatabase() throws SQLException, IOException {
+        FileConfiguration cfg = configuration.get("database.yml");
+        String type = cfg.getString("type", "sqlite");
+        if (!"sqlite".equalsIgnoreCase(type)) {
+            throw new IllegalStateException("Unsupported database type '" + type
+                    + "'. Only 'sqlite' is supported in this version.");
+        }
+        String fileName = Path.of(cfg.getString("sqlite.file", "sourceadmin.db")).getFileName().toString();
+        Path file = getDataFolder().toPath().resolve(fileName);
+        boolean existed = Files.exists(file) && Files.size(file) > 0;
+
+        DatabaseManager db = new DatabaseManager(file, cfg.getBoolean("sqlite.wal", true), getLogger());
+        db.open();
+
+        if (existed && cfg.getBoolean("backup.enabled", true) && cfg.getBoolean("backup.on-startup", true)) {
+            try {
+                String folderName = Path.of(cfg.getString("backup.folder", "backups")).getFileName().toString();
+                Path backup = db.backup(getDataFolder().toPath().resolve(folderName), cfg.getInt("backup.keep", 5));
+                getLogger().info("Database backup created: " + backup.getFileName());
+            } catch (SQLException | IOException ex) {
+                getLogger().log(Level.WARNING, "Could not create the startup database backup", ex);
+            }
+        }
+        return db;
+    }
+
+    private void registerCommands() {
+        PluginCommand command = getCommand("admin");
+        if (command == null) {
+            throw new IllegalStateException("Command 'admin' is missing from plugin.yml");
+        }
+        AdminCommand executor = new AdminCommand(this);
+        command.setExecutor(executor);
+        command.setTabCompleter(executor);
+
+        bind("report", new CommunityCommands.Report(this));
+        bind("helpop", new CommunityCommands.Helpop(this));
+        bind("suggest", new CommunityCommands.Suggest(this));
+        bind("ban", PunishCommand.ban(this));
+        bind("tempban", PunishCommand.tempban(this));
+        bind("unban", PunishCommand.unban(this));
+        bind("mute", PunishCommand.mute(this));
+        bind("tempmute", PunishCommand.tempmute(this));
+        bind("unmute", PunishCommand.unmute(this));
+        bind("kick", PunishCommand.kick(this));
+        bind("warn", PunishCommand.warn(this));
+        bind("freeze", new StaffCommands.Freeze(this));
+        bind("vanish", new StaffCommands.Vanish(this));
+        bind("staffchat", new StaffCommands.Chat(this));
+        bind("invsee", new InspectCommands.InvSee(this));
+        bind("endersee", new InspectCommands.EnderSee(this));
+    }
+
+    private void bind(String name, TabExecutor executor) {
+        PluginCommand command = getCommand(name);
+        if (command == null) {
+            throw new IllegalStateException("Command '" + name + "' is missing from plugin.yml");
+        }
+        command.setExecutor(executor);
+        command.setTabCompleter(executor);
+    }
+
+    @Override
+    public void onDisable() {
+        if (menus != null) {
+            menus.closeAll();
+        }
+        if (modules != null) {
+            modules.disableAll();
+        }
+        if (database != null) {
+            database.close();
+        }
+    }
+
+    // ------------------------------------------------------------------ accessors
+
+    public ServiceRegistry services() {
+        return services;
+    }
+
+    public ConfigurationManager configuration() {
+        return configuration;
+    }
+
+    public DatabaseManager database() {
+        return database;
+    }
+
+    public PlayerRepository players() {
+        return playerRepository;
+    }
+
+    public PreferenceService preferences() {
+        return preferences;
+    }
+
+    public LanguageManager languages() {
+        return languages;
+    }
+
+    public SoundManager sounds() {
+        return sounds;
+    }
+
+    public PermissionManager permissions() {
+        return permissions;
+    }
+
+    public NotificationManager notifications() {
+        return notifications;
+    }
+
+    public MenuLayout layout() {
+        return layout;
+    }
+
+    public IconFactory icons() {
+        return icons;
+    }
+
+    public MenuManager menus() {
+        return menus;
+    }
+
+    public PlayerSettingsService settings() {
+        return settings;
+    }
+
+    public ReloadService reloader() {
+        return reloader;
+    }
+
+    public IntegrationManager integrations() {
+        return integrations;
+    }
+
+    public ModuleManager modules() {
+        return modules;
+    }
+
+    public ChatPromptService prompts() {
+        return prompts;
+    }
+
+    public PlayerLookupService lookup() {
+        return lookup;
+    }
+
+    /** Runs a task on the main thread (safe to call from any thread). */
+    public void sync(Runnable task) {
+        if (isEnabled()) {
+            getServer().getScheduler().runTask(this, task);
+        }
+    }
+
+    /** A module's service, empty while the module is disabled or unavailable. */
+    public <T> Optional<T> service(Class<T> type) {
+        return services.get(type);
+    }
+
+    public Optional<StaffService> staff() {
+        return services.get(StaffService.class);
+    }
+
+    /** The audit service, absent when the audit module is disabled. */
+    public Optional<AuditService> audit() {
+        return services.get(AuditService.class);
+    }
+}

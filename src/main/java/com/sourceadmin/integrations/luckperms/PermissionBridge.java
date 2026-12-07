@@ -1,0 +1,46 @@
+package com.sourceadmin.integrations.luckperms;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+
+/** Permission backend used by the GUI. Plain Java types only, so menus never touch LuckPerms classes. */
+public interface PermissionBridge {
+
+    /** A user (id = UUID) or a group (id = group name). */
+    record Subject(boolean group, String id, String name) {
+        public UUID uuid() {
+            return group ? null : UUID.fromString(id);
+        }
+    }
+
+    record NodeInfo(String key, boolean value, String contexts, Long expiryEpochSeconds) {
+    }
+
+    record GroupInfo(String name, String displayName, int weight, int parents) {
+    }
+
+    CompletableFuture<List<NodeInfo>> permissions(Subject subject);
+
+    CompletableFuture<List<String>> parents(Subject subject);
+
+    CompletableFuture<String> primaryGroup(UUID user);
+
+    CompletableFuture<Boolean> setPermission(Subject subject, String key, boolean value);
+
+    CompletableFuture<Boolean> removePermission(Subject subject, String key);
+
+    CompletableFuture<Boolean> addParent(Subject subject, String group);
+
+    CompletableFuture<Boolean> removeParent(Subject subject, String group);
+
+    boolean groupExists(String name);
+
+    List<GroupInfo> groups();
+
+    List<String> tracks();
+
+    CompletableFuture<Boolean> promote(UUID user, String track);
+
+    CompletableFuture<Boolean> demote(UUID user, String track);
+}

@@ -1,0 +1,193 @@
+package com.sourceadmin.integrations.luckperms;
+
+import net.luckperms.api.LuckPerms;
+import net.luckperms.api.LuckPermsProvider;
+import net.luckperms.api.context.Context;
+import net.luckperms.api.context.ImmutableContextSet;
+import net.luckperms.api.model.PermissionHolder;
+import net.luckperms.api.model.group.Group;
+import net.luckperms.api.node.Node;
+import net.luckperms.api.node.NodeType;
+import net.luckperms.api.node.types.InheritanceNode;
+import net.luckperms.api.node.types.PermissionNode;
+import net.luckperms.api.track.Track;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
+
+/** The only class that talks to the official LuckPerms API. LuckPerms files are never touched directly. */
+public final class LuckPermsBridge implements PermissionBridge {
+
+    private final LuckPerms luckPerms = LuckPermsProvider.get();
+
+    private CompletableFuture<PermissionHolder> load(Subject subject) {
+        if (subject.group()) {
+            return luckPerms.getGroupManager().loadGroup(subject.id()).thenApply(group -> (PermissionHolder) group.orElse(null));
+        }
+        return luckPerms.getUserManager().loadUser(subject.uuid()).thenApply(user -> (PermissionHolder) user);
+    }
+
+    /** Loads, applies the change and saves, using LuckPerms' own modify helpers. */
+    private CompletableFuture<Boolean> mutate(Subject subject, Function<PermissionHolder, Boolean> change) {
+        AtomicBoolean result = new AtomicBoolean(false);
+        CompletableFuture<Void> done;
+        if (subject.group()) {
+            done = luckPerms.getGroupManager().modifyGroup(subject.id(), group -> result.set(change.apply(group)));
+        } else {
+            done = luckPerms.getUserManager().modifyUser(subject.uuid(), user -> result.set(change.apply(user)));
+        }
+        return done.thenApply(v -> result.get());
+    }
+
+    private static String contextsText(Node node) {
+        StringBuilder text = new StringBuilder();
+        for (Context context : node.getContexts()) {
+            if (text.length() > 0) {
+                text.append(", ");
+            }
+            text.append(context.getKey()).append('=').append(context.getValue());
+        }
+        return text.length() == 0 ? "global" : text.toString();
+    }
+
+    @Override
+    public CompletableFuture<List<NodeInfo>> permissions(Subject subject) {
+        return load(subject).thenApply(holder -> {
+            List<NodeInfo> list = new ArrayList<>();
+            if (holder == null) {
+                return list;
+            }
+            for (PermissionNode node : holder.getNodes(NodeType.PERMISSION)) {
+                list.add(new NodeInfo(node.getKey(), node.getValue(), contextsText(node),
+                        node.hasExpiry() ? node.getExpiry().getEpochSecond() : null));
+            }
+            list.sort(Comparator.comparing(NodeInfo::key));
+            return list;
+        });
+    }
+
+    @Override
+    public CompletableFuture<List<String>> parents(Subject subject) {
+        return load(subject).thenApply(holder -> {
+            List<String> list = new ArrayList<>();
+            if (holder != null) {
+                for (InheritanceNode node : holder.getNodes(NodeType.INHERITANCE)) {
+                    list.add(node.getGroupName());
+                }
+            }
+            list.sort(String.CASE_INSENSITIVE_ORDER);
+            return list;
+        });
+    }
+
+    @Override
+    public CompletableFuture<String> primaryGroup(UUID user) {
+        return luckPerms.getUserManager().loadUser(user).thenApply(u -> u.getPrimaryGroup());
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setPermission(Subject subject, String key, boolean value) {
+        return mutate(subject, holder -> {
+            if (holder == null) {
+                return false;
+            }
+            for (PermissionNode existing : new ArrayList<>(holder.getNodes(NodeType.PERMISSION))) {
+                if (existing.getKey().equalsIgnoreCase(key) && !existing.hasExpiry()) {
+                    holder.data().remove(existing);
+                }
+            }
+            return holder.data().add(Node.builder(key).value(value).build()).wasSuccessful();
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> removePermission(Subject subject, String key) {
+        return mutate(subject, holder -> {
+            if (holder == null) {
+                return false;
+            }
+            boolean removed = false;
+            for (PermissionNode existing : new ArrayList<>(holder.getNodes(NodeType.PERMISSION))) {
+                if (existing.getKey().equalsIgnoreCase(key)) {
+                    removed |= holder.data().remove(existing).wasSuccessful();
+                }
+            }
+            return removed;
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> addParent(Subject subject, String group) {
+        return mutate(subject, holder -> holder != null
+                && holder.data().add(InheritanceNode.builder(group).build()).wasSuccessful());
+    }
+
+    @Override
+    public CompletableFuture<Boolean> removeParent(Subject subject, String group) {
+        return mutate(subject, holder -> {
+            if (holder == null) {
+                return false;
+            }
+            boolean removed = false;
+            for (InheritanceNode existing : new ArrayList<>(holder.getNodes(NodeType.INHERITANCE))) {
+                if (existing.getGroupName().equalsIgnoreCase(group)) {
+                    removed |= holder.data().remove(existing).wasSuccessful();
+                }
+            }
+            return removed;
+        });
+    }
+
+    @Override
+    public boolean groupExists(String name) {
+        return luckPerms.getGroupManager().getGroup(name) != null;
+    }
+
+    @Override
+    public List<GroupInfo> groups() {
+        List<GroupInfo> list = new ArrayList<>();
+        for (Group group : luckPerms.getGroupManager().getLoadedGroups()) {
+            list.add(new GroupInfo(group.getName(), group.getDisplayName() == null ? group.getName() : group.getDisplayName(),
+                    group.getWeight().orElse(0), group.getNodes(NodeType.INHERITANCE).size()));
+        }
+        list.sort(Comparator.comparingInt(GroupInfo::weight).reversed().thenComparing(GroupInfo::name));
+        return list;
+    }
+
+    @Override
+    public List<String> tracks() {
+        List<String> list = new ArrayList<>();
+        for (Track track : luckPerms.getTrackManager().getLoadedTracks()) {
+            list.add(track.getName());
+        }
+        list.sort(String.CASE_INSENSITIVE_ORDER);
+        return list;
+    }
+
+    @Override
+    public CompletableFuture<Boolean> promote(UUID user, String trackName) {
+        Track track = luckPerms.getTrackManager().getTrack(trackName);
+        if (track == null) {
+            return CompletableFuture.completedFuture(false);
+        }
+        AtomicBoolean ok = new AtomicBoolean(false);
+        return luckPerms.getUserManager().modifyUser(user, u -> ok.set(track.promote(u, ImmutableContextSet.empty()).wasSuccessful()))
+                .thenApply(v -> ok.get());
+    }
+
+    @Override
+    public CompletableFuture<Boolean> demote(UUID user, String trackName) {
+        Track track = luckPerms.getTrackManager().getTrack(trackName);
+        if (track == null) {
+            return CompletableFuture.completedFuture(false);
+        }
+        AtomicBoolean ok = new AtomicBoolean(false);
+        return luckPerms.getUserManager().modifyUser(user, u -> ok.set(track.demote(u, ImmutableContextSet.empty()).wasSuccessful()))
+                .thenApply(v -> ok.get());
+    }
+}

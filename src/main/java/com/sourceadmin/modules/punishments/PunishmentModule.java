@@ -1,0 +1,43 @@
+package com.sourceadmin.modules.punishments;
+
+import com.sourceadmin.SourceAdmin;
+import com.sourceadmin.core.BaseModule;
+import org.bukkit.scheduler.BukkitTask;
+
+public final class PunishmentModule extends BaseModule {
+
+    private BukkitTask housekeeping;
+
+    public PunishmentModule(SourceAdmin plugin) {
+        super(plugin);
+    }
+
+    @Override
+    public String id() {
+        return "punishments";
+    }
+
+    @Override
+    protected void start() {
+        PunishmentRepository repository = new PunishmentRepository(plugin.database());
+        PunishmentService service = provide(PunishmentService.class, new PunishmentService(plugin, repository));
+        listen(new PunishmentListener(plugin, service));
+        repository.expireDue(System.currentTimeMillis());
+        housekeeping = plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin,
+                () -> repository.expireDue(System.currentTimeMillis()), 6000L, 6000L);
+        // Players already online (module enabled after startup or via reload) need their mute loaded.
+        for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
+            final java.util.UUID uuid = player.getUniqueId();
+            repository.findEffective(uuid, Punishment.Type.MUTE, System.currentTimeMillis())
+                    .thenAccept(mute -> mute.ifPresent(m -> plugin.sync(() -> service.loadMute(m))));
+        }
+    }
+
+    @Override
+    protected void stop() {
+        if (housekeeping != null) {
+            housekeeping.cancel();
+            housekeeping = null;
+        }
+    }
+}
