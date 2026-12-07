@@ -26,6 +26,12 @@ class DiscordWebhookServiceTest {
         assertFalse(DiscordWebhookService.validateWebhookUrl(
                 "https://discord.com:8443/api/webhooks/123456789/abcdefghijklmnopqrstuvwxyz").isPresent());
         assertFalse(DiscordWebhookService.validateWebhookUrl(
+                "https://discord.com/api/webhooks/123456789/abcdefghijklmnopqrstuvwxyz?wait=true").isPresent());
+        assertFalse(DiscordWebhookService.validateWebhookUrl(
+                "https://discord.com/api/webhooks/123456789/abcdefghijklmnopqrstuvwxyz#fragment").isPresent());
+        assertTrue(DiscordWebhookService.validateWebhookUrl(
+                "https://discord.com:443/api/webhooks/123456789/abcdefghijklmnopqrstuvwxyz").isPresent());
+        assertFalse(DiscordWebhookService.validateWebhookUrl(
                 "https://discord.com/api/other/123456789/token").isPresent());
         assertFalse(DiscordWebhookService.validateWebhookUrl(null).isPresent());
     }
