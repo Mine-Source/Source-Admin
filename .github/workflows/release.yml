@@ -44,7 +44,7 @@ jobs:
           fi
 
       - name: Build release JAR
-        run: mvn -B -ntp clean package
+        run: mvn -B -ntp clean verify
 
       - name: Verify release artifact
         shell: bash
