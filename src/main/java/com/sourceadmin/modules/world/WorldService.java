@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
-/** World operations (difficulty, time, weather, PvP, spawn limits). Main thread only. */
+/** World operations (difficulty, time, weather and PvP). Main thread only. */
 public final class WorldService {
 
     public enum Weather { CLEAR, RAIN, THUNDER }
