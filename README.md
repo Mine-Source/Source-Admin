@@ -33,7 +33,7 @@ Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` par
 - Paper **1.21.11** y Java **21**.
 - SQLite se carga mediante la sección `libraries` de `plugin.yml`.
 - LuckPerms y PlaceholderAPI son opcionales.
-- Descarga el JAR de una GitHub Release y colócalo en `plugins/`. Inicia el servidor para generar la configuración. Haz una copia de seguridad antes de actualizar.
+- Para preproducción, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para una versión etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
 
 ## Compilación y publicación
 
