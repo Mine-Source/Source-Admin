@@ -30,6 +30,7 @@ public final class PunishmentService {
     private final SourceAdmin plugin;
     private final PunishmentRepository repository;
     private final Map<UUID, Punishment> activeMutes = new ConcurrentHashMap<>();
+    private final java.util.Set<String> invalidPresetWarnings = ConcurrentHashMap.newKeySet();
 
     public PunishmentService(SourceAdmin plugin, PunishmentRepository repository) {
         this.plugin = plugin;
@@ -82,9 +83,32 @@ public final class PunishmentService {
     }
 
     /** Duration configured for a reason and type ("ban"/"mute"), or empty when permanent or not configured. */
+    public String presetDurationInput(String reasonId, Type type) {
+        return cfg().getString("reasons." + reasonId + "." + type.name().toLowerCase(java.util.Locale.ROOT), "permanent");
+    }
+
+    public boolean presetDurationValid(String reasonId, Type type) {
+        String value = presetDurationInput(reasonId, type);
+        if ("permanent".equalsIgnoreCase(value)) {
+            return true;
+        }
+        if (DurationParser.parse(value).isPresent()) {
+            return true;
+        }
+        String key = reasonId + ":" + type.name();
+        if (invalidPresetWarnings.add(key)) {
+            plugin.getLogger().warning("Invalid punishment duration in punishments.yml at reasons."
+                    + reasonId + "." + type.name().toLowerCase(java.util.Locale.ROOT) + ": " + value
+                    + ". This preset will be disabled instead of becoming a permanent punishment.");
+        }
+        return false;
+    }
+
     public Optional<Long> presetDuration(String reasonId, Type type) {
-        String value = cfg().getString("reasons." + reasonId + "." + type.name().toLowerCase(java.util.Locale.ROOT), "permanent");
-        return DurationParser.parse(value);
+        if (!presetDurationValid(reasonId, type)) {
+            return Optional.empty();
+        }
+        return DurationParser.parse(presetDurationInput(reasonId, type));
     }
 
     public List<String> reasonIds() {
