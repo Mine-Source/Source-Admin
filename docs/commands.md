@@ -15,7 +15,6 @@ GUI and commands use the same internal services. Tab completion only offers subc
 | `/admin staff` | `sourceadmin.staff.list` | Online staff list |
 | `/admin staffmode` | `sourceadmin.staff.mode` | Enter/leave staff mode |
 | `/admin tools` | `sourceadmin.menu` | Administrative tools: virtual containers, item editing, mob/entity tools and armor creator |
-| `/admin moderation` | `sourceadmin.moderation.view` | Chat moderation status and recent violations |
 | `/admin worlds` | `sourceadmin.world.view` | Optional world controls (disabled by default) |
 | `/admin server` | `sourceadmin.menu` | Server settings, maintenance, whitelist, operators, command center and shutdown/restart |
 | `/admin permissions` | `sourceadmin.permissions.manage` | LuckPerms manager (requires LuckPerms) |
