@@ -45,6 +45,10 @@ public final class PunishReasonMenu extends PaginatedMenu<String> {
         if (type != Type.BAN && type != Type.MUTE) {
             return "-";
         }
+        if (!service.presetDurationValid(id, type)) {
+            return plugin.languages().raw(plugin.languages().languageOf(viewer),
+                    "gui.punish-reasons.invalid-duration");
+        }
         Optional<Long> duration = service.presetDuration(id, type);
         return duration.map(DurationParser::format).orElseGet(() -> plugin.languages().raw(
                 plugin.languages().languageOf(viewer), "gui.punish-reasons.permanent"));
@@ -72,6 +76,11 @@ public final class PunishReasonMenu extends PaginatedMenu<String> {
     protected void onEntryClick(String id, MenuClick click) {
         PunishmentService service = plugin.service(PunishmentService.class).orElse(null);
         if (service == null) {
+            return;
+        }
+        if ((type == Type.BAN || type == Type.MUTE) && !service.presetDurationValid(id, type)) {
+            plugin.languages().send(viewer, "punish.bad-duration",
+                    Placeholders.of("input", service.presetDurationInput(id, type)));
             return;
         }
         String reason = service.reasonText(id);
@@ -117,6 +126,13 @@ public final class PunishReasonMenu extends PaginatedMenu<String> {
         String promptKey = type == Type.BAN || type == Type.MUTE ? "prompts.punish-custom-timed" : "prompts.punish-custom";
         putIcon(46, "punish-custom", Placeholders.of("type", type.name()), null, "navigate",
                 click -> plugin.prompts().ask(viewer, promptKey, Placeholders.EMPTY, text -> {
+                    if ((type == Type.BAN || type == Type.MUTE) && !text.isBlank()) {
+                        String first = text.trim().split("\\s+", 2)[0];
+                        if (Character.isDigit(first.charAt(0)) && DurationParser.parse(first).isEmpty()) {
+                            plugin.languages().send(viewer, "punish.bad-duration", Placeholders.of("input", first));
+                            return;
+                        }
+                    }
                     Custom custom = parseCustom(text);
                     String reason = plugin.service(PunishmentService.class)
                             .map(s -> s.cleanReason(custom.reason())).orElse(custom.reason());
