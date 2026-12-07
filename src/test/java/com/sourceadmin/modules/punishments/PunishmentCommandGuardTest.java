@@ -9,11 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PunishmentCommandGuardTest {
 
-    private static final List<String> BLOCKED = List.of("msg", "r", "reply", "conv", "mail", "correo");
+    private static final List<String> BLOCKED = List.of("msg", "m", "r", "reply", "conv", "mail", "correo", "mailbox");
 
     @Test
     void blocksPlainNamespacedCaseInsensitiveAndWhitespaceSeparatedCommands() {
         assertTrue(PunishmentListener.isBlockedCommand("/msg Player hello", BLOCKED));
+        assertTrue(PunishmentListener.isBlockedCommand("/m Player hello", BLOCKED));
         assertTrue(PunishmentListener.isBlockedCommand("/SOURCECHAT:MSG Player hello", BLOCKED));
         assertTrue(PunishmentListener.isBlockedCommand("/minecraft:mail\tbox", BLOCKED));
         assertTrue(PunishmentListener.isBlockedCommand("/  conv", BLOCKED));
