@@ -100,7 +100,6 @@ permissions:
       sourceadmin.tools.enchanting: true
       sourceadmin.tools.workbench: true
       sourceadmin.tools.enderchest: true
-      sourceadmin.tools.top: true
       sourceadmin.tools.mobspawn: true
       sourceadmin.tools.entities: true
       sourceadmin.tools.armor: true
@@ -186,7 +185,6 @@ permissions:
       sourceadmin.tools.enchanting: true
       sourceadmin.tools.workbench: true
       sourceadmin.tools.enderchest: true
-      sourceadmin.tools.top: true
       sourceadmin.tools.mobspawn: true
       sourceadmin.tools.entities: true
       sourceadmin.tools.armor: true
@@ -347,9 +345,6 @@ permissions:
     default: false
   sourceadmin.tools.enderchest:
     description: "Open your own ender chest"
-    default: false
-  sourceadmin.tools.top:
-    description: "Teleport to the highest safe block"
     default: false
   sourceadmin.tools.mobspawn:
     description: "Spawn mobs"
