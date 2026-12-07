@@ -118,6 +118,7 @@ public final class SuggestionService {
             plugin.notifications().notifyStaff(Permissions.SUGGEST_MANAGE, player.getUniqueId(), "suggest.notify.new",
                     Placeholders.of("id", String.valueOf(id), "player", player.getName(), "text", cleaned));
             plugin.audit().ifPresent(a -> a.log(player, "suggestion.create", player.getUniqueId(), "#" + id));
+            plugin.discord().send("suggestions", "New suggestion #" + id + " from **" + player.getName() + "**: " + cleaned);
         }));
     }
 
