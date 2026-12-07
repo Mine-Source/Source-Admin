@@ -91,8 +91,9 @@ public final class WorldService {
         if (!allowed(actor)) {
             return;
         }
-        world.setPVP(!world.getPVP());
-        done(actor, world, "pvp", String.valueOf(world.getPVP()));
+        boolean enabled = !Boolean.TRUE.equals(world.getGameRuleValue(GameRules.PVP));
+        world.setGameRule(GameRules.PVP, enabled);
+        done(actor, world, "pvp", String.valueOf(Boolean.TRUE.equals(world.getGameRuleValue(GameRules.PVP))));
     }
 
 }
