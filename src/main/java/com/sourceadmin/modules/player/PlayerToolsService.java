@@ -20,7 +20,10 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Tameable;
+import org.bukkit.entity.Villager;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -741,11 +744,19 @@ public final class PlayerToolsService {
         return Math.max(1, cfg().getInt("entities.radius", 32));
     }
 
+    private static boolean isSafeToRemove(Entity entity) {
+        if (!(entity instanceof Mob) || entity instanceof Villager || entity.customName() != null
+                || !entity.getPassengers().isEmpty()) {
+            return false;
+        }
+        return !(entity instanceof Tameable tameable) || !tameable.isTamed();
+    }
+
     public Map<EntityType, Integer> nearbyEntities(Location center) {
         Map<EntityType, Integer> counts = new EnumMap<>(EntityType.class);
         int r = entityRadius();
         for (Entity entity : center.getWorld().getNearbyEntities(center, r, r, r)) {
-            if (!(entity instanceof Player)) {
+            if (isSafeToRemove(entity)) {
                 counts.merge(entity.getType(), 1, Integer::sum);
             }
         }
@@ -759,7 +770,7 @@ public final class PlayerToolsService {
         int r = entityRadius();
         int removed = 0;
         for (Entity entity : actor.getNearbyEntities(r, r, r)) {
-            if (entity.getType() == type && !(entity instanceof Player)) {
+            if (entity.getType() == type && isSafeToRemove(entity)) {
                 entity.remove();
                 removed++;
             }
