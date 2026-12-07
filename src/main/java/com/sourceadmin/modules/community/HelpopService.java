@@ -39,16 +39,18 @@ public final class HelpopService {
     }
 
     public void reload() {
-        cooldown.setCooldownMillis(cfg().getLong("cooldown-seconds", 30L) * 1000L);
+        long seconds = Math.max(0L, Math.min(3600L, cfg().getLong("cooldown-seconds", 30L)));
+        cooldown.setCooldownMillis(seconds * 1000L);
     }
 
     public void forget(UUID uuid) {
-        cooldown.remove(uuid);
-        replyLimiter.remove(uuid);
+        // Do not reset cooldowns on disconnect: reconnecting must not bypass HelpOP throttling.
+        cooldown.cleanup();
+        replyLimiter.cleanup();
     }
 
     public int maxLength() {
-        return Math.max(10, cfg().getInt("max-message-length", 300));
+        return Math.max(10, Math.min(2000, cfg().getInt("max-message-length", 300)));
     }
 
     public String defaultCategory() {
@@ -63,12 +65,13 @@ public final class HelpopService {
             plugin.languages().send(player, "helpop.msg.empty");
             return;
         }
+        cooldown.cleanup();
         if (!cooldown.tryAcquire(player.getUniqueId())) {
             plugin.languages().send(player, "helpop.msg.cooldown");
             return;
         }
         String text = CommunityText.limit(message, maxLength());
-        int max = Math.max(1, cfg().getInt("max-open-per-player", 3));
+        int max = Math.max(1, Math.min(20, cfg().getInt("max-open-per-player", 3)));
         CompletableFuture<Long> chain = repository.countOpen(player.getUniqueId()).thenCompose(open -> open >= max
                 ? CompletableFuture.<Long>completedFuture(LIMIT)
                 : repository.create(player.getUniqueId(), player.getName(), category, priority, text));
@@ -101,10 +104,6 @@ public final class HelpopService {
             afterwards.run();
             return;
         }
-        if (sender instanceof Player p && !replyLimiter.tryAcquire(p.getUniqueId())) {
-            afterwards.run();
-            return;
-        }
         repository.get(ticketId).whenComplete((found, error) -> plugin.sync(() -> {
             if (error != null || found.isEmpty()) {
                 plugin.languages().send(sender, "helpop.msg.not-found");
@@ -124,10 +123,19 @@ public final class HelpopService {
                 afterwards.run();
                 return;
             }
+            if (sender instanceof Player p) {
+                replyLimiter.cleanup();
+                if (!replyLimiter.tryAcquire(p.getUniqueId())) {
+                    plugin.languages().send(sender, "helpop.msg.cooldown");
+                    afterwards.run();
+                    return;
+                }
+            }
             boolean asStaff = staff && !owner;
             UUID author = sender instanceof Player p ? p.getUniqueId() : null;
             repository.addMessage(ticketId, author, sender.getName(), asStaff, text).whenComplete((v, err) -> plugin.sync(() -> {
                 if (err != null) {
+                    if (sender instanceof Player p) replyLimiter.remove(p.getUniqueId());
                     plugin.languages().send(sender, "messages.internal-error");
                     afterwards.run();
                     return;
@@ -160,6 +168,7 @@ public final class HelpopService {
 
     public void claim(CommandSender actor, long id, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.HELPOP_MANAGE)) {
+            afterwards.run();
             return;
         }
         UUID uuid = actor instanceof Player p ? p.getUniqueId() : new UUID(0L, 0L);
@@ -178,6 +187,7 @@ public final class HelpopService {
 
     public void setStatus(CommandSender actor, long id, Status status, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.HELPOP_MANAGE)) {
+            afterwards.run();
             return;
         }
         repository.setStatus(id, status).thenCompose(changed -> repository.get(id)).whenComplete((ticket, error) -> plugin.sync(() -> {
