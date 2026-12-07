@@ -2,13 +2,16 @@ name: Build
 
 on:
   push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
+    branches: [main, master]
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -24,31 +27,13 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Build
+      - name: Build plugin
         run: mvn -B -ntp clean package
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SourceAdmin
+          name: SourceAdmin-${{ github.sha }}
           path: target/SourceAdmin-*.jar
-
-      # Every push to main/master publishes an automatic pre-release with the compiled JAR
-      - name: Publish automatic build release
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: SourceAdmin build ${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
-          prerelease: true
-          generate_release_notes: true
-          files: target/SourceAdmin-*.jar
-
-      # Pushing a tag like v0.1.0 publishes an official release
-      - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: target/SourceAdmin-*.jar
+          if-no-files-found: error
+          retention-days: 14
