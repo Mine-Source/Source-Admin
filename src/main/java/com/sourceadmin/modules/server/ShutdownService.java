@@ -90,7 +90,7 @@ public final class ShutdownService {
             player.kick(plugin.languages().component(player, restart ? "server.kick.restart" : "server.kick.shutdown"));
         }
         if (restart) {
-            plugin.getServer().spigot().restart();
+            plugin.getServer().restart();
         } else {
             plugin.getServer().shutdown();
         }
