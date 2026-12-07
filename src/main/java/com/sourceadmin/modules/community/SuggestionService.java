@@ -123,10 +123,12 @@ public final class SuggestionService {
 
     public void vote(Player player, long id, Runnable afterwards) {
         if (!plugin.permissions().require(player, Permissions.SUGGEST)) {
+            afterwards.run();
             return;
         }
         if (!votingEnabled()) {
             plugin.languages().send(player, "suggest.msg.voting-disabled");
+            afterwards.run();
             return;
         }
         repository.vote(id, player.getUniqueId()).whenComplete((counted, error) -> plugin.sync(() -> {
@@ -145,6 +147,7 @@ public final class SuggestionService {
 
     public void setStatus(CommandSender actor, long id, Status status, String response, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.SUGGEST_MANAGE)) {
+            afterwards.run();
             return;
         }
         String cleaned = response == null ? null : CommunityText.limit(response, 200);
