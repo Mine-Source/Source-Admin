@@ -43,8 +43,8 @@ Staff chat mirroring is disabled by default because staff conversations can cont
 - Redirects, custom ports, URL credentials, query strings and non-webhook paths are rejected.
 - The webhook URL is never written to logs.
 - Discord \`allowed_mentions\` is always empty, so user-supplied text cannot ping \`@everyone\`, \`@here\` or roles.
-- Requests run asynchronously with connection/request timeouts; the Minecraft main thread never waits for Discord.
-- Delivery is best-effort. A network error, Discord rate limit, or more than four simultaneous requests can skip a notification. The authoritative event remains in SourceAdmin's local audit/database records.
+- Requests run asynchronously with connection/request timeouts; the Minecraft main thread never waits for Discord. Delivery is serialized with a 500 ms interval and a bounded queue of 100 messages.
+- Delivery is best-effort. A network error, Discord rate limit, or a full 100-message queue can skip a notification. The authoritative event remains in SourceAdmin's local audit/database records.
 - If the URL is invalid while enabled, delivery is disabled and a warning is logged. Fix the URL and reload the plugin configuration.
 
 Treat the webhook URL like a password. Anyone who obtains it can post to that Discord channel.
