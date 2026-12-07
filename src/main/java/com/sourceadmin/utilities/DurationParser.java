@@ -26,7 +26,12 @@ public final class DurationParser {
         long total = 0;
         Matcher matcher = PART.matcher(text);
         while (matcher.find()) {
-            long amount = Long.parseLong(matcher.group(1));
+            final long amount;
+            try {
+                amount = Long.parseLong(matcher.group(1));
+            } catch (NumberFormatException ex) {
+                return Optional.empty();
+            }
             long unit = switch (Character.toLowerCase(matcher.group(2).charAt(0))) {
                 case 's' -> 1000L;
                 case 'm' -> 60_000L;
