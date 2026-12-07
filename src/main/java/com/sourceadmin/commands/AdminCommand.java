@@ -6,7 +6,6 @@ import com.sourceadmin.core.Permissions;
 import com.sourceadmin.database.repository.AuditRepository;
 import com.sourceadmin.gui.menus.AuditLogMenu;
 import com.sourceadmin.gui.menus.HelpopListMenu;
-import com.sourceadmin.gui.menus.ModerationMenu;
 import com.sourceadmin.gui.menus.PermissionsMenu;
 import com.sourceadmin.gui.menus.PlayerMenu;
 import com.sourceadmin.gui.menus.ProfileMenu;
@@ -85,8 +84,6 @@ public final class AdminCommand implements TabExecutor {
                 (player, args) -> plugin.staff().ifPresent(s -> s.toggleStaffMode(player))));
         register(new GuiSubCommand(plugin, "tools", Permissions.MENU, "/admin tools", "player-tools", false,
                 (player, args) -> plugin.menus().open(player, new ToolsMenu(plugin, player, null))));
-        register(new GuiSubCommand(plugin, "moderation", Permissions.MODERATION_VIEW, "/admin moderation", "moderation", false,
-                (player, args) -> plugin.menus().open(player, new ModerationMenu(plugin, player, null))));
         register(new GuiSubCommand(plugin, "worlds", Permissions.WORLD_VIEW, "/admin worlds", "world", false,
                 (player, args) -> plugin.menus().open(player, new WorldMenu(plugin, player, null))));
         register(new GuiSubCommand(plugin, "server", Permissions.MENU, "/admin server", "server", false,
