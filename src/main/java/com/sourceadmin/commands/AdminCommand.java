@@ -2,7 +2,6 @@ package com.sourceadmin.commands;
 
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.commands.sub.GuiSubCommand;
-import com.sourceadmin.commands.sub.HelpSubCommand;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.database.repository.AuditRepository;
 import com.sourceadmin.gui.menus.AuditLogMenu;
@@ -12,7 +11,6 @@ import com.sourceadmin.gui.menus.PermissionsMenu;
 import com.sourceadmin.gui.menus.PlayerMenu;
 import com.sourceadmin.gui.menus.ProfileMenu;
 import com.sourceadmin.gui.menus.PunishMenu;
-import com.sourceadmin.gui.menus.RegionBrowserMenu;
 import com.sourceadmin.gui.menus.ReportCenterMenu;
 import com.sourceadmin.gui.menus.ServerMenu;
 import com.sourceadmin.gui.menus.StaffMenu;
@@ -93,9 +91,6 @@ public final class AdminCommand implements TabExecutor {
                 (player, args) -> plugin.menus().open(player, new WorldMenu(plugin, player, null))));
         register(new GuiSubCommand(plugin, "server", Permissions.MENU, "/admin server", "server", false,
                 (player, args) -> plugin.menus().open(player, new ServerMenu(plugin, player, null))));
-        register(new GuiSubCommand(plugin, "regions", Permissions.REGIONS_MANAGE, "/admin regions", "regions", false,
-                (player, args) -> plugin.menus().open(player, new RegionBrowserMenu(plugin, player, null, player.getWorld(),
-                        RegionBrowserMenu.Sort.NAME, null))));
         register(new GuiSubCommand(plugin, "permissions", Permissions.PERMISSIONS_MANAGE, "/admin permissions", "permissions", false,
                 (player, args) -> plugin.menus().open(player, new PermissionsMenu(plugin, player, null))));
         register(new GuiSubCommand(plugin, "logs", Permissions.LOGS_VIEW, "/admin logs", "audit", false,
