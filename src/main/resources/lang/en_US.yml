@@ -384,6 +384,7 @@ gui:
   punish-reasons:
     title: '<dark_blue><bold>{type}: {player}</bold>'
     permanent: Permanent
+    invalid-duration: <red>Invalid duration: this punishment preset is disabled.
     name: <aqua>{reason}
     lore:
     - '<gray>Type: <white>{type}</white>'
