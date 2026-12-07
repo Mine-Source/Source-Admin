@@ -237,7 +237,7 @@ public final class StaffListener implements Listener {
 
     // ------------------------------------------------------------------ staff chat
 
-    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
     public void onChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         if (!service.inStaffChat(player.getUniqueId())) {
