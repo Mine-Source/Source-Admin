@@ -40,10 +40,6 @@ public final class ToolsMenu extends Menu {
             viewer.closeInventory();
             t.top(viewer);
         }));
-        item("spawn", "tool-spawn", none, 15, "navigate", Permissions.TOOLS_SPAWN, use(t -> {
-            viewer.closeInventory();
-            t.spawn(viewer);
-        }));
         item("back-teleport", "tool-back", Placeholders.of("count", String.valueOf(
                 plugin.service(PlayerToolsService.class).map(t -> t.historySize(viewer)).orElse(0))),
                 16, "navigate", Permissions.PLAYER_TELEPORT, use(t -> {
@@ -51,11 +47,6 @@ public final class ToolsMenu extends Menu {
                     t.back(viewer);
                 }));
 
-        item("spawn-set", "tool-spawn-set", none, 19, "navigate", Permissions.TOOLS_SPAWN_SET, use(t -> t.setSpawn(viewer)));
-        item("spawn-reset", "tool-spawn-reset", none, 20, "navigate", Permissions.TOOLS_SPAWN_SET,
-                click -> plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "spawn-reset",
-                        Placeholders.of("world", viewer.getWorld().getName()), Permissions.TOOLS_SPAWN_SET,
-                        p -> plugin.service(PlayerToolsService.class).ifPresent(t -> t.resetSpawn(p)))));
         item("repair-hand", "tool-repair-hand", none, 21, "navigate", Permissions.ITEMS_REPAIR, use(t -> t.repairHand(viewer)));
         item("repair-all", "tool-repair-all", none, 22, "navigate", Permissions.ITEMS_REPAIR, use(t -> t.repairInventory(viewer, false)));
         item("repair-armor", "tool-repair-armor", none, 23, "navigate", Permissions.ITEMS_REPAIR, use(t -> t.repairInventory(viewer, true)));
