@@ -1,0 +1,13 @@
+# Optional Discord webhook notifications. Disabled by default.
+# Use only a webhook URL created in your own Discord server.
+enabled: false
+webhook-url: ""
+username: "SourceAdmin"
+
+events:
+  punishments: true
+  reports: true
+  helpop: true
+  suggestions: false
+  # Staff chat can contain sensitive information. Enable only after reviewing your Discord channel access.
+  staff-chat: false
