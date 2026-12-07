@@ -88,7 +88,7 @@ public final class SuggestionService {
             plugin.languages().send(player, "suggest.msg.cooldown");
             return;
         }
-        List<String> categories = plugin.configuration().childKeys("suggestions.yml", "categories");
+        java.util.Set<String> categories = plugin.configuration().childKeys("suggestions.yml", "categories");
         String safeCategory = category == null ? "" : category.trim().toLowerCase(Locale.ROOT);
         if (!safeCategory.matches("[a-z0-9_-]{1,24}") || !categories.contains(safeCategory)) {
             safeCategory = categories.stream().findFirst().orElse("other");
