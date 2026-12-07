@@ -35,7 +35,7 @@ Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md` y `d
 - Para compilar: JDK **21 o superior** y Maven **3.9.6 o superior** (comprobado por Maven Enforcer).
 - SQLite se carga mediante la sección `libraries` de `plugin.yml`.
 - LuckPerms y PlaceholderAPI son opcionales.
-- Para preproducción, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para una versión etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
+- Para preproducción individual, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para probar el ecosistema coordinado, descarga el artifact `Source-Ecosystem-Preproduction-1.1.0-rc.1_4.2.0-rc.1` de una ejecución exitosa de **Source ecosystem integration**: contiene ambos JAR, SHA-256, manifiesto de compilación y checklists. Para una versión estable etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
 
 ## Compilación y publicación
 
