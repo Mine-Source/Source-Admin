@@ -471,40 +471,6 @@ public final class PlayerToolsService {
         return feet.isPassable() && head.isPassable() && !feet.isLiquid() && !head.isLiquid();
     }
 
-    public void spawn(Player actor) {
-        if (!allowed(actor, Permissions.TOOLS_SPAWN)) {
-            return;
-        }
-        remember(actor);
-        actor.teleportAsync(actor.getWorld().getSpawnLocation().add(0.5, 0.0, 0.5)).thenAccept(success -> plugin.sync(() -> {
-            plugin.languages().send(actor, "player.msg.spawn");
-            plugin.audit().ifPresent(audit -> audit.log(actor, "tools.spawn", null, actor.getWorld().getName()));
-        }));
-    }
-
-    public void setSpawn(Player actor) {
-        if (!allowed(actor, Permissions.TOOLS_SPAWN_SET)) {
-            return;
-        }
-        Location location = actor.getLocation();
-        location.getWorld().setSpawnLocation(location);
-        plugin.languages().send(actor, "player.msg.spawn-set", Placeholders.of("world", location.getWorld().getName()));
-        plugin.audit().ifPresent(audit -> audit.log(actor, "tools.spawn.set", null,
-                location.getWorld().getName() + " " + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ()));
-    }
-
-    /** Moves the world spawn back to the highest block at the world origin (a world always has a spawn). */
-    public void resetSpawn(Player actor) {
-        if (!allowed(actor, Permissions.TOOLS_SPAWN_SET)) {
-            return;
-        }
-        World world = actor.getWorld();
-        Block highest = world.getHighestBlockAt(0, 0);
-        world.setSpawnLocation(0, highest.getY() + 1, 0);
-        plugin.languages().send(actor, "player.msg.spawn-reset", Placeholders.of("world", world.getName()));
-        plugin.audit().ifPresent(audit -> audit.log(actor, "tools.spawn.reset", null, world.getName()));
-    }
-
     // ------------------------------------------------------------------ items
 
     public void giveSkull(Player actor, OfflinePlayer owner) {
