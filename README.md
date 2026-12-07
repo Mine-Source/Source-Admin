@@ -13,7 +13,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **SourceChat:** es propietario del formato, canales, filtros y moderación del chat. SourceAdmin no duplica esos sistemas; conserva únicamente la aplicación administrativa de sanciones y mute.
 - **SourceCosmetic:** no incluye cosméticos, mascotas, partículas, emotes ni efectos visuales de jugador.
 - **SourceGames:** no incluye minijuegos, eventos ni recompensas de juegos.
-- **SourceCore:** no implementa Essentials, protección de regiones ni herramientas de rendimiento. SourceAdmin no incluye gestión de regiones, teletransporte al spawn ni edición del spawn; esos dominios pertenecen a SourceWarp/SourceCore. El módulo `world` permanece desactivado por defecto.
+- **SourceCore:** es propietario de Essentials, Protection y Performance. SourceAdmin no duplica esas funciones ni incluye gestión de regiones, teletransporte al spawn o edición del spawn; esos dominios pertenecen a SourceCore/SourceWarp. El módulo `world` permanece desactivado por defecto.
 
 ## Funcionalidades
 
