@@ -13,7 +13,9 @@ import net.luckperms.api.node.types.PermissionNode;
 import net.luckperms.api.track.Track;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -160,20 +162,28 @@ public final class LuckPermsBridge implements PermissionBridge {
     }
 
     private boolean reachesGroup(String current, String target, Set<String> visited) {
-        String key = current.toLowerCase(Locale.ROOT);
-        if (key.equals(target.toLowerCase(Locale.ROOT))) {
-            return true;
-        }
-        if (!visited.add(key)) {
-            return false;
-        }
-        Group group = luckPerms.getGroupManager().getGroup(current);
-        if (group == null) {
-            return false;
-        }
-        for (InheritanceNode parent : group.getNodes(NodeType.INHERITANCE)) {
-            if (reachesGroup(parent.getGroupName(), target, visited)) {
+        String targetKey = target.toLowerCase(Locale.ROOT);
+        Deque<String> pending = new ArrayDeque<>();
+        pending.add(current);
+        while (!pending.isEmpty()) {
+            String name = pending.removeFirst();
+            String key = name.toLowerCase(Locale.ROOT);
+            if (key.equals(targetKey)) {
                 return true;
+            }
+            if (!visited.add(key)) {
+                continue;
+            }
+            // Fail closed on an unexpectedly large graph instead of risking unbounded work.
+            if (visited.size() > 10_000) {
+                return true;
+            }
+            Group group = luckPerms.getGroupManager().getGroup(name);
+            if (group == null) {
+                continue;
+            }
+            for (InheritanceNode parent : group.getNodes(NodeType.INHERITANCE)) {
+                pending.addLast(parent.getGroupName());
             }
         }
         return false;
