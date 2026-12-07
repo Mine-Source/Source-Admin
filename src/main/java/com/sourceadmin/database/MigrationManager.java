@@ -126,6 +126,10 @@ public final class MigrationManager {
                             + "author_uuid TEXT, author_name TEXT NOT NULL, text TEXT NOT NULL, "
                             + "created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_suggestion_comments ON suggestion_comments(suggestion_id)"
+            )),
+            new Migration(4, "Staff mode recovery preserves flight and vanish state", List.of(
+                    "ALTER TABLE staff_mode ADD COLUMN flying INTEGER NOT NULL DEFAULT 0",
+                    "ALTER TABLE staff_mode ADD COLUMN vanished_before INTEGER NOT NULL DEFAULT 0"
             ))
     );
 
