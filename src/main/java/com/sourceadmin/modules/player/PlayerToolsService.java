@@ -58,7 +58,6 @@ public final class PlayerToolsService {
     private final SourceAdmin plugin;
     private final SnapshotService snapshots;
     private final Set<UUID> god = ConcurrentHashMap.newKeySet();
-    private final Map<UUID, Deque<Location>> teleportHistory = new ConcurrentHashMap<>();
 
     public PlayerToolsService(SourceAdmin plugin, SnapshotService snapshots) {
         this.plugin = plugin;
@@ -82,7 +81,6 @@ public final class PlayerToolsService {
     }
 
     public void forget(UUID uuid) {
-        teleportHistory.remove(uuid);
         god.remove(uuid);
     }
 
@@ -388,17 +386,7 @@ public final class PlayerToolsService {
 
     // ------------------------------------------------------------------ teleports and locations
 
-    private void remember(Player player) {
-        int size = Math.max(1, cfg().getInt("teleport.history-size", 10));
-        Deque<Location> history = teleportHistory.computeIfAbsent(player.getUniqueId(), id -> new ArrayDeque<>());
-        history.addFirst(player.getLocation().clone());
-        while (history.size() > size) {
-            history.removeLast();
-        }
-    }
-
     private void teleport(CommandSender actor, Player who, Location destination, String action, Player involved) {
-        remember(who);
         who.teleportAsync(destination).thenAccept(success -> plugin.sync(() -> {
             if (success) {
                 plugin.languages().send(actor, "player.msg." + action,
@@ -424,63 +412,6 @@ public final class PlayerToolsService {
         if (allowed(actor, Permissions.PLAYER_BRING)) {
             teleport(actor, target, actor.getLocation(), "bring", target);
         }
-    }
-
-    public int historySize(Player player) {
-        Deque<Location> history = teleportHistory.get(player.getUniqueId());
-        return history == null ? 0 : history.size();
-    }
-
-    /** Returns to the previous location recorded before a teleport. */
-    public void back(Player actor) {
-        if (!allowed(actor, Permissions.PLAYER_TELEPORT)) {
-            return;
-        }
-        Deque<Location> history = teleportHistory.get(actor.getUniqueId());
-        Location last = history == null ? null : history.pollFirst();
-        if (last == null) {
-            plugin.languages().send(actor, "player.msg.no-history");
-            return;
-        }
-        actor.teleportAsync(last).thenAccept(success -> plugin.sync(() -> {
-            plugin.languages().send(actor, "player.msg.back");
-            plugin.audit().ifPresent(audit -> audit.log(actor, "player.back", null, null));
-        }));
-    }
-
-    public void top(Player actor) {
-        if (!allowed(actor, Permissions.TOOLS_TOP)) {
-            return;
-        }
-        Location from = actor.getLocation();
-        Block highest = from.getWorld().getHighestBlockAt(from);
-        Location destination = highest.getLocation().add(0.5, 1.0, 0.5);
-        destination.setYaw(from.getYaw());
-        destination.setPitch(from.getPitch());
-        if (!isSafe(highest)) {
-            plugin.languages().send(actor, "player.msg.top-unsafe");
-            plugin.sounds().play(actor, "error");
-            return;
-        }
-        remember(actor);
-        actor.teleportAsync(destination).thenAccept(success -> plugin.sync(() -> {
-            plugin.languages().send(actor, "player.msg.top");
-            plugin.audit().ifPresent(audit -> audit.log(actor, "tools.top", null, null));
-        }));
-    }
-
-    private static boolean isSafe(Block ground) {
-        Material type = ground.getType();
-        if (!type.isSolid() || ground.isLiquid()) {
-            return false;
-        }
-        if (type == Material.MAGMA_BLOCK || type == Material.CACTUS || type == Material.CAMPFIRE
-                || type == Material.SOUL_CAMPFIRE || type == Material.SWEET_BERRY_BUSH || type == Material.POINTED_DRIPSTONE) {
-            return false;
-        }
-        Block feet = ground.getRelative(0, 1, 0);
-        Block head = ground.getRelative(0, 2, 0);
-        return feet.isPassable() && head.isPassable() && !feet.isLiquid() && !head.isLiquid();
     }
 
     // ------------------------------------------------------------------ items
