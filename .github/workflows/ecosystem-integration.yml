@@ -1,0 +1,119 @@
+name: Source ecosystem integration
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-ecosystem-{{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  paper-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout SourceAdmin
+        uses: actions/checkout@v5
+
+      - name: Checkout SourceChat preproduction
+        uses: actions/checkout@v5
+        with:
+          repository: Mine-Source/Source-Chat
+          ref: preproduction/4.2.0-admin-boundary
+          path: SourceChat
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Build and test both plugins
+        run: |
+          set -Eeuo pipefail
+          mvn -B -ntp clean verify
+          (cd SourceChat && mvn -B -ntp clean verify)
+
+      - name: Start Paper 1.21.11 with both plugins
+        run: |
+          set -Eeuo pipefail
+          PAPER_VERSION="1.21.11"
+          USER_AGENT="Mine-Source-Ecosystem-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
+          BUILDS_JSON="$(curl -fsSL -H "User-Agent: ${USER_AGENT}" "https://fill.papermc.io/v3/projects/paper/versions/${PAPER_VERSION}/builds")"
+          BUILD_ID="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .id // empty' <<< "${BUILDS_JSON}")"
+          PAPER_URL="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".url // empty' <<< "${BUILDS_JSON}")"
+          PAPER_SHA256="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".checksums.sha256 // empty' <<< "${BUILDS_JSON}")"
+          test -n "${BUILD_ID}" && test -n "${PAPER_URL}" && test -n "${PAPER_SHA256}"
+          curl -fL --retry 3 --retry-delay 2 -H "User-Agent: ${USER_AGENT}" "${PAPER_URL}" -o paper.jar
+          echo "${PAPER_SHA256}  paper.jar" | sha256sum --check -
+
+          mkdir -p smoke/plugins
+          cp target/SourceAdmin-*.jar smoke/plugins/
+          cp SourceChat/target/SourceChat-*.jar smoke/plugins/
+          printf 'eula=true\n' > smoke/eula.txt
+          cat > smoke/server.properties <<'EOF'
+          online-mode=false
+          server-port=25565
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          spawn-protection=0
+          enable-rcon=false
+          EOF
+
+          cd smoke
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          java -Xms512M -Xmx1G -jar ../paper.jar --nogui <&3 >server.log 2>&1 &
+          SERVER_PID=$!
+          cleanup() {
+            printf 'stop\n' >&3 || true
+            wait "${SERVER_PID}" || true
+          }
+          dump_server_log_on_error() {
+            status=$?
+            if [ "${status}" -ne 0 ]; then
+              echo "Combined Paper integration failed; server.log follows:"
+              cat server.log || true
+            fi
+            exit "${status}"
+          }
+          trap cleanup EXIT
+          trap dump_server_log_on_error ERR
+
+          READY=false
+          for _ in $(seq 1 180); do
+            if grep -q 'Done (' server.log; then READY=true; break; fi
+            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
+              cat server.log
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "${READY}" != true ]; then
+            cat server.log
+            echo "Paper 1.21.11 did not finish startup within 6 minutes."
+            exit 1
+          fi
+
+          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
+          grep -q 'Enabling SourceChat v4.2.0-rc.1' server.log
+          printf 'plugins\nadmin modules\nsourcechat info\nsourcechat reload\nhelp mute\nhelp chatmute\nhelp staffchat\nhelp helpop\nhelp report\nhelp suggest\n' >&3
+          sleep 6
+          grep -Eq 'Módulos activos:|Active modules:' server.log
+          grep -Eq 'Configuración e idiomas recargados|Configuration and languages reloaded' server.log
+          if grep -E 'Unknown command|Error occurred while enabling (SourceAdmin|SourceChat)|Could not load .?(SourceAdmin|SourceChat)|NoClassDefFoundError' server.log; then
+            exit 1
+          fi
+          printf 'stop\n' >&3
+          wait "${SERVER_PID}"
+          trap - EXIT
+          grep -q 'Done (' server.log
+          echo "Both SourceAdmin 1.1.0-rc.1 and SourceChat 4.2.0-rc.1 loaded and responded on Paper ${PAPER_VERSION} build ${BUILD_ID}."
