@@ -1,7 +1,6 @@
 package com.sourceadmin.database;
 
 import com.sourceadmin.modules.staff.StaffModeRepository;
-import com.sourceadmin.modules.staff.StaffModeRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -9,7 +8,6 @@ import java.nio.file.Path;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Set;
-import java.util.UUID;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -83,34 +81,7 @@ class MigrationManagerTest {
             assertTrue(loaded.flying());
             assertTrue(loaded.vanishedBefore());
             assertEquals("world", loaded.world());
-            assertEquals(64.0, loaded.y());
-            repository.deleteBlocking(uuid);
-
-            Set<String> staffColumns = database.supplyBlocking(connection -> {
-                Set<String> names = new java.util.HashSet<>();
-                try (PreparedStatement statement = connection.prepareStatement("PRAGMA table_info(staff_mode)");
-                     ResultSet result = statement.executeQuery()) {
-                    while (result.next()) {
-                        names.add(result.getString("name"));
-                    }
-                }
-                return names;
-            });
-            assertTrue(staffColumns.containsAll(Set.of("flying", "vanished_before")),
-                    "Staff recovery migration must preserve flight and vanish state");
-
-            StaffModeRepository repository = new StaffModeRepository(database);
-            UUID uuid = UUID.randomUUID();
-            StaffModeRepository.Saved saved = new StaffModeRepository.Saved(
-                    new byte[]{1, 2, 3}, "SURVIVAL", "world", 1.0, 64.0, 2.0,
-                    90.0f, 10.0f, true, true, true);
-            repository.save(uuid, saved).join();
-            StaffModeRepository.Saved loaded = repository.load(uuid).join().orElseThrow();
-            assertTrue(loaded.allowFlight());
-            assertTrue(loaded.flying());
-            assertTrue(loaded.vanishedBefore());
-            assertEquals("world", loaded.world());
-            assertEquals(64.0, loaded.y());
+            assertEquals(64.0, loaded.y(), 0.001);
             repository.deleteBlocking(uuid);
         } finally {
             database.close();
