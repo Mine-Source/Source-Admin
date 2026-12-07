@@ -91,7 +91,8 @@ public final class DiscordWebhookService {
             client.sendAsync(request, HttpResponse.BodyHandlers.discarding()).whenComplete((response, error) -> {
                 inFlight.decrementAndGet();
                 if (error != null) {
-                    plugin.getLogger().log(Level.FINE, "Discord webhook delivery failed for event '" + event + "'.", error);
+                    plugin.getLogger().fine("Discord webhook delivery failed for event '" + event
+                            + "' (" + error.getClass().getSimpleName() + ").");
                 } else if (response.statusCode() < 200 || response.statusCode() >= 300) {
                     plugin.getLogger().warning("Discord webhook returned HTTP " + response.statusCode()
                             + " for event '" + event + "'. The webhook URL was not logged.");
@@ -99,7 +100,8 @@ public final class DiscordWebhookService {
             });
         } catch (RuntimeException ex) {
             inFlight.decrementAndGet();
-            plugin.getLogger().log(Level.FINE, "Could not schedule Discord webhook delivery for event '" + event + "'.", ex);
+            plugin.getLogger().fine("Could not schedule Discord webhook delivery for event '" + event
+                    + "' (" + ex.getClass().getSimpleName() + ").");
         }
     }
 
