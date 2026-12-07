@@ -69,4 +69,15 @@ public final class StaffModeRepository {
             return null;
         });
     }
+
+    /** Used only during the explicit staff-mode exit path, where inventory restoration must be atomic in order. */
+    public void deleteBlocking(UUID uuid) throws java.sql.SQLException {
+        database.supplyBlocking(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement("DELETE FROM staff_mode WHERE uuid = ?")) {
+                ps.setString(1, uuid.toString());
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
 }
