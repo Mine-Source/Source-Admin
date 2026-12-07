@@ -38,8 +38,15 @@ public final class PunishmentListener implements Listener {
         Optional<Punishment> mute = service.activeMute(player.getUniqueId());
         if (mute.isPresent()) {
             event.setCancelled(true);
-            player.sendMessage(plugin.languages().component(player, "punish.msg.muted-chat",
-                    service.placeholders(mute.get())));
+            Punishment active = mute.get();
+            // AsyncChatEvent may run off-thread. Cancel immediately, but perform all player-facing
+            // Bukkit/Adventure work on the server thread.
+            plugin.sync(() -> {
+                if (player.isOnline()) {
+                    player.sendMessage(plugin.languages().component(player, "punish.msg.muted-chat",
+                            service.placeholders(active)));
+                }
+            });
         }
     }
 
