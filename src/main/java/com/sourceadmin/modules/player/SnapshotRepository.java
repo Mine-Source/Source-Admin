@@ -74,6 +74,30 @@ public final class SnapshotRepository {
         });
     }
 
+    public CompletableFuture<Boolean> existsUnrestored(long id) {
+        return database.supply(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT 1 FROM inventory_snapshots WHERE id = ? AND restored_at IS NULL")) {
+                ps.setLong(1, id);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next();
+                }
+            }
+        });
+    }
+
+    /** Releases a claim if the target disconnected between the atomic claim and inventory update. */
+    public CompletableFuture<Void> releaseClaim(long id) {
+        return database.supply(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE inventory_snapshots SET restored_at = NULL WHERE id = ?")) {
+                ps.setLong(1, id);
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
     /**
      * Atomically marks a snapshot as restored and returns its data. A snapshot can be claimed
      * only once, which protects against duplication by double clicks or concurrent restores.
