@@ -2,7 +2,7 @@
 
 **ES** · [English below](#english)
 
-Administración y moderación avanzada para **Paper 1.21.11 / Java 21**. SourceAdmin concentra las herramientas del equipo administrativo: perfiles y herramientas de moderación de jugadores, sanciones persistentes, staff mode, vanish, freeze, reportes, HelpOP, sugerencias, notas internas y auditoría.
+Administración avanzada y gestión de staff para **Paper 1.21.11 / Java 21**. SourceAdmin concentra las herramientas del equipo administrativo: perfiles y herramientas de gestión de jugadores, sanciones persistentes, staff mode, vanish, freeze, reportes, HelpOP, sugerencias, notas internas y auditoría.
 
 ## Límites del ecosistema Source
 
