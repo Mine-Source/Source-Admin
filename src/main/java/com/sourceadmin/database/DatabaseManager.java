@@ -59,7 +59,11 @@ public final class DatabaseManager implements AutoCloseable {
             if (connection != null) {
                 throw new SQLException("Database is already open");
             }
+            openConnection();
         }
+    }
+
+    private void openConnection() throws SQLException {
         try {
             Class.forName("org.sqlite.JDBC");
         } catch (ClassNotFoundException ex) {
