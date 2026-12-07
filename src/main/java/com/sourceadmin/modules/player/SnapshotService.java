@@ -43,7 +43,7 @@ public final class SnapshotService {
 
     private CompletableFuture<Long> capture(Player target, String kind, String createdBy, int retentionBuffer) {
         byte[] data = serialize(target.getInventory().getContents());
-        int keep = Math.max(1, Math.min(1000,
+        int keep = Math.max(1, Math.min(100,
                 plugin.configuration().get("tools.yml").getInt("snapshots.keep", 20)));
         keep += Math.max(0, retentionBuffer);
         return repository.insert(target.getUniqueId(), kind, createdBy, data, keep).thenApply(id -> {
@@ -51,6 +51,14 @@ public final class SnapshotService {
                 throw new IllegalStateException("Inventory snapshot was not assigned a valid id");
             }
             return id;
+        });
+    }
+
+    private void releaseClaim(long snapshotId) {
+        repository.releaseClaim(snapshotId).exceptionally(error -> {
+            plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Could not release snapshot restore claim #" + snapshotId, error);
+            return null;
         });
     }
 
