@@ -1,0 +1,15 @@
+# Only "sqlite" is supported in this version (MySQL/MariaDB is planned).
+type: sqlite
+
+sqlite:
+  file: sourceadmin.db
+  # Write-ahead logging: better concurrency and crash safety.
+  wal: true
+
+backup:
+  enabled: true
+  # A consistent copy of the database is made when the server starts.
+  on-startup: true
+  folder: backups
+  # Number of backups to keep.
+  keep: 5

@@ -1,0 +1,12 @@
+# HelpOP: help requests with a private conversation between player and staff.
+
+cooldown-seconds: 30
+# Open requests (PENDING, CLAIMED, IN_PROGRESS) a player may have at once.
+max-open-per-player: 3
+max-message-length: 300
+
+categories:
+  general: "lang:helpop.categories.general"
+  bug: "lang:helpop.categories.bug"
+  question: "lang:helpop.categories.question"
+  other: "lang:helpop.categories.other"

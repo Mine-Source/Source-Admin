@@ -1,0 +1,1089 @@
+# Icon definitions. Fields per icon:
+#   material          Bukkit material name
+#   name              MiniMessage/legacy text, or "lang:<key>"
+#   lore              list of lines; a "lang:<key>" line expands to all lines of that key
+#   custom-model-data integer > 0 to set CustomModelData (optional)
+#   glow              true to add the enchantment glint (optional)
+# Icons are looked up by id from the code; keep the ids, change anything else freely.
+icons:
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    name: ' '
+  main-settings:
+    material: COMPARATOR
+    name: lang:icons.main-settings.name
+    lore:
+    - lang:icons.main-settings.lore
+  main-modules:
+    material: REPEATER
+    name: lang:icons.main-modules.name
+    lore:
+    - lang:icons.main-modules.lore
+  main-close:
+    material: BARRIER
+    name: lang:icons.main-close.name
+    lore:
+    - lang:icons.main-close.lore
+  nav-back:
+    material: ARROW
+    name: lang:icons.nav-back.name
+    lore:
+    - lang:icons.nav-back.lore
+  nav-previous:
+    material: SPECTRAL_ARROW
+    name: lang:icons.nav-previous.name
+    lore:
+    - lang:icons.nav-previous.lore
+  nav-next:
+    material: SPECTRAL_ARROW
+    name: lang:icons.nav-next.name
+    lore:
+    - lang:icons.nav-next.lore
+  nav-indicator:
+    material: PAPER
+    name: lang:icons.nav-indicator.name
+    lore:
+    - lang:icons.nav-indicator.lore
+  nav-close:
+    material: BARRIER
+    name: lang:icons.nav-close.name
+    lore:
+    - lang:icons.nav-close.lore
+  settings-language:
+    material: WRITABLE_BOOK
+    name: lang:icons.settings-language.name
+    lore:
+    - lang:icons.settings-language.lore
+  settings-sounds:
+    material: NOTE_BLOCK
+    name: lang:icons.settings-sounds.name
+    lore:
+    - lang:icons.settings-sounds.lore
+  settings-reload:
+    material: COMMAND_BLOCK
+    name: lang:icons.settings-reload.name
+    lore:
+    - lang:icons.settings-reload.lore
+  language-entry:
+    material: BOOK
+    name: lang:icons.language-entry.name
+    lore:
+    - lang:icons.language-entry.lore
+  language-selected:
+    material: ENCHANTED_BOOK
+    glow: true
+    name: lang:icons.language-selected.name
+    lore:
+    - lang:icons.language-selected.lore
+  module-enabled:
+    material: LIME_DYE
+    name: lang:icons.module-enabled.name
+    lore:
+    - lang:icons.module-enabled.lore
+  module-disabled:
+    material: GRAY_DYE
+    name: lang:icons.module-disabled.name
+    lore:
+    - lang:icons.module-disabled.lore
+  integration-available:
+    material: EMERALD
+    name: lang:icons.integration-available.name
+    lore:
+    - lang:icons.integration-available.lore
+  integration-disabled:
+    material: YELLOW_DYE
+    name: lang:icons.integration-disabled.name
+    lore:
+    - lang:icons.integration-disabled.lore
+  integration-missing:
+    material: RED_DYE
+    name: lang:icons.integration-missing.name
+    lore:
+    - lang:icons.integration-missing.lore
+  confirm-info:
+    material: PAPER
+  confirm-yes:
+    material: LIME_CONCRETE
+    name: lang:icons.confirm-yes.name
+    lore:
+    - lang:icons.confirm-yes.lore
+  confirm-no:
+    material: RED_CONCRETE
+    name: lang:icons.confirm-no.name
+    lore:
+    - lang:icons.confirm-no.lore
+  main-players:
+    material: PLAYER_HEAD
+    name: lang:icons.main-players.name
+    lore:
+    - lang:icons.main-players.lore
+  main-tools:
+    material: DIAMOND_PICKAXE
+    name: lang:icons.main-tools.name
+    lore:
+    - lang:icons.main-tools.lore
+  main-staff:
+    material: SHIELD
+    name: lang:icons.main-staff.name
+    lore:
+    - lang:icons.main-staff.lore
+  main-moderation:
+    material: IRON_BARS
+    name: lang:icons.main-moderation.name
+    lore:
+    - lang:icons.main-moderation.lore
+  main-reports:
+    material: BOOK
+    name: lang:icons.main-reports.name
+    lore:
+    - lang:icons.main-reports.lore
+  main-helpop:
+    material: BELL
+    name: lang:icons.main-helpop.name
+    lore:
+    - lang:icons.main-helpop.lore
+  main-suggestions:
+    material: ENCHANTED_BOOK
+    name: lang:icons.main-suggestions.name
+    lore:
+    - lang:icons.main-suggestions.lore
+  main-worlds:
+    material: GRASS_BLOCK
+    name: lang:icons.main-worlds.name
+    lore:
+    - lang:icons.main-worlds.lore
+  main-server:
+    material: COMMAND_BLOCK
+    name: lang:icons.main-server.name
+    lore:
+    - lang:icons.main-server.lore
+  main-regions:
+    material: WOODEN_AXE
+    name: lang:icons.main-regions.name
+    lore:
+    - lang:icons.main-regions.lore
+  main-permissions:
+    material: NAME_TAG
+    name: lang:icons.main-permissions.name
+    lore:
+    - lang:icons.main-permissions.lore
+  main-logs:
+    material: WRITTEN_BOOK
+    name: lang:icons.main-logs.name
+    lore:
+    - lang:icons.main-logs.lore
+  module-unavailable:
+    material: BARRIER
+    name: lang:icons.module-unavailable.name
+    lore:
+    - lang:icons.module-unavailable.lore
+  player-info:
+    material: PLAYER_HEAD
+    name: lang:icons.player-info.name
+    lore:
+    - lang:icons.player-info.lore
+  player-heal:
+    material: GOLDEN_APPLE
+    name: lang:icons.player-heal.name
+    lore:
+    - lang:icons.player-heal.lore
+  player-feed:
+    material: COOKED_BEEF
+    name: lang:icons.player-feed.name
+    lore:
+    - lang:icons.player-feed.lore
+  player-kill:
+    material: WITHER_SKELETON_SKULL
+    name: lang:icons.player-kill.name
+    lore:
+    - lang:icons.player-kill.lore
+  player-clear:
+    material: LAVA_BUCKET
+    name: lang:icons.player-clear.name
+    lore:
+    - lang:icons.player-clear.lore
+  player-gamemode:
+    material: GRASS_BLOCK
+    name: lang:icons.player-gamemode.name
+    lore:
+    - lang:icons.player-gamemode.lore
+  player-fly:
+    material: ELYTRA
+    name: lang:icons.player-fly.name
+    lore:
+    - lang:icons.player-fly.lore
+  player-god:
+    material: TOTEM_OF_UNDYING
+    name: lang:icons.player-god.name
+    lore:
+    - lang:icons.player-god.lore
+  player-teleport:
+    material: ENDER_PEARL
+    name: lang:icons.player-teleport.name
+    lore:
+    - lang:icons.player-teleport.lore
+  player-bring:
+    material: ENDER_EYE
+    name: lang:icons.player-bring.name
+    lore:
+    - lang:icons.player-bring.lore
+  player-invsee:
+    material: CHEST
+    name: lang:icons.player-invsee.name
+    lore:
+    - lang:icons.player-invsee.lore
+  player-endersee:
+    material: ENDER_CHEST
+    name: lang:icons.player-endersee.name
+    lore:
+    - lang:icons.player-endersee.lore
+  player-skull:
+    material: PLAYER_HEAD
+    name: lang:icons.player-skull.name
+    lore:
+    - lang:icons.player-skull.lore
+  player-xp:
+    material: EXPERIENCE_BOTTLE
+    name: lang:icons.player-xp.name
+    lore:
+    - lang:icons.player-xp.lore
+  player-effects:
+    material: POTION
+    name: lang:icons.player-effects.name
+    lore:
+    - lang:icons.player-effects.lore
+  player-attributes:
+    material: IRON_SWORD
+    name: lang:icons.player-attributes.name
+    lore:
+    - lang:icons.player-attributes.lore
+  player-snapshots:
+    material: CLOCK
+    name: lang:icons.player-snapshots.name
+    lore:
+    - lang:icons.player-snapshots.lore
+  player-punish:
+    material: IRON_AXE
+    name: lang:icons.player-punish.name
+    lore:
+    - lang:icons.player-punish.lore
+  player-history:
+    material: BOOK
+    name: lang:icons.player-history.name
+    lore:
+    - lang:icons.player-history.lore
+  player-notes:
+    material: WRITABLE_BOOK
+    name: lang:icons.player-notes.name
+    lore:
+    - lang:icons.player-notes.lore
+  player-freeze:
+    material: PACKED_ICE
+    name: lang:icons.player-freeze.name
+    lore:
+    - lang:icons.player-freeze.lore
+  player-vanish:
+    material: FERMENTED_SPIDER_EYE
+    name: lang:icons.player-vanish.name
+    lore:
+    - lang:icons.player-vanish.lore
+  profile-info:
+    material: PLAYER_HEAD
+    name: lang:icons.profile-info.name
+    lore:
+    - lang:icons.profile-info.lore
+  xp-info:
+    material: EXPERIENCE_BOTTLE
+    name: lang:icons.xp-info.name
+    lore:
+    - lang:icons.xp-info.lore
+  xp-add:
+    material: LIME_DYE
+    name: lang:icons.xp-add.name
+    lore:
+    - lang:icons.xp-add.lore
+  xp-remove:
+    material: RED_DYE
+    name: lang:icons.xp-remove.name
+    lore:
+    - lang:icons.xp-remove.lore
+  xp-points:
+    material: EMERALD
+    name: lang:icons.xp-points.name
+    lore:
+    - lang:icons.xp-points.lore
+  xp-reset:
+    material: BARRIER
+    name: lang:icons.xp-reset.name
+    lore:
+    - lang:icons.xp-reset.lore
+  attr-minus:
+    material: RED_STAINED_GLASS_PANE
+    name: lang:icons.attr-minus.name
+    lore:
+    - lang:icons.attr-minus.lore
+  attr-plus:
+    material: LIME_STAINED_GLASS_PANE
+    name: lang:icons.attr-plus.name
+    lore:
+    - lang:icons.attr-plus.lore
+  attr-walk:
+    material: LEATHER_BOOTS
+    name: lang:icons.attr-walk.name
+    lore:
+    - lang:icons.attr-walk.lore
+  attr-fly:
+    material: FEATHER
+    name: lang:icons.attr-fly.name
+    lore:
+    - lang:icons.attr-fly.lore
+  attr-health:
+    material: APPLE
+    name: lang:icons.attr-health.name
+    lore:
+    - lang:icons.attr-health.lore
+  attr-jump:
+    material: RABBIT_FOOT
+    name: lang:icons.attr-jump.name
+    lore:
+    - lang:icons.attr-jump.lore
+  attr-attack:
+    material: DIAMOND_SWORD
+    name: lang:icons.attr-attack.name
+    lore:
+    - lang:icons.attr-attack.lore
+  item-none:
+    material: BARRIER
+    name: lang:icons.item-none.name
+    lore:
+    - lang:icons.item-none.lore
+  item-rename:
+    material: NAME_TAG
+    name: lang:icons.item-rename.name
+    lore:
+    - lang:icons.item-rename.lore
+  item-lore-add:
+    material: WRITABLE_BOOK
+    name: lang:icons.item-lore-add.name
+    lore:
+    - lang:icons.item-lore-add.lore
+  item-lore-remove:
+    material: FEATHER
+    name: lang:icons.item-lore-remove.name
+    lore:
+    - lang:icons.item-lore-remove.lore
+  item-lore-clear:
+    material: LAVA_BUCKET
+    name: lang:icons.item-lore-clear.name
+    lore:
+    - lang:icons.item-lore-clear.lore
+  item-enchant:
+    material: ENCHANTED_BOOK
+    name: lang:icons.item-enchant.name
+    lore:
+    - lang:icons.item-enchant.lore
+  item-flags:
+    material: BLACK_BANNER
+    name: lang:icons.item-flags.name
+    lore:
+    - lang:icons.item-flags.lore
+  item-unbreakable:
+    material: ANVIL
+    name: lang:icons.item-unbreakable.name
+    lore:
+    - lang:icons.item-unbreakable.lore
+  item-repair:
+    material: IRON_INGOT
+    name: lang:icons.item-repair.name
+    lore:
+    - lang:icons.item-repair.lore
+  tool-anvil:
+    material: ANVIL
+    name: lang:icons.tool-anvil.name
+    lore:
+    - lang:icons.tool-anvil.lore
+  tool-enchanting:
+    material: ENCHANTING_TABLE
+    name: lang:icons.tool-enchanting.name
+    lore:
+    - lang:icons.tool-enchanting.lore
+  tool-workbench:
+    material: CRAFTING_TABLE
+    name: lang:icons.tool-workbench.name
+    lore:
+    - lang:icons.tool-workbench.lore
+  tool-enderchest:
+    material: ENDER_CHEST
+    name: lang:icons.tool-enderchest.name
+    lore:
+    - lang:icons.tool-enderchest.lore
+  tool-top:
+    material: LADDER
+    name: lang:icons.tool-top.name
+    lore:
+    - lang:icons.tool-top.lore
+  tool-spawn:
+    material: COMPASS
+    name: lang:icons.tool-spawn.name
+    lore:
+    - lang:icons.tool-spawn.lore
+  tool-spawn-set:
+    material: RED_BED
+    name: lang:icons.tool-spawn-set.name
+    lore:
+    - lang:icons.tool-spawn-set.lore
+  tool-repair-hand:
+    material: IRON_INGOT
+    name: lang:icons.tool-repair-hand.name
+    lore:
+    - lang:icons.tool-repair-hand.lore
+  tool-repair-all:
+    material: SMITHING_TABLE
+    name: lang:icons.tool-repair-all.name
+    lore:
+    - lang:icons.tool-repair-all.lore
+  tool-repair-armor:
+    material: IRON_CHESTPLATE
+    name: lang:icons.tool-repair-armor.name
+    lore:
+    - lang:icons.tool-repair-armor.lore
+  tool-item-editor:
+    material: NAME_TAG
+    name: lang:icons.tool-item-editor.name
+    lore:
+    - lang:icons.tool-item-editor.lore
+  tool-mob-spawn:
+    material: ZOMBIE_SPAWN_EGG
+    name: lang:icons.tool-mob-spawn.name
+    lore:
+    - lang:icons.tool-mob-spawn.lore
+  tool-entities:
+    material: LEAD
+    name: lang:icons.tool-entities.name
+    lore:
+    - lang:icons.tool-entities.lore
+  tool-armor:
+    material: DIAMOND_CHESTPLATE
+    name: lang:icons.tool-armor.name
+    lore:
+    - lang:icons.tool-armor.lore
+  tool-my-eq:
+    material: PLAYER_HEAD
+    name: lang:icons.tool-my-eq.name
+    lore:
+    - lang:icons.tool-my-eq.lore
+  tool-spawn-reset:
+    material: BARRIER
+    name: lang:icons.tool-spawn-reset.name
+    lore:
+    - lang:icons.tool-spawn-reset.lore
+  tool-back:
+    material: RECOVERY_COMPASS
+    name: lang:icons.tool-back.name
+    lore:
+    - lang:icons.tool-back.lore
+  punish-ban:
+    material: BARRIER
+    name: lang:icons.punish-ban.name
+    lore:
+    - lang:icons.punish-ban.lore
+  punish-mute:
+    material: NOTE_BLOCK
+    name: lang:icons.punish-mute.name
+    lore:
+    - lang:icons.punish-mute.lore
+  punish-kick:
+    material: LEATHER_BOOTS
+    name: lang:icons.punish-kick.name
+    lore:
+    - lang:icons.punish-kick.lore
+  punish-warn:
+    material: YELLOW_BANNER
+    name: lang:icons.punish-warn.name
+    lore:
+    - lang:icons.punish-warn.lore
+  punish-unban:
+    material: LIME_DYE
+    name: lang:icons.punish-unban.name
+    lore:
+    - lang:icons.punish-unban.lore
+  punish-unmute:
+    material: LIME_DYE
+    name: lang:icons.punish-unmute.name
+    lore:
+    - lang:icons.punish-unmute.lore
+  punish-custom:
+    material: WRITABLE_BOOK
+    name: lang:icons.punish-custom.name
+    lore:
+    - lang:icons.punish-custom.lore
+  notes-add:
+    material: WRITABLE_BOOK
+    name: lang:icons.notes-add.name
+    lore:
+    - lang:icons.notes-add.lore
+  staff-tool-players:
+    material: COMPASS
+    name: lang:icons.staff-tool-players.name
+    lore:
+    - lang:icons.staff-tool-players.lore
+  staff-tool-freeze:
+    material: PACKED_ICE
+    name: lang:icons.staff-tool-freeze.name
+    lore:
+    - lang:icons.staff-tool-freeze.lore
+  staff-tool-inspect:
+    material: BOOK
+    name: lang:icons.staff-tool-inspect.name
+    lore:
+    - lang:icons.staff-tool-inspect.lore
+  staff-tool-vanish:
+    material: ENDER_EYE
+    name: lang:icons.staff-tool-vanish.name
+    lore:
+    - lang:icons.staff-tool-vanish.lore
+  staff-tool-menu:
+    material: NETHER_STAR
+    name: lang:icons.staff-tool-menu.name
+    lore:
+    - lang:icons.staff-tool-menu.lore
+  staff-tool-exit:
+    material: REDSTONE
+    name: lang:icons.staff-tool-exit.name
+    lore:
+    - lang:icons.staff-tool-exit.lore
+  staff-toggle-mode:
+    material: SHIELD
+    name: lang:icons.staff-toggle-mode.name
+    lore:
+    - lang:icons.staff-toggle-mode.lore
+  staff-toggle-vanish:
+    material: ENDER_EYE
+    name: lang:icons.staff-toggle-vanish.name
+    lore:
+    - lang:icons.staff-toggle-vanish.lore
+  staff-toggle-chat:
+    material: PAPER
+    name: lang:icons.staff-toggle-chat.name
+    lore:
+    - lang:icons.staff-toggle-chat.lore
+  filter-status:
+    material: HOPPER
+    name: lang:icons.filter-status.name
+    lore:
+    - lang:icons.filter-status.lore
+  filter-mine:
+    material: NAME_TAG
+    name: lang:icons.filter-mine.name
+    lore:
+    - lang:icons.filter-mine.lore
+  filter-player:
+    material: SPYGLASS
+    name: lang:icons.filter-player.name
+    lore:
+    - lang:icons.filter-player.lore
+  report-summary:
+    material: PLAYER_HEAD
+    name: lang:icons.report-summary.name
+    lore:
+    - lang:icons.report-summary.lore
+  report-description:
+    material: WRITABLE_BOOK
+    name: lang:icons.report-description.name
+    lore:
+    - lang:icons.report-description.lore
+  report-send:
+    material: LIME_CONCRETE
+    name: lang:icons.report-send.name
+    lore:
+    - lang:icons.report-send.lore
+  report-cancel:
+    material: RED_CONCRETE
+    name: lang:icons.report-cancel.name
+    lore:
+    - lang:icons.report-cancel.lore
+  report-info:
+    material: PAPER
+    name: lang:icons.report-info.name
+    lore:
+    - lang:icons.report-info.lore
+  report-claim:
+    material: NAME_TAG
+    name: lang:icons.report-claim.name
+    lore:
+    - lang:icons.report-claim.lore
+  report-resolve:
+    material: LIME_DYE
+    name: lang:icons.report-resolve.name
+    lore:
+    - lang:icons.report-resolve.lore
+  report-reject:
+    material: RED_DYE
+    name: lang:icons.report-reject.name
+    lore:
+    - lang:icons.report-reject.lore
+  report-duplicate:
+    material: GRAY_DYE
+    name: lang:icons.report-duplicate.name
+    lore:
+    - lang:icons.report-duplicate.lore
+  report-comment:
+    material: WRITABLE_BOOK
+    name: lang:icons.report-comment.name
+    lore:
+    - lang:icons.report-comment.lore
+  report-teleport:
+    material: ENDER_PEARL
+    name: lang:icons.report-teleport.name
+    lore:
+    - lang:icons.report-teleport.lore
+  report-profile:
+    material: BOOK
+    name: lang:icons.report-profile.name
+    lore:
+    - lang:icons.report-profile.lore
+  helpop-new:
+    material: WRITABLE_BOOK
+    name: lang:icons.helpop-new.name
+    lore:
+    - lang:icons.helpop-new.lore
+  helpop-mine:
+    material: BOOK
+    name: lang:icons.helpop-mine.name
+    lore:
+    - lang:icons.helpop-mine.lore
+  helpop-center:
+    material: BELL
+    name: lang:icons.helpop-center.name
+    lore:
+    - lang:icons.helpop-center.lore
+  priority-low:
+    material: LIME_DYE
+    name: lang:icons.priority-low.name
+    lore:
+    - lang:icons.priority-low.lore
+  priority-normal:
+    material: YELLOW_DYE
+    name: lang:icons.priority-normal.name
+    lore:
+    - lang:icons.priority-normal.lore
+  priority-high:
+    material: ORANGE_DYE
+    name: lang:icons.priority-high.name
+    lore:
+    - lang:icons.priority-high.lore
+  priority-urgent:
+    material: RED_DYE
+    name: lang:icons.priority-urgent.name
+    lore:
+    - lang:icons.priority-urgent.lore
+  helpop-info:
+    material: PAPER
+    name: lang:icons.helpop-info.name
+    lore:
+    - lang:icons.helpop-info.lore
+  helpop-reply:
+    material: WRITABLE_BOOK
+    name: lang:icons.helpop-reply.name
+    lore:
+    - lang:icons.helpop-reply.lore
+  helpop-cancel:
+    material: RED_CONCRETE
+    name: lang:icons.helpop-cancel.name
+    lore:
+    - lang:icons.helpop-cancel.lore
+  helpop-claim:
+    material: NAME_TAG
+    name: lang:icons.helpop-claim.name
+    lore:
+    - lang:icons.helpop-claim.lore
+  helpop-progress:
+    material: CLOCK
+    name: lang:icons.helpop-progress.name
+    lore:
+    - lang:icons.helpop-progress.lore
+  helpop-resolve:
+    material: LIME_DYE
+    name: lang:icons.helpop-resolve.name
+    lore:
+    - lang:icons.helpop-resolve.lore
+  helpop-close:
+    material: BARRIER
+    name: lang:icons.helpop-close.name
+    lore:
+    - lang:icons.helpop-close.lore
+  suggest-new:
+    material: WRITABLE_BOOK
+    name: lang:icons.suggest-new.name
+    lore:
+    - lang:icons.suggest-new.lore
+  suggest-mine:
+    material: BOOK
+    name: lang:icons.suggest-mine.name
+    lore:
+    - lang:icons.suggest-mine.lore
+  suggest-public:
+    material: ENCHANTED_BOOK
+    name: lang:icons.suggest-public.name
+    lore:
+    - lang:icons.suggest-public.lore
+  suggest-center:
+    material: BELL
+    name: lang:icons.suggest-center.name
+    lore:
+    - lang:icons.suggest-center.lore
+  suggest-info:
+    material: PAPER
+    name: lang:icons.suggest-info.name
+    lore:
+    - lang:icons.suggest-info.lore
+  suggest-review:
+    material: BOOK
+    name: lang:icons.suggest-review.name
+    lore:
+    - lang:icons.suggest-review.lore
+  suggest-approve:
+    material: LIME_DYE
+    name: lang:icons.suggest-approve.name
+    lore:
+    - lang:icons.suggest-approve.lore
+  suggest-reject:
+    material: RED_DYE
+    name: lang:icons.suggest-reject.name
+    lore:
+    - lang:icons.suggest-reject.lore
+  suggest-plan:
+    material: CLOCK
+    name: lang:icons.suggest-plan.name
+    lore:
+    - lang:icons.suggest-plan.lore
+  suggest-implement:
+    material: EMERALD
+    name: lang:icons.suggest-implement.name
+    lore:
+    - lang:icons.suggest-implement.lore
+  suggest-comment:
+    material: WRITABLE_BOOK
+    name: lang:icons.suggest-comment.name
+    lore:
+    - lang:icons.suggest-comment.lore
+  world-info:
+    material: GRASS_BLOCK
+    name: lang:icons.world-info.name
+    lore:
+    - lang:icons.world-info.lore
+  world-teleport:
+    material: ENDER_PEARL
+    name: lang:icons.world-teleport.name
+    lore:
+    - lang:icons.world-teleport.lore
+  world-difficulty:
+    material: IRON_SWORD
+    name: lang:icons.world-difficulty.name
+    lore:
+    - lang:icons.world-difficulty.lore
+  world-pvp:
+    material: DIAMOND_SWORD
+    name: lang:icons.world-pvp.name
+    lore:
+    - lang:icons.world-pvp.lore
+  world-limits:
+    material: SPAWNER
+    name: lang:icons.world-limits.name
+    lore:
+    - lang:icons.world-limits.lore
+  time-day:
+    material: YELLOW_CONCRETE
+    name: lang:icons.time-day.name
+    lore:
+    - lang:icons.time-day.lore
+  time-noon:
+    material: GOLD_BLOCK
+    name: lang:icons.time-noon.name
+    lore:
+    - lang:icons.time-noon.lore
+  time-night:
+    material: BLACK_CONCRETE
+    name: lang:icons.time-night.name
+    lore:
+    - lang:icons.time-night.lore
+  time-midnight:
+    material: OBSIDIAN
+    name: lang:icons.time-midnight.name
+    lore:
+    - lang:icons.time-midnight.lore
+  weather-clear:
+    material: SUNFLOWER
+    name: lang:icons.weather-clear.name
+    lore:
+    - lang:icons.weather-clear.lore
+  weather-rain:
+    material: WATER_BUCKET
+    name: lang:icons.weather-rain.name
+    lore:
+    - lang:icons.weather-rain.lore
+  weather-thunder:
+    material: LIGHTNING_ROD
+    name: lang:icons.weather-thunder.name
+    lore:
+    - lang:icons.weather-thunder.lore
+  server-difficulty:
+    material: IRON_SWORD
+    name: lang:icons.server-difficulty.name
+    lore:
+    - lang:icons.server-difficulty.lore
+  server-pvp:
+    material: DIAMOND_SWORD
+    name: lang:icons.server-pvp.name
+    lore:
+    - lang:icons.server-pvp.lore
+  server-gamerules:
+    material: COMMAND_BLOCK
+    name: lang:icons.server-gamerules.name
+    lore:
+    - lang:icons.server-gamerules.lore
+  server-whitelist:
+    material: PAPER
+    name: lang:icons.server-whitelist.name
+    lore:
+    - lang:icons.server-whitelist.lore
+  server-operators:
+    material: GOLDEN_HELMET
+    name: lang:icons.server-operators.name
+    lore:
+    - lang:icons.server-operators.lore
+  server-announce:
+    material: OAK_SIGN
+    name: lang:icons.server-announce.name
+    lore:
+    - lang:icons.server-announce.lore
+  server-maintenance:
+    material: IRON_DOOR
+    name: lang:icons.server-maintenance.name
+    lore:
+    - lang:icons.server-maintenance.lore
+  server-commands:
+    material: CHAIN_COMMAND_BLOCK
+    name: lang:icons.server-commands.name
+    lore:
+    - lang:icons.server-commands.lore
+  server-performance:
+    material: REDSTONE
+    name: lang:icons.server-performance.name
+    lore:
+    - lang:icons.server-performance.lore
+  server-restart:
+    material: ORANGE_CONCRETE
+    name: lang:icons.server-restart.name
+    lore:
+    - lang:icons.server-restart.lore
+  server-shutdown:
+    material: RED_CONCRETE
+    name: lang:icons.server-shutdown.name
+    lore:
+    - lang:icons.server-shutdown.lore
+  server-cancel:
+    material: BARRIER
+    name: lang:icons.server-cancel.name
+    lore:
+    - lang:icons.server-cancel.lore
+  perf-tps:
+    material: REPEATER
+    name: lang:icons.perf-tps.name
+    lore:
+    - lang:icons.perf-tps.lore
+  perf-mspt:
+    material: COMPARATOR
+    name: lang:icons.perf-mspt.name
+    lore:
+    - lang:icons.perf-mspt.lore
+  perf-memory:
+    material: IRON_BLOCK
+    name: lang:icons.perf-memory.name
+    lore:
+    - lang:icons.perf-memory.lore
+  perf-counts:
+    material: PAPER
+    name: lang:icons.perf-counts.name
+    lore:
+    - lang:icons.perf-counts.lore
+  perf-refresh:
+    material: ARROW
+    name: lang:icons.perf-refresh.name
+    lore:
+    - lang:icons.perf-refresh.lore
+  whitelist-add:
+    material: LIME_DYE
+    name: lang:icons.whitelist-add.name
+    lore:
+    - lang:icons.whitelist-add.lore
+  whitelist-toggle:
+    material: LEVER
+    name: lang:icons.whitelist-toggle.name
+    lore:
+    - lang:icons.whitelist-toggle.lore
+  op-add:
+    material: LIME_DYE
+    name: lang:icons.op-add.name
+    lore:
+    - lang:icons.op-add.lore
+  perms-online:
+    material: PLAYER_HEAD
+    name: lang:icons.perms-online.name
+    lore:
+    - lang:icons.perms-online.lore
+  perms-search:
+    material: SPYGLASS
+    name: lang:icons.perms-search.name
+    lore:
+    - lang:icons.perms-search.lore
+  perms-groups:
+    material: CHEST
+    name: lang:icons.perms-groups.name
+    lore:
+    - lang:icons.perms-groups.lore
+  perms-info-user:
+    material: PLAYER_HEAD
+    name: lang:icons.perms-info-user.name
+    lore:
+    - lang:icons.perms-info-user.lore
+  perms-info-group:
+    material: CHEST
+    name: lang:icons.perms-info-group.name
+    lore:
+    - lang:icons.perms-info-group.lore
+  perms-nodes:
+    material: WRITABLE_BOOK
+    name: lang:icons.perms-nodes.name
+    lore:
+    - lang:icons.perms-nodes.lore
+  perms-parents:
+    material: CHEST
+    name: lang:icons.perms-parents.name
+    lore:
+    - lang:icons.perms-parents.lore
+  perms-add:
+    material: LIME_DYE
+    name: lang:icons.perms-add.name
+    lore:
+    - lang:icons.perms-add.lore
+  perms-registered:
+    material: BOOKSHELF
+    name: lang:icons.perms-registered.name
+    lore:
+    - lang:icons.perms-registered.lore
+  perms-tracks:
+    material: RAIL
+    name: lang:icons.perms-tracks.name
+    lore:
+    - lang:icons.perms-tracks.lore
+  perms-parent-add:
+    material: LIME_DYE
+    name: lang:icons.perms-parent-add.name
+    lore:
+    - lang:icons.perms-parent-add.lore
+  regions-create:
+    material: WOODEN_AXE
+    name: lang:icons.regions-create.name
+    lore:
+    - lang:icons.regions-create.lore
+  regions-sort:
+    material: HOPPER
+    name: lang:icons.regions-sort.name
+    lore:
+    - lang:icons.regions-sort.lore
+  region-info:
+    material: GRASS_BLOCK
+    name: lang:icons.region-info.name
+    lore:
+    - lang:icons.region-info.lore
+  region-owners:
+    material: GOLDEN_HELMET
+    name: lang:icons.region-owners.name
+    lore:
+    - lang:icons.region-owners.lore
+  region-members:
+    material: LEATHER_HELMET
+    name: lang:icons.region-members.name
+    lore:
+    - lang:icons.region-members.lore
+  region-flags:
+    material: WHITE_BANNER
+    name: lang:icons.region-flags.name
+    lore:
+    - lang:icons.region-flags.lore
+  region-teleport:
+    material: ENDER_PEARL
+    name: lang:icons.region-teleport.name
+    lore:
+    - lang:icons.region-teleport.lore
+  region-clear-flags:
+    material: LAVA_BUCKET
+    name: lang:icons.region-clear-flags.name
+    lore:
+    - lang:icons.region-clear-flags.lore
+  region-delete:
+    material: TNT
+    name: lang:icons.region-delete.name
+    lore:
+    - lang:icons.region-delete.lore
+  region-domain-add:
+    material: LIME_DYE
+    name: lang:icons.region-domain-add.name
+    lore:
+    - lang:icons.region-domain-add.lore
+  flags-protection:
+    material: SHIELD
+    name: lang:icons.flags-protection.name
+    lore:
+    - lang:icons.flags-protection.lore
+  flags-mobs-fire:
+    material: TNT
+    name: lang:icons.flags-mobs-fire.name
+    lore:
+    - lang:icons.flags-mobs-fire.lore
+  flags-natural:
+    material: OAK_SAPLING
+    name: lang:icons.flags-natural.name
+    lore:
+    - lang:icons.flags-natural.lore
+  flags-movement:
+    material: LEATHER_BOOTS
+    name: lang:icons.flags-movement.name
+    lore:
+    - lang:icons.flags-movement.lore
+  flags-mapmaking:
+    material: MAP
+    name: lang:icons.flags-mapmaking.name
+    lore:
+    - lang:icons.flags-mapmaking.lore
+  logs-filter-actor:
+    material: PLAYER_HEAD
+    name: lang:icons.logs-filter-actor.name
+    lore:
+    - lang:icons.logs-filter-actor.lore
+  logs-filter-target:
+    material: SPYGLASS
+    name: lang:icons.logs-filter-target.name
+    lore:
+    - lang:icons.logs-filter-target.lore
+  logs-filter-action:
+    material: NAME_TAG
+    name: lang:icons.logs-filter-action.name
+    lore:
+    - lang:icons.logs-filter-action.lore
+  logs-filter-date:
+    material: CLOCK
+    name: lang:icons.logs-filter-date.name
+    lore:
+    - lang:icons.logs-filter-date.lore
+  logs-clear:
+    material: BARRIER
+    name: lang:icons.logs-clear.name
+    lore:
+    - lang:icons.logs-clear.lore
+  logs-export:
+    material: WRITABLE_BOOK
+    name: lang:icons.logs-export.name
+    lore:
+    - lang:icons.logs-export.lore

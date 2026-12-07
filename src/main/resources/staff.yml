@@ -1,0 +1,15 @@
+# Staff mode, vanish, freeze and staff chat.
+
+staff-mode:
+  # Gamemode applied while in staff mode.
+  gamemode: CREATIVE
+  # Enable flight and vanish when entering staff mode.
+  fly: true
+  vanish: true
+
+vanish:
+  # Hide join/quit messages of vanished players.
+  hide-join-quit-messages: true
+
+staff-chat:
+  format: "<dark_gray>[<red>SC</red>]</dark_gray> <aqua>{player}</aqua><dark_gray>:</dark_gray> <white>{message}"

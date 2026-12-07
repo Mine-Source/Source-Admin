@@ -1,0 +1,12 @@
+# SourceAdmin - main configuration
+
+# Default language for players who have not chosen one (must match a file in lang/).
+default-language: es_ES
+
+formatting:
+  # Allow legacy & and § color codes (and &#RRGGBB) in addition to MiniMessage.
+  legacy-colors: true
+
+gui:
+  # Minimum time between two accepted clicks of the same player in a menu (anti double-click).
+  click-cooldown-ms: 150

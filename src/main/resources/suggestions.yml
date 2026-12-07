@@ -1,0 +1,20 @@
+# Suggestions with optional voting.
+
+cooldown-seconds: 120
+max-pending-per-player: 5
+min-length: 10
+max-length: 300
+
+voting:
+  enabled: true
+
+public-list:
+  enabled: true
+  # Statuses every player can see in the public list.
+  statuses: [UNDER_REVIEW, APPROVED, PLANNED, IMPLEMENTED]
+
+categories:
+  gameplay: "lang:suggest.categories.gameplay"
+  features: "lang:suggest.categories.features"
+  events: "lang:suggest.categories.events"
+  other: "lang:suggest.categories.other"

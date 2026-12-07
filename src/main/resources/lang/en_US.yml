@@ -1,0 +1,2120 @@
+# SourceAdmin - English (en_US)
+# Placeholders use {name}. Text supports MiniMessage (and legacy & codes).
+# Keep the same keys as es_ES.yml.
+language:
+  name: English
+prefix: '<gradient:#1E90FF:#00E5FF><bold>SourceAdmin</bold></gradient> <dark_gray>»</dark_gray> '
+messages:
+  no-permission: <red>You do not have permission to do that.
+  player-only: <red>This command can only be used by a player.
+  unknown-subcommand: <red>Unknown subcommand <yellow>{command}</yellow>. Use <aqua>/admin help</aqua>.
+  internal-error: <red>An internal error occurred. Check the console for details.
+  language:
+    changed: <green>Language changed to <aqua>{language}</aqua>.
+    unknown: <red>Unknown language <yellow>{language}</yellow>.
+    current: '<gray>Your language: <aqua>{language}</aqua>'
+    available: '<gray>Available languages: <aqua>{languages}</aqua>'
+  sounds:
+    enabled: <green>Interface sounds enabled.
+    disabled: <yellow>Interface sounds disabled.
+    usage: '<yellow>Usage: /admin sounds [on|off|toggle]'
+  reload:
+    success: <green>SourceAdmin reloaded successfully.
+    failed: <red>Reload finished with errors. Previous settings were kept where possible. Check the console.
+    missing-translations: <yellow>Language <aqua>{language}</aqua> is missing <white>{count}</white> keys (fallback in use).
+    notify: <gray>{player} reloaded SourceAdmin.
+  help:
+    header: <gradient:#1E90FF:#00E5FF><bold>SourceAdmin commands</bold></gradient>
+    line: <aqua>{usage}</aqua> <dark_gray>-</dark_gray> <gray>{description}
+    menu: Opens the main menu
+    language: Opens the language selector or changes your language
+    sounds: Enables or disables your interface sounds
+    modules: Shows the status of modules and integrations
+    reload: Reloads the configuration files
+    help: Shows this help
+    player: Opens the management menu of a player
+    punish: Opens the punishment menu of a player
+    reports: Opens the Report Center
+    helpop: Opens the HelpOP center
+    suggestions: Opens the suggestions center
+    staff: Shows the online staff
+    staffmode: Enters or leaves staff mode
+    tools: Opens your personal tools
+    moderation: Shows chat moderation status
+    worlds: Manages the server worlds
+    server: Opens server control
+    regions: Manages WorldGuard regions
+    permissions: Manages permissions with LuckPerms
+    logs: Browses the audit log
+  module-disabled: <red>That module is disabled or unavailable.
+  player-offline: <red>That player is not online.
+  prompt:
+    cancelled: <yellow>Cancelled.
+    expired: <red>The input expired. Try again.
+    hint: <gray>Type <white>cancel</white> to abort.
+  usage: '<yellow>Usage: {usage}'
+gui:
+  state:
+    'on': <green>Enabled
+    'off': <red>Disabled
+  main:
+    title: <gradient:#1E90FF:#00E5FF><bold>SourceAdmin</bold></gradient>
+  settings:
+    title: <dark_blue><bold>Settings</bold>
+  language:
+    title: <dark_blue><bold>Language</bold>
+  modules:
+    title: <dark_blue><bold>Modules and integrations</bold>
+  confirm:
+    reload:
+      title: <dark_red><bold>Reload SourceAdmin?</bold>
+      description:
+      - <gray>All configuration files and
+      - <gray>language files will be reloaded.
+      - ''
+      - <yellow>Files with errors keep their
+      - <yellow>previous values.
+    kill:
+      title: <dark_red><bold>Kill {player}?</bold>
+      description:
+      - <gray>The player will die.
+    clear:
+      title: <dark_red><bold>Clear inventory of {player}?</bold>
+      description:
+      - <gray>Inventory, armor and off hand
+      - <gray>will be emptied.
+      - ''
+      - <yellow>A snapshot is saved first.
+    restore:
+      title: '<dark_red><bold>Restore snapshot #{id}?</bold>'
+      description:
+      - <gray>Replaces the inventory of {player}.
+      - ''
+      - <yellow>The current inventory is saved
+      - <yellow>as a new snapshot first.
+    entities:
+      title: <dark_red><bold>Remove {type}?</bold>
+      description:
+      - <gray>Removes <white>{count}</white> nearby.
+    spawn-reset:
+      title: <dark_red><bold>Reset spawn of {world}?</bold>
+      description:
+      - <gray>Moves the spawn to the world origin.
+    unban:
+      title: <dark_red><bold>Unban {player}?</bold>
+      description:
+      - <gray>The active ban will be revoked.
+    unmute:
+      title: <dark_red><bold>Unmute {player}?</bold>
+      description:
+      - <gray>The active mute will be revoked.
+    punish:
+      title: <dark_red><bold>Confirm {type} on {player}?</bold>
+      description:
+      - '<gray>Reason: <white>{reason}</white>'
+      - '<gray>Duration: <white>{duration}</white>'
+    note-delete:
+      title: <dark_red><bold>Delete note of {player}?</bold>
+      description:
+      - <gray>This cannot be undone.
+    whitelist-remove:
+      title: <dark_red><bold>Remove {player} from the whitelist?</bold>
+      description:
+      - <gray>They will not be able to join.
+    op-remove:
+      title: <dark_red><bold>Remove operator {player}?</bold>
+      description:
+      - <gray>They lose operator status.
+    op-add:
+      title: <dark_red><bold>Make {player} operator?</bold>
+      description:
+      - <red>Operators have full control
+      - <red>of the server.
+    command:
+      title: <dark_red><bold>Run /{command}?</bold>
+      description:
+      - <gray>It runs as the console.
+    restart:
+      title: <dark_red><bold>Restart the server?</bold>
+      description:
+      - <gray>Starts a countdown, then restarts.
+      - <gray>Needs a start script that relaunches.
+    shutdown:
+      title: <dark_red><bold>Shut down the server?</bold>
+      description:
+      - <red>Starts a countdown, then stops
+      - <red>the server.
+    perms-add:
+      title: <dark_red><bold>Set {node}={value}?</bold>
+      description:
+      - '<gray>For: <white>{subject}</white>'
+    perms-remove:
+      title: <dark_red><bold>Remove {node}?</bold>
+      description:
+      - '<gray>From: <white>{subject}</white>'
+    perms-toggle:
+      title: <dark_red><bold>Change {node} to {value}?</bold>
+      description:
+      - '<gray>For: <white>{subject}</white>'
+    perms-parent-add:
+      title: <dark_red><bold>Add parent {group}?</bold>
+      description:
+      - '<gray>To: <white>{subject}</white>'
+    perms-parent-remove:
+      title: <dark_red><bold>Remove parent {group}?</bold>
+      description:
+      - '<gray>From: <white>{subject}</white>'
+    perms-promote:
+      title: <dark_red><bold>Promote on {track}?</bold>
+      description:
+      - '<gray>User: <white>{subject}</white>'
+    perms-demote:
+      title: <dark_red><bold>Demote on {track}?</bold>
+      description:
+      - '<gray>User: <white>{subject}</white>'
+    region-clear-flags:
+      title: <dark_red><bold>Clear all flags of {region}?</bold>
+      description:
+      - <red>Removes <white>{flags}</white> flag(s).
+    region-delete:
+      title: <dark_red><bold>Delete region {region}?</bold>
+      description:
+      - <red>This removes the region
+      - <red>permanently.
+    region-domain-remove:
+      title: <dark_red><bold>Remove {player} from {region}?</bold>
+      description:
+      - <gray>They lose access.
+  armor:
+    title: <dark_blue><bold>Armor Creator</bold>
+    name: <aqua><bold>{tier} armor</bold>
+    lore:
+    - <gray>Gives a full set.
+    - ''
+    - <yellow>Click to receive
+  command-center:
+    title: <dark_blue><bold>Command Center</bold>
+    lore:
+    - <gray>/{command}
+    - ''
+    - <yellow>Click to run
+    lore-confirm:
+    - <gray>/{command}
+    - ''
+    - <yellow>Click to run (asks confirmation)
+    history-name: <aqua><bold>Recent commands</bold>
+    history-line: <gray>{line}
+    history-empty: <gray>No commands run yet.
+  entities:
+    title: <dark_blue><bold>Nearby entities</bold>
+    name: <aqua>{type}
+    lore:
+    - '<gray>Nearby: <white>{count}</white>'
+    - ''
+    - <red>Click to remove them
+  gamerules:
+    title: <dark_blue><bold>Game rules</bold>
+    name: <aqua>{rule}
+    lore:
+    - '<yellow>Left click: true'
+    - '<yellow>Right click: false'
+  helpop:
+    title: <dark_blue><bold>HelpOP</bold>
+  helpop-categories:
+    title: '<dark_blue><bold>HelpOP: category</bold>'
+    lore:
+    - <yellow>Click to choose
+  helpop-priority:
+    title: '<dark_blue><bold>HelpOP: priority</bold>'
+  helpop-center:
+    title: <dark_blue><bold>HelpOP center</bold>
+  helpop-mine:
+    title: <dark_blue><bold>My requests</bold>
+  item-editor:
+    title: <dark_blue><bold>Item editor</bold>
+  item-flags:
+    title: <dark_blue><bold>Item flags</bold>
+  mob-spawn:
+    title: <dark_blue><bold>Mob spawner</bold>
+  moderation:
+    title: <dark_blue><bold>Chat moderation</bold>
+    name: <white>{type}
+    lore:
+    - '<gray>Player: <white>{player}</white>'
+    - '<gray>Message: <white>{message}</white>'
+    - <gray>{date}
+    status-name: <aqua><bold>Active filters</bold>
+    filter-line: '<gray>{filter}: {state}'
+  operators:
+    title: <dark_blue><bold>Operators</bold>
+    name: <gold>{player}
+    lore:
+    - <red>Click to remove operator
+  performance:
+    title: <dark_blue><bold>Performance</bold>
+  perms:
+    title: <dark_blue><bold>Permissions</bold>
+  perms-groups:
+    title: <dark_blue><bold>LuckPerms groups</bold>
+    name: <aqua>{group} <dark_gray>({display})
+    lore:
+    - '<gray>Weight: <white>{weight}</white>'
+    - '<gray>Parents: <white>{parents}</white>'
+    - ''
+    - <yellow>Click to edit
+  report-summary:
+    title: <dark_blue><bold>Report summary</bold>
+    none: (none)
+  reports:
+    title: <dark_blue><bold>Report Center</bold>
+    name: <white>Report <gold>#{id}</gold> <dark_gray>- {status}
+    lore:
+    - '<gray>Reporter: <white>{player}</white>'
+    - '<gray>Reported: <white>{target}</white>'
+    - '<gray>Reason: <white>{reason}</white>'
+    - '<gray>Assigned: <white>{assigned}</white>'
+    - <gray>{date}
+    - ''
+    - <yellow>Click to open
+  server:
+    title: <dark_blue><bold>Server control</bold>
+  staff:
+    title: <dark_blue><bold>Online staff</bold>
+    name: <white>{player}
+    lore:
+    - '<gray>World: <white>{world}</white>'
+    - '<gray>Staff mode: {mode}'
+    - '<gray>Vanish: {vanish}'
+    - ''
+    - <yellow>Click to manage
+  suggest:
+    title: <dark_blue><bold>Suggestions</bold>
+  suggest-categories:
+    title: <dark_blue><bold>Suggestion category</bold>
+    lore:
+    - <yellow>Click to choose
+  suggest-public:
+    title: <dark_blue><bold>Public suggestions</bold>
+  suggest-mine:
+    title: <dark_blue><bold>My suggestions</bold>
+  suggest-staff:
+    title: <dark_blue><bold>Suggestions center</bold>
+  tools:
+    title: <dark_blue><bold>Tools</bold>
+  whitelist:
+    title: <dark_blue><bold>Whitelist</bold>
+    name: <white>{player}
+    lore:
+    - <red>Click to remove
+  worlds:
+    title: <dark_blue><bold>Worlds</bold>
+    name: <aqua>{world}
+    lore:
+    - '<gray>Type: <white>{env}</white>'
+    - '<gray>Players: <white>{players}</white>'
+    - '<gray>Entities: <white>{entities}</white>'
+    - '<gray>Chunks: <white>{chunks}</white>'
+    - '<gray>Difficulty: <white>{difficulty}</white>'
+    - '<gray>Time: <white>{time}</white>'
+    - '<gray>Weather: <white>{weather}</white>'
+    - '<gray>PvP: <white>{pvp}</white>'
+    - ''
+    - <yellow>Click to manage
+  player:
+    title: '<dark_blue><bold>Player: {player}</bold>'
+  xp:
+    title: '<dark_blue><bold>Experience: {player}</bold>'
+  attributes:
+    title: '<dark_blue><bold>Attributes: {player}</bold>'
+  effects:
+    title: '<dark_blue><bold>Effects: {player}</bold>'
+    active-name: <green>{effect}
+    active-lore:
+    - '<gray>Level: <white>{level}</white>'
+    - '<gray>Seconds left: <white>{seconds}</white>'
+    - ''
+    - <yellow>Click to remove
+    inactive-name: <gray>{effect}
+    inactive-lore:
+    - '<yellow>Left click: add (level 1)'
+    - '<yellow>Right click: add (level 2)'
+  snapshots:
+    title: '<dark_blue><bold>Snapshots: {player}</bold>'
+    name: '<aqua>Snapshot #{id}'
+    lore:
+    - '<gray>Type: <white>{kind}</white>'
+    - '<gray>Date: <white>{date}</white>'
+    - '<gray>By: <white>{by}</white>'
+    - ''
+    - <yellow>Click to restore
+    used-name: '<gray>Snapshot #{id} <dark_gray>(used)'
+    used-lore:
+    - '<gray>Type: <white>{kind}</white>'
+    - '<gray>Date: <white>{date}</white>'
+    - <red>Already restored
+  notes:
+    title: '<dark_blue><bold>Notes: {player}</bold>'
+    name: <white>Note <dark_gray>#{id}
+    lore:
+    - <gray>{text}
+    - ''
+    - '<gray>By: <white>{by}</white> · {date}'
+    - '<gray>Edited: <white>{edited}</white>'
+    - ''
+    - '<yellow>Left click: edit'
+    - '<red>Right click: delete'
+  history:
+    title: '<dark_blue><bold>History: {player}</bold>'
+    name: <white>{type} <dark_gray>#{id}
+    lore:
+    - '<gray>Reason: <white>{reason}</white>'
+    - '<gray>By: <white>{by}</white>'
+    - '<gray>Date: <white>{date}</white>'
+    - '<gray>Expires: <white>{expires}</white>'
+    - '<gray>Status: {status}'
+    - '<gray>Revoked by: <white>{revoked-by}</white>'
+    status-active: <red>Active
+    status-expired: <gray>Expired
+    status-revoked: <green>Revoked
+    status-none: <gray>-
+  profile:
+    title: '<dark_blue><bold>Profile: {player}</bold>'
+  punish:
+    title: '<dark_blue><bold>Punish: {player}</bold>'
+  punish-reasons:
+    title: '<dark_blue><bold>{type}: {player}</bold>'
+    permanent: Permanent
+    name: <aqua>{reason}
+    lore:
+    - '<gray>Type: <white>{type}</white>'
+    - '<gray>Duration: <white>{duration}</white>'
+    - ''
+    - <yellow>Click to continue
+  report-detail:
+    title: '<dark_blue><bold>Report #{id}</bold>'
+    comments-name: <aqua><bold>Internal comments</bold>
+    comment-line: '<gray>{author}: <white>{text}'
+    no-comments: <gray>No comments yet.
+  report-reasons:
+    title: '<dark_blue><bold>Report {player}: reason</bold>'
+    lore:
+    - <yellow>Click to choose
+  helpop-conversation:
+    title: '<dark_blue><bold>Request #{id}</bold>'
+    messages-name: <aqua><bold>Conversation</bold>
+    line-staff: '<green>[Staff] {author}: <white>{text}'
+    line-player: '<aqua>{author}: <white>{text}'
+  suggest-detail:
+    title: '<dark_blue><bold>Suggestion #{id}</bold>'
+    comments-name: <aqua><bold>Internal comments</bold>
+    comment-line: '<gray>{author}: <white>{text}'
+    no-comments: <gray>No comments yet.
+  world-detail:
+    title: '<dark_blue><bold>World: {world}</bold>'
+  world-limits:
+    title: '<dark_blue><bold>Spawn limits: {world}</bold>'
+    name: <aqua>{category}
+    lore:
+    - '<gray>Limit: <white>{limit}</white>'
+    - ''
+    - '<yellow>Left: +5 · Right: -5'
+    - <gray>Resets on restart.
+  regions:
+    title: '<dark_blue><bold>Regions: {world}</bold>'
+    name: <aqua>{region}
+    lore:
+    - '<gray>Type: <white>{type}</white> · Priority: <white>{priority}</white>'
+    - '<gray>Owners: <white>{owners}</white> · Members: <white>{members}</white>'
+    - '<gray>Flags: <white>{flags}</white>'
+    - '<gray>Min: <white>{min}</white>'
+    - '<gray>Max: <white>{max}</white>'
+    - ''
+    - <yellow>Click to edit
+  region-editor:
+    title: '<dark_blue><bold>Region: {region}</bold>'
+  flag-categories:
+    title: '<dark_blue><bold>Flags: {region}</bold>'
+  flag-list:
+    title: '<dark_blue><bold>{region}: {category}</bold>'
+    name: <aqua>{flag}
+    lore:
+    - '<gray>State: <white>{state}</white>'
+    - ''
+    - '<yellow>Left: allow · Right: deny'
+    - '<yellow>Shift-click: unset'
+  perms-nodes:
+    title: '<dark_blue><bold>Permissions: {name}</bold>'
+    name-true: <green>{node}
+    name-false: <red>{node}
+    lore:
+    - '<gray>Context: <white>{context}</white>'
+    - '<gray>Expires: <white>{expires}</white>'
+    - ''
+    - '<yellow>Left click: toggle value'
+    - '<red>Right click: remove'
+  perms-parents:
+    title: '<dark_blue><bold>Parents: {name}</bold>'
+    name: <aqua>{group}
+    lore:
+    - <red>Click to remove
+  perms-tracks:
+    title: '<dark_blue><bold>Tracks: {name}</bold>'
+    name: <aqua>{track}
+    lore:
+    - '<yellow>Left click: promote'
+    - '<red>Right click: demote'
+  perms-registered:
+    title: '<dark_blue><bold>Nodes: {query}</bold>'
+    name: <white>{node}
+    lore:
+    - <gray>{description}
+    - '<gray>You have it: <white>{has}</white>'
+    - ''
+    - <yellow>Click to grant
+  logs:
+    title: <dark_blue><bold>Audit log ({total})</bold>
+    name: <white>{action} <dark_gray>#{id}
+    lore:
+    - '<gray>By: <white>{actor}</white>'
+    - <gray>{date}
+    - <gray>{details}
+    - ''
+    - <yellow>Click for details in chat
+  report-picker:
+    title: '<dark_blue><bold>Report: choose a player</bold>'
+  picker:
+    title: <dark_blue><bold>Online players</bold>
+    entry-name: <white>{player}
+    entry-lore:
+    - '<gray>World: <white>{world}</white>'
+    - ''
+    - <yellow>Click to select
+  perms-subject:
+    title-user: '<dark_blue><bold>User: {name}</bold>'
+    title-group: '<dark_blue><bold>Group: {name}</bold>'
+  region-domain:
+    title-owners: '<dark_blue><bold>Owners: {region}</bold>'
+    title-members: '<dark_blue><bold>Members: {region}</bold>'
+    name: <white>{player}
+    lore:
+    - <red>Click to remove
+  filter:
+    all: All
+  flags:
+    name: <aqua>{flag}
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  mobs:
+    name: <aqua>{type}
+    lore:
+    - '<yellow>Left: 1 · Right: 5'
+    - '<yellow>Shift-left: 10 · Shift-right: max'
+    - <gray>Spawns where you look.
+  helpop-list:
+    name: <white>Request <gold>#{id}</gold> <dark_gray>- {status}
+    lore:
+    - '<gray>Player: <white>{player}</white>'
+    - <gray>{subject}
+    - '<gray>Priority: <white>{priority}</white>'
+    - '<gray>Assigned: <white>{assigned}</white>'
+    - '<gray>Updated: {date}'
+    - ''
+    - <yellow>Click to open
+  suggest-list:
+    name: <white>Suggestion <gold>#{id}</gold> <dark_gray>- {status}
+    lore:
+    - <gray>{text}
+    - ''
+    - '<gray>Author: <white>{player}</white>'
+    - '<gray>Votes: <white>{votes}</white>'
+    - '<gray>Response: <white>{response}</white>'
+    lore-vote:
+    - <gray>{text}
+    - ''
+    - '<gray>Author: <white>{player}</white>'
+    - '<gray>Votes: <white>{votes}</white>'
+    - '<gray>Response: <white>{response}</white>'
+    - ''
+    - <yellow>Click to vote
+modules:
+  audit:
+    description: Records administrative actions in the database.
+  player-tools:
+    description: Player management, inventories and personal tools.
+  punishments:
+    description: Bans, mutes, kicks and warnings with history.
+  staff:
+    description: Staff mode, vanish, freeze and staff chat.
+  moderation:
+    description: Anti-spam, anti-flood, caps, words and advertising filters.
+  reports:
+    description: Player reports reviewed by staff.
+  helpop:
+    description: Help requests with a private conversation.
+  suggestions:
+    description: Suggestions with optional voting.
+  world:
+    description: World information, time, weather and spawn limits.
+  server:
+    description: Server control, maintenance, restarts and performance.
+  regions:
+    description: WorldGuard region manager (needs WorldGuard and WorldEdit).
+  permissions:
+    description: LuckPerms permission manager (needs LuckPerms).
+  placeholders:
+    description: PlaceholderAPI expansion (needs PlaceholderAPI).
+icons:
+  main-settings:
+    name: <aqua><bold>Settings</bold>
+    lore:
+    - <gray>Language, sounds and
+    - <gray>plugin maintenance.
+    - ''
+    - <yellow>Click to open
+  main-modules:
+    name: <aqua><bold>Modules and integrations</bold>
+    lore:
+    - <gray>See which modules and
+    - <gray>integrations are active.
+    - ''
+    - <yellow>Click to open
+  main-close:
+    name: <red><bold>Close</bold>
+    lore:
+    - <gray>Close this menu.
+  nav-back:
+    name: <yellow><bold>Back</bold>
+    lore:
+    - <gray>Return to the previous menu.
+  nav-previous:
+    name: <aqua>Previous page
+    lore:
+    - <gray>Go to page <white>{page}</white> of <white>{pages}</white>.
+  nav-next:
+    name: <aqua>Next page
+    lore:
+    - <gray>Go to page <white>{page}</white> of <white>{pages}</white>.
+  nav-indicator:
+    name: <white>Page <aqua>{page}</aqua>/<aqua>{pages}</aqua>
+    lore:
+    - '<gray>Total entries: <white>{total}</white>'
+  nav-close:
+    name: <red><bold>Close</bold>
+    lore:
+    - <gray>Close this menu.
+  settings-language:
+    name: <aqua><bold>Language</bold>
+    lore:
+    - <gray>Choose your language.
+    - <gray>It only affects you.
+    - ''
+    - '<gray>Current: <white>{language}</white>'
+    - ''
+    - <yellow>Click to change
+  settings-sounds:
+    name: <aqua><bold>Interface sounds</bold>
+    lore:
+    - <gray>Play sounds when using menus.
+    - <gray>It only affects you.
+    - ''
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  settings-reload:
+    name: <gold><bold>Reload plugin</bold>
+    lore:
+    - <gray>Reload configuration and
+    - <gray>language files.
+    - ''
+    - <red>Requires confirmation
+  language-entry:
+    name: <white>{name}
+    lore:
+    - <dark_gray>{code}
+    - ''
+    - <yellow>Click to select
+  language-selected:
+    name: <green><bold>{name}</bold>
+    lore:
+    - <dark_gray>{code}
+    - ''
+    - <green>Currently selected
+  module-enabled:
+    name: <green>{name}
+    lore:
+    - <gray>{description}
+    - ''
+    - '<gray>State: <green>Enabled'
+  module-disabled:
+    name: <gray>{name}
+    lore:
+    - <gray>{description}
+    - ''
+    - '<gray>State: <red>Disabled'
+  integration-available:
+    name: <green>{name}
+    lore:
+    - '<gray>Detected version: <white>{version}</white>'
+    - ''
+    - '<gray>State: <green>Available'
+  integration-disabled:
+    name: <yellow>{name}
+    lore:
+    - <gray>Disabled in integrations.yml
+    - ''
+    - '<gray>State: <yellow>Ignored'
+  integration-missing:
+    name: <red>{name}
+    lore:
+    - <gray>Optional plugin not installed.
+    - ''
+    - '<gray>State: <red>Not available'
+  confirm-yes:
+    name: <green><bold>Confirm</bold>
+    lore:
+    - <gray>Click to proceed.
+  confirm-no:
+    name: <red><bold>Cancel</bold>
+    lore:
+    - <gray>Click to go back.
+  main-players:
+    name: <aqua><bold>Players</bold>
+    lore:
+    - <gray>Manage online players.
+    - ''
+    - <yellow>Click to open
+  main-tools:
+    name: <aqua><bold>Tools</bold>
+    lore:
+    - <gray>Containers, items, mobs,
+    - <gray>teleports and more.
+    - ''
+    - <yellow>Click to open
+  main-staff:
+    name: <aqua><bold>Staff</bold>
+    lore:
+    - <gray>Online staff and staff mode.
+    - ''
+    - <yellow>Click to open
+  main-moderation:
+    name: <aqua><bold>Chat moderation</bold>
+    lore:
+    - <gray>Filters and recent violations.
+    - ''
+    - <yellow>Click to open
+  main-reports:
+    name: <aqua><bold>Report Center</bold>
+    lore:
+    - <gray>Review player reports.
+    - ''
+    - <yellow>Click to open
+  main-helpop:
+    name: <aqua><bold>HelpOP</bold>
+    lore:
+    - <gray>Answer help requests.
+    - ''
+    - <yellow>Click to open
+  main-suggestions:
+    name: <aqua><bold>Suggestions</bold>
+    lore:
+    - <gray>Review player suggestions.
+    - ''
+    - <yellow>Click to open
+  main-worlds:
+    name: <aqua><bold>Worlds</bold>
+    lore:
+    - <gray>Time, weather, difficulty
+    - <gray>and spawn limits.
+    - ''
+    - <yellow>Click to open
+  main-server:
+    name: <aqua><bold>Server control</bold>
+    lore:
+    - <gray>Whitelist, maintenance,
+    - <gray>restarts and more.
+    - ''
+    - <yellow>Click to open
+  main-regions:
+    name: <aqua><bold>Regions</bold>
+    lore:
+    - <gray>WorldGuard regions.
+    - ''
+    - <yellow>Click to open
+  main-permissions:
+    name: <aqua><bold>Permissions</bold>
+    lore:
+    - <gray>Users and groups (LuckPerms).
+    - ''
+    - <yellow>Click to open
+  main-logs:
+    name: <aqua><bold>Audit log</bold>
+    lore:
+    - <gray>Search administrative actions.
+    - ''
+    - <yellow>Click to open
+  module-unavailable:
+    name: <red>{name}
+    lore:
+    - <gray>{description}
+    - ''
+    - '<gray>State: <red>Unavailable'
+    - <gray>A required plugin is missing.
+  player-info:
+    name: <aqua><bold>{player}</bold>
+    lore:
+    - '<gray>UUID: <white>{uuid}</white>'
+    - '<gray>World: <white>{world}</white> ({x}, {y}, {z})'
+    - '<gray>Health: <white>{health}</white> · Food: <white>{food}</white>'
+    - '<gray>Level: <white>{level}</white> · Mode: <white>{mode}</white>'
+  player-heal:
+    name: <aqua><bold>Heal</bold>
+    lore:
+    - <gray>Health, hunger, fire and bad effects.
+    - ''
+    - <yellow>Click to use
+  player-feed:
+    name: <aqua><bold>Feed</bold>
+    lore:
+    - <gray>Restores hunger.
+    - ''
+    - <yellow>Click to use
+  player-kill:
+    name: <red><bold>Kill</bold>
+    lore:
+    - <gray>Kills the player.
+    - ''
+    - <red>Asks confirmation
+  player-clear:
+    name: <red><bold>Clear inventory</bold>
+    lore:
+    - <gray>Empties everything (snapshot first).
+    - ''
+    - <red>Asks confirmation
+  player-gamemode:
+    name: <aqua><bold>Gamemode</bold>
+    lore:
+    - '<gray>Current: <white>{mode}</white>'
+    - ''
+    - <yellow>Click to cycle
+  player-fly:
+    name: <aqua><bold>Flight</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  player-god:
+    name: <aqua><bold>God mode</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  player-teleport:
+    name: <aqua><bold>Teleport to player</bold>
+    lore:
+    - <gray>Teleports you to {player}.
+    - ''
+    - <yellow>Click to use
+  player-bring:
+    name: <aqua><bold>Bring player</bold>
+    lore:
+    - <gray>Brings {player} to you.
+    - ''
+    - <yellow>Click to use
+  player-invsee:
+    name: <aqua><bold>Inventory</bold>
+    lore:
+    - <gray>Inspect the inventory of {player}.
+    - ''
+    - <yellow>Click to open
+  player-endersee:
+    name: <aqua><bold>Ender chest</bold>
+    lore:
+    - <gray>Inspect the ender chest of {player}.
+    - ''
+    - <yellow>Click to open
+  player-skull:
+    name: <aqua><bold>Player skull</bold>
+    lore:
+    - <gray>Get the skull of {player}.
+    - ''
+    - <yellow>Click to use
+  player-xp:
+    name: <aqua><bold>Experience</bold>
+    lore:
+    - <gray>Add, remove or reset.
+    - ''
+    - <yellow>Click to open
+  player-effects:
+    name: <aqua><bold>Potion effects</bold>
+    lore:
+    - <gray>Add or remove effects.
+    - ''
+    - <yellow>Click to open
+  player-attributes:
+    name: <aqua><bold>Attributes</bold>
+    lore:
+    - <gray>Speed, max health, jump.
+    - ''
+    - <yellow>Click to open
+  player-snapshots:
+    name: <aqua><bold>Inventory snapshots</bold>
+    lore:
+    - <gray>Restore a saved inventory.
+    - ''
+    - <yellow>Click to open
+  player-punish:
+    name: <aqua><bold>Punish</bold>
+    lore:
+    - <gray>Ban, mute, kick or warn {player}.
+    - ''
+    - <yellow>Click to open
+  player-history:
+    name: <aqua><bold>Punishment history</bold>
+    lore:
+    - <gray>Past and active punishments.
+    - ''
+    - <yellow>Click to open
+  player-notes:
+    name: <aqua><bold>Notes</bold>
+    lore:
+    - <gray>Internal staff notes.
+    - ''
+    - <yellow>Click to open
+  player-freeze:
+    name: <aqua><bold>Freeze</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  player-vanish:
+    name: <aqua><bold>Vanish</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  profile-info:
+    name: <aqua><bold>{player}</bold>
+    lore:
+    - '<gray>UUID: <white>{uuid}</white>'
+    - '<gray>First joined: <white>{first}</white>'
+    - '<gray>Last seen: <white>{last}</white>'
+    - ''
+    - '<gray>Offline: inventories are read-only.'
+  xp-info:
+    name: <aqua><bold>{player}</bold>
+    lore:
+    - '<gray>Level: <white>{level}</white>'
+    - '<gray>Points in level: <white>{points}</white>'
+  xp-add:
+    name: <green>+{amount} level(s)
+    lore:
+    - <yellow>Click to add
+  xp-remove:
+    name: <red>-{amount} level(s)
+    lore:
+    - <yellow>Click to remove
+  xp-points:
+    name: <aqua><bold>+{amount} points</bold>
+    lore:
+    - <yellow>Click to add
+  xp-reset:
+    name: <red>Reset
+    lore:
+    - <gray>Sets level and points to 0.
+  attr-minus:
+    name: <red>Decrease
+    lore:
+    - '<gray>Current: <white>{value}</white>'
+  attr-plus:
+    name: <green>Increase
+    lore:
+    - '<gray>Current: <white>{value}</white>'
+  attr-walk:
+    name: <aqua><bold>Walk speed</bold>
+    lore:
+    - '<gray>Level: <white>{value}</white>'
+    - ''
+    - <yellow>Click to reset
+  attr-fly:
+    name: <aqua><bold>Fly speed</bold>
+    lore:
+    - '<gray>Level: <white>{value}</white>'
+    - ''
+    - <yellow>Click to reset
+  attr-health:
+    name: <aqua><bold>Max health</bold>
+    lore:
+    - '<gray>Value: <white>{value}</white>'
+    - ''
+    - <yellow>Click to reset
+  attr-jump:
+    name: <aqua><bold>Jump strength</bold>
+    lore:
+    - '<gray>Value: <white>{value}</white>'
+    - ''
+    - <yellow>Click to reset
+  attr-attack:
+    name: <aqua><bold>Attack damage</bold>
+    lore:
+    - '<gray>Value: <white>{value}</white>'
+    - ''
+    - <yellow>Click to reset
+  item-none:
+    name: <red>No item
+    lore:
+    - <gray>Hold an item in your main hand
+    - <gray>and open this menu again.
+  item-rename:
+    name: <aqua><bold>Rename</bold>
+    lore:
+    - <gray>Type a new name in chat.
+    - ''
+    - <yellow>Click to use
+  item-lore-add:
+    name: <aqua><bold>Add lore line</bold>
+    lore:
+    - <gray>Type a line in chat.
+    - ''
+    - <yellow>Click to use
+  item-lore-remove:
+    name: <aqua><bold>Remove last lore line</bold>
+    lore:
+    - <yellow>Click to use
+  item-lore-clear:
+    name: <aqua><bold>Clear lore</bold>
+    lore:
+    - <yellow>Click to use
+  item-enchant:
+    name: <aqua><bold>Enchantments</bold>
+    lore:
+    - <gray>Add or remove an enchantment
+    - <gray>(type it in chat).
+    - ''
+    - <yellow>Click to use
+  item-flags:
+    name: <aqua><bold>Item flags</bold>
+    lore:
+    - <gray>Hide enchantments, attributes...
+    - ''
+    - <yellow>Click to open
+  item-unbreakable:
+    name: <aqua><bold>Unbreakable</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  item-repair:
+    name: <aqua><bold>Repair</bold>
+    lore:
+    - <gray>Fully repairs the item.
+    - ''
+    - <yellow>Click to use
+  tool-anvil:
+    name: <aqua><bold>Anvil</bold>
+    lore:
+    - <gray>Virtual anvil.
+    - ''
+    - <yellow>Click to use
+  tool-enchanting:
+    name: <aqua><bold>Enchanting table</bold>
+    lore:
+    - <gray>Virtual enchanting table.
+    - ''
+    - <yellow>Click to use
+  tool-workbench:
+    name: <aqua><bold>Workbench</bold>
+    lore:
+    - <gray>Virtual workbench.
+    - ''
+    - <yellow>Click to use
+  tool-enderchest:
+    name: <aqua><bold>Ender chest</bold>
+    lore:
+    - <gray>Your own ender chest.
+    - ''
+    - <yellow>Click to use
+  tool-top:
+    name: <aqua><bold>Top</bold>
+    lore:
+    - <gray>Teleport to the highest safe block.
+    - ''
+    - <yellow>Click to use
+  tool-spawn:
+    name: <aqua><bold>Spawn</bold>
+    lore:
+    - <gray>Teleport to the world spawn.
+    - ''
+    - <yellow>Click to use
+  tool-spawn-set:
+    name: <aqua><bold>Set spawn</bold>
+    lore:
+    - <gray>Sets the spawn to your position.
+    - ''
+    - <yellow>Click to use
+  tool-repair-hand:
+    name: <aqua><bold>Repair held item</bold>
+    lore:
+    - <gray>Repairs your main hand item.
+    - ''
+    - <yellow>Click to use
+  tool-repair-all:
+    name: <aqua><bold>Repair inventory</bold>
+    lore:
+    - <gray>Repairs everything you carry.
+    - ''
+    - <yellow>Click to use
+  tool-repair-armor:
+    name: <aqua><bold>Repair armor</bold>
+    lore:
+    - <gray>Repairs your armor.
+    - ''
+    - <yellow>Click to use
+  tool-item-editor:
+    name: <aqua><bold>Item editor</bold>
+    lore:
+    - <gray>Rename, lore, enchantments, flags.
+    - ''
+    - <yellow>Click to use
+  tool-mob-spawn:
+    name: <aqua><bold>Mob spawner</bold>
+    lore:
+    - <gray>Spawn mobs where you look.
+    - ''
+    - <yellow>Click to use
+  tool-entities:
+    name: <aqua><bold>Entities</bold>
+    lore:
+    - <gray>Count and remove nearby entities.
+    - ''
+    - <yellow>Click to use
+  tool-armor:
+    name: <aqua><bold>Armor creator</bold>
+    lore:
+    - <gray>Get a full armor set.
+    - ''
+    - <yellow>Click to use
+  tool-my-eq:
+    name: <aqua><bold>My equipment</bold>
+    lore:
+    - <gray>Manage yourself like any player.
+    - ''
+    - <yellow>Click to use
+  tool-spawn-reset:
+    name: <red>Reset spawn
+    lore:
+    - <gray>Moves the spawn to the world origin.
+    - ''
+    - <red>Asks confirmation
+  tool-back:
+    name: <aqua><bold>Back</bold>
+    lore:
+    - <gray>Return to your previous location.
+    - '<gray>History: <white>{count}</white>'
+    - ''
+    - <yellow>Click to use
+  punish-ban:
+    name: <red><bold>Ban</bold>
+    lore:
+    - <gray>Ban {player}.
+    - ''
+    - <yellow>Click to open
+  punish-mute:
+    name: <gold><bold>Mute</bold>
+    lore:
+    - <gray>Mute {player}.
+    - ''
+    - <yellow>Click to open
+  punish-kick:
+    name: <yellow><bold>Kick</bold>
+    lore:
+    - <gray>Kick {player} (online only).
+    - ''
+    - <yellow>Click to open
+  punish-warn:
+    name: <yellow><bold>Warn</bold>
+    lore:
+    - <gray>Warn {player}.
+    - ''
+    - <yellow>Click to open
+  punish-unban:
+    name: <green><bold>Unban</bold>
+    lore:
+    - <gray>Revoke the active ban.
+    - ''
+    - <red>Asks confirmation
+  punish-unmute:
+    name: <green><bold>Unmute</bold>
+    lore:
+    - <gray>Revoke the active mute.
+    - ''
+    - <red>Asks confirmation
+  punish-custom:
+    name: <aqua><bold>Custom reason</bold>
+    lore:
+    - <gray>Type your own reason in chat.
+    - ''
+    - <yellow>Click to use
+  notes-add:
+    name: <aqua><bold>Add note</bold>
+    lore:
+    - <gray>Note for {player}.
+    - ''
+    - <yellow>Click to use
+  staff-tool-players:
+    name: <aqua><bold>Players</bold>
+    lore:
+    - '<gray>Right click: browse players.'
+  staff-tool-freeze:
+    name: <aqua><bold>Freeze</bold>
+    lore:
+    - <gray>Right click a player to freeze or unfreeze.
+  staff-tool-inspect:
+    name: <aqua><bold>Inspect</bold>
+    lore:
+    - <gray>Right click a player to manage them.
+  staff-tool-vanish:
+    name: <aqua><bold>Vanish</bold>
+    lore:
+    - <gray>Right click to toggle vanish.
+  staff-tool-menu:
+    name: <aqua><bold>SourceAdmin menu</bold>
+    lore:
+    - <gray>Right click to open the main menu.
+  staff-tool-exit:
+    name: <aqua><bold>Leave staff mode</bold>
+    lore:
+    - <gray>Right click to restore your inventory.
+  staff-toggle-mode:
+    name: <aqua><bold>Staff mode</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  staff-toggle-vanish:
+    name: <aqua><bold>Vanish</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  staff-toggle-chat:
+    name: <aqua><bold>Staff chat</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  filter-status:
+    name: '<aqua><bold>Filter: status</bold>'
+    lore:
+    - '<gray>Current: <white>{status}</white>'
+    - ''
+    - <yellow>Click to change
+  filter-mine:
+    name: '<aqua><bold>Filter: assigned to me</bold>'
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  filter-player:
+    name: <aqua><bold>Search</bold>
+    lore:
+    - '<gray>Current: <white>{player}</white>'
+    - ''
+    - '<yellow>Left click: search'
+    - '<yellow>Right click: clear'
+  report-summary:
+    name: <aqua><bold>Report summary</bold>
+    lore:
+    - '<gray>Player: <white>{player}</white>'
+    - '<gray>Reason: <white>{reason}</white>'
+    - '<gray>Description: <white>{description}</white>'
+  report-description:
+    name: <aqua><bold>Add description</bold>
+    lore:
+    - <gray>Optional details (type in chat).
+    - ''
+    - <yellow>Click to use
+  report-send:
+    name: <green><bold>Send report</bold>
+    lore:
+    - <gray>Confirms and sends the report.
+    - <gray>It does not punish anyone.
+  report-cancel:
+    name: <red><bold>Cancel</bold>
+    lore:
+    - <gray>Discard the report.
+  report-info:
+    name: '<aqua><bold>Report #{id}</bold>'
+    lore:
+    - '<gray>Reporter: <white>{player}</white>'
+    - '<gray>Reported: <white>{target}</white>'
+    - '<gray>Reason: <white>{reason}</white>'
+    - '<gray>Description: <white>{description}</white>'
+    - '<gray>Status: {status}'
+    - '<gray>Assigned: <white>{assigned}</white>'
+    - '<gray>Date: <white>{date}</white>'
+    - '<gray>World: <white>{world}</white>'
+    - '<gray>Resolution: <white>{resolution}</white>'
+  report-claim:
+    name: <aqua><bold>Claim</bold>
+    lore:
+    - <gray>Assign it to you and start review.
+  report-resolve:
+    name: <green><bold>Resolve</bold>
+    lore:
+    - <gray>Closes it and notifies the reporter.
+  report-reject:
+    name: <red><bold>Reject</bold>
+    lore:
+    - <gray>Closes it as invalid.
+  report-duplicate:
+    name: <aqua><bold>Duplicate</bold>
+    lore:
+    - <gray>Marks it as a duplicate.
+  report-comment:
+    name: <aqua><bold>Add internal comment</bold>
+    lore:
+    - <gray>Only staff can see it.
+    - ''
+    - <yellow>Click to use
+  report-teleport:
+    name: <aqua><bold>Teleport</bold>
+    lore:
+    - <gray>To the reported player, or to where
+    - <gray>the report was filed if offline.
+  report-profile:
+    name: <aqua><bold>Open profile</bold>
+    lore:
+    - <gray>Profile of {target}.
+  helpop-new:
+    name: <aqua><bold>New request</bold>
+    lore:
+    - <gray>Ask staff for help.
+    - ''
+    - <yellow>Click to open
+  helpop-mine:
+    name: <aqua><bold>My requests</bold>
+    lore:
+    - <gray>See your requests and answers.
+    - ''
+    - <yellow>Click to open
+  helpop-center:
+    name: <aqua><bold>Staff center</bold>
+    lore:
+    - <gray>Manage all requests.
+    - ''
+    - <yellow>Click to open
+  priority-low:
+    name: <green><bold>Low priority</bold>
+    lore:
+    - <yellow>Click to continue
+  priority-normal:
+    name: <yellow><bold>Normal priority</bold>
+    lore:
+    - <yellow>Click to continue
+  priority-high:
+    name: <gold><bold>High priority</bold>
+    lore:
+    - <yellow>Click to continue
+  priority-urgent:
+    name: <red><bold>Urgent</bold>
+    lore:
+    - <yellow>Click to continue
+  helpop-info:
+    name: '<aqua><bold>Request #{id}</bold>'
+    lore:
+    - '<gray>Player: <white>{player}</white>'
+    - '<gray>Priority: <white>{priority}</white>'
+    - '<gray>Status: {status}'
+    - '<gray>Assigned: <white>{assigned}</white>'
+    - '<gray>Created: <white>{date}</white>'
+  helpop-reply:
+    name: <aqua><bold>Reply</bold>
+    lore:
+    - <gray>Type your message in chat.
+    - ''
+    - <yellow>Click to use
+  helpop-cancel:
+    name: <red><bold>Cancel request</bold>
+    lore:
+    - <gray>Only possible while pending.
+  helpop-claim:
+    name: <aqua><bold>Claim</bold>
+    lore:
+    - <gray>Assign it to you.
+  helpop-progress:
+    name: <aqua><bold>In progress</bold>
+    lore:
+    - <gray>Mark as in progress.
+  helpop-resolve:
+    name: <green><bold>Resolve</bold>
+    lore:
+    - <gray>Mark as resolved.
+  helpop-close:
+    name: <red><bold>Close</bold>
+    lore:
+    - <gray>Close the request.
+  suggest-new:
+    name: <aqua><bold>New suggestion</bold>
+    lore:
+    - <gray>Tell us your idea.
+    - ''
+    - <yellow>Click to open
+  suggest-mine:
+    name: <aqua><bold>My suggestions</bold>
+    lore:
+    - <gray>See their status.
+    - ''
+    - <yellow>Click to open
+  suggest-public:
+    name: <aqua><bold>Public suggestions</bold>
+    lore:
+    - <gray>Browse and vote.
+    - ''
+    - <yellow>Click to open
+  suggest-center:
+    name: <aqua><bold>Staff center</bold>
+    lore:
+    - <gray>Manage all suggestions.
+    - ''
+    - <yellow>Click to open
+  suggest-info:
+    name: '<aqua><bold>Suggestion #{id}</bold>'
+    lore:
+    - <gray>{text}
+    - ''
+    - '<gray>Author: <white>{player}</white>'
+    - '<gray>Category: <white>{category}</white>'
+    - '<gray>Status: {status}'
+    - '<gray>Votes: <white>{votes}</white>'
+    - '<gray>Response: <white>{response}</white>'
+  suggest-review:
+    name: <aqua><bold>Under review</bold>
+    lore:
+    - <gray>Mark as under review.
+  suggest-approve:
+    name: <green><bold>Approve</bold>
+    lore:
+    - <gray>With a public response.
+  suggest-reject:
+    name: <red><bold>Reject</bold>
+    lore:
+    - <gray>With a public response.
+  suggest-plan:
+    name: <aqua><bold>Planned</bold>
+    lore:
+    - <gray>With a public response.
+  suggest-implement:
+    name: <green><bold>Implemented</bold>
+    lore:
+    - <gray>With a public response.
+  suggest-comment:
+    name: <aqua><bold>Add internal comment</bold>
+    lore:
+    - <gray>Only staff can see it.
+    - ''
+    - <yellow>Click to use
+  world-info:
+    name: <aqua><bold>{world}</bold>
+    lore:
+    - '<gray>Type: <white>{env}</white>'
+    - '<gray>Players: <white>{players}</white>'
+    - '<gray>Entities: <white>{entities}</white>'
+    - '<gray>Chunks: <white>{chunks}</white>'
+    - '<gray>Difficulty: <white>{difficulty}</white>'
+    - '<gray>Time: <white>{time}</white>'
+    - '<gray>Weather: <white>{weather}</white>'
+    - '<gray>PvP: <white>{pvp}</white>'
+    - '<gray>Seed: <white>{seed}</white>'
+  world-teleport:
+    name: <aqua><bold>Teleport to world</bold>
+    lore:
+    - <gray>Go to the spawn of {world}.
+    - ''
+    - <yellow>Click to use
+  world-difficulty:
+    name: <aqua><bold>Difficulty</bold>
+    lore:
+    - '<gray>Current: <white>{difficulty}</white>'
+    - ''
+    - <yellow>Click to cycle
+  world-pvp:
+    name: <aqua><bold>PvP</bold>
+    lore:
+    - '<gray>Current: <white>{pvp}</white>'
+    - ''
+    - <yellow>Click to toggle
+  world-limits:
+    name: <aqua><bold>Spawn limits</bold>
+    lore:
+    - <gray>Mob spawn limits per category.
+    - ''
+    - <yellow>Click to open
+  time-day:
+    name: <aqua><bold>Day</bold>
+    lore:
+    - <gray>Sets the time to day.
+    - ''
+    - <yellow>Click to use
+  time-noon:
+    name: <aqua><bold>Noon</bold>
+    lore:
+    - <gray>Sets the time to noon.
+    - ''
+    - <yellow>Click to use
+  time-night:
+    name: <aqua><bold>Night</bold>
+    lore:
+    - <gray>Sets the time to night.
+    - ''
+    - <yellow>Click to use
+  time-midnight:
+    name: <aqua><bold>Midnight</bold>
+    lore:
+    - <gray>Sets the time to midnight.
+    - ''
+    - <yellow>Click to use
+  weather-clear:
+    name: <aqua><bold>Clear weather</bold>
+    lore:
+    - <yellow>Click to use
+  weather-rain:
+    name: <aqua><bold>Rain</bold>
+    lore:
+    - <yellow>Click to use
+  weather-thunder:
+    name: <aqua><bold>Thunderstorm</bold>
+    lore:
+    - <yellow>Click to use
+  server-difficulty:
+    name: <aqua><bold>Difficulty</bold>
+    lore:
+    - <gray>Cycles the difficulty of all
+    - <gray>overworld-type worlds.
+    - ''
+    - <yellow>Click to cycle
+  server-pvp:
+    name: <aqua><bold>PvP</bold>
+    lore:
+    - <gray>Toggles PvP in all overworld-type worlds.
+    - ''
+    - <yellow>Click to toggle
+  server-gamerules:
+    name: <aqua><bold>Game rules</bold>
+    lore:
+    - <gray>Change allowed game rules.
+    - ''
+    - <yellow>Click to open
+  server-whitelist:
+    name: <aqua><bold>Whitelist</bold>
+    lore:
+    - <gray>Manage whitelisted players.
+    - ''
+    - <yellow>Click to open
+  server-operators:
+    name: <aqua><bold>Operators</bold>
+    lore:
+    - <gray>Manage server operators.
+    - ''
+    - <yellow>Click to open
+  server-announce:
+    name: <aqua><bold>Announcement</bold>
+    lore:
+    - <gray>Broadcast a message to everyone.
+    - ''
+    - <yellow>Click to use
+  server-maintenance:
+    name: <aqua><bold>Maintenance</bold>
+    lore:
+    - '<gray>State: {state}'
+    - <gray>Players without bypass are removed.
+    - ''
+    - <yellow>Click to toggle
+  server-commands:
+    name: <aqua><bold>Command center</bold>
+    lore:
+    - <gray>Run predefined commands.
+    - ''
+    - <yellow>Click to open
+  server-performance:
+    name: <aqua><bold>Performance</bold>
+    lore:
+    - <gray>TPS, MSPT and memory.
+    - ''
+    - <yellow>Click to open
+  server-restart:
+    name: <gold><bold>Restart</bold>
+    lore:
+    - <gray>Countdown, then restart.
+    - ''
+    - <red>Asks confirmation
+  server-shutdown:
+    name: <red><bold>Shut down</bold>
+    lore:
+    - <gray>Countdown, then stop.
+    - ''
+    - <red>Asks confirmation
+  server-cancel:
+    name: <red><bold>Cancel countdown</bold>
+    lore:
+    - '<gray>Remaining: <white>{seconds}s</white>'
+  perf-tps:
+    name: <aqua><bold>{color}TPS</bold>
+    lore:
+    - '<gray>1m: <white>{tps1}</white>'
+    - '<gray>5m: <white>{tps5}</white>'
+    - '<gray>15m: <white>{tps15}</white>'
+  perf-mspt:
+    name: <aqua><bold>MSPT</bold>
+    lore:
+    - '<gray>Average tick time: <white>{mspt} ms</white>'
+  perf-memory:
+    name: <aqua><bold>Memory</bold>
+    lore:
+    - '<gray>Used: <white>{used} MB</white>'
+    - '<gray>Max: <white>{max} MB</white>'
+  perf-counts:
+    name: <aqua><bold>Counts</bold>
+    lore:
+    - '<gray>Players: <white>{players}</white>'
+    - '<gray>Entities: <white>{entities}</white>'
+    - '<gray>Loaded chunks: <white>{chunks}</white>'
+  perf-refresh:
+    name: <aqua><bold>Refresh</bold>
+    lore:
+    - <gray>Update the numbers.
+  whitelist-add:
+    name: <aqua><bold>Add player</bold>
+    lore:
+    - <gray>Type a name in chat.
+    - ''
+    - <yellow>Click to use
+  whitelist-toggle:
+    name: <aqua><bold>Whitelist</bold>
+    lore:
+    - '<gray>State: {state}'
+    - ''
+    - <yellow>Click to toggle
+  op-add:
+    name: <aqua><bold>Add operator</bold>
+    lore:
+    - <gray>Type a name in chat.
+    - ''
+    - <red>Asks confirmation
+  perms-online:
+    name: <aqua><bold>Online players</bold>
+    lore:
+    - <gray>Pick an online player.
+    - ''
+    - <yellow>Click to open
+  perms-search:
+    name: <aqua><bold>Search user</bold>
+    lore:
+    - <gray>Find any user by name.
+    - ''
+    - <yellow>Click to use
+  perms-groups:
+    name: <aqua><bold>Groups</bold>
+    lore:
+    - <gray>Browse LuckPerms groups.
+    - ''
+    - <yellow>Click to open
+  perms-info-user:
+    name: <aqua><bold>User {name}</bold>
+    lore:
+    - '<gray>UUID: <white>{id}</white>'
+  perms-info-group:
+    name: <aqua><bold>Group {name}</bold>
+    lore:
+    - '<gray>Name: <white>{id}</white>'
+  perms-nodes:
+    name: <aqua><bold>Permissions</bold>
+    lore:
+    - <gray>View and edit nodes.
+    - ''
+    - <yellow>Click to open
+  perms-parents:
+    name: <aqua><bold>Inheritance</bold>
+    lore:
+    - <gray>Parent groups.
+    - ''
+    - <yellow>Click to open
+  perms-add:
+    name: <aqua><bold>Add permission</bold>
+    lore:
+    - <gray>Type <white>node [true|false]</white>.
+    - ''
+    - <red>Asks confirmation
+  perms-registered:
+    name: <aqua><bold>Search registered nodes</bold>
+    lore:
+    - <gray>Nodes registered by any plugin.
+    - ''
+    - <yellow>Click to use
+  perms-tracks:
+    name: <aqua><bold>Tracks</bold>
+    lore:
+    - <gray>Promote or demote the user.
+    - ''
+    - <yellow>Click to open
+  perms-parent-add:
+    name: <aqua><bold>Add parent group</bold>
+    lore:
+    - <gray>Type the group name.
+    - ''
+    - <red>Asks confirmation
+  regions-create:
+    name: <aqua><bold>Create region</bold>
+    lore:
+    - <gray>From your WorldEdit selection.
+    - <gray>Type the name in chat.
+    - ''
+    - <yellow>Click to create
+  regions-sort:
+    name: <aqua><bold>Sort</bold>
+    lore:
+    - '<gray>Current: <white>{sort}</white>'
+    - ''
+    - <yellow>Click to change
+  region-info:
+    name: <aqua><bold>{region}</bold>
+    lore:
+    - '<gray>Type: <white>{type}</white> · Priority: <white>{priority}</white>'
+    - '<gray>Owners: <white>{owners}</white> · Members: <white>{members}</white>'
+    - '<gray>Flags: <white>{flags}</white>'
+    - '<gray>Min: <white>{min}</white>'
+    - '<gray>Max: <white>{max}</white>'
+  region-owners:
+    name: <aqua><bold>Owners</bold>
+    lore:
+    - '<gray>Count: <white>{owners}</white>'
+    - ''
+    - <yellow>Click to open
+  region-members:
+    name: <aqua><bold>Members</bold>
+    lore:
+    - '<gray>Count: <white>{members}</white>'
+    - ''
+    - <yellow>Click to open
+  region-flags:
+    name: <aqua><bold>Flags</bold>
+    lore:
+    - '<gray>Count: <white>{flags}</white>'
+    - ''
+    - <yellow>Click to open
+  region-teleport:
+    name: <aqua><bold>Teleport to region</bold>
+    lore:
+    - <gray>Goes to the center of the region.
+    - ''
+    - <yellow>Click to use
+  region-clear-flags:
+    name: <red><bold>Clear flags</bold>
+    lore:
+    - <gray>Removes every flag.
+    - ''
+    - <red>Asks confirmation
+  region-delete:
+    name: <red><bold>Delete region</bold>
+    lore:
+    - <gray>Removes the region.
+    - ''
+    - <red>Asks confirmation
+  region-domain-add:
+    name: <aqua><bold>Add player</bold>
+    lore:
+    - <gray>Type a name in chat.
+    - ''
+    - <yellow>Click to use
+  flags-protection:
+    name: <aqua><bold>Protection</bold>
+    lore:
+    - ''
+    - <yellow>Click to open
+  flags-mobs-fire:
+    name: <aqua><bold>Mobs, fire and explosions</bold>
+    lore:
+    - ''
+    - <yellow>Click to open
+  flags-natural:
+    name: <aqua><bold>Natural events</bold>
+    lore:
+    - ''
+    - <yellow>Click to open
+  flags-movement:
+    name: <aqua><bold>Movement and messaging</bold>
+    lore:
+    - ''
+    - <yellow>Click to open
+  flags-mapmaking:
+    name: <aqua><bold>Map-making and QoL</bold>
+    lore:
+    - ''
+    - <yellow>Click to open
+  logs-filter-actor:
+    name: '<aqua><bold>Filter: administrator</bold>'
+    lore:
+    - '<gray>Current: <white>{value}</white>'
+    - ''
+    - <yellow>Click to set
+  logs-filter-target:
+    name: '<aqua><bold>Filter: affected player</bold>'
+    lore:
+    - '<gray>Current: <white>{value}</white>'
+    - ''
+    - <yellow>Click to set
+  logs-filter-action:
+    name: '<aqua><bold>Filter: action</bold>'
+    lore:
+    - '<gray>Current: <white>{value}</white>'
+    - ''
+    - <yellow>Click to set
+  logs-filter-date:
+    name: '<aqua><bold>Filter: dates (UTC)</bold>'
+    lore:
+    - '<gray>Current: <white>{value}</white>'
+    - ''
+    - <yellow>Click to set
+  logs-clear:
+    name: <red>Clear filters
+    lore:
+    - <yellow>Click to clear
+  logs-export:
+    name: <aqua><bold>Export CSV</bold>
+    lore:
+    - <gray>Exports the filtered rows
+    - <gray>(up to {max}) to plugins/SourceAdmin/exports.
+player:
+  msg:
+    heal: <green>Healed <aqua>{player}</aqua>.
+    feed: <green>Fed <aqua>{player}</aqua>.
+    kill: <green>Killed <aqua>{player}</aqua>.
+    clear: <green>Cleared the inventory of <aqua>{player}</aqua> (a snapshot was saved).
+    gamemode: <aqua>{player}</aqua> is now in <white>{mode}</white>.
+    fly-on: <green>Flight enabled for <aqua>{player}</aqua>.
+    fly-off: <green>Flight disabled for <aqua>{player}</aqua>.
+    god-on: <green>God mode enabled for <aqua>{player}</aqua>.
+    god-off: <green>God mode disabled for <aqua>{player}</aqua>.
+    speed: <green>Speed updated for <aqua>{player}</aqua>.
+    speed-reset: <green>Speeds restored for <aqua>{player}</aqua>.
+    maxhealth: <green>Max health updated for <aqua>{player}</aqua>.
+    maxhealth-reset: <green>Max health restored for <aqua>{player}</aqua>.
+    attack: <green>Attack damage updated for <aqua>{player}</aqua>.
+    attack-reset: <green>Attack damage restored for <aqua>{player}</aqua>.
+    attack-disabled: <green>Attack damage editing is disabled in tools.yml.
+    jump: <green>Jump strength updated for <aqua>{player}</aqua>.
+    jump-reset: <green>Jump strength restored for <aqua>{player}</aqua>.
+    xp: <green>Experience updated for <aqua>{player}</aqua>.
+    xp-reset: <green>Experience reset for <aqua>{player}</aqua>.
+    effect-added: <green>Effect added to <aqua>{player}</aqua>.
+    effect-removed: <green>Effect removed from <aqua>{player}</aqua>.
+    effects-cleared: <green>All effects removed from <aqua>{player}</aqua>.
+    teleport: <green>Teleported to <aqua>{player}</aqua>.
+    bring: <green>Brought <aqua>{player}</aqua> to you.
+    back: <green>Returned to your previous location.
+    no-history: <red>You have no teleport history.
+    top: <green>Teleported to the highest safe block.
+    top-unsafe: <red>There is no safe spot above you.
+    spawn: <green>Teleported to the spawn.
+    spawn-set: <green>Spawn of <aqua>{world}</aqua> set to your position.
+    spawn-reset: <green>Spawn of <aqua>{world}</aqua> moved to the world origin.
+    skull: <green>Received the skull of <aqua>{player}</aqua>.
+    repaired: <green>Item repaired.
+    nothing-to-repair: <yellow>Nothing to repair.
+    repaired-many: <green>Repaired <white>{count}</white> item(s).
+    no-item: <red>Hold an item in your main hand.
+    item-edited: <green>Item updated.
+    enchant-invalid: '<red>Use: <white>[enchantment] [level]</white> (level 0 removes, maximum {max}).'
+    mob-blocked: <red>That entity cannot be spawned.
+    mob-spawned: <green>Spawned <white>{count}</white> × <aqua>{type}</aqua>.
+    entities-removed: <green>Removed <white>{count}</white> × <aqua>{type}</aqua>.
+    armor-given: <green>Received a full <aqua>{tier}</aqua> armor set.
+  notes:
+    added: <green>Note added to <aqua>{player}</aqua>.
+    edited: <green>Note updated.
+    deleted: <green>Note deleted.
+  snapshots:
+    restored: <green>Inventory of <aqua>{player}</aqua> restored.
+    already-restored: <red>That snapshot was already restored.
+punish:
+  msg:
+    self: <red>You cannot punish yourself.
+    exempt: <red><aqua>{player}</aqua> cannot be punished.
+    unknown-player: <red>Unknown player <yellow>{player}</yellow>. They must have joined the server before.
+    bad-duration: '<red>Invalid duration <yellow>{input}</yellow>. Examples: 30m, 12h, 7d, 1w2d.'
+    already-banned: <red><aqua>{player}</aqua> is already banned.
+    already-muted: <red><aqua>{player}</aqua> is already muted.
+    not-banned: <red><aqua>{player}</aqua> is not banned.
+    not-muted: <red><aqua>{player}</aqua> is not muted.
+    ban: '<green>Banned <aqua>{player}</aqua> permanently: <white>{reason}</white> <dark_gray>(#{id})'
+    ban-temp: '<green>Banned <aqua>{player}</aqua> for <white>{remaining}</white>: <white>{reason}</white> <dark_gray>(#{id})'
+    mute: '<green>Muted <aqua>{player}</aqua> permanently: <white>{reason}</white> <dark_gray>(#{id})'
+    mute-temp: '<green>Muted <aqua>{player}</aqua> for <white>{remaining}</white>: <white>{reason}</white> <dark_gray>(#{id})'
+    kick: '<green>Kicked <aqua>{player}</aqua>: <white>{reason}</white> <dark_gray>(#{id})'
+    warn: '<green>Warned <aqua>{player}</aqua>: <white>{reason}</white> <dark_gray>(#{id})'
+    unban: <green>Unbanned <aqua>{player}</aqua>.
+    unmute: <green>Unmuted <aqua>{player}</aqua>.
+    you-muted: '<red>You have been muted: <white>{reason}</white>. Remaining: <white>{remaining}</white>.'
+    you-unmuted: <green>You have been unmuted.
+    you-warned: '<yellow>You have been warned: <white>{reason}</white>'
+    muted-chat: '<red>You are muted: <white>{reason}</white>. Remaining: <white>{remaining}</white>.'
+  notify:
+    ban: '<gray><white>{by}</white> banned <aqua>{player}</aqua>: <white>{reason}</white>'
+    mute: '<gray><white>{by}</white> muted <aqua>{player}</aqua>: <white>{reason}</white>'
+    kick: '<gray><white>{by}</white> kicked <aqua>{player}</aqua>: <white>{reason}</white>'
+    warn: '<gray><white>{by}</white> warned <aqua>{player}</aqua>: <white>{reason}</white>'
+    unban: <gray><white>{by}</white> unbanned <aqua>{player}</aqua>.
+    unmute: <gray><white>{by}</white> unmuted <aqua>{player}</aqua>.
+    repeat: <yellow><aqua>{player}</aqua> now has <white>{count}</white> punishments of type {type}.
+  screen:
+    ban: '<red><bold>You are banned</bold>
+
+
+      <gray>Reason: <white>{reason}</white>
+
+      <gray>By: <white>{by}</white>
+
+      <gray>Expires: <white>{expires}</white>
+
+      <gray>Remaining: <white>{remaining}</white>
+
+
+      <dark_gray>Ban #{id}'
+    kick: '<red><bold>You were kicked</bold>
+
+
+      <gray>Reason: <white>{reason}</white>
+
+      <gray>By: <white>{by}</white>'
+  reasons:
+    hacking: Hacking / cheating
+    spam: Spam / flooding
+    insults: Insults / harassment
+    griefing: Griefing
+    advertising: Advertising
+    exploit: Exploiting bugs
+    other: Other
+staff:
+  msg:
+    vanish-on: <green>Vanish enabled for <aqua>{player}</aqua>.
+    vanish-off: <yellow>Vanish disabled for <aqua>{player}</aqua>.
+    frozen: <green>Froze <aqua>{player}</aqua>.
+    unfrozen: <green>Unfroze <aqua>{player}</aqua>.
+    you-frozen: <red>You have been frozen by staff. Do not log out.
+    you-unfrozen: <green>You have been unfrozen.
+    chat-on: '<green>Staff chat enabled: your messages go to staff only.'
+    chat-off: <yellow>Staff chat disabled.
+    mode-on: <green>Staff mode enabled. Your inventory was saved.
+    mode-off: <green>Staff mode disabled. Your inventory was restored.
+    mode-recovered: <yellow>Your staff mode state was recovered and restored.
+moderation:
+  kind:
+    advertising: advertising
+    word: blocked word
+    flood: character flood
+    caps: excessive caps
+    repeated: repeated message
+    spam: spam
+  blocked:
+    advertising: <red>Advertising is not allowed.
+    word: <red>Please watch your language.
+    flood: <red>Please do not flood the chat.
+    caps: <red>Please do not use so many capital letters.
+    repeated: <red>Please do not repeat your message.
+    spam: <red>You are chatting too fast.
+  fixed:
+    caps: <yellow>Your message was converted to lowercase.
+  alert: <dark_gray>[<red>Mod</red>] <aqua>{player}</aqua> <gray>({type}):</gray> <white>{message}
+report:
+  msg:
+    self: <red>You cannot report yourself.
+    offline: <red>You can only report players who are online.
+    cooldown: <red>Please wait before sending another report.
+    limit: <red>You have too many open reports. Wait until staff review them.
+    duplicate: <red>You already have an open report against that player.
+    sent: <green>Report <white>#{id}</white> sent. Staff will review it. Reporting does not punish anyone automatically.
+    claimed: <green>You claimed report <white>#{id}</white>.
+    not-open: <red>That report is no longer open.
+    status: <green>Report <white>#{id}</white> is now <white>{status}</white>.
+    commented: <green>Internal comment added.
+    result: '<green>Your report <white>#{id}</white> was reviewed: <white>{status}</white>. <gray>{resolution}'
+    pending-count: <yellow>There are <white>{count}</white> pending report(s). Use <aqua>/admin reports</aqua>.
+    no-location: <red>No location is available for that report.
+  notify:
+    new: '<dark_gray>[<gold>Report #{id}</gold>] <aqua>{player}</aqua> <gray>reported</gray> <aqua>{target}</aqua><gray>:</gray> <white>{reason}'
+  status:
+    pending: Pending
+    in_review: In review
+    resolved: Resolved
+    rejected: Rejected
+    duplicate: Duplicate
+  reasons:
+    hacking: Hacking / cheating
+    abuse: Abuse / harassment
+    spam: Spam
+    griefing: Griefing
+    exploit: Exploiting bugs
+    other: Other
+helpop:
+  msg:
+    empty: <red>Write a message.
+    cooldown: <red>Please wait before sending another request.
+    limit: <red>You have too many open requests.
+    sent: <green>Request <white>#{id}</white> sent. Staff will answer you here in chat.
+    not-found: <red>Request not found.
+    closed: <red>That request is closed.
+    replied: <green>Message sent on request <white>#{id}</white>.
+    claimed: <green>You claimed request <white>#{id}</white>.
+    not-open: <red>That request cannot be claimed.
+    status: <green>Request <white>#{id}</white> is now <white>{status}</white>.
+    cancelled: <green>Request <white>#{id}</white> cancelled.
+    cannot-cancel: <red>Only your own pending requests can be cancelled.
+    unseen: <yellow>Staff replied to your request(s) (<white>{count}</white> new message(s)). Use <aqua>/helpop list</aqua>.
+    pending-count: <yellow>There are <white>{count}</white> pending HelpOP request(s). Use <aqua>/admin helpop</aqua>.
+  notify:
+    new: '<dark_gray>[<gold>HelpOP #{id}</gold>] <aqua>{player}</aqua> <gray>({priority}):</gray> <white>{message}'
+    reply: '<dark_gray>[<gold>HelpOP #{id}</gold>] <aqua>{player}</aqua> <gray>replied:</gray> <white>{message}'
+    player-reply: '<dark_gray>[<gold>HelpOP #{id}</gold>] <aqua>{player}</aqua><gray>:</gray> <white>{message}'
+    status: <gray>Your request <white>#{id}</white> is now <white>{status}</white>.
+  status:
+    pending: Pending
+    claimed: Claimed
+    in_progress: In progress
+    resolved: Resolved
+    closed: Closed
+  categories:
+    general: General
+    bug: Bug report
+    question: Question
+    other: Other
+suggest:
+  msg:
+    too-short: <red>Your suggestion must have at least <white>{min}</white> characters.
+    cooldown: <red>Please wait before sending another suggestion.
+    limit: <red>You have too many suggestions waiting for review.
+    duplicate: <red>Someone already sent that suggestion.
+    sent: <green>Suggestion <white>#{id}</white> sent. Thank you!
+    voting-disabled: <red>Voting is disabled.
+    already-voted: <red>You already voted for that suggestion.
+    voted: <green>Vote counted for suggestion <white>#{id}</white>.
+    status: <green>Suggestion <white>#{id}</white> is now <white>{status}</white>.
+    commented: <green>Internal comment added.
+    pending-count: <yellow>There are <white>{count}</white> suggestion(s) waiting for review. Use <aqua>/admin suggestions</aqua>.
+  notify:
+    new: '<dark_gray>[<gold>Suggestion #{id}</gold>] <aqua>{player}</aqua><gray>:</gray> <white>{text}'
+    update: <gray>Your suggestion <white>#{id}</white> is now <white>{status}</white>. <gray>{response}
+  status:
+    pending: Pending
+    under_review: Under review
+    approved: Approved
+    rejected: Rejected
+    planned: Planned
+    implemented: Implemented
+  categories:
+    gameplay: Gameplay
+    features: New features
+    events: Events
+    other: Other
+world:
+  msg:
+    teleport: <green>Teleported to <aqua>{world}</aqua>.
+    difficulty: '<green>Difficulty of <aqua>{world}</aqua>: <white>{value}</white>.'
+    time: <green>Time of <aqua>{world}</aqua> set to <white>{value}</white>.
+    weather: '<green>Weather of <aqua>{world}</aqua>: <white>{value}</white>.'
+    pvp: '<green>PvP in <aqua>{world}</aqua>: <white>{value}</white>.'
+    spawn-limit: '<green>Spawn limit in <aqua>{world}</aqua>: <white>{value}</white> (until restart).'
+server:
+  msg:
+    rule-not-allowed: <red>That game rule is not allowed.
+    rule-set: <green>Game rule <white>{rule}</white> set to <white>{value}</white>.
+    whitelist-on: <green>Whitelist enabled.
+    whitelist-off: <yellow>Whitelist disabled.
+    whitelist-added: <green><aqua>{player}</aqua> added to the whitelist.
+    whitelist-removed: <green><aqua>{player}</aqua> removed from the whitelist.
+    op-added: <green><aqua>{player}</aqua> is now an operator.
+    op-removed: <green><aqua>{player}</aqua> is no longer an operator.
+    command-unknown: <red>Unknown command.
+    command-ran: <green>Ran <white>/{command}</white>.
+    command-failed: <red>The command <white>/{command}</white> did not run successfully.
+    countdown-running: <red>A countdown is already running.
+    countdown-started: '<green>Countdown started: <white>{seconds}</white> seconds.'
+  countdown:
+    restart: <gold>The server restarts in <white>{seconds}</white> second(s).
+    shutdown: <gold>The server shuts down in <white>{seconds}</white> second(s).
+    cancelled: <green>The countdown was cancelled.
+  kick:
+    restart: <gold>The server is restarting. Come back in a moment!
+    shutdown: <gold>The server is shutting down.
+  commands:
+    save-all: <aqua>Save worlds
+    weather-clear: <aqua>Clear weather
+    time-day: <aqua>Set day
+    whitelist-reload: <aqua>Reload whitelist
+maintenance:
+  kick: '<gold><bold>Maintenance</bold>
+
+
+    <gray>The server is under maintenance.
+
+    Please come back later.'
+  msg:
+    'on': <yellow>Maintenance enabled. Players without bypass were removed.
+    'off': <green>Maintenance disabled.
+  notify:
+    'on': <gray><white>{player}</white> enabled maintenance mode.
+    'off': <gray><white>{player}</white> disabled maintenance mode.
+regions:
+  msg:
+    created: <green>Region <aqua>{region}</aqua> created from your WorldEdit selection.
+    no-selection: <red>Make a WorldEdit selection first (pos1 and pos2).
+    invalid-id: <red>Invalid region name (letters, numbers, - _ only).
+    exists: <red>The region <aqua>{region}</aqua> already exists.
+    no-manager: <red>WorldGuard has no region manager for this world.
+    deleted: <green>Region <aqua>{region}</aqua> deleted.
+    not-found: <red>Region <aqua>{region}</aqua> not found.
+    domain: <green>{action} <aqua>{player}</aqua> ({kind}) in <aqua>{region}</aqua>.
+    flag-changed: '<green>Flag <white>{flag}</white> of <aqua>{region}</aqua>: <gray>{before}</gray> → <white>{after}</white>.'
+    flag-failed: <red>The flag <white>{flag}</white> is not available in this WorldGuard version.
+    flags-cleared: <green>Removed <white>{count}</white> flag(s) from <aqua>{region}</aqua>.
+perms:
+  msg:
+    done: '<green>Permissions updated for <aqua>{subject}</aqua>: <white>{detail}</white>.'
+    failed: <red>The change for <aqua>{subject}</aqua> was not applied (<white>{detail}</white>).
+    self: <red>You cannot edit your own permissions.
+    escalation: <red>You cannot grant <white>{node}</white> because you do not have it yourself.
+    invalid-node: <red>Invalid permission node.
+    no-group: <red>The group <white>{group}</white> does not exist.
+logs:
+  msg:
+    bad-date: <red>Use <white>yyyy-MM-dd</white> or <white>yyyy-MM-dd yyyy-MM-dd</white> (UTC).
+    detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · target {target} · {details}'
+    exported: <green>Exported <white>{count}</white> row(s) to <white>{file}</white>.
+prompts:
+  announcement: <yellow>Type the announcement to broadcast.
+  filter-player: <yellow>Type the name of the reported player to filter by.
+  helpop-message: <yellow>Describe what you need help with.
+  helpop-reply: <yellow>Type your reply.
+  item-enchant: <yellow>Type <white>[enchantment] [level]</white>, e.g. <white>sharpness 5</white> (level 0 removes).
+  item-lore: <yellow>Type the lore line to add (colors allowed).
+  item-rename: <yellow>Type the new item name (colors allowed).
+  logs-action: <yellow>Type the start of an action id, e.g. <white>punishment</white>.
+  logs-actor: <yellow>Type the administrator's name (or <white>console</white>).
+  logs-target: <yellow>Type the name of the affected player.
+  logs-date: <yellow>Type <white>yyyy-MM-dd</white> or <white>yyyy-MM-dd yyyy-MM-dd</white> (UTC).
+  note-add: <yellow>Type the note.
+  note-edit: '<yellow>Type the new text. Current: <gray>{text}'
+  perms-add: <yellow>Type <white>[node] [true|false]</white>.
+  perms-group: <yellow>Type the group name.
+  perms-search: <yellow>Type part of a permission node to search registered nodes.
+  player-name: <yellow>Type the player's name.
+  punish-custom: <yellow>Type the reason.
+  punish-custom-timed: <yellow>Type <white>[duration|perm] reason</white>, e.g. <white>7d griefing</white>.
+  region-name: <yellow>Type the new region name.
+  region-search: <yellow>Type part of a region name to search.
+  report-comment: <yellow>Type the internal comment.
+  report-description: <yellow>Describe what happened (optional details for staff).
+  report-resolution: <yellow>Type the note that will be shown to the reporter.
+  suggestion-comment: <yellow>Type the internal comment.
+  suggestion-response: <yellow>Type the public response for the author.
+  suggestion-text: <yellow>Type your suggestion.

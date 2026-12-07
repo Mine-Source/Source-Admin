@@ -1,0 +1,14 @@
+# Optional integrations. SourceAdmin works without any of them.
+# In this version they are only detected and shown in /admin modules.
+# Setting enabled to false makes SourceAdmin ignore the plugin even if installed.
+integrations:
+  PlaceholderAPI:
+    enabled: true
+  Vault:
+    enabled: true
+  WorldGuard:
+    enabled: true
+  WorldEdit:
+    enabled: true
+  LuckPerms:
+    enabled: true

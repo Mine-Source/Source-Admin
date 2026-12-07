@@ -1,0 +1,62 @@
+# Menu layout. Titles and icon texts may be MiniMessage/legacy text or "lang:<key>" references.
+# Actions are bound internally to item ids, never to names or materials.
+# "permission" hides the item from players without it (and is checked again on click).
+#
+# Every menu works without an entry here (defaults are built in); add entries only to change
+# a title, the rows, item slots or permissions. Item ids are the keys under "items".
+
+filler:
+  # Fill empty slots with the "filler" icon from menu-icons.yml
+  enabled: true
+
+paginated:
+  # Number of content slots per page (slots 0..size-1, maximum 45).
+  size: 45
+  slots:
+    previous: 45
+    back: 48
+    indicator: 49
+    close: 50
+    next: 53
+
+menus:
+  main:
+    title: "lang:gui.main.title"
+    rows: 5
+    items:
+      settings:
+        slot: 38
+      modules:
+        slot: 40
+      close:
+        slot: 42
+
+  settings:
+    title: "lang:gui.settings.title"
+    rows: 3
+    items:
+      language:
+        slot: 10
+        permission: sourceadmin.settings.language
+      sounds:
+        slot: 12
+        permission: sourceadmin.settings.sounds
+      reload:
+        slot: 14
+        permission: sourceadmin.reload
+      back:
+        slot: 22
+
+  language:
+    title: "lang:gui.language.title"
+
+  modules:
+    title: "lang:gui.modules.title"
+
+  confirmation:
+    rows: 3
+    items:
+      confirm:
+        slot: 11
+      cancel:
+        slot: 15

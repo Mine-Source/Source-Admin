@@ -1,0 +1,46 @@
+# Server control, maintenance, restarts and the command center.
+
+announcement:
+  format: "<gradient:#1E90FF:#00E5FF><bold>ANNOUNCEMENT</bold></gradient> <dark_gray>»</dark_gray> <white>{message}"
+
+restart:
+  # Countdown used by "restart" and "shutdown" in the server menu.
+  countdown-seconds: 30
+  announce-at: [60, 30, 20, 10, 5, 4, 3, 2, 1]
+
+# Game rules that can be changed from the menu (true/false rules only).
+# They are applied with the vanilla /gamerule command, so use the names valid for your Minecraft version.
+gamerules:
+  - doDaylightCycle
+  - doWeatherCycle
+  - doMobSpawning
+  - keepInventory
+  - mobGriefing
+  - doFireTick
+  - announceAdvancements
+  - doImmediateRespawn
+  - naturalRegeneration
+
+# Command center: only commands defined here can be run, always by the console, never with player input.
+# material: icon, name: text or "lang:<key>", confirm: ask before running.
+commands:
+  save-all:
+    command: "save-all"
+    material: WRITABLE_BOOK
+    name: "lang:server.commands.save-all"
+    confirm: false
+  weather-clear:
+    command: "weather clear"
+    material: SUNFLOWER
+    name: "lang:server.commands.weather-clear"
+    confirm: false
+  time-day:
+    command: "time set day"
+    material: CLOCK
+    name: "lang:server.commands.time-day"
+    confirm: false
+  whitelist-reload:
+    command: "whitelist reload"
+    material: PAPER
+    name: "lang:server.commands.whitelist-reload"
+    confirm: true

@@ -1,0 +1,30 @@
+# Enable or disable modules independently. Changes apply with /admin reload.
+# Modules that need an optional plugin (regions, permissions, placeholders) show as "unavailable"
+# in /admin modules while that plugin is missing.
+modules:
+  audit:
+    enabled: true
+  player-tools:
+    enabled: true
+  punishments:
+    enabled: true
+  staff:
+    enabled: true
+  moderation:
+    enabled: true
+  reports:
+    enabled: true
+  helpop:
+    enabled: true
+  suggestions:
+    enabled: true
+  world:
+    enabled: true
+  server:
+    enabled: true
+  regions:
+    enabled: true
+  permissions:
+    enabled: true
+  placeholders:
+    enabled: true

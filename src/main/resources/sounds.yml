@@ -1,0 +1,41 @@
+# Central sound configuration.
+# sound: any vanilla sound key (e.g. ui.button.click). Invalid keys are ignored with a warning.
+enabled: true
+
+# Disable a whole category here. Players can also disable all sounds for themselves.
+categories:
+  navigation: true
+  feedback: true
+  language: true
+
+sounds:
+  open:
+    sound: block.ender_chest.open
+    volume: 0.5
+    pitch: 1.3
+    category: navigation
+  navigate:
+    sound: ui.button.click
+    volume: 0.6
+    pitch: 1.2
+    category: navigation
+  toggle:
+    sound: ui.button.click
+    volume: 0.6
+    pitch: 1.6
+    category: navigation
+  success:
+    sound: entity.experience_orb.pickup
+    volume: 0.7
+    pitch: 1.2
+    category: feedback
+  error:
+    sound: entity.villager.no
+    volume: 0.7
+    pitch: 1.0
+    category: feedback
+  language-change:
+    sound: block.note_block.chime
+    volume: 0.8
+    pitch: 1.3
+    category: language

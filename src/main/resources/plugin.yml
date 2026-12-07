@@ -1,0 +1,507 @@
+name: SourceAdmin
+main: com.sourceadmin.SourceAdmin
+version: '${project.version}'
+api-version: '1.21'
+authors: [SourceAdmin]
+description: Advanced GUI-first administration plugin
+softdepend: [PlaceholderAPI, Vault, WorldGuard, WorldEdit, LuckPerms]
+libraries:
+  - org.xerial:sqlite-jdbc:${sqlite.version}
+
+commands:
+  admin:
+    description: "Opens the SourceAdmin main menu and subcommands"
+    usage: "/admin [subcommand]"
+    aliases: [sourceadmin]
+  report:
+    description: "Report a player"
+    usage: "/report [player] [reason]"
+  helpop:
+    description: "Ask staff for help"
+    usage: "/helpop [message|list|cancel|reply]"
+  suggest:
+    description: "Send a suggestion"
+    usage: "/suggest [suggestion]"
+  ban:
+    description: "Ban a player"
+    usage: "/ban <player> [reason]"
+  tempban:
+    description: "Temporarily ban a player"
+    usage: "/tempban <player> <duration> [reason]"
+  unban:
+    description: "Unban a player"
+    usage: "/unban <player> [reason]"
+  mute:
+    description: "Mute a player"
+    usage: "/mute <player> [reason]"
+  tempmute:
+    description: "Temporarily mute a player"
+    usage: "/tempmute <player> <duration> [reason]"
+  unmute:
+    description: "Unmute a player"
+    usage: "/unmute <player> [reason]"
+  kick:
+    description: "Kick a player"
+    usage: "/kick <player> [reason]"
+  warn:
+    description: "Warn a player"
+    usage: "/warn <player> [reason]"
+  freeze:
+    description: "Freeze or unfreeze a player"
+    usage: "/freeze <player>"
+  vanish:
+    description: "Toggle vanish"
+    usage: "/vanish"
+    aliases: [v]
+  staffchat:
+    description: "Toggle or use staff chat"
+    usage: "/staffchat [message]"
+    aliases: [sc]
+  invsee:
+    description: "Inspect an online player's inventory"
+    usage: "/invsee <player>"
+  endersee:
+    description: "Inspect an online player's ender chest"
+    usage: "/endersee <player>"
+
+permissions:
+  sourceadmin.admin:
+    description: Grants every SourceAdmin administrative permission
+    default: op
+    children:
+      sourceadmin.menu: true
+      sourceadmin.settings.language: true
+      sourceadmin.settings.sounds: true
+      sourceadmin.modules.view: true
+      sourceadmin.reload: true
+      sourceadmin.player.view: true
+      sourceadmin.player.teleport: true
+      sourceadmin.player.bring: true
+      sourceadmin.player.heal: true
+      sourceadmin.player.feed: true
+      sourceadmin.player.kill: true
+      sourceadmin.player.gamemode: true
+      sourceadmin.player.fly: true
+      sourceadmin.player.god: true
+      sourceadmin.player.inventory: true
+      sourceadmin.player.inventory.edit: true
+      sourceadmin.player.enderchest: true
+      sourceadmin.player.enderchest.edit: true
+      sourceadmin.player.clear: true
+      sourceadmin.player.skull: true
+      sourceadmin.player.xp: true
+      sourceadmin.player.effects: true
+      sourceadmin.player.speed: true
+      sourceadmin.player.health: true
+      sourceadmin.player.attackdamage: true
+      sourceadmin.player.snapshots: true
+      sourceadmin.player.notes: true
+      sourceadmin.tools.anvil: true
+      sourceadmin.tools.enchanting: true
+      sourceadmin.tools.workbench: true
+      sourceadmin.tools.enderchest: true
+      sourceadmin.tools.top: true
+      sourceadmin.tools.spawn: true
+      sourceadmin.tools.spawn.set: true
+      sourceadmin.tools.mobspawn: true
+      sourceadmin.tools.entities: true
+      sourceadmin.tools.armor: true
+      sourceadmin.items.edit: true
+      sourceadmin.items.repair: true
+      sourceadmin.punishments.ban: true
+      sourceadmin.punishments.unban: true
+      sourceadmin.punishments.mute: true
+      sourceadmin.punishments.unmute: true
+      sourceadmin.punishments.kick: true
+      sourceadmin.punishments.warn: true
+      sourceadmin.punishments.history: true
+      sourceadmin.punishments.exempt: true
+      sourceadmin.punishments.notify: true
+      sourceadmin.staff.mode: true
+      sourceadmin.staff.chat: true
+      sourceadmin.staff.vanish: true
+      sourceadmin.staff.vanish.see: true
+      sourceadmin.staff.freeze: true
+      sourceadmin.staff.list: true
+      sourceadmin.staff.notify: true
+      sourceadmin.moderation.view: true
+      sourceadmin.moderation.bypass: true
+      sourceadmin.moderation.alerts: true
+      sourceadmin.report.manage: true
+      sourceadmin.helpop.manage: true
+      sourceadmin.suggest.manage: true
+      sourceadmin.world.view: true
+      sourceadmin.world.manage: true
+      sourceadmin.regions.manage: true
+      sourceadmin.permissions.manage: true
+      sourceadmin.server.manage: true
+      sourceadmin.server.operators: true
+      sourceadmin.server.restart: true
+      sourceadmin.server.commands: true
+      sourceadmin.server.maintenance: true
+      sourceadmin.server.performance: true
+      sourceadmin.maintenance.bypass: true
+      sourceadmin.logs.view: true
+      sourceadmin.logs.export: true
+      sourceadmin.player.*: true
+      sourceadmin.tools.*: true
+      sourceadmin.items.*: true
+      sourceadmin.punishments.*: true
+      sourceadmin.staff.*: true
+      sourceadmin.moderation.*: true
+      sourceadmin.world.*: true
+      sourceadmin.regions.*: true
+      sourceadmin.permissions.*: true
+      sourceadmin.server.*: true
+      sourceadmin.logs.*: true
+      sourceadmin.helpop: true
+      sourceadmin.report: true
+      sourceadmin.suggest: true
+  sourceadmin.player.*:
+    description: All player permissions
+    default: false
+    children:
+      sourceadmin.player.view: true
+      sourceadmin.player.teleport: true
+      sourceadmin.player.bring: true
+      sourceadmin.player.heal: true
+      sourceadmin.player.feed: true
+      sourceadmin.player.kill: true
+      sourceadmin.player.gamemode: true
+      sourceadmin.player.fly: true
+      sourceadmin.player.god: true
+      sourceadmin.player.inventory: true
+      sourceadmin.player.inventory.edit: true
+      sourceadmin.player.enderchest: true
+      sourceadmin.player.enderchest.edit: true
+      sourceadmin.player.clear: true
+      sourceadmin.player.skull: true
+      sourceadmin.player.xp: true
+      sourceadmin.player.effects: true
+      sourceadmin.player.speed: true
+      sourceadmin.player.health: true
+      sourceadmin.player.attackdamage: true
+      sourceadmin.player.snapshots: true
+      sourceadmin.player.notes: true
+  sourceadmin.tools.*:
+    description: All tools permissions
+    default: false
+    children:
+      sourceadmin.tools.anvil: true
+      sourceadmin.tools.enchanting: true
+      sourceadmin.tools.workbench: true
+      sourceadmin.tools.enderchest: true
+      sourceadmin.tools.top: true
+      sourceadmin.tools.spawn: true
+      sourceadmin.tools.spawn.set: true
+      sourceadmin.tools.mobspawn: true
+      sourceadmin.tools.entities: true
+      sourceadmin.tools.armor: true
+  sourceadmin.items.*:
+    description: All items permissions
+    default: false
+    children:
+      sourceadmin.items.edit: true
+      sourceadmin.items.repair: true
+  sourceadmin.punishments.*:
+    description: All punishments permissions
+    default: false
+    children:
+      sourceadmin.punishments.ban: true
+      sourceadmin.punishments.unban: true
+      sourceadmin.punishments.mute: true
+      sourceadmin.punishments.unmute: true
+      sourceadmin.punishments.kick: true
+      sourceadmin.punishments.warn: true
+      sourceadmin.punishments.history: true
+      sourceadmin.punishments.exempt: true
+      sourceadmin.punishments.notify: true
+  sourceadmin.staff.*:
+    description: All staff permissions
+    default: false
+    children:
+      sourceadmin.staff.mode: true
+      sourceadmin.staff.chat: true
+      sourceadmin.staff.vanish: true
+      sourceadmin.staff.vanish.see: true
+      sourceadmin.staff.freeze: true
+      sourceadmin.staff.list: true
+      sourceadmin.staff.notify: true
+  sourceadmin.moderation.*:
+    description: All moderation permissions
+    default: false
+    children:
+      sourceadmin.moderation.view: true
+      sourceadmin.moderation.bypass: true
+      sourceadmin.moderation.alerts: true
+  sourceadmin.world.*:
+    description: All world permissions
+    default: false
+    children:
+      sourceadmin.world.view: true
+      sourceadmin.world.manage: true
+  sourceadmin.regions.*:
+    description: All regions permissions
+    default: false
+    children:
+      sourceadmin.regions.manage: true
+  sourceadmin.permissions.*:
+    description: All permissions permissions
+    default: false
+    children:
+      sourceadmin.permissions.manage: true
+      sourceadmin.permissions.self: true
+      sourceadmin.permissions.escalate: true
+  sourceadmin.server.*:
+    description: All server permissions
+    default: false
+    children:
+      sourceadmin.server.manage: true
+      sourceadmin.server.operators: true
+      sourceadmin.server.restart: true
+      sourceadmin.server.commands: true
+      sourceadmin.server.maintenance: true
+      sourceadmin.server.performance: true
+  sourceadmin.logs.*:
+    description: All logs permissions
+    default: false
+    children:
+      sourceadmin.logs.view: true
+      sourceadmin.logs.export: true
+  sourceadmin.menu:
+    description: "Open the main menu and use /admin"
+    default: false
+  sourceadmin.settings.language:
+    description: "Change own language"
+    default: false
+  sourceadmin.settings.sounds:
+    description: "Toggle own interface sounds"
+    default: false
+  sourceadmin.modules.view:
+    description: "View modules and integrations"
+    default: false
+  sourceadmin.reload:
+    description: "Reload configuration"
+    default: false
+  sourceadmin.player.view:
+    description: "View player profiles and the player menu"
+    default: false
+  sourceadmin.player.teleport:
+    description: "Teleport to players and use teleport history"
+    default: false
+  sourceadmin.player.bring:
+    description: "Bring players to you"
+    default: false
+  sourceadmin.player.heal:
+    description: "Heal and feed players"
+    default: false
+  sourceadmin.player.feed:
+    description: "Feed players"
+    default: false
+  sourceadmin.player.kill:
+    description: "Kill players"
+    default: false
+  sourceadmin.player.gamemode:
+    description: "Change gamemode"
+    default: false
+  sourceadmin.player.fly:
+    description: "Toggle flight"
+    default: false
+  sourceadmin.player.god:
+    description: "Toggle god mode"
+    default: false
+  sourceadmin.player.inventory:
+    description: "Inspect online player inventories (read only)"
+    default: false
+  sourceadmin.player.inventory.edit:
+    description: "Modify inspected inventories"
+    default: false
+  sourceadmin.player.enderchest:
+    description: "Inspect online player ender chests (read only)"
+    default: false
+  sourceadmin.player.enderchest.edit:
+    description: "Modify inspected ender chests"
+    default: false
+  sourceadmin.player.clear:
+    description: "Clear player inventories"
+    default: false
+  sourceadmin.player.skull:
+    description: "Get player skulls"
+    default: false
+  sourceadmin.player.xp:
+    description: "Manage experience"
+    default: false
+  sourceadmin.player.effects:
+    description: "Manage potion effects"
+    default: false
+  sourceadmin.player.speed:
+    description: "Change walk and fly speed"
+    default: false
+  sourceadmin.player.health:
+    description: "Change max health"
+    default: false
+  sourceadmin.player.attackdamage:
+    description: "Change attack damage attribute"
+    default: false
+  sourceadmin.player.snapshots:
+    description: "View and restore inventory snapshots"
+    default: false
+  sourceadmin.player.notes:
+    description: "Manage internal player notes"
+    default: false
+  sourceadmin.tools.anvil:
+    description: "Open a virtual anvil"
+    default: false
+  sourceadmin.tools.enchanting:
+    description: "Open a virtual enchanting table"
+    default: false
+  sourceadmin.tools.workbench:
+    description: "Open a virtual workbench"
+    default: false
+  sourceadmin.tools.enderchest:
+    description: "Open your own ender chest"
+    default: false
+  sourceadmin.tools.top:
+    description: "Teleport to the highest safe block"
+    default: false
+  sourceadmin.tools.spawn:
+    description: "Teleport to spawn"
+    default: false
+  sourceadmin.tools.spawn.set:
+    description: "Set or reset the world spawn"
+    default: false
+  sourceadmin.tools.mobspawn:
+    description: "Spawn mobs"
+    default: false
+  sourceadmin.tools.entities:
+    description: "Inspect and remove nearby entities"
+    default: false
+  sourceadmin.tools.armor:
+    description: "Use the armor creator"
+    default: false
+  sourceadmin.items.edit:
+    description: "Edit the item in hand"
+    default: false
+  sourceadmin.items.repair:
+    description: "Repair items"
+    default: false
+  sourceadmin.punishments.ban:
+    description: "Ban and tempban"
+    default: false
+  sourceadmin.punishments.unban:
+    description: "Unban"
+    default: false
+  sourceadmin.punishments.mute:
+    description: "Mute and tempmute"
+    default: false
+  sourceadmin.punishments.unmute:
+    description: "Unmute"
+    default: false
+  sourceadmin.punishments.kick:
+    description: "Kick"
+    default: false
+  sourceadmin.punishments.warn:
+    description: "Warn"
+    default: false
+  sourceadmin.punishments.history:
+    description: "View punishment history"
+    default: false
+  sourceadmin.punishments.exempt:
+    description: "Cannot be punished"
+    default: false
+  sourceadmin.punishments.notify:
+    description: "Receive punishment notifications"
+    default: false
+  sourceadmin.staff.mode:
+    description: "Use staff mode"
+    default: false
+  sourceadmin.staff.chat:
+    description: "Use staff chat"
+    default: false
+  sourceadmin.staff.vanish:
+    description: "Use vanish"
+    default: false
+  sourceadmin.staff.vanish.see:
+    description: "See vanished players"
+    default: false
+  sourceadmin.staff.freeze:
+    description: "Freeze players"
+    default: false
+  sourceadmin.staff.list:
+    description: "View online staff"
+    default: false
+  sourceadmin.staff.notify:
+    description: "Is staff: receives staff notifications"
+    default: false
+  sourceadmin.moderation.view:
+    description: "View moderation status and violations"
+    default: false
+  sourceadmin.moderation.bypass:
+    description: "Bypass chat moderation"
+    default: false
+  sourceadmin.moderation.alerts:
+    description: "Receive chat moderation alerts"
+    default: false
+  sourceadmin.report:
+    description: "Create reports"
+    default: true
+  sourceadmin.report.manage:
+    description: "Manage reports"
+    default: false
+  sourceadmin.helpop:
+    description: "Create HelpOP requests"
+    default: true
+  sourceadmin.helpop.manage:
+    description: "Manage HelpOP requests"
+    default: false
+  sourceadmin.suggest:
+    description: "Create and vote suggestions"
+    default: true
+  sourceadmin.suggest.manage:
+    description: "Manage suggestions"
+    default: false
+  sourceadmin.world.view:
+    description: "View worlds"
+    default: false
+  sourceadmin.world.manage:
+    description: "Manage worlds"
+    default: false
+  sourceadmin.regions.manage:
+    description: "Manage WorldGuard regions"
+    default: false
+  sourceadmin.permissions.manage:
+    description: "Manage permissions through LuckPerms"
+    default: false
+  sourceadmin.permissions.self:
+    description: "Edit own permissions"
+    default: false
+  sourceadmin.permissions.escalate:
+    description: "Grant permissions you do not have"
+    default: false
+  sourceadmin.server.manage:
+    description: "Manage server settings"
+    default: false
+  sourceadmin.server.operators:
+    description: "Manage operators"
+    default: false
+  sourceadmin.server.restart:
+    description: "Restart and shut down the server"
+    default: false
+  sourceadmin.server.commands:
+    description: "Use the command center"
+    default: false
+  sourceadmin.server.maintenance:
+    description: "Manage maintenance mode"
+    default: false
+  sourceadmin.server.performance:
+    description: "View server performance"
+    default: false
+  sourceadmin.maintenance.bypass:
+    description: "Join during maintenance"
+    default: false
+  sourceadmin.logs.view:
+    description: "View audit logs"
+    default: false
+  sourceadmin.logs.export:
+    description: "Export audit logs"
+    default: false

@@ -1,0 +1,39 @@
+# Punishment system. Applies with /admin reload.
+
+default-reason: "No reason specified"
+max-reason-length: 200
+
+# Commands a muted player cannot use (without the leading slash).
+muted-blocked-commands: [msg, tell, w, whisper, r, reply, me, say, minecraft:msg, minecraft:tell, minecraft:me, minecraft:say]
+
+# Reasons shown in the punishment GUI. "label" is plain text or "lang:<key>".
+# ban / mute: duration such as 30m, 12h, 7d, 2w or "permanent". Kick and warn ignore durations.
+reasons:
+  hacking:
+    label: "lang:punish.reasons.hacking"
+    ban: 30d
+    mute: permanent
+  spam:
+    label: "lang:punish.reasons.spam"
+    ban: 1d
+    mute: 1h
+  insults:
+    label: "lang:punish.reasons.insults"
+    ban: 3d
+    mute: 1d
+  griefing:
+    label: "lang:punish.reasons.griefing"
+    ban: 14d
+    mute: permanent
+  advertising:
+    label: "lang:punish.reasons.advertising"
+    ban: 7d
+    mute: 7d
+  exploit:
+    label: "lang:punish.reasons.exploit"
+    ban: 14d
+    mute: permanent
+  other:
+    label: "lang:punish.reasons.other"
+    ban: permanent
+    mute: permanent

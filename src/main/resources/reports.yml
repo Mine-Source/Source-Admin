@@ -1,0 +1,20 @@
+# Report system. Applies with /admin reload.
+
+cooldown-seconds: 60
+# Open (PENDING or IN_REVIEW) reports a single player may have at once.
+max-pending-per-player: 3
+allow-self-report: false
+# Reporting players who are not online is disabled by default.
+allow-offline-target: false
+# The same reporter cannot report the same player again while a report is still open.
+detect-duplicates: true
+max-description-length: 200
+
+# Selectable reasons. Values may be plain text or "lang:<key>".
+reasons:
+  hacking: "lang:report.reasons.hacking"
+  abuse: "lang:report.reasons.abuse"
+  spam: "lang:report.reasons.spam"
+  griefing: "lang:report.reasons.griefing"
+  exploit: "lang:report.reasons.exploit"
+  other: "lang:report.reasons.other"

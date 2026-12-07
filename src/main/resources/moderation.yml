@@ -1,0 +1,47 @@
+# Chat moderation. Players with sourceadmin.moderation.bypass are never checked.
+# Filters run in this order: advertising, words, flood, caps, repeated messages, spam.
+
+alerts:
+  enabled: true
+  # Maximum characters of the offending message shown in staff alerts.
+  max-length: 80
+
+# Number of recent violations kept for the moderation menu.
+history-size: 100
+
+anti-advertising:
+  enabled: true
+  block-ips: true
+  block-domains: true
+  # Domains (or fragments) that are always allowed.
+  allowed-domains: []
+  tlds: [com, net, org, gg, io, xyz, me, tk, ml, ga, cf, gq, info, biz, co, us, eu, es, mx, ar, cl, pe, ve]
+
+word-filter:
+  enabled: true
+  # Whole-word, case-insensitive matches. Add your own words here.
+  words:
+    - exampleblockedword
+
+anti-flood:
+  enabled: true
+  # A character repeated more than this many times in a row is blocked ("holaaaaaaaa").
+  max-repeated-chars: 6
+
+anti-caps:
+  enabled: true
+  # Messages shorter than this many letters are ignored (avoids false positives such as "OK" or "GG").
+  min-letters: 8
+  max-ratio: 0.7
+  # lowercase = fix the message and send it; block = cancel it
+  action: lowercase
+
+repeated-messages:
+  enabled: true
+  window-seconds: 15
+
+anti-spam:
+  enabled: true
+  min-interval-ms: 700
+  max-messages: 5
+  window-seconds: 6
