@@ -88,16 +88,15 @@ public final class SuggestionService {
             plugin.languages().send(player, "suggest.msg.cooldown");
             return;
         }
+        List<String> categories = plugin.configuration().childKeys("suggestions.yml", "categories");
+        String safeCategory = category == null ? "" : category.trim().toLowerCase(Locale.ROOT);
+        if (!safeCategory.matches("[a-z0-9_-]{1,24}") || !categories.contains(safeCategory)) {
+            safeCategory = categories.stream().findFirst().orElse("other");
+        }
         String normalized = CommunityText.normalize(cleaned);
         int max = Math.max(1, Math.min(50, cfg().getInt("max-pending-per-player", 5)));
-        CompletableFuture<Long> chain = repository.countPending(player.getUniqueId()).thenCompose(pending -> {
-            if (pending >= max) {
-                return CompletableFuture.<Long>completedFuture(LIMIT);
-            }
-            return repository.existsNormalized(normalized).thenCompose(dup -> dup
-                    ? CompletableFuture.<Long>completedFuture(DUPLICATE)
-                    : repository.create(player.getUniqueId(), player.getName(), category, cleaned, normalized));
-        });
+        CompletableFuture<Long> chain = repository.createIfAllowed(player.getUniqueId(), player.getName(),
+                safeCategory, cleaned, normalized, max);
         chain.whenComplete((id, error) -> plugin.sync(() -> {
             if (error != null) {
                 cooldown.remove(player.getUniqueId());
