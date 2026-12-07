@@ -32,6 +32,7 @@ Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md` y `d
 ## Requisitos e instalación
 
 - Paper **1.21.11** y Java **21**.
+- Para compilar: JDK **21 o superior** y Maven **3.9.6 o superior** (comprobado por Maven Enforcer).
 - SQLite se carga mediante la sección `libraries` de `plugin.yml`.
 - LuckPerms y PlaceholderAPI son opcionales.
 - Para preproducción, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para una versión etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
