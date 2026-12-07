@@ -55,6 +55,9 @@ public final class ChatPromptService implements Listener {
         Player player = event.getPlayer();
         String text = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         plugin.sync(() -> {
+            if (!player.isOnline()) {
+                return;
+            }
             if (System.currentTimeMillis() > prompt.expiresAt()) {
                 plugin.languages().send(player, "messages.prompt.expired");
             } else if (text.equalsIgnoreCase("cancel") || text.isEmpty()) {
