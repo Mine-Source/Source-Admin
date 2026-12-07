@@ -26,7 +26,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **Integraciones opcionales:** LuckPerms y PlaceholderAPI.
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
-Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` para los detalles vigentes.
+Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` para los detalles vigentes. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
 
 ## Requisitos e instalación
 
@@ -67,7 +67,7 @@ Player administration tools, persistent punishments and history, staff mode/vani
 
 ### Requirements and installation
 
-Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. Download a JAR from GitHub Releases and place it in `plugins/`.
+Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. For pre-production, download the artifact from the latest successful Build run in GitHub Actions; for a tagged release, download the JAR from GitHub Releases and place it in `plugins/`.
 
 ### GitHub Actions
 
