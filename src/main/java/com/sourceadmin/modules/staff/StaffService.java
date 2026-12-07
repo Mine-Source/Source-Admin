@@ -289,34 +289,56 @@ public final class StaffService {
         }));
     }
 
-    /** Restores the saved state before clearing its recovery row; replaying restore is idempotent. */
+    /**
+     * Restores the saved state, then deletes its durable snapshot asynchronously.
+     * The player remains locked until deletion succeeds, so no gameplay can be lost if the
+     * database is slow or the delete fails.
+     */
     public void exitStaffMode(Player player, boolean announce) {
         UUID id = player.getUniqueId();
         ModeState state = inMode.remove(id);
         if (state == null) {
             return;
         }
+        if (!recovering.add(id)) {
+            inMode.putIfAbsent(id, state);
+            return;
+        }
         try {
             restore(player, state.contents(), state.gameMode(), state.location(), state.allowFlight(), state.flying());
-            repository.deleteBlocking(id);
-        } catch (java.sql.SQLException | RuntimeException ex) {
+        } catch (RuntimeException ex) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Staff-mode recovery could not be completed for " + id + "; disconnecting to preserve recovery.", ex);
+                    "Staff-mode state restore failed for " + id + "; disconnecting while preserving recovery data.", ex);
             if (player.isOnline()) {
                 player.kick(plugin.languages().component(player, "messages.internal-error"));
             }
             return;
         }
-        if (state.vanishedBefore() && !vanished.contains(id)) {
-            applyVanish(player, true);
-        } else if (!state.vanishedBefore() && vanished.contains(id)) {
-            applyVanish(player, false);
-        }
-        if (announce) {
-            plugin.languages().send(player, "staff.msg.mode-off");
-            plugin.sounds().play(player, "success");
-        }
-        plugin.audit().ifPresent(a -> a.log(player, "staff.mode.exit", id, null));
+
+        repository.delete(id).whenComplete((deleted, error) -> plugin.sync(() -> {
+            if (error != null || !Boolean.TRUE.equals(deleted)) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Could not clear staff-mode recovery data for " + id + "; disconnecting for safe retry.",
+                        error == null ? new IllegalStateException("Recovery row was not deleted") : error);
+                if (player.isOnline()) {
+                    player.kick(plugin.languages().component(player, "messages.internal-error"));
+                }
+                return;
+            }
+            recovering.remove(id);
+            if (player.isOnline()) {
+                if (state.vanishedBefore() && !vanished.contains(id)) {
+                    applyVanish(player, true);
+                } else if (!state.vanishedBefore() && vanished.contains(id)) {
+                    applyVanish(player, false);
+                }
+                if (announce) {
+                    plugin.languages().send(player, "staff.msg.mode-off");
+                    plugin.sounds().play(player, "success");
+                }
+            }
+            plugin.audit().ifPresent(a -> a.log(player, "staff.mode.exit", id, null));
+        }));
     }
 
     private void restore(Player player, ItemStack[] contents, GameMode mode, Location location,
@@ -332,56 +354,70 @@ public final class StaffService {
         }
     }
 
-    /** Recovers an interrupted staff session before the player can enter staff mode again. */
+    /** Recovers an interrupted staff session before the player can move or interact. */
     public void restoreFromDatabase(Player player) {
         UUID id = player.getUniqueId();
         if (stopping || inMode.containsKey(id) || !recovering.add(id)) {
             return;
         }
         repository.load(id).whenComplete((saved, error) -> plugin.sync(() -> {
-            try {
-                if (stopping) {
-                    return;
-                }
-                if (error != null) {
-                    plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                            "Could not load staff-mode recovery data for " + id, error);
-                    if (player.isOnline()) {
-                        player.kick(plugin.languages().component(player, "messages.internal-error"));
-                    }
-                    return;
-                }
-                if (saved.isEmpty() || !player.isOnline() || inMode.containsKey(id)) {
-                    return;
-                }
-                StaffModeRepository.Saved data = saved.get();
-                final ItemStack[] contents;
-                try {
-                    contents = ItemStack.deserializeItemsFromBytes(data.data());
-                } catch (RuntimeException ex) {
-                    plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                            "Staff-mode recovery data is invalid for " + id, ex);
+            if (stopping) {
+                recovering.remove(id);
+                return;
+            }
+            if (error != null) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Could not load staff-mode recovery data for " + id, error);
+                if (player.isOnline()) {
                     player.kick(plugin.languages().component(player, "messages.internal-error"));
-                    return;
                 }
-                World world = plugin.getServer().getWorld(data.world());
-                Location location = world == null ? null
-                        : new Location(world, data.x(), data.y(), data.z(), data.yaw(), data.pitch());
-                GameMode mode;
-                try {
-                    mode = GameMode.valueOf(data.gamemode());
-                } catch (IllegalArgumentException ex) {
-                    mode = GameMode.SURVIVAL;
-                }
-                try {
-                    restore(player, contents, mode, location, data.allowFlight(), data.flying());
-                    repository.deleteBlocking(id);
-                } catch (java.sql.SQLException | RuntimeException ex) {
+                return;
+            }
+            if (saved == null || saved.isEmpty() || !player.isOnline() || inMode.containsKey(id)) {
+                recovering.remove(id);
+                return;
+            }
+
+            StaffModeRepository.Saved data = saved.get();
+            final ItemStack[] contents;
+            try {
+                contents = ItemStack.deserializeItemsFromBytes(data.data());
+            } catch (RuntimeException ex) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Staff-mode recovery data is invalid for " + id, ex);
+                player.kick(plugin.languages().component(player, "messages.internal-error"));
+                return;
+            }
+            World world = plugin.getServer().getWorld(data.world());
+            Location location = world == null ? null
+                    : new Location(world, data.x(), data.y(), data.z(), data.yaw(), data.pitch());
+            GameMode mode;
+            try {
+                mode = GameMode.valueOf(data.gamemode());
+            } catch (RuntimeException ex) {
+                mode = GameMode.SURVIVAL;
+            }
+            try {
+                restore(player, contents, mode, location, data.allowFlight(), data.flying());
+            } catch (RuntimeException ex) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Could not restore staff-mode state for " + id, ex);
+                player.kick(plugin.languages().component(player, "messages.internal-error"));
+                return;
+            }
+
+            repository.delete(id).whenComplete((deleted, deleteError) -> plugin.sync(() -> {
+                if (deleteError != null || !Boolean.TRUE.equals(deleted)) {
                     plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                            "Could not finish staff-mode recovery for " + id + "; disconnecting for safe retry.", ex);
+                            "Could not finish staff-mode recovery for " + id + "; disconnecting for safe retry.",
+                            deleteError == null ? new IllegalStateException("Recovery row was not deleted") : deleteError);
                     if (player.isOnline()) {
                         player.kick(plugin.languages().component(player, "messages.internal-error"));
                     }
+                    return;
+                }
+                recovering.remove(id);
+                if (!player.isOnline()) {
                     return;
                 }
                 if (data.vanishedBefore()) {
@@ -389,9 +425,7 @@ public final class StaffService {
                 }
                 plugin.languages().send(player, "staff.msg.mode-recovered");
                 plugin.audit().ifPresent(a -> a.log(player, "staff.mode.recover", id, null));
-            } finally {
-                recovering.remove(id);
-            }
+            }));
         }));
     }
 
