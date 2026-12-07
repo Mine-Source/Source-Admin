@@ -70,7 +70,7 @@ public final class ReportService {
             plugin.languages().send(reporter, "report.msg.self");
             return;
         }
-        if (!target.isOnline() && !cfg().getBoolean("allow-offline-target", false)) {
+        if (!target.isOnline()) {
             plugin.languages().send(reporter, "report.msg.offline");
             return;
         }
