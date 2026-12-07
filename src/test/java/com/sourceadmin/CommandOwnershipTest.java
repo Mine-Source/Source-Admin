@@ -42,7 +42,7 @@ class CommandOwnershipTest {
         Object section = config.get("muted-blocked-commands");
         assertTrue(section instanceof List<?>, "muted-blocked-commands must be a YAML list");
         List<?> blocked = (List<?>) section;
-        for (String command : List.of("msg", "r", "reply", "conv", "mail", "correo")) {
+        for (String command : List.of("msg", "m", "r", "reply", "conv", "mail", "correo", "mailbox")) {
             assertTrue(blocked.contains(command), "Global mute must block /" + command);
         }
     }
