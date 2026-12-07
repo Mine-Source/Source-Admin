@@ -28,6 +28,7 @@ public final class ReloadService {
             ok = plugin.configuration().reload();
             Map<String, Set<String>> missing = plugin.languages().reload();
             plugin.sounds().reload();
+            plugin.discord().reload();
             plugin.menus().reloadSettings();
             plugin.integrations().refresh();
             plugin.modules().applyConfiguration();
