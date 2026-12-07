@@ -40,7 +40,12 @@ public final class SnapshotService {
     public CompletableFuture<Long> capture(Player target, String kind, String createdBy) {
         byte[] data = serialize(target.getInventory().getContents());
         int keep = plugin.configuration().get("tools.yml").getInt("snapshots.keep", 20);
-        return repository.insert(target.getUniqueId(), kind, createdBy, data, keep);
+        return repository.insert(target.getUniqueId(), kind, createdBy, data, keep).thenApply(id -> {
+            if (id == null || id <= 0L) {
+                throw new IllegalStateException("Inventory snapshot was not assigned a valid id");
+            }
+            return id;
+        });
     }
 
     public CompletableFuture<List<SnapshotRepository.Snapshot>> list(UUID uuid) {
@@ -52,26 +57,58 @@ public final class SnapshotService {
         if (!plugin.permissions().require(actor, Permissions.PLAYER_SNAPSHOTS)) {
             return;
         }
-        repository.claim(snapshotId).whenComplete((claimed, error) -> plugin.sync(() -> {
-            if (error != null) {
+        if (!target.isOnline()) {
+            plugin.languages().send(actor, "messages.player-offline");
+            return;
+        }
+        repository.existsUnrestored(snapshotId).whenComplete((exists, existsError) -> plugin.sync(() -> {
+            if (existsError != null) {
                 plugin.languages().send(actor, "messages.internal-error");
                 return;
             }
-            Optional<SnapshotRepository.Claimed> data = claimed;
-            if (data.isEmpty()) {
+            if (!Boolean.TRUE.equals(exists)) {
                 plugin.languages().send(actor, "player.snapshots.already-restored");
                 return;
             }
-            if (!target.isOnline() || !target.getUniqueId().equals(data.get().uuid())) {
+            if (!target.isOnline()) {
                 plugin.languages().send(actor, "messages.player-offline");
                 return;
             }
-            ItemStack[] restored = ItemStack.deserializeItemsFromBytes(data.get().data());
-            capture(target, "PRE_RESTORE", actor.getName());
-            target.getInventory().setContents(restored);
-            plugin.languages().send(actor, "player.snapshots.restored", Placeholders.of("player", target.getName()));
-            plugin.audit().ifPresent(a -> a.log(actor, "player.snapshot.restore", target.getUniqueId(),
-                    "snapshot " + snapshotId));
+            // Never consume the one-shot snapshot until the current inventory has been
+            // durably captured as a rollback point.
+            capture(target, "PRE_RESTORE", actor.getName()).whenComplete((backupId, backupError) ->
+                    plugin.sync(() -> {
+                        if (backupError != null || backupId == null || backupId <= 0L) {
+                            plugin.languages().send(actor, "messages.internal-error");
+                            return;
+                        }
+                        if (!target.isOnline()) {
+                            plugin.languages().send(actor, "messages.player-offline");
+                            return;
+                        }
+                        repository.claim(snapshotId).whenComplete((claimed, claimError) -> plugin.sync(() -> {
+                            if (claimError != null) {
+                                plugin.languages().send(actor, "messages.internal-error");
+                                return;
+                            }
+                            if (claimed.isEmpty()) {
+                                plugin.languages().send(actor, "player.snapshots.already-restored");
+                                return;
+                            }
+                            SnapshotRepository.Claimed data = claimed.get();
+                            if (!target.isOnline() || !target.getUniqueId().equals(data.uuid())) {
+                                repository.releaseClaim(snapshotId);
+                                plugin.languages().send(actor, "messages.player-offline");
+                                return;
+                            }
+                            ItemStack[] restored = ItemStack.deserializeItemsFromBytes(data.data());
+                            target.getInventory().setContents(restored);
+                            plugin.languages().send(actor, "player.snapshots.restored",
+                                    Placeholders.of("player", target.getName()));
+                            plugin.audit().ifPresent(a -> a.log(actor, "player.snapshot.restore", target.getUniqueId(),
+                                    "snapshot " + snapshotId + "; rollback #" + backupId));
+                        }));
+                    }));
         }));
     }
 }
