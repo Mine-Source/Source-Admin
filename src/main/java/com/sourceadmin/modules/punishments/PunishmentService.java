@@ -200,6 +200,9 @@ public final class PunishmentService {
                 actor instanceof Player player ? player.getUniqueId() : null, "punish.notify." + p.type().name().toLowerCase(java.util.Locale.ROOT), ph);
         plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + p.type().name().toLowerCase(java.util.Locale.ROOT),
                 p.uuid(), "#" + p.id() + " " + p.reason() + (p.temporary() ? " until " + DateUtil.format(p.expiresAt()) : "")));
+        plugin.discord().send("punishments", "Punishment " + p.type().name() + " applied to **" + target.name()
+                + "** by **" + actor.getName() + "**. Reason: " + p.reason()
+                + (p.temporary() ? " | Expires: " + DateUtil.format(p.expiresAt()) : " | Permanent"));
         repository.count(p.uuid(), p.type()).thenAccept(count -> {
             if (count > 1) {
                 plugin.sync(() -> plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY, null,
