@@ -9,7 +9,7 @@ import org.bukkit.entity.Player;
 
 import java.util.function.Consumer;
 
-/** Personal tools: virtual containers, movement, spawn, items, mobs, entities and armor. */
+/** Administrative tools: virtual containers, item maintenance, mob/entity tools and armor creator. */
 public final class ToolsMenu extends Menu {
 
     public ToolsMenu(SourceAdmin plugin, Player viewer, Menu parent) {
