@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Validate version tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release tag: ${GITHUB_REF_NAME}. Expected vX.Y.Z."
+            exit 1
+          fi
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          POM_VERSION="$(python3 -c 'import xml.etree.ElementTree as ET; r=ET.parse("pom.xml").getroot(); ns={"m":"http://maven.apache.org/POM/4.0.0"}; print(r.findtext("m:version", namespaces=ns))')"
+          if [[ "${TAG_VERSION}" != "${POM_VERSION}" ]]; then
+            echo "Tag version ${TAG_VERSION} does not match pom.xml version ${POM_VERSION}."
+            exit 1
+          fi
+
+      - name: Build release JAR
+        run: mvn -B -ntp clean package
+
+      - name: Verify release artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          jars=(target/SourceAdmin-*.jar)
+          if [[ ${#jars[@]} -ne 1 ]]; then
+            echo "Expected exactly one SourceAdmin JAR, found ${#jars[@]}."
+            exit 1
+          fi
+          echo "Release artifact: ${jars[0]}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: SourceAdmin ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: target/SourceAdmin-*.jar
