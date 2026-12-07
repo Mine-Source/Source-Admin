@@ -16,6 +16,9 @@ jobs:
   paper-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PAPER_VERSION: "1.21.11"
+      SOURCECHAT_REF: "1d8ed7d2b8386a64bc9c64d6d917d7771a513f46"
     steps:
       - name: Checkout SourceAdmin
         uses: actions/checkout@v5
@@ -24,7 +27,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: Mine-Source/Source-Chat
-          ref: 0869456ef415425073d1da499bbbaec9155c2c27
+          ref: ${{ env.SOURCECHAT_REF }}
           path: SourceChat
           persist-credentials: false
 
@@ -44,13 +47,13 @@ jobs:
       - name: Start Paper 1.21.11 with both plugins
         run: |
           set -Eeuo pipefail
-          PAPER_VERSION="1.21.11"
           USER_AGENT="Mine-Source-Ecosystem-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
           BUILDS_JSON="$(curl -fsSL -H "User-Agent: ${USER_AGENT}" "https://fill.papermc.io/v3/projects/paper/versions/${PAPER_VERSION}/builds")"
           BUILD_ID="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .id // empty' <<< "${BUILDS_JSON}")"
           PAPER_URL="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".url // empty' <<< "${BUILDS_JSON}")"
           PAPER_SHA256="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".checksums.sha256 // empty' <<< "${BUILDS_JSON}")"
           test -n "${BUILD_ID}" && test -n "${PAPER_URL}" && test -n "${PAPER_SHA256}"
+          echo "PAPER_BUILD_ID=${BUILD_ID}" >> "${GITHUB_ENV}"
           curl -fL --retry 3 --retry-delay 2 -H "User-Agent: ${USER_AGENT}" "${PAPER_URL}" -o paper.jar
           echo "${PAPER_SHA256}  paper.jar" | sha256sum --check -
 
@@ -117,3 +120,30 @@ jobs:
           trap - EXIT
           grep -q 'Done (' server.log
           echo "Both SourceAdmin 1.1.0-rc.1 and SourceChat 4.2.0-rc.1 loaded and responded on Paper ${PAPER_VERSION} build ${BUILD_ID}."
+      - name: Generate checksums and preproduction manifest
+        run: |
+          set -Eeuo pipefail
+          sha256sum target/SourceAdmin-1.1.0-rc.1.jar SourceChat/target/SourceChat-4.2.0-rc.1.jar > SHA256SUMS.txt
+          {
+            echo "SourceAdmin=1.1.0-rc.1"
+            echo "SourceChat=4.2.0-rc.1"
+            echo "Paper=${PAPER_VERSION} build ${PAPER_BUILD_ID}"
+            echo "Java=$(java -version 2>&1 | head -n 1)"
+            echo "SourceAdmin commit=${GITHUB_SHA}"
+            echo "SourceChat commit=${SOURCECHAT_REF}"
+          } > PREPRODUCTION-BUILD-INFO.txt
+
+      - name: Upload coordinated preproduction bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Source-Ecosystem-Preproduction-1.1.0-rc.1_4.2.0-rc.1
+          path: |
+            target/SourceAdmin-1.1.0-rc.1.jar
+            SourceChat/target/SourceChat-4.2.0-rc.1.jar
+            SHA256SUMS.txt
+            PREPRODUCTION-BUILD-INFO.txt
+            docs/preproduction-checklist.md
+            SourceChat/PREPRODUCTION_CHECKLIST.md
+            SourceChat/docs/MIGRACION-SOURCEADMIN.md
+          if-no-files-found: error
+          retention-days: 30
