@@ -41,7 +41,6 @@ import com.sourceadmin.commands.PunishCommand;
 import com.sourceadmin.commands.StaffCommands;
 import com.sourceadmin.modules.PlaceholderModule;
 import com.sourceadmin.modules.community.CommunityModules;
-import com.sourceadmin.modules.moderation.ModerationModule;
 import com.sourceadmin.modules.permissions.PermissionsModule;
 import com.sourceadmin.modules.player.PlayerToolsModule;
 import com.sourceadmin.modules.punishments.PunishmentModule;
@@ -116,7 +115,6 @@ public final class SourceAdmin extends JavaPlugin {
         modules.register(new PlayerToolsModule(this));
         modules.register(new PunishmentModule(this));
         modules.register(new StaffModule(this));
-        modules.register(new ModerationModule(this));
         modules.register(new CommunityModules.Reports(this));
         modules.register(new CommunityModules.Helpop(this));
         modules.register(new CommunityModules.Suggestions(this));
