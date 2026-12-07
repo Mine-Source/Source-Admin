@@ -176,6 +176,7 @@ public final class SuggestionService {
 
     public void comment(CommandSender actor, long id, String text, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.SUGGEST_MANAGE)) {
+            afterwards.run();
             return;
         }
         UUID author = actor instanceof Player p ? p.getUniqueId() : null;
