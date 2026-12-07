@@ -249,28 +249,38 @@ public final class StaffService {
                 return;
             }
             inMode.put(id, state);
-            player.getInventory().clear();
-            player.getInventory().setArmorContents(new ItemStack[4]);
-            player.getInventory().setItemInOffHand(new ItemStack(org.bukkit.Material.AIR));
-            for (int i = 0; i < TOOL_IDS.length; i++) {
-                player.getInventory().setItem(TOOL_SLOTS[i], tool(player, TOOL_IDS[i]));
-            }
-            GameMode mode;
             try {
-                mode = GameMode.valueOf(cfg().getString("staff-mode.gamemode", "CREATIVE").toUpperCase(java.util.Locale.ROOT));
-            } catch (IllegalArgumentException ex) {
-                mode = GameMode.CREATIVE;
+                player.getInventory().clear();
+                player.getInventory().setArmorContents(new ItemStack[4]);
+                player.getInventory().setItemInOffHand(new ItemStack(org.bukkit.Material.AIR));
+                for (int i = 0; i < TOOL_IDS.length; i++) {
+                    player.getInventory().setItem(TOOL_SLOTS[i], tool(player, TOOL_IDS[i]));
+                }
+                GameMode mode;
+                try {
+                    mode = GameMode.valueOf(cfg().getString("staff-mode.gamemode", "CREATIVE")
+                            .toUpperCase(java.util.Locale.ROOT));
+                } catch (IllegalArgumentException ex) {
+                    mode = GameMode.CREATIVE;
+                }
+                player.setGameMode(mode);
+                if (cfg().getBoolean("staff-mode.fly", true)) {
+                    player.setAllowFlight(true);
+                }
+                if (cfg().getBoolean("staff-mode.vanish", true) && !vanished.contains(id)) {
+                    applyVanish(player, true);
+                }
+                plugin.languages().send(player, "staff.msg.mode-on");
+                plugin.sounds().play(player, "success");
+                plugin.audit().ifPresent(a -> a.log(player, "staff.mode.enter", id, null));
+            } catch (RuntimeException ex) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Could not complete staff-mode setup for " + id + "; restoring the original state.", ex);
+                exitStaffMode(player, false);
+                if (player.isOnline()) {
+                    plugin.languages().send(player, "messages.internal-error");
+                }
             }
-            player.setGameMode(mode);
-            if (cfg().getBoolean("staff-mode.fly", true)) {
-                player.setAllowFlight(true);
-            }
-            if (cfg().getBoolean("staff-mode.vanish", true) && !vanished.contains(id)) {
-                applyVanish(player, true);
-            }
-            plugin.languages().send(player, "staff.msg.mode-on");
-            plugin.sounds().play(player, "success");
-            plugin.audit().ifPresent(a -> a.log(player, "staff.mode.enter", id, null));
         }));
     }
 
