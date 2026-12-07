@@ -24,10 +24,10 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **Comunidad:** reportes, HelpOP y sugerencias con almacenamiento persistente.
 - **Servidor:** mantenimiento, whitelist, operadores, anuncios, apagado/reinicio con cuenta atrás y centro de comandos configurado.
 - **Auditoría:** registro persistente de acciones administrativas con búsqueda/exportación.
-- **Integraciones opcionales:** LuckPerms y PlaceholderAPI.
+- **Integraciones opcionales:** LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante webhook.
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
-Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` para los detalles vigentes. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
+Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md` y `docs/discord-webhooks.md` para los detalles vigentes. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
 
 ## Requisitos e instalación
 
@@ -46,6 +46,9 @@ Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` par
 ## Limitaciones conocidas
 
 - Persistencia SQLite; no se implementa MySQL/MariaDB.
+- Las sanciones usan el proveedor nativo de SourceAdmin; todavía no hay adaptadores para LiteBans, AdvancedBan o LibertyBans.
+- Discord ofrece notificaciones webhook salientes; no incluye bot, comandos interactivos ni panel web.
+- La compatibilidad objetivo es Paper 1.21.11; Folia no está soportado.
 - Los inventarios de jugadores desconectados no se modifican.
 - Las sanciones requieren que SourceAdmin conozca el UUID del jugador.
 - Plantillas/clonado avanzado de objetos, edición completa de atributos, carga/descarga de mundos, integración de economía Vault y herramientas de profiling no forman parte de la versión.
@@ -64,7 +67,7 @@ SourceAdmin deliberately leaves these domains to their owners: economy/Vault mon
 
 ### Features
 
-Player administration tools, persistent punishments and history, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, and optional LuckPerms/PlaceholderAPI integrations.
+Player administration tools, persistent punishments and history, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, and outbound Discord webhook notifications.
 
 ### Requirements and installation
 
@@ -76,4 +79,4 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 
 ### Known limitations
 
-SQLite only; offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+SQLite only; no LiteBans/AdvancedBan/LibertyBans adapters yet; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
