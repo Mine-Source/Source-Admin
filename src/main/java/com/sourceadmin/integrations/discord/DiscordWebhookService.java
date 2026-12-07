@@ -76,6 +76,9 @@ public final class DiscordWebhookService {
             username = "SourceAdmin";
         }
         settings = new Settings(enabled, webhook.orElse(null), sanitizeUsername(username), events);
+        if (!enabled) {
+            clearPending();
+        }
     }
 
     /** Enqueues one configured event without blocking the calling server thread. */
