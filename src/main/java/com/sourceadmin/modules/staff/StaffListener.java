@@ -131,6 +131,10 @@ public final class StaffListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteractEntity(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
+        if (service.isFrozen(player.getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
         if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof Player target)
                 || !service.inStaffMode(player.getUniqueId())) {
             return;
@@ -150,29 +154,46 @@ public final class StaffListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
-        if (service.isTool(event.getItemDrop().getItemStack())
-                || (service.inStaffMode(event.getPlayer().getUniqueId()))) {
+        if (service.isFrozen(event.getPlayer().getUniqueId())
+                || service.isTool(event.getItemDrop().getItemStack())
+                || service.inStaffMode(event.getPlayer().getUniqueId())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
-        if (event.getEntity() instanceof Player player && service.inStaffMode(player.getUniqueId())) {
+        if (event.getEntity() instanceof Player player
+                && (service.isFrozen(player.getUniqueId()) || service.inStaffMode(player.getUniqueId()))) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSwap(PlayerSwapHandItemsEvent event) {
-        if (service.isTool(event.getMainHandItem()) || service.isTool(event.getOffHandItem())) {
+        if (service.isFrozen(event.getPlayer().getUniqueId())
+                || service.isTool(event.getMainHandItem()) || service.isTool(event.getOffHandItem())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        if (event.getWhoClicked() instanceof Player player && service.isFrozen(player.getUniqueId())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onClick(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player) || !service.inStaffMode(player.getUniqueId())) {
+        if (!(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+        if (service.isFrozen(player.getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
+        if (!service.inStaffMode(player.getUniqueId())) {
             return;
         }
         ItemStack hotbar = event.getClick() == ClickType.NUMBER_KEY && event.getHotbarButton() >= 0
