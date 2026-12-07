@@ -97,7 +97,11 @@ public final class DiscordWebhookService {
     }
 
     private void scheduleDrain() {
-        if (!active || !draining.compareAndSet(false, true)) {
+        if (!active) {
+            clearPending();
+            return;
+        }
+        if (!draining.compareAndSet(false, true)) {
             return;
         }
         try {
