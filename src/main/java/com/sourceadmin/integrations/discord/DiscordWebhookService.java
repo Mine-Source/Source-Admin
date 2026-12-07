@@ -81,14 +81,13 @@ public final class DiscordWebhookService {
             return;
         }
 
-        HttpRequest request = HttpRequest.newBuilder(current.webhook())
-                .timeout(Duration.ofSeconds(8))
-                .header("Content-Type", "application/json; charset=utf-8")
-                .header("User-Agent", "SourceAdmin/" + plugin.getPluginMeta().getVersion())
-                .POST(HttpRequest.BodyPublishers.ofString(buildPayload(current.username(), content)))
-                .build();
-
         try {
+            HttpRequest request = HttpRequest.newBuilder(current.webhook())
+                    .timeout(Duration.ofSeconds(8))
+                    .header("Content-Type", "application/json; charset=utf-8")
+                    .header("User-Agent", "SourceAdmin/" + plugin.getPluginMeta().getVersion())
+                    .POST(HttpRequest.BodyPublishers.ofString(buildPayload(current.username(), content)))
+                    .build();
             client.sendAsync(request, HttpResponse.BodyHandlers.discarding()).whenComplete((response, error) -> {
                 inFlight.decrementAndGet();
                 if (error != null) {
