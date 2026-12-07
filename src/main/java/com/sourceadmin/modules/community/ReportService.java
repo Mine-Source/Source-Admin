@@ -179,6 +179,7 @@ public final class ReportService {
 
     public void comment(CommandSender actor, long id, String text, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.REPORT_MANAGE)) {
+            afterwards.run();
             return;
         }
         UUID author = actor instanceof Player p ? p.getUniqueId() : null;
