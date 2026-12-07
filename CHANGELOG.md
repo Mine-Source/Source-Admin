@@ -8,7 +8,6 @@ This version is a development baseline for controlled server testing. It is **no
 - **Player administration:** profiles, online inventory inspection, snapshots, internal notes, player state tools, item editing/repair, mob tools and armor creator. Inventory destructive actions require a successful durable backup.
 - **Punishments:** ban/tempban/unban, mute/tempmute/unmute, kick, warn, history and persistent expiry. Login checks fail closed if punishment storage cannot be verified.
 - **Staff:** staff mode with persisted recovery state, vanish, freeze and staff chat.
-- **Moderation:** advertising, word, flood, caps, repeated-message and spam checks with staff alerts.
 - **Community:** reports, HelpOP conversations and suggestions with persistence.
 - **Server administration:** whitelist, operators, announcements, maintenance, configured command center and shutdown/restart countdown.
 - **Optional integrations:** LuckPerms and PlaceholderAPI.
