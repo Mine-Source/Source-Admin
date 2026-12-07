@@ -81,6 +81,14 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 - [ ] Verify audit and database backup files are created, retained and readable.
 
 ### GUI, language and integrations
+### Discord webhook safety
+
+- [ ] Confirm `discord.yml` is disabled by default and no network request occurs without explicit opt-in.
+- [ ] Verify only HTTPS `discord.com/api/webhooks/...` URLs are accepted; test foreign hosts, HTTP, user-info, query strings and custom ports.
+- [ ] Verify `@everyone`, `@here` and role mentions cannot ping Discord users.
+- [ ] Confirm webhook requests never block the server thread and no webhook URL/token appears in logs.
+- [ ] Keep staff-chat mirroring disabled unless the destination channel is private and access-controlled.
+
 
 - [ ] Click every visible menu item with the correct permission and with the permission removed; no visible item should be inert.
 - [ ] Test Spanish and English messages, menu names, sounds, confirmations and chat prompts.
