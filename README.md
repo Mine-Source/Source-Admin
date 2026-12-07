@@ -10,7 +10,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 
 - **SourceEconomy:** no incluye economía, saldos, pagos, tiendas ni comandos Vault de dinero.
 - **SourceWarp:** no administra warps, homes, RTP ni el sistema de spawn del servidor.
-- **SourceChat:** no gestiona formato, canales, chat social ni filtros que pertenezcan al sistema de chat. La moderación administrativa propia de SourceAdmin se limita a sus controles de sanción y revisión.
+- **SourceChat:** es propietario del formato, canales, filtros y moderación del chat. SourceAdmin no duplica esos sistemas; conserva únicamente la aplicación administrativa de sanciones y mute. La moderación administrativa propia de SourceAdmin se limita a sus controles de sanción y revisión.
 - **SourceCosmetic:** no incluye cosméticos, mascotas, partículas, emotes ni efectos visuales de jugador.
 - **SourceGames:** no incluye minijuegos, eventos ni recompensas de juegos.
 - **SourceCore:** no implementa Essentials, protección de regiones ni herramientas de rendimiento. SourceAdmin no incluye gestión de regiones, teletransporte al spawn ni edición del spawn; esos dominios pertenecen a SourceWarp/SourceCore. El módulo `world` permanece desactivado por defecto.
@@ -55,7 +55,7 @@ Consulta `docs/commands.md`, `docs/permissions.md` y `docs/configuration.md` par
 
 ## English
 
-Advanced administration and moderation for **Paper 1.21.11 / Java 21**. SourceAdmin owns staff workflows: player administration, persistent punishments, staff mode, vanish, freeze, reports, HelpOP, suggestions, internal notes and audit logging.
+Advanced administration and staff management for **Paper 1.21.11 / Java 21**. SourceAdmin owns staff workflows: player administration, persistent punishments, staff mode, vanish, freeze, reports, HelpOP, suggestions, internal notes and audit logging.
 
 ### Source ecosystem boundaries
 
