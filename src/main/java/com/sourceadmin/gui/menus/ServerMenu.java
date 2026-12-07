@@ -68,8 +68,6 @@ public final class ServerMenu extends Menu {
         }
         item("commands", "server-commands", none, 24, "navigate", Permissions.SERVER_COMMANDS,
                 click -> plugin.menus().open(viewer, new CommandCenterMenu(plugin, viewer, this)));
-        item("performance", "server-performance", none, 25, "navigate", Permissions.SERVER_PERFORMANCE,
-                click -> plugin.menus().open(viewer, new PerformanceMenu(plugin, viewer, this)));
 
         ShutdownService shutdown = plugin.service(ShutdownService.class).orElse(null);
         if (shutdown != null) {
