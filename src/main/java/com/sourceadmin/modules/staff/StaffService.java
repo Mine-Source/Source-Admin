@@ -388,9 +388,18 @@ public final class StaffService {
                 player.kick(plugin.languages().component(player, "messages.internal-error"));
                 return;
             }
-            World world = plugin.getServer().getWorld(data.world());
-            Location location = world == null ? null
-                    : new Location(world, data.x(), data.y(), data.z(), data.yaw(), data.pitch());
+            String worldName = data.world();
+            World world = worldName == null || worldName.isBlank() ? null : plugin.getServer().getWorld(worldName);
+            boolean validLocation = world != null
+                    && Double.isFinite(data.x()) && Double.isFinite(data.y()) && Double.isFinite(data.z())
+                    && Float.isFinite(data.yaw()) && Float.isFinite(data.pitch());
+            Location location = validLocation
+                    ? new Location(world, data.x(), data.y(), data.z(), data.yaw(), data.pitch())
+                    : null;
+            if (worldName != null && !worldName.isBlank() && !validLocation) {
+                plugin.getLogger().warning("Staff-mode recovery for " + id
+                        + " has an unavailable or invalid location; inventory and player state will still be restored.");
+            }
             GameMode mode;
             try {
                 mode = GameMode.valueOf(data.gamemode());
