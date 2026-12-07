@@ -81,21 +81,22 @@ public final class HelpopService {
         chain.whenComplete((id, error) -> plugin.sync(() -> {
             if (error != null) {
                 cooldown.remove(player.getUniqueId());
-                plugin.languages().send(player, "messages.internal-error");
+                if (player.isOnline()) plugin.languages().send(player, "messages.internal-error");
                 return;
             }
             if (id == null || id.isEmpty()) {
                 cooldown.remove(player.getUniqueId());
-                plugin.languages().send(player, "helpop.msg.limit");
-                plugin.sounds().play(player, "error");
+                if (player.isOnline()) {
+                    plugin.languages().send(player, "helpop.msg.limit");
+                    plugin.sounds().play(player, "error");
+                }
                 return;
             }
             long ticketId = id.get();
-            if (!player.isOnline()) {
-                return;
+            if (player.isOnline()) {
+                plugin.languages().send(player, "helpop.msg.sent", Placeholders.of("id", String.valueOf(ticketId)));
+                plugin.sounds().play(player, "success");
             }
-            plugin.languages().send(player, "helpop.msg.sent", Placeholders.of("id", String.valueOf(ticketId)));
-            plugin.sounds().play(player, "success");
             plugin.notifications().notifyStaff(Permissions.HELPOP_MANAGE, player.getUniqueId(), "helpop.notify.new",
                     Placeholders.of("id", String.valueOf(ticketId), "player", player.getName(), "message", text,
                             "priority", safePriority.name()));
