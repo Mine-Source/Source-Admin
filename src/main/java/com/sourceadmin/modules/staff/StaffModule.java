@@ -23,15 +23,12 @@ public final class StaffModule extends BaseModule {
         for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
             service.restoreFromDatabase(player);
         }
-        for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
-            service.restoreFromDatabase(player);
-        }
     }
 
     @Override
     protected void stop() {
         if (service != null) {
-            service.exitAll();
+            service.shutdown();
         }
     }
 }
