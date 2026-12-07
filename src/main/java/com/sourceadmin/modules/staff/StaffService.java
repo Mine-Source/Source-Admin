@@ -178,6 +178,10 @@ public final class StaffService {
         return inMode.containsKey(uuid);
     }
 
+    public boolean isRecovering(UUID uuid) {
+        return recovering.contains(uuid);
+    }
+
     public boolean isTool(ItemStack item) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
             return false;
