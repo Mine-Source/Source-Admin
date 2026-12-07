@@ -66,14 +66,13 @@ public final class StaffModeRepository {
         });
     }
 
-    /** Used during exit/recovery so the durable snapshot is cleared only after state restoration. */
-    public void deleteBlocking(UUID uuid) throws java.sql.SQLException {
-        database.supplyBlocking(conn -> {
+    /** Deletes the durable recovery snapshot without blocking the server thread. */
+    public CompletableFuture<Boolean> delete(UUID uuid) {
+        return database.supply(conn -> {
             try (PreparedStatement ps = conn.prepareStatement("DELETE FROM staff_mode WHERE uuid = ?")) {
                 ps.setString(1, uuid.toString());
-                ps.executeUpdate();
+                return ps.executeUpdate() > 0;
             }
-            return null;
         });
     }
 }
