@@ -39,7 +39,9 @@ public final class StaffModeRepository {
                 ps.setInt(11, saved.flying() ? 1 : 0);
                 ps.setInt(12, saved.vanishedBefore() ? 1 : 0);
                 ps.setLong(13, System.currentTimeMillis());
-                ps.executeUpdate();
+                if (ps.executeUpdate() != 1) {
+                    throw new java.sql.SQLException("A staff-mode recovery record already exists; refusing to overwrite it");
+                }
             }
             return null;
         });
