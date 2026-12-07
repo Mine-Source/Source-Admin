@@ -14,8 +14,8 @@ class PluginDescriptorTest {
     @Test
     void adminPermissionDoesNotGrantEscalationAndExcludedDomainsStayAbsent() throws IOException {
         try (var input = Objects.requireNonNull(
-                getClass().getClassLoader().getResourceAsStream("plugin.yml")).readAllBytes()) {
-            String descriptor = new String(input, StandardCharsets.UTF_8);
+                getClass().getClassLoader().getResourceAsStream("plugin.yml"))) {
+            String descriptor = new String(input.readAllBytes(), StandardCharsets.UTF_8);
             int adminStart = descriptor.indexOf("\n  sourceadmin.admin:") + 1;
             int adminEnd = descriptor.indexOf("\n  sourceadmin.player.*:", adminStart);
             assertTrue(adminStart > 0 && adminEnd > adminStart, "Admin permission block must exist");
