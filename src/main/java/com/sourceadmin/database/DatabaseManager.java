@@ -66,10 +66,14 @@ public final class DatabaseManager implements AutoCloseable {
                     return null;
                 }).get();
             } catch (InterruptedException ex) {
+                // The open task may still finish after the caller is interrupted. Queue a close
+                // behind it so a late successful connection cannot leak.
+                close();
                 Thread.currentThread().interrupt();
                 throw new SQLException("Interrupted while opening the database", ex);
             } catch (ExecutionException ex) {
                 Throwable cause = ex.getCause();
+                close();
                 if (cause instanceof SQLException sql) {
                     throw sql;
                 }
