@@ -17,8 +17,6 @@ import java.util.concurrent.CompletableFuture;
 /** HelpOP: a player opens a request, staff claim it and talk to the player until it is resolved. */
 public final class HelpopService {
 
-    private static final long LIMIT = -1L;
-
     private final SourceAdmin plugin;
     private final HelpopRepository repository;
     private final RateLimiter<UUID> cooldown = new RateLimiter<>(30_000L);
@@ -71,28 +69,37 @@ public final class HelpopService {
             return;
         }
         String text = CommunityText.limit(message, maxLength());
+        String safeCategory = category == null ? "" : category.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!safeCategory.matches("[a-z0-9_-]{1,24}")
+                || !plugin.configuration().childKeys("helpop.yml", "categories").contains(safeCategory)) {
+            safeCategory = defaultCategory();
+        }
+        Priority safePriority = priority == null ? Priority.NORMAL : priority;
         int max = Math.max(1, Math.min(20, cfg().getInt("max-open-per-player", 3)));
-        CompletableFuture<Long> chain = repository.countOpen(player.getUniqueId()).thenCompose(open -> open >= max
-                ? CompletableFuture.<Long>completedFuture(LIMIT)
-                : repository.create(player.getUniqueId(), player.getName(), category, priority, text));
+        CompletableFuture<java.util.Optional<Long>> chain = repository.createIfBelowLimit(
+                player.getUniqueId(), player.getName(), safeCategory, safePriority, text, max);
         chain.whenComplete((id, error) -> plugin.sync(() -> {
             if (error != null) {
                 cooldown.remove(player.getUniqueId());
                 plugin.languages().send(player, "messages.internal-error");
                 return;
             }
-            if (id == LIMIT) {
+            if (id == null || id.isEmpty()) {
                 cooldown.remove(player.getUniqueId());
                 plugin.languages().send(player, "helpop.msg.limit");
                 plugin.sounds().play(player, "error");
                 return;
             }
-            plugin.languages().send(player, "helpop.msg.sent", Placeholders.of("id", String.valueOf(id)));
+            long ticketId = id.get();
+            if (!player.isOnline()) {
+                return;
+            }
+            plugin.languages().send(player, "helpop.msg.sent", Placeholders.of("id", String.valueOf(ticketId)));
             plugin.sounds().play(player, "success");
             plugin.notifications().notifyStaff(Permissions.HELPOP_MANAGE, player.getUniqueId(), "helpop.notify.new",
-                    Placeholders.of("id", String.valueOf(id), "player", player.getName(), "message", text,
-                            "priority", priority.name()));
-            plugin.audit().ifPresent(a -> a.log(player, "helpop.create", player.getUniqueId(), "#" + id + " " + priority));
+                    Placeholders.of("id", String.valueOf(ticketId), "player", player.getName(), "message", text,
+                            "priority", safePriority.name()));
+            plugin.audit().ifPresent(a -> a.log(player, "helpop.create", player.getUniqueId(), "#" + ticketId + " " + safePriority));
         }));
     }
 
