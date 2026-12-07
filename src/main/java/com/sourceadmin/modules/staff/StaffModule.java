@@ -20,6 +20,9 @@ public final class StaffModule extends BaseModule {
     protected void start() {
         service = provide(StaffService.class, new StaffService(plugin, new StaffModeRepository(plugin.database())));
         listen(new StaffListener(plugin, service));
+        for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
+            service.restoreFromDatabase(player);
+        }
     }
 
     @Override
