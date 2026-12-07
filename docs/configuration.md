@@ -14,6 +14,7 @@
 | `staff.yml` | staff mode, vanish, staff chat format |
 | `reports.yml` / `helpop.yml` / `suggestions.yml` | rules, cooldowns, limits, categories, voting |
 | `server.yml` | announcements, restart countdown, game rule list, command center |
+| `discord.yml` | optional outbound Discord webhook and event toggles (disabled by default) |
 | `lang/es_ES.yml`, `lang/en_US.yml` | all visible text |
 
 ## Text format
@@ -29,6 +30,10 @@ Copy `lang/en_US.yml` to `lang/fr_FR.yml`, set `language.name`, translate. It ap
 Menu actions are bound to internal item ids, never to names, lore or materials. `menus.yml` is optional: every menu has
 built-in defaults; add an entry only to change its title, rows, item slots or permissions.
 `menu-icons.yml` keeps one entry per icon id used by the code.
+
+## Discord webhook
+
+See [Discord webhook notifications](discord-webhooks.md) for URL validation, event toggles, mention protection and delivery limitations. The integration is outbound-only and disabled by default.
 
 ## Other data
 - `sourceadmin.db` (SQLite, WAL), `backups/` (created at startup), `exports/` (audit CSV), `state.yml` (maintenance flag).
