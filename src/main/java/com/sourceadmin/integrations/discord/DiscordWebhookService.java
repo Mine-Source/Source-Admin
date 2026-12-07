@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class DiscordWebhookService {
 
-    private static final Set<String> ALLOWED_HOSTS = Set.of("discord.com", "discordapp.com");
+    private static final Set<String> ALLOWED_HOSTS = Set.of("discord.com");
     private static final int MAX_IN_FLIGHT = 4;
     private static final int MAX_CONTENT_LENGTH = 1900;
 
