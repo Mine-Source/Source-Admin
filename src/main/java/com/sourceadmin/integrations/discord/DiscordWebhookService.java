@@ -2,6 +2,7 @@ package com.sourceadmin.integrations.discord;
 
 import com.sourceadmin.SourceAdmin;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.scheduler.BukkitScheduler;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -27,6 +28,9 @@ public final class DiscordWebhookService {
     private static final int MAX_CONTENT_LENGTH = 1900;
 
     private final SourceAdmin plugin;
+    private final BukkitScheduler scheduler;
+    private final String pluginVersion;
+    private volatile boolean active = true;
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(4))
             .followRedirects(HttpClient.Redirect.NEVER)
@@ -44,6 +48,8 @@ public final class DiscordWebhookService {
 
     public DiscordWebhookService(SourceAdmin plugin) {
         this.plugin = plugin;
+        this.scheduler = plugin.getServer().getScheduler();
+        this.pluginVersion = plugin.getPluginMeta().getVersion();
     }
 
     /** Loads and validates webhook settings. Invalid URLs disable delivery rather than being attempted. */
@@ -91,11 +97,11 @@ public final class DiscordWebhookService {
     }
 
     private void scheduleDrain() {
-        if (!draining.compareAndSet(false, true)) {
+        if (!active || !draining.compareAndSet(false, true)) {
             return;
         }
         try {
-            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, this::sendNext);
+            scheduler.runTaskAsynchronously(plugin, this::sendNext);
         } catch (RuntimeException ex) {
             draining.set(false);
             plugin.getLogger().fine("Could not schedule Discord notification delivery (" + ex.getClass().getSimpleName() + ").");
@@ -103,7 +109,7 @@ public final class DiscordWebhookService {
     }
 
     private void sendNext() {
-        if (!plugin.isEnabled() || !settings.enabled()) {
+        if (!active || !settings.enabled()) {
             clearPending();
             draining.set(false);
             return;
@@ -130,7 +136,7 @@ public final class DiscordWebhookService {
             HttpRequest request = HttpRequest.newBuilder(current.webhook())
                     .timeout(Duration.ofSeconds(8))
                     .header("Content-Type", "application/json; charset=utf-8")
-                    .header("User-Agent", "SourceAdmin/" + plugin.getPluginMeta().getVersion())
+                    .header("User-Agent", "SourceAdmin/" + pluginVersion)
                     .POST(HttpRequest.BodyPublishers.ofString(payload))
                     .build();
             client.sendAsync(request, HttpResponse.BodyHandlers.discarding()).whenComplete((response, error) -> {
@@ -155,7 +161,7 @@ public final class DiscordWebhookService {
             return;
         }
         try {
-            plugin.getServer().getScheduler().runTaskLaterAsynchronously(plugin, this::sendNext, SEND_INTERVAL_TICKS);
+            scheduler.runTaskLaterAsynchronously(plugin, this::sendNext, SEND_INTERVAL_TICKS);
         } catch (RuntimeException ex) {
             clearPending();
             draining.set(false);
@@ -170,6 +176,7 @@ public final class DiscordWebhookService {
 
     /** Stops new outbound requests during plugin shutdown. Already accepted requests are bounded by timeout. */
     public void disable() {
+        active = false;
         settings = Settings.disabled();
         clearPending();
     }
