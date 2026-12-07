@@ -29,7 +29,7 @@ public final class ConfigurationManager {
     public static final List<String> FILES = List.of(
             "config.yml", "modules.yml", "integrations.yml", "database.yml",
             "menus.yml", "menu-icons.yml", "sounds.yml", "tools.yml", "punishments.yml", "staff.yml",
-            "moderation.yml", "reports.yml", "helpop.yml", "suggestions.yml", "server.yml");
+            "reports.yml", "helpop.yml", "suggestions.yml", "server.yml");
 
     private final SourceAdmin plugin;
     private volatile Map<String, YamlConfiguration> configs = Map.of();
