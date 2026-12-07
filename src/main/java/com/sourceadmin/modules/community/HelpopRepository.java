@@ -48,9 +48,25 @@ public final class HelpopRepository {
                 assigned == null ? null : UUID.fromString(assigned), rs.getString(9), rs.getLong(10), rs.getLong(11));
     }
 
-    /** Creates the ticket and its first message in one transaction. */
-    public CompletableFuture<Long> create(UUID player, String name, String category, Priority priority, String text) {
+    /**
+     * Enforces the per-player open-ticket limit in the same transaction as the insert.
+     * Counting in the service before creating allowed two concurrent submissions to exceed the limit.
+     */
+    public CompletableFuture<Optional<Long>> createIfBelowLimit(UUID player, String name, String category,
+                                                                  Priority priority, String text, int maxOpen) {
+        int safeLimit = Math.max(1, Math.min(20, maxOpen));
         return database.transaction(conn -> {
+            try (PreparedStatement count = conn.prepareStatement(
+                    "SELECT COUNT(*) FROM helpop_tickets WHERE player_uuid = ? "
+                            + "AND status IN ('PENDING','CLAIMED','IN_PROGRESS')")) {
+                count.setString(1, player.toString());
+                try (ResultSet rs = count.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) >= safeLimit) {
+                        return Optional.empty();
+                    }
+                }
+            }
+
             long now = System.currentTimeMillis();
             long id;
             try (PreparedStatement ps = conn.prepareStatement(
@@ -65,11 +81,14 @@ public final class HelpopRepository {
                 ps.setLong(7, now);
                 ps.executeUpdate();
                 try (ResultSet keys = ps.getGeneratedKeys()) {
-                    id = keys.next() ? keys.getLong(1) : -1L;
+                    if (!keys.next()) {
+                        throw new SQLException("HelpOP ticket insert did not return a generated ID");
+                    }
+                    id = keys.getLong(1);
                 }
             }
             insertMessage(conn, id, player, name, false, text, true);
-            return id;
+            return Optional.of(id);
         });
     }
 
