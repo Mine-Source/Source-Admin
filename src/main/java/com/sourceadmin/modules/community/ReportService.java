@@ -120,6 +120,7 @@ public final class ReportService {
 
     public void claim(CommandSender actor, long id, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.REPORT_MANAGE)) {
+            afterwards.run();
             return;
         }
         UUID uuid = actor instanceof Player p ? p.getUniqueId() : new UUID(0L, 0L);
