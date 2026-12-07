@@ -36,7 +36,12 @@ public abstract class BaseModule implements AdminModule {
 
     @Override
     public final void onEnable() {
-        start();
+        try {
+            start();
+        } catch (RuntimeException | Error ex) {
+            cleanup();
+            throw ex;
+        }
     }
 
     @Override
@@ -44,14 +49,18 @@ public abstract class BaseModule implements AdminModule {
         try {
             stop();
         } finally {
-            for (Listener listener : listeners) {
-                HandlerList.unregisterAll(listener);
-            }
-            listeners.clear();
-            for (Class<?> type : serviceTypes) {
-                plugin.services().unregister(type);
-            }
-            serviceTypes.clear();
+            cleanup();
         }
+    }
+
+    private void cleanup() {
+        for (Listener listener : listeners) {
+            HandlerList.unregisterAll(listener);
+        }
+        listeners.clear();
+        for (Class<?> type : serviceTypes) {
+            plugin.services().unregister(type);
+        }
+        serviceTypes.clear();
     }
 }
