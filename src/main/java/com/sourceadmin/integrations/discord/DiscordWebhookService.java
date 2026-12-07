@@ -11,6 +11,8 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -20,7 +22,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class DiscordWebhookService {
 
     private static final Set<String> ALLOWED_HOSTS = Set.of("discord.com");
-    private static final int MAX_IN_FLIGHT = 4;
+    private static final int MAX_PENDING = 100;
+    private static final long SEND_INTERVAL_TICKS = 6L;
     private static final int MAX_CONTENT_LENGTH = 1900;
 
     private final SourceAdmin plugin;
@@ -28,7 +31,9 @@ public final class DiscordWebhookService {
             .connectTimeout(Duration.ofSeconds(4))
             .followRedirects(HttpClient.Redirect.NEVER)
             .build();
-    private final AtomicInteger inFlight = new AtomicInteger();
+    private final ConcurrentLinkedQueue<String> pending = new ConcurrentLinkedQueue<>();
+    private final AtomicInteger pendingCount = new AtomicInteger();
+    private final AtomicBoolean draining = new AtomicBoolean();
     private volatile Settings settings = Settings.disabled();
 
     private record Settings(boolean enabled, URI webhook, String username, Map<String, Boolean> events) {
@@ -48,6 +53,7 @@ public final class DiscordWebhookService {
         Optional<URI> webhook = validateWebhookUrl(cfg.getString("webhook-url", ""));
         if (enabled && webhook.isEmpty()) {
             settings = Settings.disabled();
+            clearPending();
             plugin.getLogger().warning("Discord notifications are enabled but the webhook URL is invalid; delivery is disabled.");
             return;
         }
@@ -65,7 +71,7 @@ public final class DiscordWebhookService {
         settings = new Settings(enabled, webhook.orElse(null), sanitizeUsername(username), events);
     }
 
-    /** Sends one configured event without blocking the calling server thread. */
+    /** Enqueues one configured event without blocking the calling server thread. */
     public void send(String event, String content) {
         Settings current = settings;
         if (event == null || !current.enabled() || current.webhook() == null
@@ -74,9 +80,49 @@ public final class DiscordWebhookService {
             return;
         }
 
-        if (inFlight.incrementAndGet() > MAX_IN_FLIGHT) {
-            inFlight.decrementAndGet();
-            plugin.getLogger().fine("Discord notification skipped because the webhook request limit is busy.");
+        String payload = buildPayload(current.username(), content);
+        if (pendingCount.incrementAndGet() > MAX_PENDING) {
+            pendingCount.decrementAndGet();
+            plugin.getLogger().warning("Discord notification queue is full; an event was not delivered.");
+            return;
+        }
+        pending.add(payload);
+        scheduleDrain();
+    }
+
+    private void scheduleDrain() {
+        if (!draining.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, this::sendNext);
+        } catch (RuntimeException ex) {
+            draining.set(false);
+            plugin.getLogger().fine("Could not schedule Discord notification delivery (" + ex.getClass().getSimpleName() + ").");
+        }
+    }
+
+    private void sendNext() {
+        if (!plugin.isEnabled() || !settings.enabled()) {
+            clearPending();
+            draining.set(false);
+            return;
+        }
+
+        String payload = pending.poll();
+        if (payload == null) {
+            draining.set(false);
+            if (!pending.isEmpty()) {
+                scheduleDrain();
+            }
+            return;
+        }
+        pendingCount.updateAndGet(value -> Math.max(0, value - 1));
+
+        Settings current = settings;
+        if (current.webhook() == null) {
+            clearPending();
+            draining.set(false);
             return;
         }
 
@@ -85,28 +131,47 @@ public final class DiscordWebhookService {
                     .timeout(Duration.ofSeconds(8))
                     .header("Content-Type", "application/json; charset=utf-8")
                     .header("User-Agent", "SourceAdmin/" + plugin.getPluginMeta().getVersion())
-                    .POST(HttpRequest.BodyPublishers.ofString(buildPayload(current.username(), content)))
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
                     .build();
             client.sendAsync(request, HttpResponse.BodyHandlers.discarding()).whenComplete((response, error) -> {
-                inFlight.decrementAndGet();
                 if (error != null) {
-                    plugin.getLogger().fine("Discord webhook delivery failed for event '" + event
-                            + "' (" + error.getClass().getSimpleName() + ").");
+                    plugin.getLogger().fine("Discord webhook delivery failed (" + error.getClass().getSimpleName() + ").");
                 } else if (response.statusCode() < 200 || response.statusCode() >= 300) {
                     plugin.getLogger().warning("Discord webhook returned HTTP " + response.statusCode()
-                            + " for event '" + event + "'. The webhook URL was not logged.");
+                            + ". The webhook URL was not logged.");
                 }
+                scheduleNextAfterDelay();
             });
         } catch (RuntimeException ex) {
-            inFlight.decrementAndGet();
-            plugin.getLogger().fine("Could not schedule Discord webhook delivery for event '" + event
-                    + "' (" + ex.getClass().getSimpleName() + ").");
+            plugin.getLogger().fine("Could not send Discord webhook (" + ex.getClass().getSimpleName() + ").");
+            scheduleNextAfterDelay();
         }
+    }
+
+    private void scheduleNextAfterDelay() {
+        if (!plugin.isEnabled() || !settings.enabled()) {
+            clearPending();
+            draining.set(false);
+            return;
+        }
+        try {
+            plugin.getServer().getScheduler().runTaskLaterAsynchronously(plugin, this::sendNext, SEND_INTERVAL_TICKS);
+        } catch (RuntimeException ex) {
+            clearPending();
+            draining.set(false);
+            plugin.getLogger().fine("Could not schedule the next Discord notification (" + ex.getClass().getSimpleName() + ").");
+        }
+    }
+
+    private void clearPending() {
+        pending.clear();
+        pendingCount.set(0);
     }
 
     /** Stops new outbound requests during plugin shutdown. Already accepted requests are bounded by timeout. */
     public void disable() {
         settings = Settings.disabled();
+        clearPending();
     }
 
     static Optional<URI> validateWebhookUrl(String value) {
