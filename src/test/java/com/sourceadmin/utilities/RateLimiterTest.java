@@ -2,6 +2,7 @@ package com.sourceadmin.utilities;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,6 +37,18 @@ class RateLimiterTest {
         RateLimiter<String> limiter = new RateLimiter<>(Long.MAX_VALUE);
         assertTrue(limiter.tryAcquire("key"));
         assertFalse(limiter.tryAcquire("key"));
+    }
+
+    @Test
+    void cleanupKeepsActiveCooldownsAndRemovesExpiredEntries() {
+        RateLimiter<String> limiter = new RateLimiter<>(60_000L);
+        assertTrue(limiter.tryAcquire("active"));
+        assertEquals(0, limiter.cleanup());
+        assertFalse(limiter.tryAcquire("active"));
+
+        limiter.setCooldownMillis(0L);
+        assertEquals(1, limiter.cleanup());
+        assertTrue(limiter.tryAcquire("active"));
     }
 
     @Test
