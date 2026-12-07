@@ -29,7 +29,16 @@ public final class PunishmentModule extends BaseModule {
         for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
             final java.util.UUID uuid = player.getUniqueId();
             repository.findEffective(uuid, Punishment.Type.MUTE, System.currentTimeMillis())
-                    .thenAccept(mute -> mute.ifPresent(m -> plugin.sync(() -> service.loadMute(m))));
+                    .whenComplete((mute, error) -> plugin.sync(() -> {
+                        if (error != null) {
+                            plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                                    "Could not load the active mute for online player " + uuid, error);
+                            return;
+                        }
+                        if (plugin.getServer().getPlayer(uuid) != null) {
+                            mute.ifPresent(service::loadMute);
+                        }
+                    }));
         }
     }
 
