@@ -60,10 +60,6 @@ public final class MainMenu extends Menu {
         if (module("server")) {
             item("server", "main-server", none, 20, "navigate", Permissions.MENU, click -> open(new ServerMenu(plugin, viewer, this)));
         }
-        if (module("regions")) {
-            item("regions", "main-regions", none, 21, "navigate", Permissions.REGIONS_MANAGE,
-                    click -> open(new RegionBrowserMenu(plugin, viewer, this, viewer.getWorld(), RegionBrowserMenu.Sort.NAME, null)));
-        }
         if (module("permissions")) {
             item("permissions", "main-permissions", none, 22, "navigate", Permissions.PERMISSIONS_MANAGE,
                     click -> open(new PermissionsMenu(plugin, viewer, this)));
