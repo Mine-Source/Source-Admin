@@ -243,7 +243,11 @@ public final class PunishmentService {
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
         } catch (Exception ex) {
-            plugin.getLogger().warning("Could not check punishments for " + uuid + ": " + ex.getMessage());
+            plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Could not verify login punishments for " + uuid + "; denying login to fail closed.", ex);
+            // Never let a database timeout or I/O error silently bypass an active ban.
+            return Optional.of(plugin.languages().componentFor(plugin.languages().defaultLanguage(),
+                    "messages.internal-error", Placeholders.EMPTY));
         }
         return Optional.empty();
     }
