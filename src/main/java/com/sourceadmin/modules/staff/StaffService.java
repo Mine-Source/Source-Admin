@@ -31,7 +31,8 @@ public final class StaffService {
     public static final String[] TOOL_IDS = {"players", "freeze", "inspect", "vanish", "menu", "exit"};
     private static final int[] TOOL_SLOTS = {0, 1, 2, 4, 6, 8};
 
-    private record ModeState(ItemStack[] contents, GameMode gameMode, Location location, boolean allowFlight) {
+    private record ModeState(ItemStack[] contents, GameMode gameMode, Location location,
+                              boolean allowFlight, boolean flying, boolean vanishedBefore) {
     }
 
     private final SourceAdmin plugin;
@@ -42,6 +43,7 @@ public final class StaffService {
     private final Set<UUID> staffChat = ConcurrentHashMap.newKeySet();
     private final Map<UUID, ModeState> inMode = new ConcurrentHashMap<>();
     private final Set<UUID> entering = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> recovering = ConcurrentHashMap.newKeySet();
 
     public StaffService(SourceAdmin plugin, StaffModeRepository repository) {
         this.plugin = plugin;
@@ -211,6 +213,10 @@ public final class StaffService {
             return;
         }
         UUID id = player.getUniqueId();
+        if (recovering.contains(id)) {
+            plugin.languages().send(player, "messages.internal-error");
+            return;
+        }
         if (inMode.containsKey(id) || !entering.add(id)) {
             return;
         }
@@ -220,15 +226,22 @@ public final class StaffService {
             contents[i] = source[i] == null ? null : source[i].clone();
         }
         Location location = player.getLocation().clone();
-        ModeState state = new ModeState(contents, player.getGameMode(), location, player.getAllowFlight());
+        ModeState state = new ModeState(contents, player.getGameMode(), location, player.getAllowFlight(),
+                player.isFlying(), vanished.contains(id));
         StaffModeRepository.Saved saved = new StaffModeRepository.Saved(SnapshotService.serialize(contents),
                 state.gameMode().name(), location.getWorld().getName(), location.getX(), location.getY(),
-                location.getZ(), location.getYaw(), location.getPitch(), state.allowFlight());
+                location.getZ(), location.getYaw(), location.getPitch(), state.allowFlight(),
+                state.flying(), state.vanishedBefore());
 
         repository.save(id, saved).whenComplete((v, error) -> plugin.sync(() -> {
             entering.remove(id);
-            if (error != null || !player.isOnline()) {
-                plugin.languages().send(player, "messages.internal-error");
+            if (error != null) {
+                if (player.isOnline()) {
+                    plugin.languages().send(player, "messages.internal-error");
+                }
+                return;
+            }
+            if (!player.isOnline()) {
                 return;
             }
             inMode.put(id, state);
@@ -257,28 +270,25 @@ public final class StaffService {
         }));
     }
 
-    /** Restores the saved state. Works on the main thread; used on exit, quit and shutdown. */
+    /** Restores the saved state before clearing its recovery row; replaying restore is idempotent. */
     public void exitStaffMode(Player player, boolean announce) {
         UUID id = player.getUniqueId();
-        ModeState state = inMode.get(id);
+        ModeState state = inMode.remove(id);
         if (state == null) {
             return;
         }
-        // Delete the recovery snapshot before restoring the inventory. If persistence fails,
-        // keep staff mode active rather than risk restoring twice after a restart.
+        restore(player, state.contents(), state.gameMode(), state.location(), state.allowFlight(), state.flying());
         try {
             repository.deleteBlocking(id);
         } catch (java.sql.SQLException ex) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Could not safely exit staff mode for " + id + "; recovery data was retained.", ex);
-            plugin.languages().send(player, "messages.internal-error");
+                    "Staff-mode recovery row could not be cleared for " + id + "; disconnecting to preserve recovery.", ex);
+            player.kick(plugin.languages().component(player, "messages.internal-error"));
             return;
         }
-        if (!inMode.remove(id, state)) {
-            return;
-        }
-        restore(player, state.contents(), state.gameMode(), state.location(), state.allowFlight());
-        if (vanished.contains(id)) {
+        if (state.vanishedBefore() && !vanished.contains(id)) {
+            applyVanish(player, true);
+        } else if (!state.vanishedBefore() && vanished.contains(id)) {
             applyVanish(player, false);
         }
         if (announce) {
@@ -288,45 +298,74 @@ public final class StaffService {
         plugin.audit().ifPresent(a -> a.log(player, "staff.mode.exit", id, null));
     }
 
-    private void restore(Player player, ItemStack[] contents, GameMode mode, Location location, boolean allowFlight) {
+    private void restore(Player player, ItemStack[] contents, GameMode mode, Location location,
+                         boolean allowFlight, boolean flying) {
         player.getInventory().clear();
         player.getInventory().setArmorContents(new ItemStack[4]);
         player.getInventory().setContents(contents);
         player.setGameMode(mode);
         player.setAllowFlight(allowFlight || mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR);
-        if (!allowFlight && mode != GameMode.CREATIVE && mode != GameMode.SPECTATOR) {
-            player.setFlying(false);
-        }
+        player.setFlying(flying && player.getAllowFlight());
         if (location != null && location.getWorld() != null) {
             player.teleport(location);
         }
     }
 
-    /** After a crash or a failed quit handling: restores the persisted state of a joining player. */
+    /** Recovers an interrupted staff session before the player can enter staff mode again. */
     public void restoreFromDatabase(Player player) {
         UUID id = player.getUniqueId();
-        if (inMode.containsKey(id)) {
+        if (inMode.containsKey(id) || !recovering.add(id)) {
             return;
         }
         repository.load(id).whenComplete((saved, error) -> plugin.sync(() -> {
-            if (error != null || saved.isEmpty() || !player.isOnline() || inMode.containsKey(id)) {
-                return;
-            }
-            StaffModeRepository.Saved data = saved.get();
-            ItemStack[] contents = ItemStack.deserializeItemsFromBytes(data.data());
-            World world = plugin.getServer().getWorld(data.world());
-            Location location = world == null ? null
-                    : new Location(world, data.x(), data.y(), data.z(), data.yaw(), data.pitch());
-            GameMode mode;
             try {
-                mode = GameMode.valueOf(data.gamemode());
-            } catch (IllegalArgumentException ex) {
-                mode = GameMode.SURVIVAL;
+                if (error != null) {
+                    plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                            "Could not load staff-mode recovery data for " + id, error);
+                    if (player.isOnline()) {
+                        player.kick(plugin.languages().component(player, "messages.internal-error"));
+                    }
+                    return;
+                }
+                if (saved.isEmpty() || !player.isOnline() || inMode.containsKey(id)) {
+                    return;
+                }
+                StaffModeRepository.Saved data = saved.get();
+                final ItemStack[] contents;
+                try {
+                    contents = ItemStack.deserializeItemsFromBytes(data.data());
+                } catch (RuntimeException ex) {
+                    plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                            "Staff-mode recovery data is invalid for " + id, ex);
+                    player.kick(plugin.languages().component(player, "messages.internal-error"));
+                    return;
+                }
+                World world = plugin.getServer().getWorld(data.world());
+                Location location = world == null ? null
+                        : new Location(world, data.x(), data.y(), data.z(), data.yaw(), data.pitch());
+                GameMode mode;
+                try {
+                    mode = GameMode.valueOf(data.gamemode());
+                } catch (IllegalArgumentException ex) {
+                    mode = GameMode.SURVIVAL;
+                }
+                restore(player, contents, mode, location, data.allowFlight(), data.flying());
+                try {
+                    repository.deleteBlocking(id);
+                } catch (java.sql.SQLException ex) {
+                    plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                            "Could not clear recovered staff-mode row for " + id + "; disconnecting for safe retry.", ex);
+                    player.kick(plugin.languages().component(player, "messages.internal-error"));
+                    return;
+                }
+                if (data.vanishedBefore()) {
+                    applyVanish(player, true);
+                }
+                plugin.languages().send(player, "staff.msg.mode-recovered");
+                plugin.audit().ifPresent(a -> a.log(player, "staff.mode.recover", id, null));
+            } finally {
+                recovering.remove(id);
             }
-            restore(player, contents, mode, location, data.allowFlight());
-            repository.delete(id);
-            plugin.languages().send(player, "staff.msg.mode-recovered");
-            plugin.audit().ifPresent(a -> a.log(player, "staff.mode.recover", id, null));
         }));
     }
 
@@ -344,6 +383,7 @@ public final class StaffService {
         staffChat.remove(uuid);
         vanished.remove(uuid);
         entering.remove(uuid);
+        recovering.remove(uuid);
     }
 
     public Set<UUID> vanishedPlayers() {
