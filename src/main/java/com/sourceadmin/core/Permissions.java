@@ -35,7 +35,6 @@ public final class Permissions {
     public static final String TOOLS_ENCHANTING = "sourceadmin.tools.enchanting";
     public static final String TOOLS_WORKBENCH = "sourceadmin.tools.workbench";
     public static final String TOOLS_ENDERCHEST = "sourceadmin.tools.enderchest";
-    public static final String TOOLS_TOP = "sourceadmin.tools.top";
     public static final String TOOLS_MOBSPAWN = "sourceadmin.tools.mobspawn";
     public static final String TOOLS_ENTITIES = "sourceadmin.tools.entities";
     public static final String TOOLS_ARMOR = "sourceadmin.tools.armor";
