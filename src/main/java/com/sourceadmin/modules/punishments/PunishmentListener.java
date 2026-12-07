@@ -12,7 +12,6 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /** Enforces bans at login and mutes in chat and in configured commands. */
@@ -50,6 +49,26 @@ public final class PunishmentListener implements Listener {
         }
     }
 
+    static boolean isBlockedCommand(String message, List<String> blocked) {
+        if (message == null || message.length() < 2 || message.charAt(0) != '/') {
+            return false;
+        }
+        String commandLine = message.substring(1).stripLeading();
+        int end = 0;
+        while (end < commandLine.length() && !Character.isWhitespace(commandLine.charAt(end))) {
+            end++;
+        }
+        if (end == 0) {
+            return false;
+        }
+        String command = commandLine.substring(0, end);
+        int colon = command.lastIndexOf(':');
+        if (colon >= 0) {
+            command = command.substring(colon + 1);
+        }
+        return blocked.stream().anyMatch(command::equalsIgnoreCase);
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
@@ -57,22 +76,11 @@ public final class PunishmentListener implements Listener {
         if (mute.isEmpty()) {
             return;
         }
-        String message = event.getMessage().trim();
-        String label = message.startsWith("/") ? message.substring(1) : message;
-        int space = label.indexOf(' ');
-        String command = (space < 0 ? label : label.substring(0, space)).toLowerCase(Locale.ROOT);
-        int colon = command.indexOf(':');
-        if (colon >= 0) {
-            command = command.substring(colon + 1);
-        }
         List<String> blocked = plugin.configuration().get("punishments.yml").getStringList("muted-blocked-commands");
-        for (String entry : blocked) {
-            if (entry.equalsIgnoreCase(command)) {
-                event.setCancelled(true);
-                player.sendMessage(plugin.languages().component(player, "punish.msg.muted-chat",
-                        service.placeholders(mute.get())));
-                return;
-            }
+        if (isBlockedCommand(event.getMessage(), blocked)) {
+            event.setCancelled(true);
+            player.sendMessage(plugin.languages().component(player, "punish.msg.muted-chat",
+                    service.placeholders(mute.get())));
         }
     }
 
