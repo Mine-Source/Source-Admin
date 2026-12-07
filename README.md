@@ -10,7 +10,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 
 - **SourceEconomy:** no incluye economía, saldos, pagos, tiendas ni comandos Vault de dinero.
 - **SourceWarp:** no administra warps, homes, RTP ni el sistema de spawn del servidor.
-- **SourceChat:** es propietario del formato, canales, filtros y moderación del chat. SourceAdmin no duplica esos sistemas; conserva únicamente la aplicación administrativa de sanciones y mute.
+- **SourceChat:** es propietario del formato, canales, filtros y moderación del chat. SourceAdmin no duplica esos sistemas; conserva la aplicación administrativa de sanciones/mute y un canal privado exclusivo para el staff.
 - **SourceCosmetic:** no incluye cosméticos, mascotas, partículas, emotes ni efectos visuales de jugador.
 - **SourceGames:** no incluye minijuegos, eventos ni recompensas de juegos.
 - **SourceCore:** es propietario de Essentials, Protection y Performance. SourceAdmin no duplica esas funciones ni incluye gestión de regiones, teletransporte al spawn o edición del spawn; esos dominios pertenecen a SourceCore/SourceWarp. El módulo `world` permanece desactivado por defecto.
@@ -59,7 +59,7 @@ Advanced administration and staff management for **Paper 1.21.11 / Java 21**. So
 
 ### Source ecosystem boundaries
 
-SourceAdmin deliberately does not implement economy/Vault money features (SourceEconomy), warps/homes/RTP/spawn ownership (SourceWarp), chat formatting, channels, filters and moderation (SourceChat), cosmetics/pets/emotes (SourceCosmetic), minigames/events (SourceGames), or Essentials/protection/performance systems (SourceCore). Region protection and spawn ownership are intentionally excluded. The optional world-control module is disabled by default.
+SourceAdmin deliberately does not implement economy/Vault money features (SourceEconomy), warps/homes/RTP/spawn ownership (SourceWarp), chat formatting, public channels, filters and moderation (SourceChat); SourceAdmin retains punishment/mute enforcement and private staff-only communication, cosmetics/pets/emotes (SourceCosmetic), minigames/events (SourceGames), or Essentials/protection/performance systems (SourceCore). Region protection and spawn ownership are intentionally excluded. The optional world-control module is disabled by default.
 
 ### Features
 
