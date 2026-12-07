@@ -88,18 +88,9 @@ public final class ReportService {
         Report draft = new Report(0L, reporter.getUniqueId(), reporter.getName(), target.getUniqueId(),
                 target.getName(), reasonText(reason), text, Status.PENDING, null, null,
                 where.getWorld().getName(), true, where.getX(), where.getY(), where.getZ(), now, now, null);
-        int max = Math.max(1, cfg().getInt("max-pending-per-player", 3));
+        int max = Math.max(1, Math.min(50, cfg().getInt("max-pending-per-player", 3)));
         boolean detect = cfg().getBoolean("detect-duplicates", true);
-
-        CompletableFuture<Long> chain = repository.countOpen(reporter.getUniqueId()).thenCompose(open -> {
-            if (open >= max) {
-                return CompletableFuture.<Long>completedFuture(LIMIT);
-            }
-            CompletableFuture<Boolean> dup = detect
-                    ? repository.hasOpenAgainst(reporter.getUniqueId(), target.getUniqueId())
-                    : CompletableFuture.<Boolean>completedFuture(false);
-            return dup.thenCompose(isDup -> isDup ? CompletableFuture.<Long>completedFuture(DUPLICATE) : repository.create(draft));
-        });
+        CompletableFuture<Long> chain = repository.createIfEligible(draft, max, detect);
         chain.whenComplete((id, error) -> plugin.sync(() -> {
             if (error != null) {
                 cooldown.remove(reporter.getUniqueId());
