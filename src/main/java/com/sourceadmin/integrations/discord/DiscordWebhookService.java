@@ -24,7 +24,7 @@ public final class DiscordWebhookService {
 
     private static final Set<String> ALLOWED_HOSTS = Set.of("discord.com");
     private static final int MAX_PENDING = 100;
-    private static final long SEND_INTERVAL_TICKS = 6L;
+    private static final long SEND_INTERVAL_TICKS = 10L;
     private static final int MAX_CONTENT_LENGTH = 1900;
 
     private final SourceAdmin plugin;
