@@ -3,8 +3,8 @@ main: com.sourceadmin.SourceAdmin
 version: '${project.version}'
 api-version: '1.21'
 authors: [SourceAdmin]
-description: Advanced GUI-first administration plugin
-softdepend: [PlaceholderAPI, Vault, WorldGuard, WorldEdit, LuckPerms]
+description: Advanced GUI-first administration and moderation plugin
+softdepend: [PlaceholderAPI, WorldGuard, WorldEdit, LuckPerms]
 libraries:
   - org.xerial:sqlite-jdbc:${sqlite.version}
 
