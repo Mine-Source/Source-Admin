@@ -38,10 +38,6 @@ public final class MainMenu extends Menu {
         if (module("staff")) {
             item("staff", "main-staff", none, 12, "navigate", Permissions.STAFF_LIST, click -> open(new StaffMenu(plugin, viewer, this)));
         }
-        if (module("moderation")) {
-            item("moderation", "main-moderation", none, 13, "navigate", Permissions.MODERATION_VIEW,
-                    click -> open(new ModerationMenu(plugin, viewer, this)));
-        }
         if (module("reports")) {
             item("reports", "main-reports", none, 14, "navigate", Permissions.REPORT_MANAGE,
                     click -> ReportCenterMenu.open(plugin, viewer, this, null, false, null));
