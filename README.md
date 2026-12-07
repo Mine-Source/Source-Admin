@@ -59,7 +59,7 @@ Advanced administration and staff management for **Paper 1.21.11 / Java 21**. So
 
 ### Source ecosystem boundaries
 
-SourceAdmin deliberately does not implement economy/Vault money features (SourceEconomy), warps/homes/RTP/spawn ownership (SourceWarp), chat formatting, public channels, filters and moderation (SourceChat); SourceAdmin retains punishment/mute enforcement and private staff-only communication, cosmetics/pets/emotes (SourceCosmetic), minigames/events (SourceGames), or Essentials/protection/performance systems (SourceCore). Region protection and spawn ownership are intentionally excluded. The optional world-control module is disabled by default.
+SourceAdmin deliberately leaves these domains to their owners: economy/Vault money (SourceEconomy); warps, homes, RTP and spawn (SourceWarp); chat formatting, public channels, filters and moderation (SourceChat); cosmetics, pets and emotes (SourceCosmetic); minigames and events (SourceGames); and Essentials, Protection and Performance (SourceCore). SourceAdmin retains administrative punishment/mute enforcement and a private staff-only communication channel. Region protection and spawn ownership are excluded; the optional world-control module is disabled by default.
 
 ### Features
 
