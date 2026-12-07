@@ -38,8 +38,14 @@ public final class SnapshotService {
 
     /** Captures the player's complete inventory. Call on the main thread. */
     public CompletableFuture<Long> capture(Player target, String kind, String createdBy) {
+        return capture(target, kind, createdBy, 0);
+    }
+
+    private CompletableFuture<Long> capture(Player target, String kind, String createdBy, int retentionBuffer) {
         byte[] data = serialize(target.getInventory().getContents());
-        int keep = plugin.configuration().get("tools.yml").getInt("snapshots.keep", 20);
+        int keep = Math.max(1, Math.min(1000,
+                plugin.configuration().get("tools.yml").getInt("snapshots.keep", 20)));
+        keep += Math.max(0, retentionBuffer);
         return repository.insert(target.getUniqueId(), kind, createdBy, data, keep).thenApply(id -> {
             if (id == null || id <= 0L) {
                 throw new IllegalStateException("Inventory snapshot was not assigned a valid id");
@@ -76,7 +82,7 @@ public final class SnapshotService {
             }
             // Never consume the one-shot snapshot until the current inventory has been
             // durably captured as a rollback point.
-            capture(target, "PRE_RESTORE", actor.getName()).whenComplete((backupId, backupError) ->
+            capture(target, "PRE_RESTORE", actor.getName(), 1).whenComplete((backupId, backupError) ->
                     plugin.sync(() -> {
                         if (backupError != null || backupId == null || backupId <= 0L) {
                             plugin.languages().send(actor, "messages.internal-error");
