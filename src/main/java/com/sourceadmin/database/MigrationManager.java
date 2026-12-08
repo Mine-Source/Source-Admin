@@ -134,6 +134,9 @@ public final class MigrationManager {
             new Migration(5, "Staff mode recovery preserves armor and extra inventory slots", List.of(
                     "ALTER TABLE staff_mode ADD COLUMN armor_data BLOB",
                     "ALTER TABLE staff_mode ADD COLUMN extra_data BLOB"
+            )),
+            new Migration(6, "Archive legacy native punishment records; specialist providers own sanctions", List.of(
+                    "ALTER TABLE punishments RENAME TO legacy_punishments"
             ))
     );
 
