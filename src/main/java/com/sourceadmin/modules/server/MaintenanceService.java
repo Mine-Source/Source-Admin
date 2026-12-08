@@ -31,6 +31,7 @@ public final class MaintenanceService {
         this.plugin = plugin;
         this.stateFile = new File(plugin.getDataFolder(), "state.yml");
         this.enabled = loadState();
+        enforceOnlinePlayers();
     }
 
     private boolean loadState() {
@@ -71,17 +72,25 @@ public final class MaintenanceService {
         // Publish the new state only after its durable write succeeds (Poka-Yoke).
         enabled = next;
         if (next) {
-            for (Player player : plugin.getServer().getOnlinePlayers()) {
-                if (!player.hasPermission(Permissions.MAINTENANCE_BYPASS)) {
-                    player.kick(plugin.languages().component(player, "maintenance.kick"));
-                }
-            }
+            enforceOnlinePlayers();
         }
         plugin.languages().send(actor, next ? "maintenance.msg.on" : "maintenance.msg.off");
         plugin.notifications().notifyStaff(Permissions.SERVER_MAINTENANCE,
                 actor instanceof Player p ? p.getUniqueId() : null,
                 next ? "maintenance.notify.on" : "maintenance.notify.off", Placeholders.of("player", actor.getName()));
         plugin.audit().ifPresent(a -> a.log(actor, "server.maintenance", null, String.valueOf(next)));
+    }
+
+    /** Applies persisted maintenance immediately when the module is enabled during a live reload. */
+    private void enforceOnlinePlayers() {
+        if (!enabled) {
+            return;
+        }
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            if (!player.hasPermission(Permissions.MAINTENANCE_BYPASS)) {
+                player.kick(plugin.languages().component(player, "maintenance.kick"));
+            }
+        }
     }
 
     /**
