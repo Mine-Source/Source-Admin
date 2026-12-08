@@ -333,9 +333,14 @@ public final class SourceAdmin extends JavaPlugin {
         return services.get(type);
     }
 
-    /** Installed specialist sanction providers; non-empty means native sanctions are fail-closed. */
+    /** Installed specialist sanction providers, in stable detection order. */
     public List<String> externalPunishmentProviders() {
         return externalPunishmentProviders;
+    }
+
+    /** True only when a verified optional specialist-provider adapter can be offered. */
+    public boolean punishmentAdapterAvailable() {
+        return punishmentAdapterAvailable;
     }
 
     public Optional<StaffService> staff() {
