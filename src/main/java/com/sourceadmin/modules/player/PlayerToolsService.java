@@ -149,6 +149,9 @@ public final class PlayerToolsService {
                 plugin.languages().send(actor, "messages.player-offline");
                 return;
             }
+            if (!allowedTarget(actor, Permissions.PLAYER_CLEAR, target)) {
+                return;
+            }
             target.getInventory().clear();
             target.getInventory().setArmorContents(new ItemStack[4]);
             target.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
