@@ -14,6 +14,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionAttachment;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,7 @@ public final class PunishmentService {
     private final PunishmentBackend backend;
     private final Map<UUID, Punishment> activeMutes = new ConcurrentHashMap<>();
     private final Map<UUID, PermissionAttachment> muteAttachments = new ConcurrentHashMap<>();
+    private final Map<UUID, BukkitTask> muteExpiryTasks = new ConcurrentHashMap<>();
     private final java.util.Set<String> invalidPresetWarnings = ConcurrentHashMap.newKeySet();
 
     public PunishmentService(SourceAdmin plugin, PunishmentBackend backend) {
@@ -189,6 +191,7 @@ public final class PunishmentService {
             }
             case MUTE -> {
                 activeMutes.put(p.uuid(), p);
+                scheduleMuteExpiry(p);
                 if (online != null) {
                     applyGlobalMuteMarker(online);
                     plugin.languages().send(online, "punish.msg.you-muted", ph);
@@ -260,6 +263,7 @@ public final class PunishmentService {
                     }
                     if (type == Type.MUTE) {
                         activeMutes.remove(target.uuid());
+                        cancelMuteExpiry(target.uuid());
                         removeGlobalMuteMarker(target.uuid());
                     }
                     Placeholders ph = Placeholders.of("player", target.name(), "by", actor.getName(), "reason", cleaned);
@@ -310,11 +314,10 @@ public final class PunishmentService {
         }
         long now = System.currentTimeMillis();
         if (mute.expired(now)) {
-            activeMutes.remove(uuid, mute);
             if (Bukkit.isPrimaryThread()) {
-                removeGlobalMuteMarker(uuid);
+                expireCachedMute(uuid, mute, now);
             } else {
-                plugin.sync(() -> removeGlobalMuteMarker(uuid));
+                plugin.sync(() -> expireCachedMute(uuid, mute, now));
             }
             backend.expireDue(now);
             return Optional.empty();
@@ -329,14 +332,55 @@ public final class PunishmentService {
     /** Clears expired in-memory mute markers after the asynchronous database housekeeping pass. Main thread. */
     public void expireCachedMutes(long now) {
         activeMutes.forEach((uuid, mute) -> {
-            if (mute.expired(now) && activeMutes.remove(uuid, mute)) {
-                removeGlobalMuteMarker(uuid);
+            if (mute.expired(now)) {
+                expireCachedMute(uuid, mute, now);
             }
         });
     }
 
+    private void expireCachedMute(UUID uuid, Punishment expected, long now) {
+        if (activeMutes.remove(uuid, expected)) {
+            cancelMuteExpiry(uuid);
+            removeGlobalMuteMarker(uuid);
+            backend.expireDue(now);
+        }
+    }
+
+    private void scheduleMuteExpiry(Punishment mute) {
+        cancelMuteExpiry(mute.uuid());
+        if (mute.expiresAt() == null) {
+            return;
+        }
+        long remainingMillis = mute.expiresAt() - System.currentTimeMillis();
+        if (remainingMillis <= 0L) {
+            expireCachedMute(mute.uuid(), mute, System.currentTimeMillis());
+            return;
+        }
+        long ticks = Math.max(1L, (remainingMillis + 49L) / 50L);
+        BukkitTask task = plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            Punishment current = activeMutes.get(mute.uuid());
+            if (current != null && current.id() == mute.id()) {
+                long now = System.currentTimeMillis();
+                if (current.expired(now)) {
+                    expireCachedMute(mute.uuid(), current, now);
+                } else {
+                    scheduleMuteExpiry(current);
+                }
+            }
+        }, ticks);
+        muteExpiryTasks.put(mute.uuid(), task);
+    }
+
+    private void cancelMuteExpiry(UUID uuid) {
+        BukkitTask task = muteExpiryTasks.remove(uuid);
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
     public void loadMute(Punishment mute) {
         activeMutes.put(mute.uuid(), mute);
+        scheduleMuteExpiry(mute);
         Player online = plugin.getServer().getPlayer(mute.uuid());
         if (online != null) {
             applyGlobalMuteMarker(online);
@@ -347,6 +391,7 @@ public final class PunishmentService {
     public void syncGlobalMuteMarker(Player player) {
         Punishment mute = activeMutes.get(player.getUniqueId());
         if (mute != null && mute.effective(System.currentTimeMillis())) {
+            scheduleMuteExpiry(mute);
             applyGlobalMuteMarker(player);
         } else {
             removeGlobalMuteMarker(player.getUniqueId());
@@ -376,6 +421,9 @@ public final class PunishmentService {
     }
 
     public void clearGlobalMuteMarkers() {
+        for (UUID uuid : List.copyOf(muteExpiryTasks.keySet())) {
+            cancelMuteExpiry(uuid);
+        }
         for (UUID uuid : List.copyOf(muteAttachments.keySet())) {
             removeGlobalMuteMarker(uuid);
         }
@@ -384,12 +432,14 @@ public final class PunishmentService {
 
     public void forget(UUID uuid) {
         activeMutes.remove(uuid);
+        cancelMuteExpiry(uuid);
         removeGlobalMuteMarker(uuid);
     }
 
     public void forget(Player player) {
         UUID uuid = player.getUniqueId();
         activeMutes.remove(uuid);
+        cancelMuteExpiry(uuid);
         removeGlobalMuteMarker(uuid, player);
     }
 
