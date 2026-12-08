@@ -205,3 +205,47 @@ jobs:
             docs/preproduction-checklist.md
           if-no-files-found: error
           retention-days: 30
+
+  ecosystem-build:
+    name: Build ${{ matrix.plugin }} on Java 21
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plugin: SourceChat
+            repository: Mine-Source/Source-Chat
+            ref: preproduction/4.2.0-admin-boundary
+          - plugin: SourceEconomy
+            repository: Mine-Source/Source-Economy
+            ref: audit/poka-yoke-production-hardening
+          - plugin: SourceWarp
+            repository: Mine-Source/Source-Warp
+            ref: audit/final-hardening
+          - plugin: SourceGames
+            repository: Mine-Source/Source-Games
+            ref: audit/final-production-hardening
+          - plugin: SourceCore
+            repository: Mine-Source/Source-Core
+            ref: work/sourcecore-preproduction-hardening
+    steps:
+      - name: Checkout public ecosystem repository
+        env:
+          PLUGIN_REPOSITORY: ${{ matrix.repository }}
+          PLUGIN_REF: ${{ matrix.ref }}
+        run: |
+          set -Eeuo pipefail
+          git clone --depth 1 --branch "${PLUGIN_REF}" "https://github.com/${PLUGIN_REPOSITORY}.git" plugin
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: plugin/pom.xml
+
+      - name: Run full Maven verification
+        working-directory: plugin
+        run: mvn -B -ntp clean verify
