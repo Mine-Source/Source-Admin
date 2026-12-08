@@ -56,9 +56,9 @@ jobs:
         run: |
           set -Eeuo pipefail
           mkdir -p provider-stub/classes
-          PAPER_API_JAR="$(find ~/.m2/repository/io/papermc/paper/paper-api -type f -name 'paper-api-*.jar' ! -name '*sources*' ! -name '*javadoc*' -print -quit)"
-          test -n "${PAPER_API_JAR}"
-          javac -cp "${PAPER_API_JAR}" -d provider-stub/classes .github/player-smoke/LiteBansStub.java
+          MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
+          test -n "${MAVEN_CLASSPATH}"
+          javac -cp "${MAVEN_CLASSPATH}" -d provider-stub/classes .github/player-smoke/LiteBansStub.java
           cp .github/player-smoke/litebans-plugin.yml provider-stub/classes/plugin.yml
           jar --create --file provider-stub/LiteBansStub.jar -C provider-stub/classes .
 
