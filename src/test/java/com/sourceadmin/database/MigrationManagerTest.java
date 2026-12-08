@@ -45,6 +45,16 @@ class MigrationManagerTest {
                                 "revoked_at INTEGER, revoked_by TEXT, revoke_reason TEXT)")) {
                     legacyPunishments.execute();
                 }
+                // A valid schema-v4 database already contains the community tables created by migration 3.
+                // This fixture keeps only the columns referenced by migration-7 indexes.
+                try (var statement = connection.createStatement()) {
+                    statement.execute("CREATE TABLE reports (id INTEGER PRIMARY KEY, reporter_uuid TEXT, target_uuid TEXT, target_name TEXT, status TEXT, assigned_uuid TEXT)");
+                    statement.execute("CREATE TABLE report_comments (id INTEGER PRIMARY KEY, report_id INTEGER)");
+                    statement.execute("CREATE TABLE helpop_tickets (id INTEGER PRIMARY KEY, player_uuid TEXT, status TEXT, priority TEXT, assigned_uuid TEXT)");
+                    statement.execute("CREATE TABLE helpop_messages (id INTEGER PRIMARY KEY, ticket_id INTEGER, staff INTEGER, player_notified INTEGER)");
+                    statement.execute("CREATE TABLE suggestions (id INTEGER PRIMARY KEY, author_uuid TEXT, status TEXT)");
+                    statement.execute("CREATE TABLE suggestion_comments (id INTEGER PRIMARY KEY, suggestion_id INTEGER)");
+                }
                 try (PreparedStatement table = connection.prepareStatement(
                         "CREATE TABLE staff_mode (uuid TEXT PRIMARY KEY, data BLOB NOT NULL, gamemode TEXT NOT NULL, "
                                 + "world TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, "
