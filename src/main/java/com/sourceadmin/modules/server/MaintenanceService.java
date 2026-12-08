@@ -4,6 +4,7 @@ import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
@@ -29,10 +30,10 @@ public final class MaintenanceService {
     public MaintenanceService(SourceAdmin plugin) {
         this.plugin = plugin;
         this.stateFile = new File(plugin.getDataFolder(), "state.yml");
-        this.enabled = YamlConfiguration.loadConfiguration(stateFile).getBoolean("maintenance", false);
+        this.enabled = loadState();
     }
 
-    public boolean enabled() {
+    private boolean loadState() {\n        if (!stateFile.isFile()) {\n            return false;\n        }\n        YamlConfiguration state = new YamlConfiguration();\n        try {\n            state.load(stateFile);\n            return state.getBoolean("maintenance", false);\n        } catch (IOException | InvalidConfigurationException ex) {\n            // A corrupt state file must not silently disable a protection feature.\n            plugin.getLogger().log(Level.SEVERE,\n                    "Could not read maintenance state; enabling maintenance mode as a fail-closed safeguard.", ex);\n            return true;\n        }\n    }\n\n    public boolean enabled() {
         return enabled;
     }
 
