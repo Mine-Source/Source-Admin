@@ -22,6 +22,54 @@ class MigrationManagerTest {
     Path tempDir;
 
     @Test
+    void versionFourStaffRecoveryRowsSurviveTheArmorAndExtraSlotsMigration() throws Exception {
+        DatabaseManager database = new DatabaseManager(tempDir.resolve("legacy-staff-mode.db"), true,
+                Logger.getLogger("SourceAdmin-LegacyStaffMigrationTest"));
+        UUID uuid = UUID.randomUUID();
+        try {
+            database.open();
+            database.supplyBlocking(connection -> {
+                try (PreparedStatement version = connection.prepareStatement(
+                        "CREATE TABLE schema_version (version INTEGER PRIMARY KEY, description TEXT NOT NULL, applied_at INTEGER NOT NULL)")) {
+                    version.execute();
+                }
+                try (PreparedStatement version = connection.prepareStatement(
+                        "INSERT INTO schema_version(version, description, applied_at) VALUES(4, 'legacy', 1)")) {
+                    version.executeUpdate();
+                }
+                try (PreparedStatement table = connection.prepareStatement(
+                        "CREATE TABLE staff_mode (uuid TEXT PRIMARY KEY, data BLOB NOT NULL, gamemode TEXT NOT NULL, "
+                                + "world TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, "
+                                + "yaw REAL NOT NULL, pitch REAL NOT NULL, allow_flight INTEGER NOT NULL, "
+                                + "created_at INTEGER NOT NULL, flying INTEGER NOT NULL DEFAULT 0, "
+                                + "vanished_before INTEGER NOT NULL DEFAULT 0)")) {
+                    table.execute();
+                }
+                try (PreparedStatement row = connection.prepareStatement(
+                        "INSERT INTO staff_mode(uuid, data, gamemode, world, x, y, z, yaw, pitch, allow_flight, "
+                                + "created_at, flying, vanished_before) VALUES(?, ?, 'SURVIVAL', 'world', 1, 64, 2, "
+                                + "0, 0, 1, 1, 1, 0)")) {
+                    row.setString(1, uuid.toString());
+                    row.setBytes(2, new byte[]{9, 8, 7});
+                    row.executeUpdate();
+                }
+                return null;
+            });
+
+            new MigrationManager(database, Logger.getLogger("SourceAdmin-LegacyStaffMigrationTest")).migrate();
+            StaffModeRepository.Saved legacy = new StaffModeRepository(database).load(uuid).join().orElseThrow();
+
+            assertArrayEquals(new byte[]{9, 8, 7}, legacy.data());
+            assertEquals(null, legacy.armorData(), "Legacy recovery rows have no separate armor blob");
+            assertEquals(null, legacy.extraData(), "Legacy recovery rows have no separate extra-slot blob");
+            assertTrue(legacy.allowFlight());
+            assertTrue(legacy.flying());
+        } finally {
+            database.close();
+        }
+    }
+
+    @Test
     void migrationsCreateRequiredTablesAndAreIdempotent() throws Exception {
         DatabaseManager database = new DatabaseManager(tempDir.resolve("sourceadmin-test.db"), true,
                 Logger.getLogger("SourceAdmin-MigrationTest"));
