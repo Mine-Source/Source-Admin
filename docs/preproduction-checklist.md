@@ -59,7 +59,10 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 
 ### Punishments and player lookup
 
-- [ ] Confirm SourceAdmin is the only active punishment authority on this staging server. Do not enable LiteBans, AdvancedBan or LibertyBans as a second authority until a tested provider adapter exists; command ownership and enforcement can otherwise conflict.
+- [ ] With no external provider installed, confirm SourceAdmin's native punishment module and commands work.
+- [ ] Install LiteBans, AdvancedBan and LibertyBans one at a time: SourceAdmin must load after the provider, log the detected provider, disable its native punishment module/GUI/command handlers and leave the provider's bare commands authoritative.
+- [ ] Confirm this detection is a safety guard only: no external provider API is currently integrated, so do not expect SourceAdmin's punishment GUI/history to display external provider data.
+- [ ] If multiple external providers are installed, verify SourceAdmin disables native sanctions and logs all detected providers; resolve the external-provider conflict separately.
 
 - [ ] Test permanent and temporary bans, unban, permanent and temporary mute, unmute, kick, warn and history.
 - [ ] Test valid combined durations and malformed/overflowing durations; invalid input must not turn into a permanent punishment.
