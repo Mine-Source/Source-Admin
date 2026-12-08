@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-public final class PunishmentRepository {
+public final class PunishmentRepository implements PunishmentBackend {
 
     private static final String COLUMNS = "id, uuid, name, type, reason, actor_uuid, actor_name, created_at, "
             + "expires_at, active, revoked_at, revoked_by, revoke_reason";
@@ -36,6 +36,11 @@ public final class PunishmentRepository {
                 Type.valueOf(rs.getString(4)), rs.getString(5), actor == null ? null : UUID.fromString(actor),
                 rs.getString(7), rs.getLong(8), expiresAt, rs.getInt(10) != 0, revokedAt,
                 rs.getString(12), rs.getString(13));
+    }
+
+    @Override
+    public String providerId() {
+        return "sqlite";
     }
 
     private static long insert(Connection conn, Punishment p) throws SQLException {
