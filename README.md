@@ -27,7 +27,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **Integraciones opcionales:** LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante webhook.
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
-Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md` y `docs/punishment-providers.md` para los detalles vigentes. La comparación técnica y los objetivos frente a los proyectos administrativos de referencia están en `docs/competitive-target.md`. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
+Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md` y `docs/punishment-providers.md` y `docs/api.md` para los detalles vigentes. La comparación técnica y los objetivos frente a los proyectos administrativos de referencia están en `docs/competitive-target.md`. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
 
 ## Requisitos e instalación
 
@@ -68,7 +68,7 @@ SourceAdmin deliberately leaves these domains to their owners: economy/Vault mon
 
 ### Features
 
-Player administration tools, persistent punishments and history, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, and outbound Discord webhook notifications.
+Player administration tools, persistent punishments and history, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, a versioned external addon API, and outbound Discord webhook notifications.
 
 ### Requirements and installation
 

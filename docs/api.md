@@ -1,0 +1,47 @@
+# SourceAdmin public API v1
+
+SourceAdmin exposes `com.sourceadmin.api.SourceAdminApi` through Bukkit's ServicesManager. Addons should compile against the SourceAdmin plugin/API classes with a provided or compile-only dependency; never shade or relocate them.
+
+## Obtain the service
+
+```java
+RegisteredServiceProvider<SourceAdminApi> registration =
+    Bukkit.getServicesManager().getRegistration(SourceAdminApi.class);
+if (registration == null) return; // SourceAdmin is absent or not ready.
+SourceAdminApi api = registration.getProvider();
+if (api.apiVersion() != SourceAdminApi.API_VERSION) return;
+```
+
+## Register an addon
+
+```java
+public final class ExampleAddon implements SourceAdminAddon {
+    @Override public String id() { return "example-addon"; }
+
+    @Override
+    public void onEnable(SourceAdminApi api) {
+        if (api.isModuleEnabled("punishments")) {
+            // Register integration hooks or commands.
+        }
+    }
+
+    @Override public void onDisable() {
+        // Close addon-owned resources.
+    }
+}
+
+// From your plugin's onEnable(), on the server primary thread:
+api.registerAddon(this, new ExampleAddon());
+```
+
+Addon IDs must match `[a-z][a-z0-9._-]{0,47}`; built-in module IDs are reserved. Duplicate IDs, invalid owners, off-thread lifecycle calls and invalid states fail immediately rather than silently replacing an addon. If `onEnable` throws, SourceAdmin releases the ID and calls `onDisable` as best-effort cleanup.
+
+An addon is disabled automatically when its owner plugin is disabled or SourceAdmin shuts down. `unregisterAddon(owner, id)` is owner-scoped: a different plugin cannot unregister another plugin's addon. Lifecycle callbacks run on the primary thread.
+
+## Compatibility contract
+
+- API version: `1`.
+- The service is registered only after SourceAdmin's own module bootstrap.
+- `enabledModules()` and `registeredAddons()` return immutable snapshots.
+- The API intentionally does not expose database connections, internal repositories or unstable implementation classes.
+- Breaking public contract changes require a new API version. Keep v1 semantics stable.

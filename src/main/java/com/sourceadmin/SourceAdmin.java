@@ -1,5 +1,7 @@
 package com.sourceadmin;
 
+import com.sourceadmin.api.SourceAdminApi;
+import com.sourceadmin.api.internal.SourceAdminApiImpl;
 import com.sourceadmin.commands.AdminCommand;
 import com.sourceadmin.core.ConfigurationManager;
 import com.sourceadmin.core.LanguageManager;
@@ -27,6 +29,7 @@ import com.sourceadmin.modules.audit.AuditService;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -80,6 +83,7 @@ public final class SourceAdmin extends JavaPlugin {
     private PlayerLookupService lookup;
     private List<String> externalPunishmentProviders = List.of();
     private boolean punishmentAdapterAvailable;
+    private SourceAdminApiImpl publicApi;
 
     @Override
     public void onEnable() {
@@ -151,6 +155,8 @@ public final class SourceAdmin extends JavaPlugin {
         modules.register(new PermissionsModule(this));
         modules.register(new PlaceholderModule(this));
         modules.applyConfiguration();
+        publicApi = new SourceAdminApiImpl(this);
+        getServer().getServicesManager().register(SourceAdminApi.class, publicApi, this, ServicePriority.Normal);
 
         getServer().getPluginManager().registerEvents(menus, this);
         getServer().getPluginManager().registerEvents(prompts, this);
@@ -229,6 +235,11 @@ public final class SourceAdmin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (publicApi != null) {
+            getServer().getServicesManager().unregister(SourceAdminApi.class, publicApi);
+            publicApi.close();
+            publicApi = null;
+        }
         if (menus != null) {
             menus.closeAll();
         }
