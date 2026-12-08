@@ -60,7 +60,7 @@ Cuando el proveedor nativo de SourceAdmin está activo, los jugadores con un mut
 
 SourceChat consulta ese marcador en chat público, mensajes privados, conversaciones y SourceMail (incluidas las rutas de envío por API para remitentes conectados). El bloqueo de comandos sigue siendo una segunda barrera, no la única. El mute local `/chatmute` de SourceChat sigue siendo independiente.
 
-El puente de mute global funciona con el backend nativo y con LiteBans cuando su adaptador está activo. AdvancedBan y LibertyBans siguen protegidos contra doble autoridad, pero todavía no publican su estado de mute al marcador interno de SourceChat.
+El puente de mute global funciona con el backend nativo y con LiteBans para las sanciones creadas o revocadas desde SourceAdmin. Las sanciones aplicadas directamente con comandos externos de LiteBans no garantizan una actualización en vivo del marcador `sourceadmin.muted` para jugadores que ya están conectados; LiteBans conserva su propio enforcement. AdvancedBan y LibertyBans siguen protegidos contra doble autoridad, pero todavía no publican su estado de mute al marcador interno de SourceChat.
 
 ## Modelo de datos compartido
 

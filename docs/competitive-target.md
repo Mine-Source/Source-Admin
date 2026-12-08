@@ -32,7 +32,7 @@ No se declara superioridad por cantidad de comandos. Una capacidad solo se consi
 | Persistencia de red | SQLite local | Backend remoto transaccional con migraciones, pool, timeouts y recuperación; SQLite seguirá como modo simple |
 | Sanciones IP y alts | No implementado | UUID/IP, consulta de alts con controles de privacidad, exenciones y scopes |
 | LibertyBans / AdvancedBan | Solo detección y bloqueo preventivo | Adaptadores oficiales, versionados y sin acceso a tablas privadas |
-| API de extensiones | API pública v1 de lifecycle y estado de módulos | Ampliar con contratos estables de dominio sin exponer internals; compatibilidad semántica y pruebas de terceros |
+| API de extensiones | API pública v1 de lifecycle, estado de módulos y capacidades del proveedor de sanciones | Ampliar con contratos estables de dominio sin exponer internals; compatibilidad semántica y pruebas de terceros |
 | Motor de acciones | Permisos y auditoría repartidos por servicios | Pipeline común: autorización, validación, confirmación, ejecución, resultado y auditoría |
 | Rendimiento observable | Herramientas administrativas básicas; profiling fuera de alcance | Métricas y diagnóstico con coste acotado, sin bloquear el hilo principal |
 | Pruebas operativas | CI y smoke tests; falta soak real | Integración de proveedores, red, carga y recuperación en staging |

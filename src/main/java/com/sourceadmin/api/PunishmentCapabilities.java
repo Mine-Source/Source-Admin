@@ -12,6 +12,7 @@ public record PunishmentCapabilities(
         boolean revocationMetadata,
         boolean networkSynchronization,
         boolean providerOwnsEnforcement,
+        /** SourceAdmin-issued mutes are mirrored to the SourceChat permission marker. */
         boolean sourceChatGlobalMuteBridge) {
 
     /** SourceAdmin's built-in SQLite provider: local UUID sanctions with full local revocation metadata. */
