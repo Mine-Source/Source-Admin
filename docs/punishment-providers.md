@@ -1,0 +1,52 @@
+# Contrato de proveedores de sanciones
+
+> Estado: contrato interno experimental de SourceAdmin 1.1.0-rc.1. Todavía no es una API pública estable ni existe un mecanismo de registro para plugins externos.
+
+SourceAdmin separa el servicio de sanciones de su almacenamiento. El contrato `PunishmentBackend` permite sustituir el backend SQLite sin cambiar los comandos, la GUI, las notificaciones ni las comprobaciones de login.
+
+## Implementación actual
+
+- `PunishmentRepository` implementa `PunishmentBackend` usando SQLite.
+- SQLite sigue siendo la autoridad de datos cuando no hay un proveedor especializado instalado.
+- Si SourceAdmin detecta LiteBans, AdvancedBan o LibertyBans, desactiva su módulo nativo y sus handlers para evitar una segunda autoridad y conflictos de comandos.
+- Esa detección es solo una protección. No importa ni modifica datos del proveedor externo y no conecta todavía la GUI de SourceAdmin con él.
+
+## Contrato
+
+Paquete: `com.sourceadmin.modules.punishments`
+
+Interfaz: `PunishmentBackend`
+
+| Método | Responsabilidad |
+| --- | --- |
+| `providerId()` | Identificador estable y no vacío del backend |
+| `createExclusive(punishment, now)` | Crear BAN/MUTE solo si no existe otra sanción efectiva del mismo tipo para el jugador; la comprobación y escritura deben ser atómicas |
+| `record(punishment)` | Registrar KICK/WARN como eventos históricos |
+| `findEffective(uuid, type, now)` | Obtener la sanción activa y no expirada |
+| `revoke(uuid, type, actor, reason, now)` | Revocar una sanción y conservar quién/cuándo/por qué |
+| `history(uuid, limit)` | Historial más reciente primero, limitado al máximo solicitado |
+| `count(uuid, type)` | Número total de registros del tipo para ese UUID |
+| `expireDue(now)` | Marcar como inactivas las sanciones temporales vencidas sin registrarlas como revocadas |
+
+## Reglas obligatorias para un futuro adaptador
+
+1. **La autoridad de datos es el proveedor.** No copiar sanciones a una tabla paralela ni escribir directamente en tablas privadas de otro plugin.
+2. **Todo acceso externo debe ser asíncrono.** Cada operación devuelve `CompletableFuture`; nunca bloquear el hilo principal.
+3. **Fail closed en login.** La comprobación de BAN se realiza en el hilo asíncrono de pre-login. Errores del proveedor deben completar excepcionalmente y provocar denegación segura, nunca interpretarse como "sin sanción".
+4. **Exclusividad real.** La creación de BAN/MUTE debe impedir carreras y sanciones duplicadas según las reglas del proveedor.
+5. **Historial íntegro.** No perder actor, razón, fecha, expiración ni datos de revocación. Los vencimientos naturales no son revocaciones administrativas.
+6. **Eventos/caché coherentes.** Si el proveedor ofrece eventos públicos, invalidar/actualizar la caché de mute cuando se aplique o revoque una sanción.
+7. **Compatibilidad explícita.** Comprobar la versión/API disponible y declarar capacidades; no usar reflexión sobre clases internas ni asumir esquemas SQL.
+8. **Desactivación segura.** Al deshabilitar el adaptador, cancelar tareas, retirar listeners y no dejar la caché con permisos de mute obsoletos.
+
+## Modelo de datos compartido
+
+El modelo `Punishment` usa:
+
+- Tiempos UTC como epoch milliseconds.
+- `expiresAt = null` para sanción permanente.
+- `active` para el estado efectivo almacenado por el proveedor.
+- `revokedAt`, `revokedBy` y `revokeReason` para revocaciones explícitas.
+- Tipos actuales: `BAN`, `MUTE`, `KICK`, `WARN`.
+
+El contrato todavía no define cómo se registran implementaciones externas en tiempo de ejecución. Esa parte debe quedar diseñada y probada antes de anunciar una integración o publicar el contrato como API estable.
