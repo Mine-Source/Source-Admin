@@ -35,6 +35,16 @@ class CommunityRepositorySafetyTest {
     }
 
     @Test
+    void communitySearchLimitsAreClampedToPreventUnboundedReads() {
+        assertEquals(1, ReportRepository.safeLimit(-10));
+        assertEquals(300, ReportRepository.safeLimit(10_000));
+        assertEquals(1, HelpopRepository.safeLimit(0));
+        assertEquals(300, HelpopRepository.safeLimit(10_000));
+        assertEquals(1, SuggestionRepository.safeLimit(-1));
+        assertEquals(300, SuggestionRepository.safeLimit(10_000));
+    }
+
+    @Test
     void concurrentReportsCannotExceedQuota() throws Exception {
         DatabaseManager database = openDatabase("report-quota.db");
         try {

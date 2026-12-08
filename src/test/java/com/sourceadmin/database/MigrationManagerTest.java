@@ -110,6 +110,23 @@ class MigrationManagerTest {
             });
 
             assertEquals(MigrationManager.latestVersion(), currentVersion);
+            Set<String> indexes = database.supplyBlocking(connection -> {
+                Set<String> names = new java.util.HashSet<>();
+                try (PreparedStatement statement = connection.prepareStatement(
+                        "SELECT name FROM sqlite_master WHERE type = 'index'");
+                     ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        names.add(result.getString(1));
+                    }
+                }
+                return names;
+            });
+            assertTrue(indexes.containsAll(Set.of(
+                    "idx_reports_status_id", "idx_reports_target_name", "idx_reports_assigned_status_id",
+                    "idx_helpop_status_priority_id", "idx_helpop_assigned_status_priority",
+                    "idx_helpop_messages_unread", "idx_suggestions_status_id",
+                    "idx_audit_actor_timeline", "idx_audit_target_timeline", "idx_audit_action_timeline"
+            )), "Migration 7 must install the composite indexes used by staff queues and audit searches");
             assertTrue(tables.containsAll(Set.of(
                     "schema_version", "legacy_punishments", "staff_mode", "inventory_snapshots",
                     "reports", "helpop_tickets", "suggestions", "audit_logs"

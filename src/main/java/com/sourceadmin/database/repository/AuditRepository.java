@@ -82,7 +82,7 @@ public final class AuditRepository {
         });
     }
 
-    private static int safeLimit(int requested) {
+    static int safeLimit(int requested) {
         return Math.max(1, Math.min(5000, requested));
     }
 

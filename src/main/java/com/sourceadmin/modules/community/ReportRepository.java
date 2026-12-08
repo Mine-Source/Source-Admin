@@ -16,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
 
 public final class ReportRepository {
 
-    private static int safeLimit(int requested) {
+    static int safeLimit(int requested) {
         return Math.max(1, Math.min(300, requested));
     }
 

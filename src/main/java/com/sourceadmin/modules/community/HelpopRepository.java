@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 
 public final class HelpopRepository {
 
-    private static int safeLimit(int requested) {
+    static int safeLimit(int requested) {
         return Math.max(1, Math.min(300, requested));
     }
 
