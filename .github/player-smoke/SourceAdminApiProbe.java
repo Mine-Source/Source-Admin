@@ -49,7 +49,7 @@ public final class SourceAdminApiProbe extends JavaPlugin {
             } catch (IllegalStateException expected) {
                 return true;
             }
-        }).get(2, TimeUnit.SECONDS);
+        }).orTimeout(2, TimeUnit.SECONDS).join();
         if (!offThreadRejected) throw new IllegalStateException("Off-thread API access was not rejected");
 
         AtomicInteger disabled = new AtomicInteger();
