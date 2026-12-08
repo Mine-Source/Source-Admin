@@ -92,6 +92,6 @@ public final class PunishmentListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        service.forget(event.getPlayer().getUniqueId());
+        service.forget(event.getPlayer());
     }
 }
