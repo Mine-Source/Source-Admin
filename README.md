@@ -93,3 +93,6 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 ### Known limitations
 
 SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 adapters require exact manual version acceptance and only one active provider. LuckPerms is the only full permission adapter currently supported; other permission plugins need a provider-specific adapter. CoreProtect 25.0+ is read-only (30-day window, up to 100 displayed events; no chat/command history or rollback/restore). Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; the optional LiteBans adapter requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+
+
+The ecosystem-boundary regression test verifies that SourceAdmin has no peer Source plugin dependencies and does not register economy, teleport, chat or provider-owned punishment commands.
