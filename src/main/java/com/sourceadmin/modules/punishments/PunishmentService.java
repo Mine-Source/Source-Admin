@@ -143,7 +143,14 @@ public final class PunishmentService {
         }
         final String cleaned = cleanReason(reason);
         final long now = System.currentTimeMillis();
-        final Long expires = (type == Type.BAN || type == Type.MUTE) && durationMillis != null ? now + durationMillis : null;
+        final Long expires;
+        try {
+            expires = Punishment.expiryAt(type, now, durationMillis);
+        } catch (IllegalArgumentException | ArithmeticException ex) {
+            plugin.languages().send(actor, "punish.msg.bad-duration",
+                    Placeholders.of("input", String.valueOf(durationMillis)));
+            return;
+        }
         final boolean active = type == Type.BAN || type == Type.MUTE || type == Type.WARN;
         UUID actorUuid = actor instanceof Player p ? p.getUniqueId() : null;
         Punishment draft = new Punishment(0L, target.uuid(), target.name(), type, cleaned, actorUuid,
