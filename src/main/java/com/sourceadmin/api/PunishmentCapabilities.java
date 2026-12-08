@@ -25,6 +25,6 @@ public record PunishmentCapabilities(
     /** LiteBans adapter currently exposes UUID operations and history, but not IP/alts or a guaranteed network contract. */
     public static PunishmentCapabilities liteBans() {
         return new PunishmentCapabilities(true, false, false, true, false,
-                false, true, true);
+                false, true, false);
     }
 }
