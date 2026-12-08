@@ -12,7 +12,7 @@ public record PunishmentCapabilities(
         boolean revocationMetadata,
         boolean networkSynchronization,
         boolean providerOwnsEnforcement,
-        /** SourceAdmin-issued mutes are mirrored to the SourceChat permission marker. */
+        /** Legacy compatibility flag. Current SourceAdmin adapters do not bridge mute state into SourceChat. */
         boolean sourceChatGlobalMuteBridge) {
 
     /** @deprecated Legacy v1 capability factory; SourceAdmin no longer ships a native sanction provider. */
