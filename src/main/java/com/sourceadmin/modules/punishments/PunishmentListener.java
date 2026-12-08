@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.List;
@@ -82,6 +83,11 @@ public final class PunishmentListener implements Listener {
             player.sendMessage(plugin.languages().component(player, "punish.msg.muted-chat",
                     service.placeholders(mute.get())));
         }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        service.syncGlobalMuteMarker(event.getPlayer());
     }
 
     @EventHandler
