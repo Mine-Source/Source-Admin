@@ -257,8 +257,10 @@ public final class PunishmentService {
                                 Placeholders.of("player", target.name()));
                         return;
                     }
-                    activeMutes.remove(target.uuid());
-                    removeGlobalMuteMarker(target.uuid());
+                    if (type == Type.MUTE) {
+                        activeMutes.remove(target.uuid());
+                        removeGlobalMuteMarker(target.uuid());
+                    }
                     Placeholders ph = Placeholders.of("player", target.name(), "by", actor.getName(), "reason", cleaned);
                     String name = type == Type.BAN ? "unban" : "unmute";
                     plugin.languages().send(actor, "punish.msg." + name, ph);
