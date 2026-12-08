@@ -3,6 +3,9 @@ package com.sourceadmin.core;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.util.HashSet;
+import java.util.Set;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
@@ -28,6 +31,24 @@ class PluginDescriptorTest {
             assertTrue(adminBlock.contains("sourceadmin.permissions.manage: true"));
             assertFalse(adminBlock.contains("sourceadmin.permissions.*: true"));
             assertFalse(adminBlock.contains("sourceadmin.permissions.escalate: true"));
+
+            Set<String> declaredPermissions = new HashSet<>();
+            java.util.regex.Matcher permissionMatcher = java.util.regex.Pattern
+                    .compile("(?m)^  (sourceadmin\\.[a-zA-Z0-9.*_-]+):$")
+                    .matcher(descriptor);
+            while (permissionMatcher.find()) {
+                declaredPermissions.add(permissionMatcher.group(1));
+            }
+            for (Field field : Permissions.class.getDeclaredFields()) {
+                if (field.getType() == String.class) {
+                    try {
+                        assertTrue(declaredPermissions.contains((String) field.get(null)),
+                                "Permission constant is missing from plugin.yml: " + field.getName());
+                    } catch (IllegalAccessException ex) {
+                        throw new AssertionError("Could not inspect permission constant " + field.getName(), ex);
+                    }
+                }
+            }
             assertFalse(descriptor.contains("sourceadmin.regions.manage"));
             assertFalse(descriptor.contains("sourceadmin.tools.spawn"));
             assertFalse(descriptor.contains("sourceadmin.tools.top"));
