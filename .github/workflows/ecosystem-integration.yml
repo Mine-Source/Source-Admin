@@ -1,4 +1,4 @@
-name: Source ecosystem integration
+name: SourceAdmin standalone integration
 
 on:
   pull_request:
@@ -9,27 +9,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: source-ecosystem-${{ github.event.pull_request.number || github.ref }}
+  group: sourceadmin-standalone-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  paper-integration:
+  paper-standalone:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       PAPER_VERSION: "1.21.11"
-      SOURCECHAT_REF: "8ee3485dc3e1434d99696606758f70d551127d51"
     steps:
       - name: Checkout SourceAdmin
         uses: actions/checkout@v5
-
-      - name: Checkout SourceChat preproduction
-        uses: actions/checkout@v5
-        with:
-          repository: Mine-Source/Source-Chat
-          ref: ${{ env.SOURCECHAT_REF }}
-          path: SourceChat
-          persist-credentials: false
 
       - name: Set up Java 21
         uses: actions/setup-java@v5
@@ -46,13 +37,10 @@ jobs:
         working-directory: .github/player-smoke
         run: npm install --no-audit --no-fund
 
-      - name: Build and test both plugins
-        run: |
-          set -Eeuo pipefail
-          mvn -B -ntp clean verify
-          (cd SourceChat && mvn -B -ntp clean verify)
+      - name: Build and test SourceAdmin only
+        run: mvn -B -ntp clean verify
 
-      - name: Build CI-only external punishment provider probe
+      - name: Build CI-only LiteBans stub and public API probe
         run: |
           set -Eeuo pipefail
           mkdir -p provider-stub/classes
@@ -69,17 +57,10 @@ jobs:
           cp .github/player-smoke/sourceadmin-api-probe.yml provider-stub/api-classes/plugin.yml
           jar --create --file provider-stub/SourceAdminApiProbe.jar -C provider-stub/api-classes .
 
-          mkdir -p provider-stub/mail-classes
-          SOURCECHAT_JAR="$(find SourceChat/target -maxdepth 1 -type f -name 'SourceChat-*.jar' -print -quit)"
-          test -n "${SOURCECHAT_JAR}"
-          javac -cp "${MAVEN_CLASSPATH}:${SOURCECHAT_JAR}" -d provider-stub/mail-classes .github/player-smoke/SourceMailProbe.java
-          cp .github/player-smoke/source-mail-probe.yml provider-stub/mail-classes/plugin.yml
-          jar --create --file provider-stub/SourceMailProbe.jar -C provider-stub/mail-classes .
-
-      - name: Start Paper 1.21.11 and exercise both plugins with real player clients
+      - name: Start standalone Paper 1.21.11 and exercise SourceAdmin with real player clients
         run: |
           set -Eeuo pipefail
-          USER_AGENT="Mine-Source-Ecosystem-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
+          USER_AGENT="Mine-Source-SourceAdmin-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
           BUILDS_JSON="$(curl -fsSL -H "User-Agent: ${USER_AGENT}" "https://fill.papermc.io/v3/projects/paper/versions/${PAPER_VERSION}/builds")"
           BUILD_ID="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .id // empty' <<< "${BUILDS_JSON}")"
           PAPER_URL="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".url // empty' <<< "${BUILDS_JSON}")"
@@ -91,8 +72,6 @@ jobs:
 
           mkdir -p smoke/plugins
           cp target/SourceAdmin-*.jar smoke/plugins/
-          cp SourceChat/target/SourceChat-*.jar smoke/plugins/
-          cp provider-stub/SourceMailProbe.jar smoke/plugins/
           cp provider-stub/SourceAdminApiProbe.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           cat > smoke/server.properties <<'EOF'
@@ -110,12 +89,12 @@ jobs:
           exec 3<>console.pipe
           cleanup() {
             printf 'stop\n' >&3 || true
-            wait "${SERVER_PID}" || true
+            if [ -n "${SERVER_PID:-}" ]; then wait "${SERVER_PID}" || true; fi
           }
           dump_server_log_on_error() {
             status=$?
             if [ "${status}" -ne 0 ]; then
-              echo "Paper player integration failed; server.log follows:"
+              echo "Paper standalone integration failed; server.log follows:"
               cat server.log || true
             fi
             exit "${status}"
@@ -129,10 +108,7 @@ jobs:
             READY=false
             for _ in $(seq 1 180); do
               if grep -q 'Done (' server.log; then READY=true; break; fi
-              if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
-                cat server.log
-                return 1
-              fi
+              if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server.log; return 1; fi
               sleep 2
             done
             if [ "${READY}" != true ]; then
@@ -141,8 +117,10 @@ jobs:
               return 1
             fi
             grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
-            grep -q 'Enabling SourceChat v4.2.0-rc.1' server.log
-            grep -q 'Enabling SourceMailProbe v0.0.1' server.log
+            if grep -q 'Enabling SourceChat' server.log; then
+              echo "SourceChat must not be installed for standalone SourceAdmin validation."
+              return 1
+            fi
             for _ in $(seq 1 40); do
               if grep -q 'SOURCEADMIN_API_PROBE_OK' server.log; then break; fi
               sleep 0.25
@@ -162,44 +140,12 @@ jobs:
           row = db.execute("SELECT data, armor_data, extra_data FROM staff_mode LIMIT 1").fetchone()
           assert row is not None, "Crash simulation must leave a durable staff-mode recovery row"
           assert row[0] and row[1] and row[2], "Recovery snapshot must contain storage, armor and extra-slot data"
-          assert len(row[1]) > 0 and len(row[2]) > 0, "Armor and offhand blobs must be non-empty serialized arrays"
           print("STAFF_MODE_CRASH_SNAPSHOT_OK")
-          PY
-
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          config = Path("plugins/SourceAdmin/punishments.yml")
-          content = config.read_text(encoding="utf-8")
-          updated, count = re.subn(r"(?m)^muted-blocked-commands:.*$",
-                                   "muted-blocked-commands: [conv]", content)
-          assert count == 1, "Expected the generated default muted-blocked-commands setting"
-          config.write_text(updated, encoding="utf-8")
-
-          chat_config = Path("plugins/SourceChat/config.yml")
-          chat_content = chat_config.read_text(encoding="utf-8")
-          prefix, mail_section = chat_content.split("\nmail:\n", 1)
-          mail_block, suffix = mail_section.split("\n\n", 1)
-          mail_block, cooldown_count = re.subn(r"(?m)^  cooldown-seconds:.*$",
-                                                "  cooldown-seconds: 0", mail_block)
-          assert cooldown_count == 1, "Expected SourceMail cooldown setting for deterministic API expiry tests"
-          chat_config.write_text(prefix + "\nmail:\n" + mail_block + "\n\n" + suffix, encoding="utf-8")
-          print("MUTE_COMMAND_GUARD_AND_MAIL_API_TEST_CONFIG_OK")
           PY
 
           start_paper
           printf 'op StaffProbe\n' >&3
           PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --recover
-
-          python3 - <<'PY'
-          from pathlib import Path
-          mail_file = Path("plugins/SourceChat/mail.yml")
-          mail_data = mail_file.read_text(encoding="utf-8") if mail_file.exists() else ""
-          assert "SHOULD_NOT_DELIVER_GLOBAL_MUTE_MAIL" not in mail_data, "Global mute must block GUI/API-backed SourceMail writes"
-          assert "SOURCEADMIN_MUTE_REMOVED_MAIL" in mail_data, "SourceMail must resume after SourceAdmin unmute removes the marker"
-          assert "TEMP_MUTE_EXPIRED_API_DELIVERED" in mail_data, "SourceMail must resume automatically when a timed mute expires"
-          print("GLOBAL_MUTE_MAIL_BOUNDARY_OK")
-          PY
 
           python3 - <<'PY'
           import sqlite3
@@ -210,67 +156,66 @@ jobs:
               if db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0] == 0:
                   break
               time.sleep(0.1)
+          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
           counts = {
               "staff_mode": db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0],
               "helpop": db.execute("SELECT COUNT(*) FROM helpop_tickets").fetchone()[0],
               "reports": db.execute("SELECT COUNT(*) FROM reports").fetchone()[0],
               "suggestions": db.execute("SELECT COUNT(*) FROM suggestions").fetchone()[0],
-              "punishments": db.execute("SELECT COUNT(*) FROM punishments").fetchone()[0],
-              "revoked_mutes": db.execute("SELECT COUNT(*) FROM punishments WHERE type = 'MUTE' AND active = 0 AND revoked_at IS NOT NULL").fetchone()[0],
           }
           assert counts["staff_mode"] == 0, f"Recovery row should be consumed exactly once: {counts}"
-          assert counts["helpop"] >= 1 and counts["reports"] >= 1 and counts["suggestions"] >= 1, f"Player-created community workflows were not persisted: {counts}"
-          assert counts["punishments"] >= 1 and counts["revoked_mutes"] >= 1, f"Global mute must be persisted then revoked in-place: {counts}"
-          print("PERSISTENCE_ASSERTIONS_OK", counts)
+          assert counts["helpop"] >= 1 and counts["reports"] >= 1 and counts["suggestions"] >= 1, f"Community workflows were not persisted: {counts}"
+          assert "legacy_punishments" in tables and "punishments" not in tables, f"Native sanction table must be archived, not active: {tables}"
+          print("STANDALONE_PERSISTENCE_OK", counts)
           PY
 
-          if grep -E 'Unknown command|Error occurred while enabling (SourceAdmin|SourceChat|SourceMailProbe)|Could not load .?(SourceAdmin|SourceChat|SourceMailProbe)|NoClassDefFoundError' server.log; then
+          if grep -E 'Unknown command|Error occurred while enabling SourceAdmin|NoClassDefFoundError' server.log; then
             exit 1
           fi
 
-          # Reboot with a CI-only plugin named LiteBans to prove soft-dependency ordering,
-          # fail-closed module selection and command ownership when an external provider exists.
           printf 'stop\n' >&3
           wait "${SERVER_PID}"
-          mv server.log server-player-integration.log
+          mv server.log server-standalone-player-integration.log
+
+          # Install a CI-only LiteBans-shaped provider without its public API.
+          # SourceAdmin must keep every core module active and must not claim a fake adapter.
           cp ../provider-stub/LiteBansStub.jar plugins/
           start_paper
           grep -q 'LITEBANS_STUB_ENABLED' server.log
-          grep -q 'External punishment provider(s) detected: LiteBans' server.log
-          grep -q 'Native punishments, /ban-family commands and SourceAdmin punishment GUI are disabled' server.log
+          grep -q 'Specialist punishment provider(s) detected: LiteBans' server.log
+          grep -q 'Punishment integration remains unavailable until a compatible public-API adapter is installed' server.log
+          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
           printf 'ban TargetProbe provider-guard-test\n' >&3
           for _ in $(seq 1 30); do
             if grep -q 'LITEBANS_STUB_COMMAND:ban' server.log; then break; fi
             sleep 0.25
           done
           grep -q 'LITEBANS_STUB_COMMAND:ban' server.log
-          echo "SourceAdmin API probe passed; both plugins passed Paper ${PAPER_VERSION} build ${BUILD_ID}, player/crash-recovery tests and external-provider command-ownership guard."
+          echo "SourceAdmin standalone and optional-provider ownership checks passed on Paper ${PAPER_VERSION} build ${BUILD_ID}."
+
       - name: Generate checksums and preproduction manifest
         run: |
           set -Eeuo pipefail
-          sha256sum target/SourceAdmin-1.1.0-rc.1.jar target/SourceAdminAPI-1.1.0-rc.1-api.jar SourceChat/target/SourceChat-4.2.0-rc.1.jar > SHA256SUMS.txt
+          sha256sum target/SourceAdmin-1.1.0-rc.1.jar target/SourceAdminAPI-1.1.0-rc.1-api.jar > SHA256SUMS.txt
           {
             echo "SourceAdmin=1.1.0-rc.1"
             echo "SourceAdminAPI=1.1.0-rc.1 (compile-only)"
-            echo "SourceChat=4.2.0-rc.1"
             echo "Paper=${PAPER_VERSION} build ${PAPER_BUILD_ID}"
             echo "Java=$(java -version 2>&1 | head -n 1)"
             echo "SourceAdmin commit=${GITHUB_SHA}"
-            echo "SourceChat commit=${SOURCECHAT_REF}"
+            echo "Standalone validation: no SourceChat or punishment plugin required"
           } > PREPRODUCTION-BUILD-INFO.txt
 
-      - name: Upload coordinated preproduction bundle
+      - name: Upload standalone preproduction bundle
         uses: actions/upload-artifact@v4
         with:
-          name: Source-Ecosystem-Preproduction-1.1.0-rc.1_4.2.0-rc.1
+          name: SourceAdmin-Preproduction-1.1.0-rc.1
           path: |
             target/SourceAdmin-1.1.0-rc.1.jar
             target/SourceAdminAPI-1.1.0-rc.1-api.jar
-            SourceChat/target/SourceChat-4.2.0-rc.1.jar
             SHA256SUMS.txt
             PREPRODUCTION-BUILD-INFO.txt
+            docs/architecture.md
             docs/preproduction-checklist.md
-            SourceChat/PREPRODUCTION_CHECKLIST.md
-            SourceChat/docs/MIGRACION-SOURCEADMIN.md
           if-no-files-found: error
           retention-days: 30
