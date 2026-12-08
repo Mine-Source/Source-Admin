@@ -1,161 +1,93 @@
-# SourceAdmin — pre-production validation
+# SourceAdmin — checklist de preproducción
 
-This checklist is the required gate before installing SourceAdmin on a live server. A successful CI build proves compilation and automated tests; it does not replace testing on the exact Paper build and plugin combination used by the server.
+Esta lista es la puerta de aceptación manual antes de producción. CI demuestra compilación y flujos automatizados; no sustituye las pruebas en una copia del servidor real.
 
-## Public addon API
+## Alcance e independencia
 
-- [ ] Verify the Bukkit service is available only after SourceAdmin bootstrap.
-- [ ] Verify the standalone API JAR contains only public API classes and matches the plugin version.
-- [ ] Verify `punishmentCapabilities()` accurately reflects native versus LiteBans mode and returns empty when the punishment module is unavailable.
-- [ ] Verify duplicate IDs and built-in module ID collisions fail without replacing an existing addon.
-- [ ] Verify owner-scoped unregister, automatic cleanup on owner disable, and cleanup on SourceAdmin shutdown.
-- [ ] Confirm lifecycle callbacks run on the primary thread and immutable module/addon snapshots cannot be modified.
+- [ ] Instalar SourceAdmin solo, sin SourceCore, SourceChat ni otros plugins Source; confirmar que arranca y sus funciones administrativas funcionan.
+- [ ] Confirmar que SourceAdmin no registra ni reemplaza `/ban`, `/tempban`, `/unban`, `/mute`, `/tempmute`, `/unmute`, `/kick` ni `/warn`.
+- [ ] Instalar SourceChat por separado y confirmar que no es necesario para iniciar, configurar ni utilizar SourceAdmin.
+- [ ] Confirmar que no se requieren BungeeCord, Velocity, proxy, servicios externos ni almacenamiento compartido.
+- [ ] Verificar que la ausencia o fallo de LuckPerms, PlaceholderAPI, Discord webhook o un proveedor de sanciones no deshabilita módulos administrativos ajenos.
 
-## Test environment
+## API pública v1
 
-- Paper **1.21.11**, Java **21**.
-- Use a copy of the server and a copy of its data directory. Do not test first on the production world.
-- Keep a full server backup and a separate copy of `plugins/SourceAdmin/`.
-- Install the same Source plugins planned for production, especially SourceChat, SourceWarp and SourceCore.
-- LuckPerms and PlaceholderAPI are optional. Test both with and without them if the deployment may omit either.
+- [ ] Verificar el servicio Bukkit después del bootstrap y la coincidencia de versión API.
+- [ ] Verificar que el JAR independiente contiene solo las clases públicas de API y coincide con la versión del plugin.
+- [ ] Registrar y retirar un addon desde su propietario; comprobar limpieza automática al desactivar el plugin propietario y al cerrar SourceAdmin.
+- [ ] Confirmar que IDs duplicados/reservados fallan sin reemplazar addons existentes.
+- [ ] Confirmar callbacks en el hilo principal y snapshots inmutables.
+- [ ] Confirmar que un addon puede declarar SourceAdmin como dependencia blanda y continuar funcionando si el servicio no está disponible.
 
-## Obtain the build
+## Entorno y almacenamiento
 
-1. Open the repository's **Actions** tab.
-2. Select the latest successful **Build** run for the commit being tested.
-3. Download its `SourceAdmin-<commit>` artifact.
-4. Do not use artifacts from cancelled or failed runs.
-5. For a tagged release, the release workflow independently runs `mvn clean verify` and checks the tag against `pom.xml`.
+- [ ] Probar en Paper **1.21.11** y Java **21**, con copia completa del servidor y de `plugins/SourceAdmin/`.
+- [ ] Confirmar que una instalación nueva crea archivos YAML, SQLite y copias de seguridad sin errores.
+- [ ] Confirmar que las migraciones llegan a schema version **6** y son idempotentes.
+- [ ] Confirmar que los registros antiguos de sanciones se conservan en `legacy_punishments` y que no queda una tabla activa `punishments` ni un backend nativo de sanciones.
+- [ ] Reiniciar dos veces y comprobar que no se duplican registros ni backups fuera de la política de retención.
+- [ ] Verificar que SQLite y las tareas asíncronas no bloquean el hilo principal.
+- [ ] Confirmar que los módulos pueden activarse/desactivarse individualmente y que reload no duplica listeners, tareas o registros de servicio.
 
-## Validation checklist
+## Permisos y límites
 
-### Startup, storage and modules
+- [ ] Un operador con `sourceadmin.admin` puede utilizar herramientas administrativas ordinarias, pero no recibe `sourceadmin.permissions.escalate` ni `sourceadmin.permissions.self`.
+- [ ] Probar permisos separados de inspección y edición de inventario/ender chest.
+- [ ] Confirmar que el módulo de permisos queda no disponible sin LuckPerms y que el resto del plugin continúa funcionando.
+- [ ] Confirmar que SourceAdmin no ofrece economía, warps/homes/RTP/spawn, chat público, cosméticos, minijuegos, protección general ni profiling avanzado pertenecientes a otros productos Source.
 
-- [ ] Fresh install creates the SQLite database, default YAML files and backups without console errors.
-- [ ] Existing databases upgrade transactionally to schema version 5 and retain player, punishment, report, HelpOP, suggestion and staff-recovery data. A v4 staff recovery row remains readable after the v5 armor/extra-slot migration.
-- [ ] Restart the server twice; migrations remain idempotent and no duplicate rows appear.
-- [ ] Check `/admin modules`: core modules start; LuckPerms and PlaceholderAPI modules report unavailable cleanly when dependencies are absent.
-- [ ] Confirm the `world` module is disabled by default.
-- [ ] Reload configuration and modules repeatedly; no duplicate listeners, tasks or service registrations remain.
+## Staff y recuperación
 
-### Permissions and privilege boundaries
+- [ ] Entrar y salir de Staff Mode con inventario lleno, armadura, offhand, modo de juego, vuelo y ubicación no predeterminados.
+- [ ] Confirmar restauración exacta de inventario, cuatro ranuras de armadura, offhand y estado original.
+- [ ] Desconectar durante Staff Mode y comprobar recuperación segura al volver.
+- [ ] Detener Paper abruptamente durante Staff Mode; confirmar que la recuperación ocurre antes de permitir movimiento, interacción o uso de inventario.
+- [ ] Probar una fila de recuperación legacy y una fila con blobs separados de armadura/ranuras extra.
+- [ ] Simular un fallo de almacenamiento durante entrada/salida/recuperación; no sobrescribir ni borrar una fila de recuperación no resuelta.
+- [ ] Confirmar que el jugador permanece bloqueado o es desconectado de forma segura si no se puede garantizar la recuperación.
+- [ ] Probar snapshots: escritura antes de limpiar, respaldo del inventario actual antes de restaurar, consumo único y rechazo de datos corruptos o UUID incorrectos.
 
-- [ ] An operator with `sourceadmin.admin` can use ordinary administration but does **not** receive `sourceadmin.permissions.escalate` or `sourceadmin.permissions.self`.
-- [ ] Permission assignment rejects wildcard nodes and `sourceadmin.*` without the explicit escalation permission.
-- [ ] Test player/group editing, self-edit denial, group membership restrictions and track promotion with LuckPerms installed.
-- [ ] Without LuckPerms, the permission module is unavailable and other SourceAdmin modules continue working.
+## Administración y comunidad
 
-### Staff mode and recovery
+- [ ] Probar perfil de jugador, herramientas, invsee/endersee, notas y permisos read-only/edit.
+- [ ] Probar vanish, freeze, Staff Mode, staff chat y lista de staff con permisos distintos.
+- [ ] Enviar reportes, asignarlos, añadir notas, resolverlos y notificar al reportante.
+- [ ] Crear HelpOP, reclamar, responder y cerrar; comprobar que las respuestas privadas llegan solo a los participantes.
+- [ ] Crear sugerencias, votar, comentar, cambiar estado y notificar al autor.
+- [ ] Verificar cooldowns, límites de texto, duplicados, persistencia y permisos.
+- [ ] Probar mantenimiento persistente a través de reinicios; jugadores sin bypass deben ser rechazados y el staff autorizado debe poder entrar.
+- [ ] Probar whitelist, gestión de operadores, anuncios, centro de comandos y apagado/reinicio con el supervisor real del servidor.
+- [ ] Buscar/exportar auditoría por actor, objetivo, acción y fecha; verificar neutralización de fórmulas en CSV.
 
-- [ ] Enter and exit staff mode with a non-empty inventory, armor, offhand, a non-default game mode, flight permission, active flight and a non-default location.
-- [ ] Verify every original item and state is restored exactly once.
-- [ ] Enter staff mode and disconnect; reconnect and verify automatic recovery.
-- [ ] Disconnect during the asynchronous staff-mode entry save, and disable/reload while that save is pending; no stale snapshot may overwrite the player's later inventory or delete an older recovery record.
-- [ ] Enter staff mode and stop the test server abruptly; restart and verify recovery before the player can move, interact, consume items, open inventories, chat or run commands.
-- [ ] Verify storage, all four armor slots and every extra slot (including offhand) are restored. Test both legacy combined snapshots and schema-v5 separated blobs.
-- [ ] Repeat while the player was already vanished; the original vanish state must be preserved.
-- [ ] Simulate a storage failure during entry/exit/recovery. The plugin must not overwrite an unresolved recovery row; affected players must be disconnected safely rather than allowed to continue with an uncertain inventory.
-- [ ] Toggle staff mode and reload/disable the module while players are online; no staff tools or recovery rows are left behind. Confirm exit/recovery does not block the main thread on SQLite; the player stays locked until the async recovery-row deletion succeeds.
+## Integración opcional de sanciones
 
-### Inventory snapshots and player tools
+SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, enforcement, persistencia, expiración e historial.
 
-- [ ] Clear a player's inventory; verify a durable snapshot is created before anything is removed.
-- [ ] Make the snapshot database write fail; verify the clear operation is aborted.
-- [ ] Restore a snapshot; verify the current inventory is backed up first and the selected snapshot can only be consumed once.
-- [ ] Double-click restore, try restoring to a different player and test a corrupt snapshot row; no snapshot should be silently consumed or applied to the wrong UUID.
-- [ ] Test invsee/endersee read-only and edit permissions separately.
-- [ ] Verify entity removal excludes named mobs, villagers, tamed animals, entities with passengers, item frames, armor stands, dropped items and other non-mob entities.
-- [ ] Test mob spawn limits and entity-radius caps.
+- [ ] Sin proveedor instalado: confirmar que SourceAdmin arranca normalmente, no registra el módulo de sanciones y mantiene disponibles todos los demás módulos.
+- [ ] LiteBans: comprobar la versión exacta y su API pública. El módulo de integración debe estar desactivado por defecto y activarse explícitamente en `modules.yml`.
+- [ ] En staging, probar la GUI de LiteBans para ban/tempban/mute/tempmute/unban/unmute/kick/warn, historial, recuentos, UUID y motivos.
+- [ ] Confirmar que LiteBans conserva autoridad completa, que sus comandos globales no son reemplazados y que SourceAdmin no escribe directamente en sus tablas.
+- [ ] Simular API ausente/incompatible o error de proveedor; la integración debe permanecer indisponible sin cambiar a un backend nativo ni afectar otros módulos.
+- [ ] AdvancedBan, LibertyBans y otros proveedores: confirmar que SourceAdmin no inventa compatibilidad ni desactiva módulos no relacionados. Sus adaptadores aún requieren implementación y validación independiente.
+- [ ] Si hay varios proveedores activos, confirmar que no se selecciona uno arbitrariamente.
+- [ ] No habilitar el adaptador en producción hasta aceptar la versión exacta del proveedor en staging.
 
-### Punishments and player lookup
+## Integraciones, GUI e idiomas
 
-- [ ] With no external provider installed, confirm SourceAdmin's native punishment module and commands work.
-- [ ] Install LiteBans, AdvancedBan and LibertyBans one at a time: SourceAdmin must load after the provider and log the detected provider. With LiteBans, verify the public API adapter is selected and LiteBans remains the sole data authority. With AdvancedBan or LibertyBans, verify native sanctions are disabled and the external provider remains authoritative.
-- [ ] Verify only an **enabled** external provider disables native sanctions. A provider that is present but disabled or failed to enable must not suppress SourceAdmin's native module or commands.
-- [ ] With LiteBans, verify SourceAdmin punishment GUI/history reads the LiteBans API-backed data and that no LiteBans SQL table is written by SourceAdmin. With AdvancedBan/LibertyBans, confirm the guard is prevention only: their data is not yet exposed in SourceAdmin's punishment GUI/history.
-- [ ] If multiple external providers are enabled, verify SourceAdmin disables native sanctions and logs all detected providers; resolve the external-provider conflict separately.
-- [ ] With LiteBans, exercise ban/tempban/mute/tempmute/unban/unmute/kick/warn, history/counts, duplicate prevention and expiry using the exact production LiteBans build. Verify provider feedback is not duplicated and SourceChat receives the global mute marker.
+- [ ] Discord está desactivado por defecto; validar HTTPS-only, host permitido, límites, mention-safe, asincronía y ausencia de secretos en logs.
+- [ ] Confirmar que ninguna URL/webhook se registra en logs.
+- [ ] Probar todas las opciones visibles de las GUI con permisos concedidos y retirados; no debe haber botones inertes.
+- [ ] Probar español e inglés, sonidos, confirmaciones, autocompletado y mensajes de error.
+- [ ] Probar PlaceholderAPI con y sin el plugin instalado.
+- [ ] Confirmar que SourceAdmin funciona igual con SourceChat presente o ausente.
 
-- [ ] Test permanent and temporary bans, unban, permanent and temporary mute, unmute, kick, warn and history.
-- [ ] Test valid combined durations and malformed/overflowing durations; invalid input must not turn into a permanent punishment.
-- [ ] Test global mute against public chat, `/msg`, `/r`, `/conv`, `/mail`, SourceMail GUI/API sends and namespaced command labels used by SourceChat; add any custom communication command aliases to `punishments.yml`.
-- [ ] Verify the internal `sourceadmin.muted` marker is attached on login/apply, removed on unmute/expiry/quit/module shutdown, and never granted through staff wildcard permissions. Reconnect and reload the module while a mute is active.
-- [ ] Confirm staff chat and private support/report commands behave according to the server's moderation policy.
-- [ ] Test expiry after restart and revoke of active punishments.
-- [ ] Simulate an unavailable/corrupt punishment database during login; login verification must fail closed rather than bypass an active ban.
+## Criterio de salida
 
-### Reports, HelpOP and suggestions
+- [ ] Build Java 21 / Maven verify y suite consolidada completadas.
+- [ ] Smoke standalone Paper 1.21.11 completado sin SourceChat ni proveedor de sanciones.
+- [ ] Smoke separado de selección fail-closed con proveedor de sanciones sin API completado.
+- [ ] Hashes SHA-256 del JAR del plugin y JAR API verificados.
+- [ ] Backup, permisos reales, migración y recuperación aceptados en staging.
+- [ ] Prueba prolongada y carga representativa completadas antes de declarar producción.
 
-- [ ] Submit a report, claim it, add staff notes, change status and notify the reporter.
-- [ ] Submit HelpOP requests, claim/reply/close them, and verify private replies reach only the intended participants.
-- [ ] Submit suggestions, vote, comment, change status and verify author notifications after reconnect.
-- [ ] Verify cooldowns, duplicate prevention, text limits and permission checks.
-
-### Server administration and audit
-
-- [ ] Test whitelist, operator management, maintenance mode, announcements, configured command center and world time/weather/difficulty/PvP controls.
-- [ ] Enable maintenance, restart, and confirm it remains enabled; disable it and restart to confirm it remains disabled.
-- [ ] With maintenance enabled, reload the module while ordinary players are online; they must be disconnected, while bypass-permission staff remain online.
-- [ ] On a staging copy only, make `state.yml` malformed/unreadable and reload: maintenance must fail closed. Restore a valid file afterward.
-- [ ] On a staging copy only, simulate an unwritable plugin data directory; a maintenance toggle must report failure and leave the previous runtime state unchanged.
-- [ ] Test shutdown countdown and restart with the actual panel/process supervisor. Paper's restart API may stop the server if no restart script is configured.
-- [ ] Search audit entries by actor, target, action and date.
-- [ ] Export CSV and verify spreadsheet formula-like text is neutralized.
-- [ ] Verify audit and database backup files are created, retained and readable.
-
-### GUI, language and integrations
-
-- [ ] Confirm `discord.yml` is disabled by default and no network request occurs without explicit opt-in.
-- [ ] Verify only HTTPS `discord.com/api/webhooks/...` URLs are accepted; test foreign hosts, HTTP, user-info, query strings and custom ports.
-- [ ] Verify `@everyone`, `@here` and role mentions cannot ping Discord users.
-- [ ] Confirm webhook requests never block the server thread and no webhook URL/token appears in logs.
-- [ ] Keep staff-chat mirroring disabled unless the destination channel is private and access-controlled.
-
-- [ ] Click every visible menu item with the correct permission and with the permission removed; no visible item should be inert.
-- [ ] Test Spanish and English messages, menu names, sounds, confirmations and chat prompts.
-- [ ] Test PlaceholderAPI expansion with PAPI installed and clean absence without it.
-- [ ] Test LuckPerms group, permission and track operations with the exact LuckPerms version used by the server.
-
-### Ecosystem separation
-
-- [ ] SourceChat remains the owner of chat formatting, public channels, filters and local chat-only mute (`/chatmute`). SourceAdmin owns global punishments, HelpOP, reports and staff chat. Verify global mutes also block SourceChat private-message and mail commands, and staff messages never enter the public chat pipeline.
-- [ ] SourceWarp remains the owner of warps, homes, RTP and spawn. SourceAdmin has no spawn teleport or spawn editor.
-- [ ] SourceCore remains the owner of Essentials, Protection and Performance. SourceAdmin has no region protection, spawn limits or performance profiler.
-- [ ] SourceEconomy, SourceCosmetic and SourceGames retain their own domains; SourceAdmin must not add economy/Vault, pets/cosmetics or minigames.
-
-## Load and soak validation
-
-Run this on a disposable copy of the exact production stack; never point a stress test at the live world or live database.
-
-### Controlled baseline
-
-- [ ] Record Paper build, Java 21 patch version, CPU/RAM limits, plugin versions, view/simulation distance, online player count and commit SHA.
-- [ ] Start with an empty server log and a clean copy of the staging database. Keep timings and logs for the whole run.
-- [ ] Warm up for 5 minutes, then run a 30-minute steady-state session with representative player activity and SourceAdmin features enabled.
-- [ ] During the session, have staff open/close the main GUI, inspect players, use staff chat, and process HelpOP/report/suggestion tickets while ordinary players remain online.
-- [ ] Repeat the session with optional integrations absent, then with the exact LuckPerms/PlaceholderAPI versions used by production.
-
-### Stress and recovery
-
-- [ ] Generate concurrent HelpOP, report and suggestion submissions from multiple accounts, including duplicate submissions and maximum-length input. Verify limits/cooldowns hold and every accepted record is persisted exactly once.
-- [ ] Exercise staff-mode entry/exit and recovery while the database is busy. No inventory, armor, offhand or recovery row may be lost or duplicated.
-- [ ] Run repeated login/logout cycles while temporary mutes expire and maintenance is toggled/reloaded on staging. No stale permission marker, task, listener or online-player state may remain.
-- [ ] Keep the session running for at least 2 hours before production approval; inspect for growing task counts, repeating exceptions, unbounded queues, SQLite lock errors, memory growth and delayed player actions.
-- [ ] Stop/restart Paper normally after the soak. Verify SQLite integrity with `PRAGMA integrity_check`, migration version, recovery rows and punishment expiry state.
-- [ ] Compare timings and memory against the same server with SourceAdmin disabled. Investigate any repeatable main-thread stall or material regression; do not set arbitrary universal TPS/RAM thresholds across different hosts.
-
-### Evidence to retain
-
-- [ ] Attach the complete server log, timings/spark report, database integrity result, plugin/version manifest, test duration, peak concurrent players and tested commit SHA to the acceptance record.
-- [ ] Record every failure with reproduction steps and resolve it before approval. A CI player smoke test is a regression guard, not a substitute for this soak test.
-
-## Acceptance criteria
-
-Do not promote the build to production until all applicable checks pass on the real server stack, no data-loss issue is found, no unresolved permission escalation exists, and the console is free of unexpected exceptions. Record the Paper build, Java version, plugin versions and test results with the tested commit SHA.
-
-## Known scope limits
-
-- SQLite only; no MySQL/MariaDB backend.
-- Offline player inventories are not edited.
-- No region protection, spawn management, performance profiling, chat filtering, economy, warps/homes/RTP, cosmetics/pets or minigames.
-- Restart depends on the server's configured restart script or external process supervisor.
+Folia, dashboard web, bot de Discord y adaptadores universales de sanciones no forman parte de esta versión.
