@@ -54,6 +54,10 @@ public final class PunishmentService {
         return backend.providerId();
     }
 
+    public com.sourceadmin.api.PunishmentCapabilities capabilities() {
+        return backend.capabilities();
+    }
+
     // ------------------------------------------------------------------ permissions
 
     private static String permissionFor(Type type) {

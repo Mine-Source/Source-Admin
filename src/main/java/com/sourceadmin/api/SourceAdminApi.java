@@ -11,6 +11,9 @@ public interface SourceAdminApi {
     boolean isModuleEnabled(String moduleId);
     Set<String> enabledModules();
 
+    /** Active provider capabilities, or empty when the punishment module is unavailable. */
+    java.util.Optional<PunishmentCapabilities> punishmentCapabilities();
+
     /**
      * Registers and enables an addon. Built-in module IDs are reserved. Lifecycle methods
      * must be called on the primary thread; owner disable automatically unregisters the addon.

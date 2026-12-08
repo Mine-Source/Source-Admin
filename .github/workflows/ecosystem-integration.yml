@@ -248,9 +248,10 @@ jobs:
       - name: Generate checksums and preproduction manifest
         run: |
           set -Eeuo pipefail
-          sha256sum target/SourceAdmin-1.1.0-rc.1.jar SourceChat/target/SourceChat-4.2.0-rc.1.jar > SHA256SUMS.txt
+          sha256sum target/SourceAdmin-1.1.0-rc.1.jar target/SourceAdminAPI-1.1.0-rc.1-api.jar SourceChat/target/SourceChat-4.2.0-rc.1.jar > SHA256SUMS.txt
           {
             echo "SourceAdmin=1.1.0-rc.1"
+            echo "SourceAdminAPI=1.1.0-rc.1 (compile-only)"
             echo "SourceChat=4.2.0-rc.1"
             echo "Paper=${PAPER_VERSION} build ${PAPER_BUILD_ID}"
             echo "Java=$(java -version 2>&1 | head -n 1)"
@@ -264,6 +265,7 @@ jobs:
           name: Source-Ecosystem-Preproduction-1.1.0-rc.1_4.2.0-rc.1
           path: |
             target/SourceAdmin-1.1.0-rc.1.jar
+            target/SourceAdminAPI-1.1.0-rc.1-api.jar
             SourceChat/target/SourceChat-4.2.0-rc.1.jar
             SHA256SUMS.txt
             PREPRODUCTION-BUILD-INFO.txt

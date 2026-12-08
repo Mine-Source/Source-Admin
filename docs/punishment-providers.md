@@ -11,6 +11,21 @@ SourceAdmin separa el servicio de sanciones de su almacenamiento. El contrato `P
 - Si SourceAdmin detecta LiteBans, AdvancedBan o LibertyBans, desactiva su módulo nativo y sus handlers para evitar una segunda autoridad y conflictos de comandos.
 - Esa detección es solo una protección. No importa ni modifica datos del proveedor externo y no conecta todavía la GUI de SourceAdmin con él.
 
+## Capacidades declaradas por proveedor
+
+| Capacidad | SQLite nativo | LiteBans adapter |
+|---|---:|---:|
+| Sanciones por UUID | Sí | Sí |
+| Sanciones por IP | No | No |
+| Detección de cuentas alternativas | No | No |
+| Historial | Sí | Sí |
+| Metadatos completos de revocación | Sí | No garantizado |
+| Sincronización multi-instancia garantizada por SourceAdmin | No | No |
+| El proveedor externo aplica kick/mute/ban | No | Sí |
+| Puente global con SourceChat | Sí | Sí |
+
+Estas capacidades también se consultan desde `SourceAdminApi.punishmentCapabilities()`. Un valor `false` significa no soportado o no garantizado; nunca debe inferirse compatibilidad por la mera presencia de un proveedor.
+
 ## Contrato
 
 Paquete: `com.sourceadmin.modules.punishments`

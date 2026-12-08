@@ -30,6 +30,22 @@ jobs:
       - name: Build plugin
         run: mvn -B -ntp clean verify
 
+      - name: Verify plugin and public API artifacts
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          shopt -s nullglob
+          plugin_jars=(target/SourceAdmin-*.jar)
+          api_jars=(target/SourceAdminAPI-*.jar)
+          [[ ${#plugin_jars[@]} -eq 1 ]] || { echo "Expected one plugin JAR, found ${#plugin_jars[@]}"; exit 1; }
+          [[ ${#api_jars[@]} -eq 1 ]] || { echo "Expected one API JAR, found ${#api_jars[@]}"; exit 1; }
+          jar tf "${api_jars[0]}" | grep -qx 'com/sourceadmin/api/SourceAdminApi.class'
+          jar tf "${api_jars[0]}" | grep -qx 'com/sourceadmin/api/PunishmentCapabilities.class'
+          if jar tf "${api_jars[0]}" | grep -q 'com/sourceadmin/api/internal/'; then
+            echo "Internal implementation classes must not leak into the public API JAR."
+            exit 1
+          fi
+
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v6
         with:

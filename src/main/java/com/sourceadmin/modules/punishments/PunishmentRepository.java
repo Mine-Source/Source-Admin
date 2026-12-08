@@ -39,6 +39,11 @@ public final class PunishmentRepository implements PunishmentBackend {
     }
 
     @Override
+    public com.sourceadmin.api.PunishmentCapabilities capabilities() {
+        return com.sourceadmin.api.PunishmentCapabilities.nativeLocal();
+    }
+
+    @Override
     public String providerId() {
         return "sqlite";
     }

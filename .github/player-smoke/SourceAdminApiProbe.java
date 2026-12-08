@@ -25,6 +25,14 @@ public final class SourceAdminApiProbe extends JavaPlugin {
                 || !api.enabledModules().contains("staff")) {
             throw new IllegalStateException("SourceAdmin API version/module snapshot mismatch");
         }
+        var capabilities = api.punishmentCapabilities()
+                .orElseThrow(() -> new IllegalStateException("Punishment capabilities should be available"));
+        boolean liteBansInstalled = Bukkit.getPluginManager().getPlugin("LiteBans") != null;
+        if (!capabilities.uuidPunishments() || capabilities.ipPunishments() || capabilities.altDetection()
+                || capabilities.networkSynchronization()
+                || capabilities.providerOwnsEnforcement() != liteBansInstalled) {
+            throw new IllegalStateException("Punishment capability declaration does not match active provider");
+        }
         try {
             api.enabledModules().add("should-fail");
             throw new IllegalStateException("Module snapshot must be immutable");

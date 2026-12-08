@@ -32,6 +32,13 @@ public final class SourceAdminApiImpl implements SourceAdminApi, Listener, AutoC
     @Override public boolean isModuleEnabled(String id) { return id != null && plugin.modules().isActive(id); }
 
     @Override
+    public java.util.Optional<com.sourceadmin.api.PunishmentCapabilities> punishmentCapabilities() {
+        requirePrimaryThread();
+        return plugin.service(com.sourceadmin.modules.punishments.PunishmentService.class)
+                .map(com.sourceadmin.modules.punishments.PunishmentService::capabilities);
+    }
+
+    @Override
     public Set<String> enabledModules() {
         Set<String> result = new LinkedHashSet<>();
         for (ModuleManager.ModuleInfo module : plugin.modules().list()) {

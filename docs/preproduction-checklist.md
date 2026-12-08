@@ -5,6 +5,8 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 ## Public addon API
 
 - [ ] Verify the Bukkit service is available only after SourceAdmin bootstrap.
+- [ ] Verify the standalone API JAR contains only public API classes and matches the plugin version.
+- [ ] Verify `punishmentCapabilities()` accurately reflects native versus LiteBans mode and returns empty when the punishment module is unavailable.
 - [ ] Verify duplicate IDs and built-in module ID collisions fail without replacing an existing addon.
 - [ ] Verify owner-scoped unregister, automatic cleanup on owner disable, and cleanup on SourceAdmin shutdown.
 - [ ] Confirm lifecycle callbacks run on the primary thread and immutable module/addon snapshots cannot be modified.

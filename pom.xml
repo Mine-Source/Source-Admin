@@ -153,6 +153,7 @@
                                 <include>com/sourceadmin/api/SourceAdminApi.class</include>
                                 <include>com/sourceadmin/api/SourceAdminAddon.class</include>
                                 <include>com/sourceadmin/api/AddonLifecycleException.class</include>
+                                <include>com/sourceadmin/api/PunishmentCapabilities.class</include>
                             </includes>
                         </configuration>
                     </execution>

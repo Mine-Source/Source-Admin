@@ -68,7 +68,7 @@ SourceAdmin deliberately leaves these domains to their owners: economy/Vault mon
 
 ### Features
 
-Player administration tools, persistent punishments and history, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, a versioned external addon API, and outbound Discord webhook notifications.
+Player administration tools, persistent punishments and history, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, a versioned external addon API with provider capability discovery, and outbound Discord webhook notifications.
 
 ### Requirements and installation
 

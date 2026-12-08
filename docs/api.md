@@ -38,10 +38,25 @@ Addon IDs must match `[a-z][a-z0-9._-]{0,47}`; built-in module IDs are reserved.
 
 An addon is disabled automatically when its owner plugin is disabled or SourceAdmin shuts down. `unregisterAddon(owner, id)` is owner-scoped: a different plugin cannot unregister another plugin's addon. Lifecycle callbacks run on the primary thread.
 
+## Punishment capability checks
+
+```java
+api.punishmentCapabilities().ifPresent(capabilities -> {
+    if (capabilities.ipPunishments()) {
+        // Show IP-specific integration features only when explicitly supported.
+    }
+    if (capabilities.networkSynchronization()) {
+        // A provider guarantees cross-instance synchronization.
+    }
+});
+```
+
+The current native and LiteBans adapters do not claim IP bans, alt detection or guaranteed SourceAdmin multi-instance synchronization. LiteBans remains the enforcement authority when its adapter is active.
+
 ## Compatibility contract
 
 - API version: `1`.
 - The service is registered only after SourceAdmin's own module bootstrap.
-- `enabledModules()` and `registeredAddons()` return immutable snapshots.
+- `enabledModules()` and `registeredAddons()` return immutable snapshots. `punishmentCapabilities()` reports only guaranteed provider features and is empty when punishments are unavailable; false capability flags must be treated as unsupported.
 - The API intentionally does not expose database connections, internal repositories or unstable implementation classes.
 - Breaking public contract changes require a new API version. Keep v1 semantics stable.
