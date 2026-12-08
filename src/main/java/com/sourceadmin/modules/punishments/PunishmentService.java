@@ -354,7 +354,7 @@ public final class PunishmentService {
             expireCachedMute(mute.uuid(), mute);
             return;
         }
-        long ticks = Math.max(1L, (remainingMillis + 49L) / 50L);
+        long ticks = Math.max(1L, remainingMillis / 50L + (remainingMillis % 50L == 0L ? 0L : 1L));
         BukkitTask task = plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             Punishment current = activeMutes.get(mute.uuid());
             if (current != null && current.id() == mute.id()) {
