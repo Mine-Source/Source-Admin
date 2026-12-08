@@ -345,8 +345,12 @@ public final class PunishmentService {
     }
 
     private void removeGlobalMuteMarker(UUID uuid) {
+        removeGlobalMuteMarker(uuid, plugin.getServer().getPlayer(uuid));
+    }
+
+    private void removeGlobalMuteMarker(UUID uuid, Player knownPlayer) {
         PermissionAttachment attachment = muteAttachments.remove(uuid);
-        Player online = plugin.getServer().getPlayer(uuid);
+        Player online = knownPlayer != null ? knownPlayer : plugin.getServer().getPlayer(uuid);
         if (attachment != null && online != null) {
             try {
                 online.removeAttachment(attachment);
@@ -366,6 +370,12 @@ public final class PunishmentService {
     public void forget(UUID uuid) {
         activeMutes.remove(uuid);
         removeGlobalMuteMarker(uuid);
+    }
+
+    public void forget(Player player) {
+        UUID uuid = player.getUniqueId();
+        activeMutes.remove(uuid);
+        removeGlobalMuteMarker(uuid, player);
     }
 
     public boolean isMuted(UUID uuid) {
