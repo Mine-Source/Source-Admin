@@ -1,4 +1,4 @@
-package com.sourceadmin.api;
+package com.sourceadmin.modules.punishments;
 
 /**
  * Explicit capability declaration for the active punishment provider.
@@ -14,13 +14,6 @@ public record PunishmentCapabilities(
         boolean providerOwnsEnforcement,
         /** Legacy compatibility flag. Current SourceAdmin adapters do not bridge mute state into SourceChat. */
         boolean sourceChatGlobalMuteBridge) {
-
-    /** @deprecated Legacy v1 capability factory; SourceAdmin no longer ships a native sanction provider. */
-    @Deprecated
-    public static PunishmentCapabilities nativeLocal() {
-        return new PunishmentCapabilities(true, false, false, true, true,
-                false, false, false);
-    }
 
     /** LiteBans adapter currently exposes UUID operations and history, but not IP/alts or a guaranteed network contract. */
     public static PunishmentCapabilities liteBans() {

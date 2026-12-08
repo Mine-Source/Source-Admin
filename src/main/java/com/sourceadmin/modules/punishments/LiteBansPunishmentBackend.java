@@ -39,7 +39,7 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
 
     @Override
     public com.sourceadmin.api.PunishmentCapabilities capabilities() {
-        return com.sourceadmin.api.PunishmentCapabilities.liteBans();
+        return PunishmentCapabilities.liteBans();
     }
 
     @Override

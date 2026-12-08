@@ -31,7 +31,7 @@ public interface PunishmentBackend {
     CompletableFuture<Integer> expireDue(long now);
 
     /** Declares only capabilities that this backend actually implements and guarantees. */
-    com.sourceadmin.api.PunishmentCapabilities capabilities();
+    PunishmentCapabilities capabilities();
 
     /** Stable provider identifier for diagnostics and future adapter selection. */
     String providerId();

@@ -1,25 +1,10 @@
-package com.sourceadmin.api;
+package com.sourceadmin.modules.punishments;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class PunishmentCapabilitiesTest {
-
-    @Test
-    @SuppressWarnings("deprecation")
-    void legacyNativeFactoryIsNotAnActiveProviderContract() {
-        PunishmentCapabilities capabilities = PunishmentCapabilities.nativeLocal();
-
-        assertTrue(capabilities.uuidPunishments());
-        assertTrue(capabilities.history());
-        assertTrue(capabilities.revocationMetadata());
-        assertFalse(capabilities.sourceChatGlobalMuteBridge());
-        assertFalse(capabilities.ipPunishments());
-        assertFalse(capabilities.altDetection());
-        assertFalse(capabilities.networkSynchronization());
-        assertFalse(capabilities.providerOwnsEnforcement());
-    }
 
     @Test
     void liteBansProviderDeclaresOnlyItsCurrentAdapterSurface() {
