@@ -126,8 +126,8 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         return async(() -> {
             String sql = """
                     SELECT id, uuid, reason, banned_by_uuid AS actor_uuid, banned_by_name AS actor_name,
-                           time AS created_at, until AS expires_at, removed_by_date AS revoked_at, active AS provider_active,
-                           removed_by_name AS revoked_by, removed_by_reason AS revoke_reason, 'BAN' AS type
+                           time AS created_at, until AS expires_at, removed_by_date AS revoked_at,
+                           removed_by_name AS revoked_by, removed_by_reason AS revoke_reason, active AS provider_active, 'BAN' AS type
                     FROM {bans} WHERE uuid = ?
                     UNION ALL
                     SELECT id, uuid, reason, muted_by_uuid, muted_by_name, time, until,
