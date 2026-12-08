@@ -12,6 +12,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.permissions.PermissionAttachment;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,7 @@ public final class PunishmentService {
     private final SourceAdmin plugin;
     private final PunishmentBackend backend;
     private final Map<UUID, Punishment> activeMutes = new ConcurrentHashMap<>();
+    private final Map<UUID, PermissionAttachment> muteAttachments = new ConcurrentHashMap<>();
     private final java.util.Set<String> invalidPresetWarnings = ConcurrentHashMap.newKeySet();
 
     public PunishmentService(SourceAdmin plugin, PunishmentBackend backend) {
@@ -187,6 +189,7 @@ public final class PunishmentService {
             case MUTE -> {
                 activeMutes.put(p.uuid(), p);
                 if (online != null) {
+                    applyGlobalMuteMarker(online);
                     plugin.languages().send(online, "punish.msg.you-muted", ph);
                 }
             }
@@ -255,6 +258,7 @@ public final class PunishmentService {
                         return;
                     }
                     activeMutes.remove(target.uuid());
+                    removeGlobalMuteMarker(target.uuid());
                     Placeholders ph = Placeholders.of("player", target.name(), "by", actor.getName(), "reason", cleaned);
                     String name = type == Type.BAN ? "unban" : "unmute";
                     plugin.languages().send(actor, "punish.msg." + name, ph);
@@ -303,6 +307,7 @@ public final class PunishmentService {
         }
         if (mute.expired(System.currentTimeMillis())) {
             activeMutes.remove(uuid);
+            plugin.sync(() -> removeGlobalMuteMarker(uuid));
             backend.expireDue(System.currentTimeMillis());
             return Optional.empty();
         }
@@ -315,10 +320,50 @@ public final class PunishmentService {
 
     public void loadMute(Punishment mute) {
         activeMutes.put(mute.uuid(), mute);
+        Player online = plugin.getServer().getPlayer(mute.uuid());
+        if (online != null) {
+            applyGlobalMuteMarker(online);
+        }
+    }
+
+    /** Applies the cross-plugin marker after login; all Bukkit permission work stays on the main thread. */
+    public void syncGlobalMuteMarker(Player player) {
+        Punishment mute = activeMutes.get(player.getUniqueId());
+        if (mute != null && mute.effective(System.currentTimeMillis())) {
+            applyGlobalMuteMarker(player);
+        } else {
+            removeGlobalMuteMarker(player.getUniqueId());
+        }
+    }
+
+    private void applyGlobalMuteMarker(Player player) {
+        UUID uuid = player.getUniqueId();
+        PermissionAttachment attachment = muteAttachments.computeIfAbsent(uuid, ignored -> player.addAttachment(plugin));
+        attachment.setPermission("sourceadmin.muted", true);
+    }
+
+    private void removeGlobalMuteMarker(UUID uuid) {
+        PermissionAttachment attachment = muteAttachments.remove(uuid);
+        Player online = plugin.getServer().getPlayer(uuid);
+        if (attachment != null && online != null) {
+            try {
+                online.removeAttachment(attachment);
+            } catch (IllegalArgumentException ignored) {
+                // The server may already have discarded attachments during player/plugin teardown.
+            }
+        }
+    }
+
+    public void clearGlobalMuteMarkers() {
+        for (UUID uuid : List.copyOf(muteAttachments.keySet())) {
+            removeGlobalMuteMarker(uuid);
+        }
+        muteAttachments.clear();
     }
 
     public void forget(UUID uuid) {
         activeMutes.remove(uuid);
+        removeGlobalMuteMarker(uuid);
     }
 
     public boolean isMuted(UUID uuid) {
