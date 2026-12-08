@@ -9,6 +9,7 @@ import com.sourceadmin.utilities.DurationParser;
 import com.sourceadmin.utilities.Placeholders;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -307,10 +308,15 @@ public final class PunishmentService {
         if (mute == null) {
             return Optional.empty();
         }
-        if (mute.expired(System.currentTimeMillis())) {
-            activeMutes.remove(uuid);
-            plugin.sync(() -> removeGlobalMuteMarker(uuid));
-            backend.expireDue(System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        if (mute.expired(now)) {
+            activeMutes.remove(uuid, mute);
+            if (Bukkit.isPrimaryThread()) {
+                removeGlobalMuteMarker(uuid);
+            } else {
+                plugin.sync(() -> removeGlobalMuteMarker(uuid));
+            }
+            backend.expireDue(now);
             return Optional.empty();
         }
         return Optional.of(mute);
@@ -318,6 +324,15 @@ public final class PunishmentService {
 
     public Placeholders placeholders(Punishment p) {
         return describe(p);
+    }
+
+    /** Clears expired in-memory mute markers after the asynchronous database housekeeping pass. Main thread. */
+    public void expireCachedMutes(long now) {
+        activeMutes.forEach((uuid, mute) -> {
+            if (mute.expired(now) && activeMutes.remove(uuid, mute)) {
+                removeGlobalMuteMarker(uuid);
+            }
+        });
     }
 
     public void loadMute(Punishment mute) {
