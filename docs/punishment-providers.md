@@ -36,11 +36,9 @@ LiteBans conserva la autoridad de enforcement y datos. La interfaz SourceAdmin s
 
 Antes de activar el módulo en producción, validar en staging la versión exacta de LiteBans, sintaxis de comandos, targeting por UUID, permisos de consola, disponibilidad de API y esquema de historial. Si una operación no puede verificarse, debe fallar de forma explícita; nunca debe escribir o cambiar a un backend nativo alternativo.
 
-## Integración opcional con SourceChat
+## Independencia de SourceChat
 
-SourceAdmin no depende de SourceChat, no importa sus clases y no comparte su almacenamiento. El permiso marcador `sourceadmin.muted` es una señal opcional que SourceChat puede consumir si está instalado; no es requisito para el arranque ni para el funcionamiento de SourceAdmin.
-
-LiteBans sigue siendo responsable de aplicar sus propios mutes. La señal no garantiza sincronizar en tiempo real sanciones que un administrador aplique directamente desde comandos externos de LiteBans para jugadores que ya están conectados. La ausencia de SourceChat no cambia el comportamiento del adaptador LiteBans ni de otros módulos.
+SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte su almacenamiento y no necesita que esté instalado. Su canal de staff y sus flujos administrativos funcionan de manera autónoma. Si se desea una integración futura, deberá implementarse como addon opcional mediante contrato público y sin cambiar el comportamiento standalone.
 
 ## API pública y futuros adaptadores
 
