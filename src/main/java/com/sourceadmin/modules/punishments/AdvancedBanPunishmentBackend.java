@@ -100,11 +100,11 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             Object providerType = enumValue(type == Punishment.Type.BAN ? "BAN" : "MUTE");
             List<?> current = query(manager, uuid, providerType, true);
             if (current.isEmpty()) return false;
-            String targetName = string(current.get(0), "getName", "");
-            if (targetName.isBlank()) throw new IllegalStateException("AdvancedBan did not return a target name");
+            String providerTargetName = string(current.get(0), "getName", targetName == null ? "" : targetName);
+            if (providerTargetName.isBlank()) throw new IllegalStateException("AdvancedBan did not return a target name");
             CommandSender sender = resolveSender(null, revokedBy);
             executeProviderCommand(sender, type == Punishment.Type.BAN ? "unban" : "unmute",
-                    new String[]{safeTarget(targetName)});
+                    new String[]{safeTarget(providerTargetName)});
             awaitCondition(() -> query(manager(), uuid, providerType, true).isEmpty(),
                     "AdvancedBan did not confirm the revocation; check its undo permission and provider state");
             return true;

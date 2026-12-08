@@ -153,9 +153,10 @@ public final class SourceAdmin extends JavaPlugin {
             getLogger().info("No specialist punishment provider detected. Punishment management is unavailable; "
                     + "all other SourceAdmin modules continue normally.");
         } else {
-            getLogger().warning("Detected specialist provider(s): " + String.join(", ", externalPunishmentProviders)
-                    + ". Punishment management stays fail-closed until exactly one provider's API and exact version "
-                    + "are accepted in punishments.yml. No native fallback or provider auto-selection is performed.");
+            getLogger().warning("Specialist punishment provider(s) detected: "
+                    + String.join(", ", externalPunishmentProviders)
+                    + ". Punishment integration remains unavailable until a compatible public-API adapter is installed "
+                    + "and its exact version is accepted in punishments.yml. No native fallback or provider auto-selection is performed.");
         }
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
