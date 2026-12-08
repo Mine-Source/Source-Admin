@@ -27,7 +27,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **Integraciones opcionales:** LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante webhook.
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
-Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md` y `docs/discord-webhooks.md` para los detalles vigentes. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
+Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md` y `docs/punishment-providers.md` para los detalles vigentes. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
 
 ## Requisitos e instalación
 
