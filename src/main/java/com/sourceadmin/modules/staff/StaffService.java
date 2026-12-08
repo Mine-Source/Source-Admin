@@ -351,12 +351,21 @@ public final class StaffService {
         return copy;
     }
 
-    private static ItemStack[] normalizeItems(ItemStack[] source, int expectedLength) {
-        ItemStack[] normalized = new ItemStack[expectedLength];
-        for (int i = 0; i < Math.min(source.length, expectedLength); i++) {
-            normalized[i] = source[i] == null ? null : source[i].clone();
+    static ItemStack[] copySection(ItemStack[] source, int offset, int length) {
+        ItemStack[] section = new ItemStack[length];
+        if (source == null || offset >= source.length || length <= 0) {
+            return section;
         }
-        return normalized;
+        int available = Math.min(length, source.length - Math.max(0, offset));
+        for (int i = 0; i < available; i++) {
+            ItemStack item = source[Math.max(0, offset) + i];
+            section[i] = item == null ? null : item.clone();
+        }
+        return section;
+    }
+
+    private static ItemStack[] normalizeItems(ItemStack[] source, int expectedLength) {
+        return copySection(source, 0, expectedLength);
     }
 
     private void restore(Player player, ItemStack[] contents, ItemStack[] armor, ItemStack[] extra,
@@ -406,24 +415,18 @@ public final class StaffService {
                 int storageSize = player.getInventory().getStorageContents().length;
                 int armorSize = player.getInventory().getArmorContents().length;
                 int extraSize = player.getInventory().getExtraContents().length;
-                contents = normalizeItems(legacy, storageSize);
+                contents = copySection(legacy, 0, storageSize);
 
                 // Before schema v5, getContents() was serialized as one array. Depending on
                 // the Bukkit implementation that array can include armor and extra slots.
                 // Extract those trailing slots when the new dedicated blobs are absent.
-                ItemStack[] legacyArmor = legacy.length > storageSize
-                        ? java.util.Arrays.copyOfRange(legacy, storageSize,
-                                Math.min(legacy.length, storageSize + armorSize))
-                        : new ItemStack[0];
-                ItemStack[] legacyExtra = legacy.length > storageSize + armorSize
-                        ? java.util.Arrays.copyOfRange(legacy, storageSize + armorSize,
-                                Math.min(legacy.length, storageSize + armorSize + extraSize))
-                        : new ItemStack[0];
+                ItemStack[] legacyArmor = copySection(legacy, storageSize, armorSize);
+                ItemStack[] legacyExtra = copySection(legacy, storageSize + armorSize, extraSize);
                 armor = data.armorData() == null
-                        ? normalizeItems(legacyArmor, armorSize)
+                        ? legacyArmor
                         : normalizeItems(ItemStack.deserializeItemsFromBytes(data.armorData()), armorSize);
                 extra = data.extraData() == null
-                        ? normalizeItems(legacyExtra, extraSize)
+                        ? legacyExtra
                         : normalizeItems(ItemStack.deserializeItemsFromBytes(data.extraData()), extraSize);
             } catch (RuntimeException ex) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
