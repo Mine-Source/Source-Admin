@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 20
     env:
       PAPER_VERSION: "1.21.11"
-      SOURCECHAT_REF: "1d8ed7d2b8386a64bc9c64d6d917d7771a513f46"
+      SOURCECHAT_REF: "eec7a6000f74e670d41e8fb5cee7ed5293a06d8a"
     steps:
       - name: Checkout SourceAdmin
         uses: actions/checkout@v5
