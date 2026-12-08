@@ -48,6 +48,7 @@ messages:
     logs: Consulta el registro de auditoría
   module-disabled: <red>Ese módulo está desactivado o no disponible.
   player-offline: <red>Ese jugador no está conectado.
+  player-in-game: <red>Ese jugador está inscrito o participando en un minijuego; espera a que termine para modificar su estado o inventario.
   prompt:
     cancelled: <yellow>Cancelado.
     expired: <red>La entrada expiró. Inténtalo de nuevo.
