@@ -63,8 +63,12 @@ public final class DiagnosticsMenu extends PaginatedMenu<DiagnosticsMenu.Entry> 
             Placeholders values = Placeholders.of("name", integration.name(),
                     "version", integration.version().isBlank() ? "—" : integration.version(),
                     "detail", integration.detail(),
+                    "adapter", integration.adapterId().isBlank() ? "—" : integration.adapterId(),
+                    "checked", integration.checkedAt().toString(),
                     "capabilities", integration.capabilities().isEmpty() ? "—" : String.join(", ", integration.capabilities()));
             List<Component> lore = new ArrayList<>(plugin.languages().components(viewer, "diagnostics.gui.detail", values));
+            lore.addAll(plugin.languages().components(viewer, "diagnostics.gui.adapter", values));
+            lore.addAll(plugin.languages().components(viewer, "diagnostics.gui.checked", values));
             lore.addAll(plugin.languages().components(viewer, "diagnostics.gui.capabilities", values));
             Material material = switch (integration.status()) {
                 case AVAILABLE -> Material.EMERALD;

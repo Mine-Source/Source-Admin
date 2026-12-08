@@ -39,7 +39,8 @@ public final class ModulesMenu extends PaginatedMenu<ModulesMenu.Entry> {
             };
             result.add(new Entry(iconId,
                     Placeholders.of("name", integration.name(), "version", integration.version(),
-                            "detail", integration.detail(), "capabilities", String.join(", ", integration.capabilities()))));
+                            "detail", integration.detail(), "adapter", integration.adapterId(),
+                            "capabilities", String.join(", ", integration.capabilities()))));
         }
         return result;
     }

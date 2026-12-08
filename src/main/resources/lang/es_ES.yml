@@ -2130,3 +2130,20 @@ profile:
     reports-lore:
       - <gray>Consulta reportes realizados
       - <gray>contra este jugador.
+
+diagnostics:
+  gui:
+    platform: '<gray>Servidor: <white>{value}'
+    java: '<gray>Java: <white>{value}'
+    memory: '<gray>Memoria JVM: <white>{used}</white> / {max} MB'
+    threads: '<gray>Hilos JVM: <white>{value}'
+    pending: <yellow>Comprobando SQLite…
+    database-ok: <green>SQLite: operativo
+    database-failed: <red>SQLite: error de salud
+    module: '<gray>Módulo <white>{name}</white>: {state}'
+    integration: '<aqua>{name}</aqua> <dark_gray>v{version}'
+    detail: '<gray>Estado: <white>{detail}'
+    adapter: '<gray>Adaptador: <white>{adapter}'
+    checked: '<gray>Última comprobación: <white>{checked}'
+    capabilities:
+    - '<gray>Capacidades: <white>{capabilities}'
