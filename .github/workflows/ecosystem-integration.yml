@@ -149,6 +149,15 @@ jobs:
           PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --recover
 
           python3 - <<'PY'
+          from pathlib import Path
+          mail_file = Path("plugins/SourceChat/mail.yml")
+          mail_data = mail_file.read_text(encoding="utf-8") if mail_file.exists() else ""
+          assert "SHOULD_NOT_DELIVER_GLOBAL_MUTE_MAIL" not in mail_data, "Global mute must block GUI/API-backed SourceMail writes"
+          assert "SOURCEADMIN_MUTE_REMOVED_MAIL" in mail_data, "SourceMail must resume after SourceAdmin unmute removes the marker"
+          print("GLOBAL_MUTE_MAIL_BOUNDARY_OK")
+          PY
+
+          python3 - <<'PY'
           import sqlite3
           db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
           import time
