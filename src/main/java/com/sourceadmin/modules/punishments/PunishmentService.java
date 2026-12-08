@@ -28,21 +28,25 @@ import java.util.concurrent.TimeUnit;
 public final class PunishmentService {
 
     private final SourceAdmin plugin;
-    private final PunishmentRepository repository;
+    private final PunishmentBackend backend;
     private final Map<UUID, Punishment> activeMutes = new ConcurrentHashMap<>();
     private final java.util.Set<String> invalidPresetWarnings = ConcurrentHashMap.newKeySet();
 
-    public PunishmentService(SourceAdmin plugin, PunishmentRepository repository) {
+    public PunishmentService(SourceAdmin plugin, PunishmentBackend backend) {
         this.plugin = plugin;
-        this.repository = repository;
+        this.backend = backend;
     }
 
     private FileConfiguration cfg() {
         return plugin.configuration().get("punishments.yml");
     }
 
-    public PunishmentRepository repository() {
-        return repository;
+    public CompletableFuture<List<Punishment>> history(UUID uuid, int limit) {
+        return backend.history(uuid, Math.max(1, Math.min(limit, 200)));
+    }
+
+    public String backendId() {
+        return backend.providerId();
     }
 
     // ------------------------------------------------------------------ permissions
@@ -146,7 +150,7 @@ public final class PunishmentService {
                 actor.getName(), now, expires, active, null, null, null);
 
         CompletableFuture<Optional<Punishment>> result = (type == Type.BAN || type == Type.MUTE)
-                ? repository.createExclusive(draft, now)
+                ? backend.createExclusive(draft, now)
                 : repository.record(draft).thenApply(Optional::of);
 
         result.whenComplete((stored, error) -> plugin.sync(() -> {
