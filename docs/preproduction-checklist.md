@@ -61,10 +61,11 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 ### Punishments and player lookup
 
 - [ ] With no external provider installed, confirm SourceAdmin's native punishment module and commands work.
-- [ ] Install LiteBans, AdvancedBan and LibertyBans one at a time: SourceAdmin must load after the provider, log the detected provider, disable its native punishment module/GUI/command handlers and leave the provider's bare commands authoritative.
+- [ ] Install LiteBans, AdvancedBan and LibertyBans one at a time: SourceAdmin must load after the provider and log the detected provider. With LiteBans, verify the public API adapter is selected and LiteBans remains the sole data authority. With AdvancedBan or LibertyBans, verify native sanctions are disabled and the external provider remains authoritative.
 - [ ] Verify only an **enabled** external provider disables native sanctions. A provider that is present but disabled or failed to enable must not suppress SourceAdmin's native module or commands.
-- [ ] Confirm this detection is a safety guard only: no external provider API is currently integrated, so do not expect SourceAdmin's punishment GUI/history to display external provider data.
+- [ ] With LiteBans, verify SourceAdmin punishment GUI/history reads the LiteBans API-backed data and that no LiteBans SQL table is written by SourceAdmin. With AdvancedBan/LibertyBans, confirm the guard is prevention only: their data is not yet exposed in SourceAdmin's punishment GUI/history.
 - [ ] If multiple external providers are enabled, verify SourceAdmin disables native sanctions and logs all detected providers; resolve the external-provider conflict separately.
+- [ ] With LiteBans, exercise ban/tempban/mute/tempmute/unban/unmute/kick/warn, history/counts, duplicate prevention and expiry using the exact production LiteBans build. Verify provider feedback is not duplicated and SourceChat receives the global mute marker.
 
 - [ ] Test permanent and temporary bans, unban, permanent and temporary mute, unmute, kick, warn and history.
 - [ ] Test valid combined durations and malformed/overflowing durations; invalid input must not turn into a permanent punishment.
