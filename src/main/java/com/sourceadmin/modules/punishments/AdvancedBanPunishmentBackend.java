@@ -163,9 +163,17 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     }
 
     private void executeProviderCommand(CommandSender sender, String command, String[] args) {
-        Object manager = invokeStatic(COMMAND_MANAGER, "get", new Class<?>[0]);
-        invoke(manager, "onCommand", new Class<?>[]{Object.class, String.class, String[].class},
-                sender, command, args);
+        try {
+            Future<Void> scheduled = owner.getServer().getScheduler().callSyncMethod(owner, () -> {
+                Object manager = invokeStatic(COMMAND_MANAGER, "get", new Class<?>[0]);
+                invoke(manager, "onCommand", new Class<?>[]{Object.class, String.class, String[].class},
+                        sender, command, args);
+                return null;
+            });
+            scheduled.get(5, TimeUnit.SECONDS);
+        } catch (Exception ex) {
+            throw new CompletionException("Could not dispatch through AdvancedBan's native command manager", ex);
+        }
     }
 
     private Punishment awaitCreated(Punishment draft, Set<HistoryFingerprint> before) throws InterruptedException {
