@@ -1,68 +1,60 @@
-# Objetivo competitivo de SourceAdmin
+# SourceAdmin — alcance y objetivo competitivo
 
-El objetivo no es superar plugins administrativos pequeños: SourceAdmin debe competir con suites integrales como **UniversalAdmin** y, en el dominio de sanciones, con especialistas como **LibertyBans** y **LiteBans**.
+SourceAdmin está diseñado para **un único servidor Paper**. Su objetivo es ofrecer una suite administrativa completa, segura y ligera, sin invadir las responsabilidades de los demás plugins del ecosistema Source.
 
-No se declara superioridad por cantidad de comandos. Una capacidad solo se considera completa cuando incluye autorización granular, validación, persistencia correcta, auditoría, ejecución asíncrona donde corresponde, recuperación ante fallos, documentación y evidencia reproducible.
+No se implementarán en esta etapa BungeeCord, Velocity, proxies, control plane, sincronización entre instancias ni almacenamiento compartido. No son requisitos de esta versión ni bloquean su preproducción.
 
-## Referencias de mercado
+## Límites del ecosistema Source
 
-| Referencia | Fortaleza que debemos igualar |
-|---|---|
-| UniversalAdmin | Administración integral, GUI y comandos coherentes, perfiles, moderación, staff mode, reportes, mantenimiento, mundos, rendimiento, auditoría y redes Velocity/Bungee |
-| LibertyBans | API pública estable, consultas eficientes, UUID/IP, sanciones temporales, historial, exenciones jerárquicas, layouts/escalation, scopes y sincronización multi-instancia |
-| LiteBans | Sanciones maduras, persistencia y sincronización de red, API y herramientas de administración e historial |
+- **SourceCore:** Essentials, protección y rendimiento.
+- **SourceChat:** formato, canales, filtros y moderación del chat. SourceAdmin conserva las sanciones administrativas y el canal privado de staff.
+- **SourceEconomy:** economía y saldos.
+- **SourceWarp:** homes, warps, RTP y spawn.
+- **SourceCosmetic:** cosméticos y efectos visuales.
+- **SourceGames:** minijuegos, eventos y recompensas.
 
-## Estado real de SourceAdmin en esta rama
+SourceAdmin no duplica esos dominios.
 
-### Capacidades presentes
+## Capacidades incluidas
 
-- Administración de jugadores, inventarios online, snapshots recuperables, notas y herramientas.
-- Staff mode con recuperación persistente, vanish, freeze y staff chat.
-- Sanciones nativas con historial; adaptador de API pública LiteBans 0.6.1.
-- Reports, HelpOP y sugerencias persistentes con límites, cooldowns y protección frente a duplicados concurrentes.
-- Mantenimiento persistente, whitelist, operadores, anuncios, centro de comandos y controles de servidor.
-- Auditoría persistente, exportación, GUI configurable, permisos granulares, EN/ES.
-- Integraciones opcionales LuckPerms, PlaceholderAPI y webhooks HTTPS de Discord.
+- Administración de jugadores, herramientas, inventarios online, snapshots recuperables y notas.
+- Staff mode persistente, vanish, freeze y staff chat.
+- Sanciones nativas SQLite: ban/tempban, mute/tempmute, kick, warn, revocación, historial y expiración.
+- Integración opcional con LiteBans mediante API pública; LiteBans conserva la autoridad de sus sanciones.
+- Protección preventiva frente a autoridades de sanciones incompatibles para evitar dos sistemas activos a la vez.
+- Reports, HelpOP y sugerencias persistentes con cooldowns, límites y protección contra duplicados.
+- Mantenimiento persistente, whitelist, operadores, anuncios y centro de comandos.
+- Auditoría persistente, exportación, GUI configurable, permisos granulares y soporte ES/EN.
+- Integraciones opcionales LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante HTTPS webhook.
+- API pública v1 para addons, lifecycle, estado de módulos y capacidades declaradas del proveedor.
 
-### Brechas frente a los grandes
+## Persistencia y despliegue
 
-| Dominio | Estado | Objetivo |
-|---|---|---|
-| Red Velocity/Bungee | No implementado | Coordinación real de jugadores, staff, reportes, sanciones y auditoría entre servidores |
-| Persistencia de red | SQLite local | Backend remoto transaccional con migraciones, pool, timeouts y recuperación; SQLite seguirá como modo simple |
-| Sanciones IP y alts | No implementado | UUID/IP, consulta de alts con controles de privacidad, exenciones y scopes |
-| LibertyBans / AdvancedBan | Solo detección y bloqueo preventivo | Adaptadores oficiales, versionados y sin acceso a tablas privadas |
-| API de extensiones | API pública v1 de lifecycle, estado de módulos y capacidades del proveedor de sanciones | Ampliar con contratos estables de dominio sin exponer internals; compatibilidad semántica y pruebas de terceros |
-| Motor de acciones | Permisos y auditoría repartidos por servicios | Pipeline común: autorización, validación, confirmación, ejecución, resultado y auditoría |
-| Rendimiento observable | Herramientas administrativas básicas; profiling fuera de alcance | Métricas y diagnóstico con coste acotado, sin bloquear el hilo principal |
-| Pruebas operativas | CI y smoke tests; falta soak real | Integración de proveedores, red, carga y recuperación en staging |
+- SQLite es el único backend de almacenamiento propio en esta versión.
+- WAL, operaciones serializadas fuera del hilo principal, migraciones y copias de seguridad automáticas.
+- El servidor se ejecuta como una única instancia Paper; no hay dependencias de proxy ni servicios externos obligatorios.
+- Paper 1.21.11 y Java 21 son la plataforma objetivo.
+- Folia no está soportado.
 
-## Orden de ejecución
+## Limitaciones funcionales conocidas
 
-### P0 — Integridad y contrato de dominio
+- No hay sanciones IP nativas ni investigación de cuentas alternativas.
+- AdvancedBan y LibertyBans se detectan para evitar doble autoridad, pero no tienen adaptadores; si están activos, SourceAdmin desactiva su módulo nativo de sanciones.
+- El adaptador LiteBans necesita aceptación manual con la versión exacta instalada en staging antes de habilitarlo en producción.
+- El puente `sourceadmin.muted` refleja las sanciones creadas o revocadas desde SourceAdmin; no promete detectar en vivo todos los cambios externos de LiteBans para jugadores conectados.
+- Discord es webhook saliente; no incluye bot ni dashboard web.
+- Los inventarios de jugadores desconectados no se modifican.
+- Las sanciones requieren UUID conocido.
+- No incluye profiling avanzado, edición completa de atributos, plantillas complejas de objetos ni carga/descarga de mundos.
+- El módulo de control de mundos está desactivado por defecto; regiones, protección y spawn pertenecen a SourceCore/SourceWarp.
 
-1. Consolidar el modelo de sanciones y el contrato de backend; declarar capacidades por proveedor para no fingir soporte.
-2. Terminar la integración LiteBans en un servidor real y añadir LibertyBans mediante su API oficial, no por SQL ni comandos frágiles.
-3. Unificar autorización, validación, confirmación y auditoría de acciones críticas sin refactor masivo de todos los módulos.
-4. Mantener código, README, checklist y configuración sincronizados antes de etiquetar una RC.
+## Criterio de preproducción
 
-### P1 — Capacidades de red
+La versión puede pasar a pruebas de preproducción cuando:
 
-1. Diseñar protocolo y almacenamiento compartido antes de añadir comandos cross-server.
-2. Separar transporte, persistencia y dominio para soportar Velocity/Bungee sin acoplar el core a un proxy.
-3. Añadir sincronización idempotente, identificadores de evento, deduplicación, tolerancia a desconexión y política explícita ante particiones.
-4. No anunciar soporte de red hasta demostrar sanciones y auditoría coherentes en dos servidores y un proxy.
+1. CI compile con Java 21 y todas las pruebas automatizadas pasen.
+2. La integración automatizada en Paper 1.21.11 valide startup, comandos, API, recuperación y comunicación con SourceChat.
+3. Los hashes de los JAR entregados se verifiquen.
+4. El operador complete la lista manual de staging en `preproduction-checklist.md`, especialmente permisos reales, copias de seguridad, recuperación de inventarios y cualquier proveedor externo que vaya a instalar.
 
-### P2 — Madurez de plataforma
-
-1. Ampliar API pública v1 con servicios de dominio, compatibilidad semántica y ejemplos de terceros.
-2. Migraciones versionadas y probadas para SQLite y backend remoto.
-3. Herramientas de observabilidad con coste acotado.
-4. Importadores y compatibilidad de migración desde proveedores existentes.
-5. Documentación de operador, administrador y desarrollador separada y completa.
-
-## Criterio de victoria
-
-SourceAdmin solo podrá considerarse competitivo con las suites grandes cuando sus capacidades de red, almacenamiento, API, moderación y auditoría hayan sido implementadas y verificadas. Los benchmarks deben medir operaciones reales, latencia, consistencia, memoria, carga de consultas y recuperación; no basta con contar clases, comandos o tests.
-
-**Estado actual:** base integral local competitiva, pero todavía no equivalente a UniversalAdmin en redes ni a LibertyBans/LiteBans en profundidad de sanciones multi-instancia. Esta rama es preproducción y no representa una declaración de superioridad.
+Una build correcta no sustituye la prueba en el servidor real del operador. SourceAdmin no se declara superior a UniversalAdmin, LibertyBans o LiteBans sin pruebas comparables de las capacidades que sí pertenecen al alcance de un solo servidor.

@@ -126,24 +126,26 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         return async(() -> {
             String sql = """
                     SELECT id, uuid, reason, banned_by_uuid AS actor_uuid, banned_by_name AS actor_name,
-                           time AS created_at, until AS expires_at, removed_by_date AS revoked_at,
+                           time AS created_at, until AS expires_at, removed_by_date AS revoked_at, active AS provider_active,
                            removed_by_name AS revoked_by, removed_by_reason AS revoke_reason, 'BAN' AS type
                     FROM {bans} WHERE uuid = ?
                     UNION ALL
                     SELECT id, uuid, reason, muted_by_uuid, muted_by_name, time, until,
-                           removed_by_date, removed_by_name, removed_by_reason, 'MUTE'
+                           removed_by_date, removed_by_name, removed_by_reason, active, 'MUTE'
                     FROM {mutes} WHERE uuid = ?
                     UNION ALL
                     SELECT id, uuid, reason, warned_by_uuid, warned_by_name, time, until,
-                           removed_by_date, removed_by_name, removed_by_reason, 'WARN'
+                           removed_by_date, removed_by_name, removed_by_reason, active, 'WARN'
                     FROM {warnings} WHERE uuid = ?
                     UNION ALL
                     SELECT id, uuid, reason, kicked_by_uuid, kicked_by_name, time, until,
-                           removed_by_date, removed_by_name, removed_by_reason, 'KICK'
+                           removed_by_date, removed_by_name, removed_by_reason, active, 'KICK'
                     FROM {kicks} WHERE uuid = ?
                     ORDER BY created_at DESC LIMIT ?
                     """;
             List<Punishment> result = new ArrayList<>();
+            long now = System.currentTimeMillis();
+            String playerName = Optional.ofNullable(Database.get().getPlayerName(uuid)).orElse(uuid.toString());
             try (PreparedStatement statement = Database.get().prepareStatement(sql)) {
                 for (int i = 1; i <= 4; i++) {
                     statement.setString(i, uuid.toString());
@@ -157,10 +159,10 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                         long revoked = rs.getLong("revoked_at");
                         Long revokedAt = rs.wasNull() || revoked <= 0L ? null : revoked;
                         result.add(new Punishment(rs.getLong("id"), uuid,
-                                Optional.ofNullable(Database.get().getPlayerName(uuid)).orElse(uuid.toString()),
+                                playerName,
                                 Punishment.Type.valueOf(rs.getString("type")), rs.getString("reason"),
                                 parseUuid(actorUuid), rs.getString("actor_name"), rs.getLong("created_at"),
-                                expiresAt, revokedAt == null && (expiresAt == null || expiresAt > System.currentTimeMillis()),
+                                expiresAt, historyActive(rs.getBoolean("provider_active"), expiresAt, now),
                                 revokedAt, rs.getString("revoked_by"), rs.getString("revoke_reason")));
                     }
                 }
@@ -279,6 +281,10 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         return cleaned.isBlank() ? "Console" : cleaned;
     }
 
+    static boolean historyActive(boolean providerActive, Long expiresAt, long now) {
+        return providerActive && (expiresAt == null || expiresAt > now);
+    }
+
     private static String table(Punishment.Type type) {
         return switch (type) {
             case BAN -> "bans";
@@ -313,7 +319,4 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         return CompletableFuture.failedFuture(error);
     }
 
-    private static <T> T throwCompletion(String message) {
-        throw new CompletionException(new IllegalStateException(message));
-    }
 }
