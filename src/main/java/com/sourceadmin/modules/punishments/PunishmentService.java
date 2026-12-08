@@ -46,7 +46,7 @@ public final class PunishmentService {
         return backend.providerId();
     }
 
-    public com.sourceadmin.api.PunishmentCapabilities capabilities() {
+    public PunishmentCapabilities capabilities() {
         return backend.capabilities();
     }
 

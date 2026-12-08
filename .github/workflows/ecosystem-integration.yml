@@ -40,7 +40,7 @@ jobs:
       - name: Build and test SourceAdmin only
         run: mvn -B -ntp clean verify
 
-      - name: Build CI-only LiteBans stub and public API probe
+      - name: Build CI-only LiteBans stub
         run: |
           set -Eeuo pipefail
           mkdir -p provider-stub/classes
