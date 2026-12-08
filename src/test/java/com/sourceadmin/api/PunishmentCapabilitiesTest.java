@@ -7,13 +7,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class PunishmentCapabilitiesTest {
 
     @Test
-    void nativeProviderDoesNotClaimNetworkOrIpFeatures() {
+    @SuppressWarnings("deprecation")
+    void legacyNativeFactoryIsNotAnActiveProviderContract() {
         PunishmentCapabilities capabilities = PunishmentCapabilities.nativeLocal();
 
         assertTrue(capabilities.uuidPunishments());
         assertTrue(capabilities.history());
         assertTrue(capabilities.revocationMetadata());
-        assertTrue(capabilities.sourceChatGlobalMuteBridge());
+        assertFalse(capabilities.sourceChatGlobalMuteBridge());
         assertFalse(capabilities.ipPunishments());
         assertFalse(capabilities.altDetection());
         assertFalse(capabilities.networkSynchronization());
@@ -27,7 +28,7 @@ class PunishmentCapabilitiesTest {
         assertTrue(capabilities.uuidPunishments());
         assertTrue(capabilities.history());
         assertTrue(capabilities.providerOwnsEnforcement());
-        assertTrue(capabilities.sourceChatGlobalMuteBridge());
+        assertFalse(capabilities.sourceChatGlobalMuteBridge());
         assertFalse(capabilities.ipPunishments());
         assertFalse(capabilities.altDetection());
         assertFalse(capabilities.revocationMetadata());
