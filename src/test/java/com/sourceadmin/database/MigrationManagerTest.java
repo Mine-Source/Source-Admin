@@ -54,6 +54,7 @@ class MigrationManagerTest {
                     statement.execute("CREATE TABLE helpop_messages (id INTEGER PRIMARY KEY, ticket_id INTEGER, staff INTEGER, player_notified INTEGER)");
                     statement.execute("CREATE TABLE suggestions (id INTEGER PRIMARY KEY, author_uuid TEXT, status TEXT)");
                     statement.execute("CREATE TABLE suggestion_comments (id INTEGER PRIMARY KEY, suggestion_id INTEGER)");
+                    statement.execute("CREATE TABLE audit_logs (id INTEGER PRIMARY KEY, timestamp INTEGER, actor_uuid TEXT, target_uuid TEXT, action TEXT)");
                 }
                 try (PreparedStatement table = connection.prepareStatement(
                         "CREATE TABLE staff_mode (uuid TEXT PRIMARY KEY, data BLOB NOT NULL, gamemode TEXT NOT NULL, "
