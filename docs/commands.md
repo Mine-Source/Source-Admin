@@ -8,7 +8,7 @@ GUI and commands use the same internal services. Tab completion only offers subc
 |---|---|---|
 | `/admin`, `/admin menu` | `sourceadmin.menu` | Main menu; entries require an active module and the relevant permission |
 | `/admin player <player>` | `sourceadmin.player.view` | Online player management or offline profile |
-| `/admin punish <player>` | `sourceadmin.menu` | Punishment menu with reasons and confirmation |
+| `/admin punish <player>` | `sourceadmin.menu` | Optional LiteBans management GUI; requires the adapter and the `punishments` module to be enabled |
 | `/admin reports` | `sourceadmin.report.manage` | Report Center |
 | `/admin helpop` | `sourceadmin.helpop.manage` | HelpOP staff center |
 | `/admin suggestions` | `sourceadmin.suggest.manage` | Suggestions staff center |
@@ -34,12 +34,9 @@ GUI and commands use the same internal services. Tab completion only offers subc
 | `/helpop list` / `cancel <id>` / `reply <id> <message>` | `sourceadmin.helpop` | Manage your own requests |
 | `/suggest [suggestion]` | `sourceadmin.suggest` (true) | Opens suggestions or submits one |
 
-## Punishments
+## Sanciones
 
-`/ban <player> [reason]`, `/tempban <player> <duration> [reason]`, `/unban <player> [reason]`,
-`/mute`, `/tempmute`, `/unmute`, `/kick`, `/warn`.
-
-Durations accept `30s`, `15m`, `12h`, `7d`, `2w`, and combinations such as `1d12h`. Values above ten years or malformed/overflowing values are rejected. Players who have never joined and have no stored UUID cannot be punished.
+SourceAdmin no registra comandos globales de sanciones. Los comandos `/ban`, `/mute`, `/kick`, `/warn` y sus variantes pertenecen al proveedor especializado instalado. La GUI `/admin punish` solo aparece con un adaptador compatible (actualmente LiteBans) y el módulo activado.
 
 ## Staff and inspection
 
