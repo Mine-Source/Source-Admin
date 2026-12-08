@@ -44,11 +44,17 @@ public final class PunishmentModule extends BaseModule {
     }
 
     private void expireSafely(PunishmentBackend backend, String source) {
+        long now = System.currentTimeMillis();
         try {
-            backend.expireDue(System.currentTimeMillis()).whenComplete((expired, error) -> {
+            backend.expireDue(now).whenComplete((expired, error) -> {
                 if (error != null) {
                     plugin.getLogger().log(java.util.logging.Level.SEVERE,
                             "Punishment expiry failed during " + source + ".", error);
+                    return;
+                }
+                PunishmentService current = service;
+                if (current != null) {
+                    plugin.sync(() -> current.expireCachedMutes(now));
                 }
             });
         } catch (RuntimeException ex) {
