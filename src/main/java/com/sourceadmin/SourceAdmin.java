@@ -43,7 +43,6 @@ import com.sourceadmin.core.ChatPromptService;
 import com.sourceadmin.core.PlayerLookupService;
 import com.sourceadmin.commands.CommunityCommands;
 import com.sourceadmin.commands.InspectCommands;
-import com.sourceadmin.commands.PunishCommand;
 import com.sourceadmin.commands.StaffCommands;
 import com.sourceadmin.modules.PlaceholderModule;
 import com.sourceadmin.modules.community.CommunityModules;
@@ -207,16 +206,6 @@ public final class SourceAdmin extends JavaPlugin {
         bind("report", new CommunityCommands.Report(this));
         bind("helpop", new CommunityCommands.Helpop(this));
         bind("suggest", new CommunityCommands.Suggest(this));
-        if (punishmentAdapterAvailable) {
-            bind("ban", PunishCommand.ban(this));
-            bind("tempban", PunishCommand.tempban(this));
-            bind("unban", PunishCommand.unban(this));
-            bind("mute", PunishCommand.mute(this));
-            bind("tempmute", PunishCommand.tempmute(this));
-            bind("unmute", PunishCommand.unmute(this));
-            bind("kick", PunishCommand.kick(this));
-            bind("warn", PunishCommand.warn(this));
-        }
         bind("freeze", new StaffCommands.Freeze(this));
         bind("vanish", new StaffCommands.Vanish(this));
         bind("staffchat", new StaffCommands.Chat(this));
