@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,6 +37,13 @@ class MigrationManagerTest {
                 try (PreparedStatement version = connection.prepareStatement(
                         "INSERT INTO schema_version(version, description, applied_at) VALUES(4, 'legacy', 1)")) {
                     version.executeUpdate();
+                }
+                try (PreparedStatement legacyPunishments = connection.prepareStatement(
+                        "CREATE TABLE punishments (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL, name TEXT NOT NULL, " +
+                                "type TEXT NOT NULL, reason TEXT NOT NULL, actor_uuid TEXT, actor_name TEXT NOT NULL, " +
+                                "created_at INTEGER NOT NULL, expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1, " +
+                                "revoked_at INTEGER, revoked_by TEXT, revoke_reason TEXT)")) {
+                    legacyPunishments.execute();
                 }
                 try (PreparedStatement table = connection.prepareStatement(
                         "CREATE TABLE staff_mode (uuid TEXT PRIMARY KEY, data BLOB NOT NULL, gamemode TEXT NOT NULL, "
@@ -103,9 +111,11 @@ class MigrationManagerTest {
 
             assertEquals(MigrationManager.latestVersion(), currentVersion);
             assertTrue(tables.containsAll(Set.of(
-                    "schema_version", "punishments", "staff_mode", "inventory_snapshots",
+                    "schema_version", "legacy_punishments", "staff_mode", "inventory_snapshots",
                     "reports", "helpop_tickets", "suggestions", "audit_logs"
-            )), "All core persistence tables must exist after migrations");
+            )), "All owned persistence tables and the legacy sanction archive must exist after migrations");
+            assertFalse(tables.contains("punishments"),
+                    "SourceAdmin must not retain an active native punishment table");
 
             Set<String> staffColumns = database.supplyBlocking(connection -> {
                 Set<String> names = new java.util.HashSet<>();
