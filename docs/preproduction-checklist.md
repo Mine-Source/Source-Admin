@@ -59,9 +59,13 @@ SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, en
 - [ ] En staging, probar la GUI de LiteBans para ban/tempban/mute/tempmute/unban/unmute/kick/warn, historial, recuentos, UUID y motivos.
 - [ ] Confirmar que LiteBans conserva autoridad completa, que sus comandos globales no son reemplazados y que SourceAdmin no escribe directamente en sus tablas.
 - [ ] Simular API ausente/incompatible o error de proveedor; la integración debe permanecer indisponible sin cambiar a un backend nativo ni afectar otros módulos.
-- [ ] AdvancedBan, LibertyBans u otro proveedor: confirmar que SourceAdmin no registra comandos ni modifica sanciones; su detección solo evita seleccionar LiteBans cuando hay más de un proveedor conocido activo.
-- [ ] Si hay varios proveedores activos, confirmar que no se selecciona uno arbitrariamente.
-- [ ] No habilitar el adaptador en producción hasta aceptar la versión exacta del proveedor en staging.
+- [ ] AdvancedBan **2.3.0**: en staging, aceptar la versión exacta en `provider-acceptance.advancedban-version`; probar ban/tempban, mute/tempmute, unban/unmute, kick, warn, historial, atribución por nombre y persistencia tras reinicio.
+- [ ] LibertyBans **1.1.4**: en staging, aceptar la versión exacta en `provider-acceptance.libertybans-version`; probar ban/tempban, mute/tempmute, unban/unmute, kick, warn, historial, atribución por UUID del staff y persistencia tras reinicio.
+- [ ] LiteBans: aceptar la versión exacta en `provider-acceptance.litebans-version`; probar todas las acciones y su historial.
+- [ ] Verificar que solo un proveedor conocido está habilitado. Si hay dos o más, la interfaz de sanciones debe permanecer desactivada.
+- [ ] AdvancedBan conserva el operador como nombre y no ofrece motivo de revocación en su API; LibertyBans API no expone los metadatos de autor/fecha/motivo de revocación utilizados por SourceAdmin. Confirmar que la auditoría propia de SourceAdmin registra el operador y el motivo, sin inventar esos metadatos en el historial del proveedor.
+- [ ] Simular API ausente/incompatible o error del proveedor; la integración debe permanecer indisponible sin cambiar a un backend nativo ni afectar otros módulos.
+- [ ] No habilitar ningún adaptador en producción hasta aceptar y probar la versión exacta del proveedor que realmente se instalará.
 
 ## Integraciones, GUI e idiomas
 
