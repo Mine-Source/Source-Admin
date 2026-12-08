@@ -21,6 +21,8 @@ class PluginDescriptorTest {
             assertTrue(adminStart > 0 && adminEnd > adminStart, "Admin permission block must exist");
             String adminBlock = descriptor.substring(adminStart, adminEnd);
 
+            assertTrue(descriptor.contains("softdepend: [PlaceholderAPI, LuckPerms, LiteBans, AdvancedBan, LibertyBans]"),
+                    "Known punishment providers must load before SourceAdmin to preserve command ownership");
             assertTrue(adminBlock.contains("sourceadmin.permissions.manage: true"));
             assertFalse(adminBlock.contains("sourceadmin.permissions.*: true"));
             assertFalse(adminBlock.contains("sourceadmin.permissions.escalate: true"));
