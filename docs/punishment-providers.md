@@ -74,3 +74,6 @@ AdvancedBan and LibertyBans remain guarded but not adapted. Do not enable more t
 The LiteBans adapter is compiled against the official `litebans:api:0.6.1` artifact and does not package that API. Database access is performed asynchronously through `Database.get()`; no LiteBans tables are modified directly. Mutations are dispatched through namespaced LiteBans commands on the Bukkit main thread and checked against the public API afterward.
 
 Before enabling this adapter on a live server, validate the exact LiteBans release's command flags, UUID targeting, console permission behavior and history-table schema on a staging copy. If any API call or SQL query fails, the adapter completes exceptionally rather than falling back to SourceAdmin's independent SQLite sanction store.
+
+
+LiteBans player feedback is not duplicated by SourceAdmin: the provider owns kick/ban/mute/warn delivery and chat cancellation. SourceAdmin retains its own staff/audit/Discord feedback and publishes the temporary `sourceadmin.muted` permission marker so SourceChat can enforce the shared ecosystem mute state.
