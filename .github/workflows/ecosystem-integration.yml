@@ -52,6 +52,16 @@ jobs:
           mvn -B -ntp clean verify
           (cd SourceChat && mvn -B -ntp clean verify)
 
+      - name: Build CI-only external punishment provider probe
+        run: |
+          set -Eeuo pipefail
+          mkdir -p provider-stub/classes
+          PAPER_API_JAR="$(find ~/.m2/repository/io/papermc/paper/paper-api -type f -name 'paper-api-*.jar' ! -name '*sources*' ! -name '*javadoc*' -print -quit)"
+          test -n "${PAPER_API_JAR}"
+          javac -cp "${PAPER_API_JAR}" -d provider-stub/classes .github/player-smoke/LiteBansStub.java
+          cp .github/player-smoke/litebans-plugin.yml provider-stub/classes/plugin.yml
+          jar --create --file provider-stub/LiteBansStub.jar -C provider-stub/classes .
+
       - name: Start Paper 1.21.11 and exercise both plugins with real player clients
         run: |
           set -Eeuo pipefail
@@ -164,7 +174,24 @@ jobs:
           if grep -E 'Unknown command|Error occurred while enabling (SourceAdmin|SourceChat)|Could not load .?(SourceAdmin|SourceChat)|NoClassDefFoundError' server.log; then
             exit 1
           fi
-          echo "Both plugins passed Paper ${PAPER_VERSION} build ${BUILD_ID}, two real-player sessions, crash recovery and persistence assertions."
+
+          # Reboot with a CI-only plugin named LiteBans to prove soft-dependency ordering,
+          # fail-closed module selection and command ownership when an external provider exists.
+          printf 'stop\n' >&3
+          wait "${SERVER_PID}"
+          mv server.log server-player-integration.log
+          cp ../provider-stub/LiteBansStub.jar plugins/
+          start_paper
+          grep -q 'LITEBANS_STUB_ENABLED' server.log
+          grep -q 'External punishment provider(s) detected: LiteBans' server.log
+          grep -q 'Native punishments, /ban-family commands and SourceAdmin punishment GUI are disabled' server.log
+          printf 'ban TargetProbe provider-guard-test\n' >&3
+          for _ in $(seq 1 30); do
+            if grep -q 'LITEBANS_STUB_COMMAND:ban' server.log; then break; fi
+            sleep 0.25
+          done
+          grep -q 'LITEBANS_STUB_COMMAND:ban' server.log
+          echo "Both plugins passed Paper ${PAPER_VERSION} build ${BUILD_ID}, player/crash-recovery tests and external-provider command-ownership guard."
       - name: Generate checksums and preproduction manifest
         run: |
           set -Eeuo pipefail
