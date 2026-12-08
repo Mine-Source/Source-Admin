@@ -32,8 +32,10 @@ public final class ModulesMenu extends PaginatedMenu<ModulesMenu.Entry> {
         for (IntegrationManager.Integration integration : plugin.integrations().list()) {
             String iconId = switch (integration.status()) {
                 case AVAILABLE -> "integration-available";
-                case DISABLED, DETECTED -> "integration-disabled";
-                case NOT_INSTALLED, INCOMPATIBLE -> "integration-missing";
+                case DISABLED -> "integration-disabled";
+                case DETECTED -> "integration-detected";
+                case NOT_INSTALLED -> "integration-missing";
+                case INCOMPATIBLE -> "integration-incompatible";
             };
             result.add(new Entry(iconId,
                     Placeholders.of("name", integration.name(), "version", integration.version(),

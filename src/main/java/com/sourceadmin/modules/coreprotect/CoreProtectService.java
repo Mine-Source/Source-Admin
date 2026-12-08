@@ -7,11 +7,14 @@ import net.coreprotect.api.result.BlockResult;
 import net.coreprotect.api.result.ContainerResult;
 import net.coreprotect.api.result.EntityResult;
 import net.coreprotect.api.result.ItemResult;
+import net.coreprotect.api.result.UsernameResult;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 public final class CoreProtectService {
@@ -33,10 +36,10 @@ public final class CoreProtectService {
         this.api = api;
     }
 
-    public CompletableFuture<List<Activity>> playerHistory(String playerName) {
+    public CompletableFuture<List<Activity>> playerHistory(UUID playerUuid, String currentName) {
         CompletableFuture<List<Activity>> future = new CompletableFuture<>();
-        String name = playerName == null ? "" : playerName.trim();
-        if (!name.matches("[A-Za-z0-9_]{1,16}")) {
+        String name = currentName == null ? "" : currentName.trim();
+        if (playerUuid == null || !name.matches("[A-Za-z0-9_]{1,16}")) {
             future.completeExceptionally(new IllegalArgumentException("Invalid player name"));
             return future;
         }
@@ -46,8 +49,19 @@ public final class CoreProtectService {
         }
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
-                LookupOptions options = LookupOptions.builder().user(name).time(WINDOW_SECONDS)
-                        .limit(0, PER_CATEGORY_LIMIT).build();
+                List<UsernameResult> usernameRows = api.usernameLookup(playerUuid.toString(), WINDOW_SECONDS);
+                if (usernameRows == null) throw new IllegalStateException("CoreProtect username history unavailable");
+                LinkedHashSet<String> knownNames = new LinkedHashSet<>();
+                knownNames.add(name);
+                for (UsernameResult row : usernameRows) {
+                    if (playerUuid.toString().equalsIgnoreCase(row.getUuid())
+                            && row.getUsername() != null && row.getUsername().matches("[A-Za-z0-9_]{1,16}")) {
+                        knownNames.add(row.getUsername());
+                        if (knownNames.size() >= 16) break;
+                    }
+                }
+                LookupOptions options = LookupOptions.builder().users(List.copyOf(knownNames))
+                        .time(WINDOW_SECONDS).limit(0, PER_CATEGORY_LIMIT).build();
                 List<BlockResult> blocks = api.blockLookup(options);
                 List<EntityResult> entities = api.entityLookup(options);
                 List<ContainerResult> containers = api.containerLookup(options);

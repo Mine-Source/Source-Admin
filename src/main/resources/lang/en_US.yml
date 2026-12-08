@@ -654,21 +654,40 @@ icons:
   integration-available:
     name: <green>{name}
     lore:
-    - '<gray>Detected version: <white>{version}</white>'
+    - '<gray>Version: <white>{version}</white>'
+    - '<gray>{detail}'
+    - '<gray>Capabilities: {capabilities}'
     - ''
     - '<gray>State: <green>Available'
   integration-disabled:
     name: <yellow>{name}
     lore:
     - <gray>Disabled in integrations.yml
+    - '<gray>{detail}'
     - ''
     - '<gray>State: <yellow>Ignored'
   integration-missing:
     name: <red>{name}
     lore:
     - <gray>Optional plugin not installed.
+    - '<gray>{detail}'
     - ''
     - '<gray>State: <red>Not available'
+  integration-detected:
+    name: <gray>{name}
+    lore:
+    - '<gray>Version: <white>{version}</white>'
+    - '<gray>{detail}'
+    - '<gray>Capabilities: {capabilities}'
+    - ''
+    - '<gray>State: <gray>Detected, no adapter'
+  integration-incompatible:
+    name: <gold>{name}
+    lore:
+    - '<gray>Version: <white>{version}</white>'
+    - '<gold>{detail}'
+    - ''
+    - '<gray>State: <gold>Incompatible / disabled'
   confirm-yes:
     name: <green><bold>Confirm</bold>
     lore:
@@ -2037,6 +2056,7 @@ perms:
     done: '<green>Permissions updated for <aqua>{subject}</aqua>: <white>{detail}</white>.'
     failed: <red>The change for <aqua>{subject}</aqua> was not applied (<white>{detail}</white>).
     self: <red>You cannot edit your own permissions.
+    self-group: <red>You cannot edit a group that contributes to your own permissions.
     escalation: <red>You cannot grant <white>{node}</white> because you do not have it yourself.
     invalid-node: <red>Invalid permission node.
     no-group: <red>The group <white>{group}</white> does not exist.

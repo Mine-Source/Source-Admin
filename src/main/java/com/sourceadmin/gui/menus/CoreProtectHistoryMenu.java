@@ -32,9 +32,13 @@ public final class CoreProtectHistoryMenu extends PaginatedMenu<Activity> {
         CoreProtectHistoryMenu menu = new CoreProtectHistoryMenu(plugin, viewer, parent, target);
         plugin.menus().open(viewer, menu);
         plugin.service(CoreProtectService.class).ifPresentOrElse(service ->
-                service.playerHistory(target.name()).whenComplete((rows, error) -> plugin.sync(() -> {
+                service.playerHistory(target.uuid(), target.name()).whenComplete((rows, error) -> plugin.sync(() -> {
                     if (!viewer.isOnline()) return;
                     menu.history = rows == null ? List.of() : rows;
+                    if (error != null) {
+                        plugin.getLogger().log(java.util.logging.Level.WARNING,
+                                "CoreProtect activity lookup failed for " + target.uuid(), error);
+                    }
                     menu.failed = error != null;
                     menu.loading = false;
                     menu.render();
@@ -53,7 +57,7 @@ public final class CoreProtectHistoryMenu extends PaginatedMenu<Activity> {
 
     @Override protected ItemStack icon(Activity row) {
         Placeholders values = Placeholders.of("action", row.action(), "object", row.object(),
-                "actor", row.actor(), "date", row.date(), "world", row.world(),
+                "actor", row.actor(), "date", row.date(), "amount", String.valueOf(row.amount()), "world", row.world(),
                 "x", String.valueOf(row.x()), "y", String.valueOf(row.y()), "z", String.valueOf(row.z()));
         List<Component> lore = new ArrayList<>(plugin.languages().components(viewer,
                 "coreprotect.gui.entry.actor", values));

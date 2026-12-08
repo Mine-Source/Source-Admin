@@ -654,7 +654,9 @@ icons:
   integration-available:
     name: <green>{name}
     lore:
-    - '<gray>Versión detectada: <white>{version}</white>'
+    - '<gray>Versión: <white>{version}</white>'
+    - '<gray>{detail}'
+    - '<gray>Capacidades: {capabilities}'
     - ''
     - '<gray>Estado: <green>Disponible'
   integration-disabled:
@@ -667,8 +669,24 @@ icons:
     name: <red>{name}
     lore:
     - <gray>Plugin opcional no instalado.
+    - '<gray>{detail}'
     - ''
     - '<gray>Estado: <red>No disponible'
+  integration-detected:
+    name: <gray>{name}
+    lore:
+    - '<gray>Versión: <white>{version}</white>'
+    - '<gray>{detail}'
+    - '<gray>Capacidades: {capabilities}'
+    - ''
+    - '<gray>Estado: <gray>Detectado, sin adaptador'
+  integration-incompatible:
+    name: <gold>{name}
+    lore:
+    - '<gray>Versión: <white>{version}</white>'
+    - '<gold>{detail}'
+    - ''
+    - '<gray>Estado: <gold>Incompatible / desactivado'
   confirm-yes:
     name: <green><bold>Confirmar</bold>
     lore:
@@ -2037,6 +2055,7 @@ perms:
     done: '<green>Permisos actualizados para <aqua>{subject}</aqua>: <white>{detail}</white>.'
     failed: <red>El cambio para <aqua>{subject}</aqua> no se aplicó (<white>{detail}</white>).
     self: <red>No puedes editar tus propios permisos.
+    self-group: <red>No puedes editar un grupo que forma parte de tus propios permisos.
     escalation: <red>No puedes conceder <white>{node}</white> porque tú no lo tienes.
     invalid-node: <red>Nodo de permiso inválido.
     no-group: <red>El grupo <white>{group}</white> no existe.

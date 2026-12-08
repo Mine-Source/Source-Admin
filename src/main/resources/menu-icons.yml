@@ -999,3 +999,14 @@ icons:
     name: lang:gui.confirm.arm-name
     lore:
     - lang:gui.confirm.arm-lore
+
+  integration-detected:
+    material: GRAY_DYE
+    name: lang:icons.integration-detected.name
+    lore:
+    - lang:icons.integration-detected.lore
+  integration-incompatible:
+    material: ORANGE_DYE
+    name: lang:icons.integration-incompatible.name
+    lore:
+    - lang:icons.integration-incompatible.lore

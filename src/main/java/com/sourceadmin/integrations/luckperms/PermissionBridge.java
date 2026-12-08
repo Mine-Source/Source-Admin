@@ -34,6 +34,10 @@ public interface PermissionBridge {
 
     CompletableFuture<Boolean> removeParent(Subject subject, String group);
 
+    boolean hasGlobalPermission(UUID user, String node);
+
+    boolean isUserInGroup(UUID user, String group);
+
     boolean groupExists(String name);
 
     /** True when adding child -> parent would create a cycle in the group inheritance graph. */

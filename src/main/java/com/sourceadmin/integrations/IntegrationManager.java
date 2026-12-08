@@ -53,7 +53,7 @@ public final class IntegrationManager {
                 if (!enabled || apiVersion < 13)
                     return incompatible(name, version, "Requires enabled CoreProtect API v13 (25.0+)");
                 return new Integration(name, Status.AVAILABLE, version, "Public API v" + apiVersion,
-                        List.of("block-history", "entity-history", "container-history", "item-history"));
+                        List.of("block-history", "entity-history", "container-history", "item-history", "username-history"));
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return incompatible(name, version, "CoreProtect public API unavailable or incompatible");
             }

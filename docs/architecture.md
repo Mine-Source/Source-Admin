@@ -89,3 +89,12 @@ No declarar paridad o superioridad global sin comparar únicamente funcionalidad
 ## Perfil de investigación y expedientes
 
 El perfil del jugador centraliza notas internas, historial de sanciones del proveedor activo, reportes presentados contra el jugador y, si CoreProtect está disponible, su actividad registrada. Los expedientes de reporte conservan asignación, estado, comentarios internos y ubicación inicial; desde el expediente se puede abrir la investigación de CoreProtect sin duplicar registros externos.
+
+## Seguridad administrativa Poka-Yoke
+
+- Las confirmaciones críticas son de dos etapas: armar la acción y volver a confirmar.
+- La autorización se vuelve a comprobar al armar y al ejecutar; cada confirmación se consume una sola vez.
+- Reinicio, apagado, sanciones, revocaciones, muerte, vaciado/restauración de inventario, eliminación de entidades y mantenimiento usan el flujo reforzado.
+- El vaciado de inventario solo continúa después de guardar correctamente un snapshot de recuperación.
+- Los cambios de permisos de LuckPerms preservan nodos contextuales y temporales cuando la GUI modifica nodos globales; la eliminación de nodos globales no borra asignaciones contextuales.
+- Los ciclos de herencia de grupos se rechazan antes de guardar.

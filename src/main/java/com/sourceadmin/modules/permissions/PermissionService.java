@@ -39,6 +39,12 @@ public final class PermissionService {
             plugin.languages().send(actor, "perms.msg.self");
             return false;
         }
+        if (subject.group() && actor instanceof Player player
+                && !player.hasPermission(Permissions.PERMISSIONS_ESCALATE)
+                && bridge.isUserInGroup(player.getUniqueId(), subject.id())) {
+            plugin.languages().send(actor, "perms.msg.self-group");
+            return false;
+        }
         return true;
     }
 
@@ -47,7 +53,10 @@ public final class PermissionService {
             return true;
         }
         String lower = node.toLowerCase(Locale.ROOT);
-        if (lower.contains("*") || lower.startsWith("sourceadmin.") || !actor.hasPermission(lower)) {
+        boolean heldGlobally = actor instanceof Player player
+                ? bridge.hasGlobalPermission(player.getUniqueId(), lower)
+                : actor.hasPermission(lower);
+        if (lower.contains("*") || lower.startsWith("sourceadmin.") || !heldGlobally) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", node));
             return false;
         }
@@ -135,7 +144,9 @@ public final class PermissionService {
             return;
         }
         if (!actor.hasPermission(Permissions.PERMISSIONS_ESCALATE)
-                && !actor.hasPermission("group." + key.toLowerCase(Locale.ROOT))) {
+                && !(actor instanceof Player player
+                ? bridge.hasGlobalPermission(player.getUniqueId(), "group." + key.toLowerCase(Locale.ROOT))
+                : actor.hasPermission("group." + key.toLowerCase(Locale.ROOT)))) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "group." + key));
             if (afterwards != null) afterwards.run();
             return;

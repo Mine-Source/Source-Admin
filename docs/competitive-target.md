@@ -63,3 +63,7 @@ CoreProtect es la fuente de verdad para historial de bloques, entidades, contene
 ## Diagnóstico operacional
 
 La pantalla de diagnóstico reúne versiones de Paper/Java, memoria y threads de la JVM, estado de los módulos, estado/capacidades de integraciones y una consulta de salud SQLite ejecutada en el hilo de base de datos. No realiza escaneos costosos ni consultas síncronas desde el hilo principal.
+
+## Poka-Yoke y protección de operaciones
+
+Las acciones de alto impacto requieren confirmación en dos etapas con revalidación de permisos. Las operaciones de inventario conservan snapshots previos, las mutaciones de permisos preservan nodos contextuales/temporales y las integraciones de sanciones fallan cerradas ante ambigüedad o versión no aceptada.
