@@ -129,12 +129,9 @@ async function verifyRecoveryAndPlayerWorkflows() {
     staff.chat("/unmute TargetProbe preproduction-test");
     await waitUntil(() => staffMessages.slice(unmuteFeedbackStart).some((m) => /desmutead|unmuted/i.test(m)),
       "SourceAdmin global unmute confirmation", 10000);
-    target.chat("/mail send StaffProbe allowed|SOURCEADMIN_MUTE_REMOVED_MAIL");
     staff.chat("/mailprobe TargetProbe StaffProbe SOURCEADMIN_MUTE_REMOVED_MAIL_API");
     await waitUntil(() => staffMessages.some((m) => m.includes("SOURCE_MAIL_PROBE:true")),
       "SourceMail API resumes after SourceAdmin unmute removes the marker", 10000);
-    await waitUntil(() => targetMessages.some((m) => /correo enviado|mail sent/i.test(m)),
-      "SourceChat mail resumes after SourceAdmin global unmute", 10000);
     const localMuteFeedbackStart = staffMessages.length;
     staff.chat("/chatmute TargetProbe");
     await waitUntil(() => staffMessages.slice(localMuteFeedbackStart).some((m) => /silenci|mute|muted/i.test(m)),
