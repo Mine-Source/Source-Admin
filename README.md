@@ -101,3 +101,6 @@ The ecosystem-boundary regression test verifies that SourceAdmin has no peer Sou
 ### Coexistencia con SourceGames
 
 SourceAdmin no depende de SourceGames. Durante una inscripción o partida, el marcador temporal sourcegames:active-session evita que acciones administrativas o una ventana invsee ya abierta modifiquen inventario/estado que el snapshot del juego restaurará. Reportes, notas e historial siguen disponibles; al terminar la restauración se libera el bloqueo.
+
+
+The SourceGames snapshot guard also protects an already-open invsee window: click and drag edits are cancelled while the target carries the active-session marker, not just when the inventory menu is opened.
