@@ -68,7 +68,7 @@ public final class DiagnosticsMenu extends PaginatedMenu<DiagnosticsMenu.Entry> 
             lore.addAll(plugin.languages().components(viewer, "diagnostics.gui.capabilities", values));
             Material material = switch (integration.status()) {
                 case AVAILABLE -> Material.EMERALD;
-                case DISABLED -> Material.YELLOW_DYE;
+                case DISABLED, DETECTED -> Material.YELLOW_DYE;
                 case NOT_INSTALLED, INCOMPATIBLE -> Material.RED_DYE;
             };
             rows.add(new Entry(material, plugin.languages().component(viewer,

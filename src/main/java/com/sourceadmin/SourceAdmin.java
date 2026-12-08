@@ -159,6 +159,7 @@ public final class SourceAdmin extends JavaPlugin {
                     + ". Punishment integration remains unavailable until a compatible public-API adapter is installed "
                     + "and its exact version is accepted in punishments.yml. No native fallback or provider auto-selection is performed.");
         }
+        integrations.refresh(); // Refresh after punishment-provider selection so the hub reports the real adapter state.
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
         modules.register(new CommunityModules.Helpop(this));

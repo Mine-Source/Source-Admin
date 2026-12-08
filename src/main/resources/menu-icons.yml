@@ -993,3 +993,9 @@ icons:
     name: lang:coreprotect.gui.button
     lore:
     - lang:coreprotect.gui.button-lore
+
+  confirm-arm:
+    material: ORANGE_CONCRETE
+    name: lang:gui.confirm.arm-name
+    lore:
+    - lang:gui.confirm.arm-lore

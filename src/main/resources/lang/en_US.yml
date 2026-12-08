@@ -66,6 +66,10 @@ gui:
   modules:
     title: <dark_blue><bold>Modules and integrations</bold>
   confirm:
+    arm-name: <gold><bold>Confirm again to execute
+    arm-lore:
+    - <yellow>This is a high-impact action.
+    - <yellow>Click once more to continue.
     reload:
       title: <dark_red><bold>Reload SourceAdmin?</bold>
       description:
@@ -113,6 +117,10 @@ gui:
       description:
       - '<gray>Reason: <white>{reason}</white>'
       - '<gray>Duration: <white>{duration}</white>'
+    maintenance:
+      title: <dark_red><bold>Change maintenance mode?</bold>
+      description:
+      - <gray>Players may be kicked or blocked from joining without bypass.
     note-delete:
       title: <dark_red><bold>Delete note of {player}?</bold>
       description:
@@ -2081,6 +2089,13 @@ coreprotect:
       actor: <gray>By <white>{actor}</white> · {date}
       location: <dark_gray>{world} {x}, {y}, {z}
       rolled-back: <yellow>Rolled back
+
+profile:
+  gui:
+    reports: <gold>Report history
+    reports-lore:
+      - <gray>Review reports filed against
+      - <gray>this player.
 
 profile:
   gui:

@@ -66,6 +66,10 @@ gui:
   modules:
     title: <dark_blue><bold>Módulos e integraciones</bold>
   confirm:
+    arm-name: <gold><bold>Confirma otra vez para ejecutar
+    arm-lore:
+    - <yellow>Esta acción tiene impacto alto.
+    - <yellow>Haz clic otra vez para continuar.
     reload:
       title: <dark_red><bold>¿Recargar SourceAdmin?</bold>
       description:
@@ -113,6 +117,10 @@ gui:
       description:
       - '<gray>Motivo: <white>{reason}</white>'
       - '<gray>Duración: <white>{duration}</white>'
+    maintenance:
+      title: <dark_red><bold>¿Cambiar el modo mantenimiento?</bold>
+      description:
+      - <gray>Los jugadores pueden ser expulsados o no entrar sin bypass.
     note-delete:
       title: <dark_red><bold>¿Eliminar nota de {player}?</bold>
       description:
@@ -2081,6 +2089,13 @@ coreprotect:
       actor: <gray>Por <white>{actor}</white> · {date}
       location: <dark_gray>{world} {x}, {y}, {z}
       rolled-back: <yellow>Revertido
+
+profile:
+  gui:
+    reports: <gold>Historial de reportes
+    reports-lore:
+      - <gray>Consulta reportes realizados
+      - <gray>contra este jugador.
 
 profile:
   gui:
