@@ -91,7 +91,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     }
 
     @Override
-    public CompletableFuture<Boolean> revoke(UUID uuid, Punishment.Type type, String revokedBy, String reason, long now) {
+    public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type, String revokedBy, String reason, long now) {
         if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("Only BAN and MUTE can be revoked"));
         }

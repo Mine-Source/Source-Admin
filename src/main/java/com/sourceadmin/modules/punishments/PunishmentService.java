@@ -206,7 +206,7 @@ public final class PunishmentService {
             return;
         }
         String cleaned = cleanReason(reason);
-        backend.revoke(target.uuid(), type, actor.getName(), cleaned, System.currentTimeMillis())
+        backend.revoke(target.uuid(), target.name(), type, actor.getName(), cleaned, System.currentTimeMillis())
                 .whenComplete((changed, error) -> plugin.sync(() -> {
                     if (error != null) {
                         plugin.getLogger().log(java.util.logging.Level.WARNING,
