@@ -10,15 +10,6 @@ Esta lista es la puerta de aceptación manual antes de producción. CI demuestra
 - [ ] Confirmar que no se requieren BungeeCord, Velocity, proxy, servicios externos ni almacenamiento compartido.
 - [ ] Verificar que la ausencia o fallo de LuckPerms, PlaceholderAPI, Discord webhook o un proveedor de sanciones no deshabilita módulos administrativos ajenos.
 
-## API pública v1
-
-- [ ] Verificar el servicio Bukkit después del bootstrap y la coincidencia de versión API.
-- [ ] Verificar que el JAR independiente contiene solo las clases públicas de API y coincide con la versión del plugin.
-- [ ] Registrar y retirar un addon desde su propietario; comprobar limpieza automática al desactivar el plugin propietario y al cerrar SourceAdmin.
-- [ ] Confirmar que IDs duplicados/reservados fallan sin reemplazar addons existentes.
-- [ ] Confirmar callbacks en el hilo principal y snapshots inmutables.
-- [ ] Confirmar que un addon puede declarar SourceAdmin como dependencia blanda y continuar funcionando si el servicio no está disponible.
-
 ## Entorno y almacenamiento
 
 - [ ] Probar en Paper **1.21.11** y Java **21**, con copia completa del servidor y de `plugins/SourceAdmin/`.

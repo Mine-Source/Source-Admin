@@ -46,13 +46,9 @@ SourceAdmin no debe convertirse en otro LiteBans, AdvancedBan o LibertyBans ni m
 
 SourceAdmin no importa clases de SourceChat, no exige su instalación y no comparte su base de datos. La comunicación opcional debe usar un contrato público o permisos/eventos documentados, con detección y degradación segura. El canal privado del staff, los reportes y HelpOP pertenecen a SourceAdmin; el chat público y sus sistemas sociales pertenecen a SourceChat.
 
-## API pública y addons
+## Extensibilidad
 
-La API pública de SourceAdmin es una superficie de extensibilidad para que plugins externos puedan registrar addons sin acceder a clases internas. Debe evolucionar con versionado semántico, contratos estables, lifecycle seguro, capacidades explícitas y documentación de compatibilidad.
-
-La API de addons no debe convertir a SourceAdmin en dependencia de otros plugins. Un addon debe declarar SourceAdmin como dependencia blanda y desactivarse limpiamente cuando el servicio no esté disponible. Las integraciones entre plugins Source deben seguir siendo opcionales.
-
-Los contratos para proveedores de sanciones, si se exponen a terceros, deben diseñarse como SPI público versionado independiente del modelo interno actual; no se debe publicar directamente `PunishmentBackend` ni tipos internos.
+La API genérica de addons no forma parte de SourceAdmin 1.1.x. Se retira para reducir superficie de mantenimiento y evitar publicar contratos prematuros. Un SPI específico para proveedores de sanciones queda aplazado a una versión posterior; esta versión solo habilita integraciones internas verificadas. Nunca se publicará el backend interno ni se prometerá compatibilidad sin un contrato comprobable.
 
 ## Principios de ingeniería
 
@@ -75,7 +71,7 @@ La refactorización ya aplicada en esta rama:
 - Deja la integración de sanciones desactivada por defecto y solo registra el adaptador LiteBans cuando su API pública está presente y es el único proveedor conocido activo.
 - Si falta un proveedor compatible o hay ambigüedad, no se ofrece gestión de sanciones; los módulos de staff, reportes, HelpOP, auditoría y servidor siguen habilitados.
 - Retira el enforcement duplicado de login/chat y el marcador de mute específico para SourceChat. SourceAdmin no necesita ni consulta SourceChat para funcionar.
-- Conserva la API pública v1 de addons y su JAR independiente.
+- No publica una API genérica de addons en esta línea; las integraciones incluidas permanecen internas y opcionales.
 
 ## Trabajo pendiente para competir con las suites administrativas grandes
 

@@ -56,18 +56,13 @@ jobs:
             echo "Expected exactly one SourceAdmin JAR, found ${#jars[@]}."
             exit 1
           fi
-          api_jars=(target/SourceAdminAPI-*.jar)
-          if [[ ${#api_jars[@]} -ne 1 ]]; then
-            echo "Expected exactly one public API JAR, found ${#api_jars[@]}."
-            exit 1
-          fi
-          echo "Release artifacts: ${jars[0]} and ${api_jars[0]}"
+          echo "Release artifact: ${jars[0]}"
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" target/SourceAdmin-*.jar target/SourceAdminAPI-*.jar \
+          gh release create "${GITHUB_REF_NAME}" target/SourceAdmin-*.jar \
             --title "SourceAdmin ${GITHUB_REF_NAME}" \
             --generate-notes \
             --verify-tag

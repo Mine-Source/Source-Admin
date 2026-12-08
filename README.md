@@ -27,7 +27,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **Integraciones opcionales:** LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante webhook.
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
-Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md`, `docs/punishment-providers.md` y `docs/api.md` para los detalles vigentes. El JAR independiente de la API se adjunta a cada Release para que otros plugins puedan compilar integraciones sin depender de las clases internas. La comparación técnica y los objetivos frente a los proyectos administrativos de referencia están en `docs/competitive-target.md`. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
+Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md`, `docs/punishment-providers.md` para los detalles vigentes. La comparación técnica y los objetivos frente a los proyectos administrativos de referencia están en `docs/competitive-target.md`. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
 
 ## Requisitos e instalación
 
@@ -35,7 +35,7 @@ Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `doc
 - Para compilar: JDK **21 o superior** y Maven **3.9.6 o superior** (comprobado por Maven Enforcer).
 - SQLite se carga mediante la sección `libraries` de `plugin.yml`.
 - LuckPerms y PlaceholderAPI son opcionales.
-- Para preproducción individual, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para validar el funcionamiento independiente, descarga el artifact `SourceAdmin-Preproduction-1.1.0-rc.1` de una ejecución exitosa de **SourceAdmin standalone integration**: contiene SourceAdmin, su API compile-only, SHA-256, manifiesto y checklist. Para una versión estable etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
+- Para preproducción individual, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para validar el funcionamiento independiente, descarga el artifact `SourceAdmin-Preproduction-1.1.0-rc.1` de una ejecución exitosa de **SourceAdmin standalone integration**: contiene SourceAdmin, SHA-256, manifiesto y checklist. Para una versión estable etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
 
 ## Compilación y publicación
 
@@ -68,13 +68,12 @@ SourceAdmin deliberately leaves these domains to their owners: economy/Vault mon
 
 ### Features
 
-Player administration tools, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, an optional LiteBans management adapter, a versioned external addon API, and outbound Discord webhook notifications.
+Player administration tools, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, an optional LiteBans management adapter, and outbound Discord webhook notifications.
 
 ### Requirements and installation
 
 Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. For standalone pre-production, download the `SourceAdmin-Preproduction-1.1.0-rc.1` artifact from a successful `SourceAdmin standalone integration` run; for a tagged release, download the JAR from GitHub Releases and place it in `plugins/`.
 
-The public addon API is also published as a separate `SourceAdminAPI-<version>-api.jar` compile-time artifact; it is not a server plugin and must not be placed in `plugins/`.
 
 ### GitHub Actions
 

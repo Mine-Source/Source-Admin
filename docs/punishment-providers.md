@@ -40,8 +40,6 @@ Antes de activar el módulo en producción, validar en staging la versión exact
 
 SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte su almacenamiento y no necesita que esté instalado. Su canal de staff y sus flujos administrativos funcionan de manera autónoma. Si se desea una integración futura, deberá implementarse como addon opcional mediante contrato público y sin cambiar el comportamiento standalone.
 
-## API pública y futuros adaptadores
+## Extensibilidad
 
-La API pública v1 actual es una API de addons con lifecycle, registro y consulta de módulos. No publica `PunishmentBackend`, repositorios internos ni un SPI para sustituir proveedores.
-
-Un futuro SPI público debe ser independiente del modelo interno actual y versionarse explícitamente. Como mínimo debe definir capacidades verificables, operaciones asíncronas, errores tipados, eventos/caché, compatibilidad de versiones y lifecycle seguro. No se debe prometer soporte universal a proveedores sin API pública o comandos oficiales documentados.
+La API genérica de addons no forma parte de SourceAdmin 1.1.x. Un SPI específico para proveedores de sanciones queda aplazado; los adaptadores de esta versión son internos. No se publicará `PunishmentBackend` ni se prometerá soporte universal sin un contrato público y verificable.

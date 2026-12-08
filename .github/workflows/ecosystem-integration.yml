@@ -50,12 +50,6 @@ jobs:
           cp .github/player-smoke/litebans-plugin.yml provider-stub/classes/plugin.yml
           jar --create --file provider-stub/LiteBansStub.jar -C provider-stub/classes .
 
-          mkdir -p provider-stub/api-classes
-          SOURCEADMIN_JAR="$(find target -maxdepth 1 -type f -name 'SourceAdmin-*.jar' -print -quit)"
-          test -n "${SOURCEADMIN_JAR}"
-          javac -cp "${MAVEN_CLASSPATH}:${SOURCEADMIN_JAR}" -d provider-stub/api-classes .github/player-smoke/SourceAdminApiProbe.java
-          cp .github/player-smoke/sourceadmin-api-probe.yml provider-stub/api-classes/plugin.yml
-          jar --create --file provider-stub/SourceAdminApiProbe.jar -C provider-stub/api-classes .
 
       - name: Start standalone Paper 1.21.11 and exercise SourceAdmin with real player clients
         run: |
@@ -72,7 +66,6 @@ jobs:
 
           mkdir -p smoke/plugins
           cp target/SourceAdmin-*.jar smoke/plugins/
-          cp provider-stub/SourceAdminApiProbe.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           cat > smoke/server.properties <<'EOF'
           online-mode=false
@@ -121,11 +114,6 @@ jobs:
               echo "SourceChat must not be installed for standalone SourceAdmin validation."
               return 1
             fi
-            for _ in $(seq 1 40); do
-              if grep -q 'SOURCEADMIN_API_PROBE_OK' server.log; then break; fi
-              sleep 0.25
-            done
-            grep -q 'SOURCEADMIN_API_PROBE_OK' server.log
           }
 
           start_paper
@@ -196,10 +184,9 @@ jobs:
       - name: Generate checksums and preproduction manifest
         run: |
           set -Eeuo pipefail
-          sha256sum target/SourceAdmin-1.1.0-rc.1.jar target/SourceAdminAPI-1.1.0-rc.1-api.jar > SHA256SUMS.txt
+          sha256sum target/SourceAdmin-1.1.0-rc.1.jar > SHA256SUMS.txt
           {
             echo "SourceAdmin=1.1.0-rc.1"
-            echo "SourceAdminAPI=1.1.0-rc.1 (compile-only)"
             echo "Paper=${PAPER_VERSION} build ${PAPER_BUILD_ID}"
             echo "Java=$(java -version 2>&1 | head -n 1)"
             echo "SourceAdmin commit=${GITHUB_SHA}"
@@ -212,7 +199,6 @@ jobs:
           name: SourceAdmin-Preproduction-1.1.0-rc.1
           path: |
             target/SourceAdmin-1.1.0-rc.1.jar
-            target/SourceAdminAPI-1.1.0-rc.1-api.jar
             SHA256SUMS.txt
             PREPRODUCTION-BUILD-INFO.txt
             docs/architecture.md
