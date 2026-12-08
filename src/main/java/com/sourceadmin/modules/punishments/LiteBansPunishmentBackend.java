@@ -9,10 +9,13 @@ import org.bukkit.plugin.Plugin;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.TimeZone;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
@@ -127,19 +130,20 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
             String sql = """
                     SELECT id, uuid, reason, banned_by_uuid AS actor_uuid, banned_by_name AS actor_name,
                            time AS created_at, until AS expires_at, removed_by_date AS revoked_at,
-                           removed_by_name AS revoked_by, removed_by_reason AS revoke_reason, active AS provider_active, 'BAN' AS type
+                           removed_by_name AS revoked_by, removed_by_uuid AS revoked_by_uuid,
+                           removed_by_reason AS revoke_reason, active AS provider_active, 'BAN' AS type
                     FROM {bans} WHERE uuid = ?
                     UNION ALL
                     SELECT id, uuid, reason, muted_by_uuid, muted_by_name, time, until,
-                           removed_by_date, removed_by_name, removed_by_reason, active, 'MUTE'
+                           removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'MUTE'
                     FROM {mutes} WHERE uuid = ?
                     UNION ALL
                     SELECT id, uuid, reason, warned_by_uuid, warned_by_name, time, until,
-                           removed_by_date, removed_by_name, removed_by_reason, active, 'WARN'
+                           removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'WARN'
                     FROM {warnings} WHERE uuid = ?
                     UNION ALL
                     SELECT id, uuid, reason, kicked_by_uuid, kicked_by_name, time, until,
-                           removed_by_date, removed_by_name, removed_by_reason, active, 'KICK'
+                           removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'KICK'
                     FROM {kicks} WHERE uuid = ?
                     ORDER BY created_at DESC LIMIT ?
                     """;
@@ -156,14 +160,17 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                         String actorUuid = rs.getString("actor_uuid");
                         long expiry = rs.getLong("expires_at");
                         Long expiresAt = rs.wasNull() || expiry <= 0L ? null : expiry;
-                        long revoked = rs.getLong("revoked_at");
-                        Long revokedAt = rs.wasNull() || revoked <= 0L ? null : revoked;
+                        String revokedBy = rs.getString("revoked_by");
+                        String revokedByUuid = rs.getString("revoked_by_uuid");
+                        Timestamp revokedTimestamp = rs.getTimestamp("revoked_at",
+                                Calendar.getInstance(TimeZone.getTimeZone("UTC")));
+                        Long revokedAt = revocationTimestamp(revokedBy, revokedByUuid, revokedTimestamp);
                         result.add(new Punishment(rs.getLong("id"), uuid,
                                 playerName,
                                 Punishment.Type.valueOf(rs.getString("type")), rs.getString("reason"),
                                 parseUuid(actorUuid), rs.getString("actor_name"), rs.getLong("created_at"),
                                 expiresAt, historyActive(rs.getBoolean("provider_active"), expiresAt, now),
-                                revokedAt, rs.getString("revoked_by"), rs.getString("revoke_reason")));
+                                revokedAt, revokedBy, rs.getString("revoke_reason")));
                     }
                 }
             } catch (SQLException ex) {
@@ -279,6 +286,12 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
     private static String safeToken(String value) {
         String cleaned = value == null ? "Console" : value.replaceAll("[^A-Za-z0-9_\\-]", "_");
         return cleaned.isBlank() ? "Console" : cleaned;
+    }
+
+    static Long revocationTimestamp(String revokedBy, String revokedByUuid, Timestamp timestamp) {
+        boolean hasRevoker = (revokedBy != null && !revokedBy.isBlank())
+                || (revokedByUuid != null && !revokedByUuid.isBlank());
+        return hasRevoker && timestamp != null ? timestamp.getTime() : null;
     }
 
     static boolean historyActive(boolean providerActive, Long expiresAt, long now) {
