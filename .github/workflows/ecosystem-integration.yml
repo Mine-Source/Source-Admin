@@ -153,6 +153,18 @@ jobs:
           print("STAFF_MODE_CRASH_SNAPSHOT_OK")
           PY
 
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          config = Path("plugins/SourceAdmin/punishments.yml")
+          content = config.read_text(encoding="utf-8")
+          updated, count = re.subn(r"(?m)^muted-blocked-commands:.*$",
+                                   "muted-blocked-commands: [conv]", content)
+          assert count == 1, "Expected the generated default muted-blocked-commands setting"
+          config.write_text(updated, encoding="utf-8")
+          print("MUTE_COMMAND_GUARD_TEST_CONFIG_OK")
+          PY
+
           start_paper
           printf 'op StaffProbe\n' >&3
           PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --recover
