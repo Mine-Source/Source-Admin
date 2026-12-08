@@ -27,7 +27,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **Integraciones opcionales:** LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante webhook.
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
-Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md` y `docs/punishment-providers.md` para los detalles vigentes. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
+Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md` y `docs/punishment-providers.md` para los detalles vigentes. La comparación técnica y los objetivos frente a los proyectos administrativos de referencia están en `docs/competitive-target.md`. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
 
 ## Requisitos e instalación
 
@@ -47,7 +47,7 @@ Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `do
 ## Limitaciones conocidas
 
 - Persistencia SQLite; no se implementa MySQL/MariaDB.
-- Las sanciones usan el proveedor nativo de SourceAdmin cuando no hay otro proveedor instalado. Si detecta LiteBans, AdvancedBan o LibertyBans, desactiva automáticamente su módulo nativo y sus comandos/GUI de sanciones, y carga después del proveedor externo para evitar conflictos de autoridad y comandos. **Esto es un bloqueo preventivo, no una integración:** todavía no hay adaptadores API; usa los comandos del proveedor externo. Tampoco hay sanciones por IP ni detección de cuentas alternativas.
+- Las sanciones usan el proveedor nativo de SourceAdmin cuando no hay otro proveedor instalado. Con LiteBans habilitado, SourceAdmin utiliza su adaptador de API pública 0.6.1: LiteBans conserva la autoridad de datos y SourceAdmin no modifica sus tablas. AdvancedBan y LibertyBans se detectan y bloquean como proveedores externos, pero todavía no tienen adaptador; en esos casos se desactivan las sanciones nativas para evitar dos autoridades simultáneas. No hay sanciones por IP ni detección de cuentas alternativas.
 - Discord ofrece notificaciones webhook salientes; no incluye bot, comandos interactivos ni panel web.
 - La compatibilidad objetivo es Paper 1.21.11; Folia no está soportado.
 - Los inventarios de jugadores desconectados no se modifican.
@@ -80,4 +80,4 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 
 ### Known limitations
 
-SQLite only; no LiteBans/AdvancedBan/LibertyBans adapters yet; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+SQLite only; LiteBans public-API adapter available, AdvancedBan/LibertyBans adapters not yet implemented; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
