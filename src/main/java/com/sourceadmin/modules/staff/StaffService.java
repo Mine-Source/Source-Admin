@@ -31,8 +31,9 @@ public final class StaffService {
     public static final String[] TOOL_IDS = {"players", "freeze", "inspect", "vanish", "menu", "exit"};
     private static final int[] TOOL_SLOTS = {0, 1, 2, 4, 6, 8};
 
-    private record ModeState(ItemStack[] contents, GameMode gameMode, Location location,
-                              boolean allowFlight, boolean flying, boolean vanishedBefore) {
+    private record ModeState(ItemStack[] contents, ItemStack[] armor, ItemStack[] extra,
+                              GameMode gameMode, Location location, boolean allowFlight,
+                              boolean flying, boolean vanishedBefore) {
     }
 
     private final SourceAdmin plugin;
@@ -226,15 +227,14 @@ public final class StaffService {
         if (inMode.containsKey(id) || !entering.add(id)) {
             return;
         }
-        ItemStack[] contents = new ItemStack[player.getInventory().getContents().length];
-        ItemStack[] source = player.getInventory().getContents();
-        for (int i = 0; i < source.length; i++) {
-            contents[i] = source[i] == null ? null : source[i].clone();
-        }
+        ItemStack[] contents = cloneItems(player.getInventory().getStorageContents());
+        ItemStack[] armor = cloneItems(player.getInventory().getArmorContents());
+        ItemStack[] extra = cloneItems(player.getInventory().getExtraContents());
         Location location = player.getLocation().clone();
-        ModeState state = new ModeState(contents, player.getGameMode(), location, player.getAllowFlight(),
-                player.isFlying(), vanished.contains(id));
-        StaffModeRepository.Saved saved = new StaffModeRepository.Saved(SnapshotService.serialize(contents),
+        ModeState state = new ModeState(contents, armor, extra, player.getGameMode(), location,
+                player.getAllowFlight(), player.isFlying(), vanished.contains(id));
+        StaffModeRepository.Saved saved = new StaffModeRepository.Saved(
+                SnapshotService.serialize(contents), SnapshotService.serialize(armor), SnapshotService.serialize(extra),
                 state.gameMode().name(), location.getWorld().getName(), location.getX(), location.getY(),
                 location.getZ(), location.getYaw(), location.getPitch(), state.allowFlight(),
                 state.flying(), state.vanishedBefore());
@@ -257,8 +257,8 @@ public final class StaffService {
             inMode.put(id, state);
             try {
                 player.getInventory().clear();
-                player.getInventory().setArmorContents(new ItemStack[4]);
-                player.getInventory().setItemInOffHand(new ItemStack(org.bukkit.Material.AIR));
+                player.getInventory().setArmorContents(new ItemStack[player.getInventory().getArmorContents().length]);
+                player.getInventory().setExtraContents(new ItemStack[player.getInventory().getExtraContents().length]);
                 for (int i = 0; i < TOOL_IDS.length; i++) {
                     player.getInventory().setItem(TOOL_SLOTS[i], tool(player, TOOL_IDS[i]));
                 }
@@ -306,7 +306,8 @@ public final class StaffService {
             return;
         }
         try {
-            restore(player, state.contents(), state.gameMode(), state.location(), state.allowFlight(), state.flying());
+            restore(player, state.contents(), state.armor(), state.extra(), state.gameMode(), state.location(),
+                    state.allowFlight(), state.flying());
         } catch (RuntimeException ex) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
                     "Staff-mode state restore failed for " + id + "; disconnecting while preserving recovery data.", ex);
@@ -342,11 +343,28 @@ public final class StaffService {
         }));
     }
 
-    private void restore(Player player, ItemStack[] contents, GameMode mode, Location location,
-                         boolean allowFlight, boolean flying) {
+    private static ItemStack[] cloneItems(ItemStack[] source) {
+        ItemStack[] copy = new ItemStack[source.length];
+        for (int i = 0; i < source.length; i++) {
+            copy[i] = source[i] == null ? null : source[i].clone();
+        }
+        return copy;
+    }
+
+    private static ItemStack[] normalizeItems(ItemStack[] source, int expectedLength) {
+        ItemStack[] normalized = new ItemStack[expectedLength];
+        for (int i = 0; i < Math.min(source.length, expectedLength); i++) {
+            normalized[i] = source[i] == null ? null : source[i].clone();
+        }
+        return normalized;
+    }
+
+    private void restore(Player player, ItemStack[] contents, ItemStack[] armor, ItemStack[] extra,
+                         GameMode mode, Location location, boolean allowFlight, boolean flying) {
         player.getInventory().clear();
-        player.getInventory().setArmorContents(new ItemStack[4]);
-        player.getInventory().setContents(contents);
+        player.getInventory().setStorageContents(contents);
+        player.getInventory().setArmorContents(armor);
+        player.getInventory().setExtraContents(extra);
         player.setGameMode(mode);
         player.setAllowFlight(allowFlight || mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR);
         player.setFlying(flying && player.getAllowFlight());
@@ -408,7 +426,15 @@ public final class StaffService {
                 mode = GameMode.SURVIVAL;
             }
             try {
-                restore(player, contents, mode, location, data.allowFlight(), data.flying());
+                ItemStack[] armor = data.armorData() == null
+                    ? new ItemStack[player.getInventory().getArmorContents().length]
+                    : normalizeItems(ItemStack.deserializeItemsFromBytes(data.armorData()),
+                            player.getInventory().getArmorContents().length);
+            ItemStack[] extra = data.extraData() == null
+                    ? new ItemStack[player.getInventory().getExtraContents().length]
+                    : normalizeItems(ItemStack.deserializeItemsFromBytes(data.extraData()),
+                            player.getInventory().getExtraContents().length);
+            restore(player, contents, armor, extra, mode, location, data.allowFlight(), data.flying());
             } catch (RuntimeException ex) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                         "Could not restore staff-mode state for " + id, ex);
