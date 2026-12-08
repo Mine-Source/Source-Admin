@@ -83,7 +83,7 @@ public final class AuditRepository {
     }
 
     private static int safeLimit(int requested) {
-        return Math.max(1, Math.min(200, requested));
+        return Math.max(1, Math.min(5000, requested));
     }
 
     private static void setNullableUuid(PreparedStatement ps, int index, UUID uuid) throws SQLException {

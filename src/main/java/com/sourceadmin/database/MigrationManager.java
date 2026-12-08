@@ -139,13 +139,17 @@ public final class MigrationManager {
                     "ALTER TABLE punishments RENAME TO legacy_punishments"
             )),
             new Migration(7, "Composite indexes for staff queues, case timelines and audit searches", List.of(
+                    "CREATE INDEX idx_reports_status_id ON reports(status, id DESC)",
+                    "CREATE INDEX idx_reports_target_name ON reports(target_name COLLATE NOCASE, id DESC)",
                     "CREATE INDEX idx_reports_assigned_status_id ON reports(assigned_uuid, status, id DESC)",
                     "CREATE INDEX idx_reports_reporter_status_target ON reports(reporter_uuid, status, target_uuid)",
                     "CREATE INDEX idx_report_comments_timeline ON report_comments(report_id, id DESC)",
+                    "CREATE INDEX idx_helpop_status_priority_id ON helpop_tickets(status, priority, id DESC)",
                     "CREATE INDEX idx_helpop_assigned_status_priority ON helpop_tickets(assigned_uuid, status, priority, id DESC)",
                     "CREATE INDEX idx_helpop_player_status ON helpop_tickets(player_uuid, status, id DESC)",
                     "CREATE INDEX idx_helpop_messages_timeline ON helpop_messages(ticket_id, id DESC)",
                     "CREATE INDEX idx_helpop_messages_unread ON helpop_messages(player_notified, staff, ticket_id)",
+                    "CREATE INDEX idx_suggestions_status_id ON suggestions(status, id DESC)",
                     "CREATE INDEX idx_suggestions_author_status ON suggestions(author_uuid, status, id DESC)",
                     "CREATE INDEX idx_suggestion_comments_timeline ON suggestion_comments(suggestion_id, id DESC)",
                     "CREATE INDEX idx_audit_actor_timeline ON audit_logs(actor_uuid, id DESC)",

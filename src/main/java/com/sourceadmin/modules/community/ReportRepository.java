@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 public final class ReportRepository {
 
     private static int safeLimit(int requested) {
-        return Math.max(1, Math.min(200, requested));
+        return Math.max(1, Math.min(300, requested));
     }
 
     public enum Status { PENDING, IN_REVIEW, RESOLVED, REJECTED, DUPLICATE }
