@@ -170,8 +170,8 @@ jobs:
           cp ../provider-stub/LiteBansStub.jar plugins/
           start_paper
           grep -q 'LITEBANS_STUB_ENABLED' server.log
-          grep -q 'Detected specialist provider(s): LiteBans' server.log
-          grep -q 'Punishment management stays fail-closed until exactly one provider' server.log
+          grep -q 'Specialist punishment provider(s) detected: LiteBans' server.log
+          grep -q 'Punishment integration remains unavailable until a compatible public-API adapter is installed' server.log
           grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
           printf 'ban TargetProbe provider-guard-test\n' >&3
           for _ in $(seq 1 30); do

@@ -1,7 +1,11 @@
 package com.sourceadmin.modules.punishments;
 
 import com.sourceadmin.utilities.AsyncKeyedSerialExecutor;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -12,12 +16,21 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
-/** AdvancedBan 2.3.0 compatibility bridge; provider owns all persistence and enforcement. */
+/**
+ * AdvancedBan 2.3.0 compatibility bridge.
+ *
+ * Mutations go through AdvancedBan's own CommandManager so its permission checks, exemptions,
+ * duplicate checks, duration limits, notifications and lifecycle remain authoritative.
+ * SourceAdmin only reads provider history through its manager; it never writes provider SQL.
+ */
 public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     private static final String MANAGER = "me.leoko.advancedban.manager.PunishmentManager";
-    private static final String PUNISHMENT = "me.leoko.advancedban.utils.Punishment";
+    private static final String COMMAND_MANAGER = "me.leoko.advancedban.manager.CommandManager";
     private static final String TYPE = "me.leoko.advancedban.utils.PunishmentType";
+
     private final Plugin owner;
     private final Plugin provider;
     private final ClassLoader loader;
@@ -26,8 +39,9 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     public AdvancedBanPunishmentBackend(Plugin owner, Plugin provider) {
         this.owner = owner;
         this.provider = provider;
-        if (provider == null || !provider.isEnabled() || !PunishmentProviderGuard.hasAdvancedBanApi(provider))
+        if (provider == null || !provider.isEnabled() || !PunishmentProviderGuard.hasAdvancedBanApi(provider)) {
             throw new IllegalStateException("AdvancedBan 2.3.0 API surface is unavailable");
+        }
         loader = provider.getClass().getClassLoader();
     }
 
@@ -36,54 +50,62 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
 
     @Override
     public CompletableFuture<Optional<Punishment>> createExclusive(Punishment draft, long now) {
-        if (draft.type() != Punishment.Type.BAN && draft.type() != Punishment.Type.MUTE)
+        if (draft.type() != Punishment.Type.BAN && draft.type() != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("AdvancedBan exclusive creation supports BAN and MUTE only"));
+        }
         return serial.submit(draft.uuid(), () -> findEffective(draft.uuid(), draft.type(), now).thenCompose(existing -> {
             if (existing.isPresent()) return CompletableFuture.completedFuture(Optional.empty());
             return async(() -> {
-                createInProvider(draft);
-                return newestHistoryEntry(draft.uuid(), draft.type(), draft.createdAt())
-                        .orElseThrow(() -> new IllegalStateException("AdvancedBan did not expose the new punishment"));
+                executeCreate(draft);
+                return awaitCreated(draft);
             }).thenApply(Optional::of);
         }));
     }
 
     @Override
     public CompletableFuture<Punishment> record(Punishment draft) {
-        if (draft.type() != Punishment.Type.KICK && draft.type() != Punishment.Type.WARN)
+        if (draft.type() != Punishment.Type.KICK && draft.type() != Punishment.Type.WARN) {
             return failed(new IllegalArgumentException("AdvancedBan record supports KICK and WARN only"));
+        }
         return serial.submit(draft.uuid(), () -> async(() -> {
-            createInProvider(draft);
-            return newestHistoryEntry(draft.uuid(), draft.type(), draft.createdAt())
-                    .orElseThrow(() -> new IllegalStateException("AdvancedBan did not expose the recorded action"));
+            executeCreate(draft);
+            return awaitCreated(draft);
         }));
     }
 
     @Override
     public CompletableFuture<Optional<Punishment>> findEffective(UUID uuid, Punishment.Type type, long now) {
-        if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE)
+        if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return CompletableFuture.completedFuture(Optional.empty());
+        }
         return async(() -> {
             List<?> current = query(manager(), uuid, enumValue(type == Punishment.Type.BAN ? "BAN" : "MUTE"), true);
-            if (current.isEmpty()) return Optional.empty();
-            Punishment found = convert(current.get(0), true);
-            return found.effective(now) ? Optional.of(found) : Optional.empty();
+            for (Object entry : current) {
+                Punishment found = convert(entry, true);
+                if (found.effective(now)) return Optional.of(found);
+            }
+            return Optional.empty();
         });
     }
 
     @Override
     public CompletableFuture<Boolean> revoke(UUID uuid, Punishment.Type type, String revokedBy, String reason, long now) {
-        if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE)
+        if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("Only BAN and MUTE can be revoked"));
+        }
         return serial.submit(uuid, () -> async(() -> {
             Object manager = manager();
             Object providerType = enumValue(type == Punishment.Type.BAN ? "BAN" : "MUTE");
             List<?> current = query(manager, uuid, providerType, true);
             if (current.isEmpty()) return false;
-            // AdvancedBan records the revoker name but has no revoke-reason field in this API.
-            invoke(current.get(0), "delete", new Class<?>[]{String.class, boolean.class, boolean.class},
-                    safeActor(revokedBy), false, true);
-            return query(manager, uuid, providerType, true).isEmpty();
+            String targetName = string(current.get(0), "getName", "");
+            if (targetName.isBlank()) throw new IllegalStateException("AdvancedBan did not return a target name");
+            CommandSender sender = resolveSender(null, revokedBy);
+            executeProviderCommand(sender, type == Punishment.Type.BAN ? "unban" : "unmute",
+                    new String[]{safeTarget(targetName)});
+            awaitCondition(() -> query(manager(), uuid, providerType, true).isEmpty(),
+                    "AdvancedBan did not confirm the revocation; check its undo permission and provider state");
+            return true;
         }));
     }
 
@@ -100,8 +122,8 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             all.stream().filter(entry -> supported(enumName(invoke(entry, "getType"))))
                     .sorted((a, b) -> Long.compare(number(b, "getStart"), number(a, "getStart")))
                     .limit(bounded)
-                    .forEach(entry -> result.add(convert(entry, activeIds.contains(
-                            ((Number) invoke(entry, "getId")).intValue()))));
+                    .forEach(entry -> result.add(convert(entry,
+                            activeIds.contains(((Number) invoke(entry, "getId")).intValue()))));
             return List.copyOf(result);
         });
     }
@@ -115,33 +137,96 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         return CompletableFuture.completedFuture(0); // AdvancedBan owns expiration.
     }
 
-    private void createInProvider(Punishment draft) {
-        Object providerType = enumValue(switch (draft.type()) {
-            case BAN -> draft.expiresAt() == null ? "BAN" : "TEMP_BAN";
-            case MUTE -> draft.expiresAt() == null ? "MUTE" : "TEMP_MUTE";
-            case KICK -> "KICK";
-            case WARN -> "WARNING";
-        });
-        Long end = draft.expiresAt() == null ? -1L : draft.expiresAt();
-        invokeStatic(PUNISHMENT, "create",
-                new Class<?>[]{String.class, String.class, String.class, String.class,
-                        load(TYPE), Long.class, String.class, boolean.class},
-                draft.name(), draft.uuid().toString(), safeReason(draft.reason()),
-                safeActor(draft.actorName()), providerType, end, null, false);
+    private void executeCreate(Punishment draft) {
+        String command = switch (draft.type()) {
+            case BAN -> draft.expiresAt() == null ? "ban" : "tempban";
+            case MUTE -> draft.expiresAt() == null ? "mute" : "tempmute";
+            case KICK -> "kick";
+            case WARN -> "warn";
+        };
+        List<String> args = new ArrayList<>();
+        args.add(safeTarget(draft.name()));
+        if (draft.expiresAt() != null) {
+            long millis = draft.expiresAt() - draft.createdAt();
+            if (millis <= 0L) throw new IllegalArgumentException("AdvancedBan duration must be positive");
+            long seconds = 1L + (millis - 1L) / 1000L;
+            args.add(seconds + "s");
+        }
+        String reason = safeReason(draft.reason());
+        for (String token : reason.split("\\s+")) {
+            if (!token.isBlank()) args.add(token);
+        }
+        CommandSender sender = resolveSender(draft.actorUuid(), draft.actorName());
+        executeProviderCommand(sender, command, args.toArray(String[]::new));
     }
 
-    private Optional<Punishment> newestHistoryEntry(UUID uuid, Punishment.Type type, long requestedAt) {
-        List<?> history = query(manager(), uuid, enumValue(basicType(type)), false);
-        return history.stream().filter(entry -> mapType(enumName(invoke(entry, "getType"))) == type)
+    private void executeProviderCommand(CommandSender sender, String command, String[] args) {
+        Object manager = invokeStatic(COMMAND_MANAGER, "get", new Class<?>[0]);
+        invoke(manager, "onCommand", new Class<?>[]{Object.class, String.class, String[].class},
+                sender, command, args);
+    }
+
+    private Punishment awaitCreated(Punishment draft) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (System.nanoTime() < deadline) {
+            Optional<Punishment> created = newestHistoryEntry(draft);
+            if (created.isPresent()) return created.get();
+            Thread.sleep(50L);
+        }
+        throw new IllegalStateException("AdvancedBan rejected or did not persist the action; check its command permission, target exemptions, duration limits and logs");
+    }
+
+    private void awaitCondition(java.util.concurrent.Callable<Boolean> condition, String failure)
+            throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (System.nanoTime() < deadline) {
+            if (condition.call()) return;
+            Thread.sleep(50L);
+        }
+        throw new IllegalStateException(failure);
+    }
+
+    private CommandSender resolveSender(UUID actorUuid, String actorName) {
+        try {
+            Future<CommandSender> result = owner.getServer().getScheduler().callSyncMethod(owner, () -> {
+                if (actorUuid != null) {
+                    Player player = Bukkit.getPlayer(actorUuid);
+                    if (player == null) throw new IllegalStateException("The staff member went offline before AdvancedBan could process the action");
+                    return player;
+                }
+                if (actorName != null && (actorName.equalsIgnoreCase("console")
+                        || actorName.equalsIgnoreCase("server"))) {
+                    return Bukkit.getConsoleSender();
+                }
+                Player player = actorName == null ? null : Bukkit.getPlayerExact(actorName);
+                if (player != null) return player;
+                throw new IllegalStateException("Cannot safely resolve the original AdvancedBan command sender");
+            });
+            return result.get(5, TimeUnit.SECONDS);
+        } catch (Exception ex) {
+            throw new CompletionException("Could not resolve the original staff sender for AdvancedBan", ex);
+        }
+    }
+
+    private Optional<Punishment> newestHistoryEntry(Punishment draft) {
+        List<?> history = query(manager(), draft.uuid(), enumValue(basicType(draft.type())), false);
+        String expectedReason = safeReason(draft.reason()).replace("'", "");
+        return history.stream()
+                .filter(entry -> mapType(enumName(invoke(entry, "getType"))) == draft.type())
                 .map(entry -> convert(entry, false))
-                .filter(entry -> entry.createdAt() >= requestedAt - 10_000L)
+                .filter(entry -> entry.createdAt() >= draft.createdAt() - 10_000L)
+                .filter(entry -> entry.name().equalsIgnoreCase(draft.name()))
+                .filter(entry -> entry.reason().equals(expectedReason))
+                .filter(entry -> entry.actorName().equalsIgnoreCase(draft.actorName()))
                 .max((a, b) -> Long.compare(a.createdAt(), b.createdAt()));
     }
 
     private List<?> query(Object manager, UUID uuid, Object type, boolean current) {
         Object result = invoke(manager, "getPunishments",
                 new Class<?>[]{String.class, load(TYPE), boolean.class}, uuid.toString(), type, current);
-        if (!(result instanceof List<?> list)) throw new IllegalStateException("AdvancedBan returned an unexpected collection");
+        if (!(result instanceof List<?> list)) {
+            throw new IllegalStateException("AdvancedBan returned an unexpected collection");
+        }
         return list;
     }
 
@@ -159,20 +244,30 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         long end = number(entry, "getEnd");
         Long expires = end <= 0L ? null : end;
         return new Punishment(((Number) invoke(entry, "getId")).longValue(), uuid,
-                string(entry, "getName", uuid.toString()), type, string(entry, "getReason", "No reason specified"),
-                null, string(entry, "getOperator", "Console"), number(entry, "getStart"), expires,
-                active && (expires == null || expires > System.currentTimeMillis()), null, null, null);
+                string(entry, "getName", uuid.toString()), type,
+                string(entry, "getReason", "No reason specified"), null,
+                string(entry, "getOperator", "Console"), number(entry, "getStart"),
+                expires, active && (expires == null || expires > System.currentTimeMillis()),
+                null, null, null);
     }
 
     private static String basicType(Punishment.Type type) {
-        return switch (type) { case BAN -> "BAN"; case MUTE -> "MUTE"; case KICK -> "KICK"; case WARN -> "WARNING"; };
+        return switch (type) {
+            case BAN -> "BAN";
+            case MUTE -> "MUTE";
+            case KICK -> "KICK";
+            case WARN -> "WARNING";
+        };
     }
+
     private static boolean supported(String name) {
         return switch (name) {
-            case "BAN", "TEMP_BAN", "IP_BAN", "TEMP_IP_BAN", "MUTE", "TEMP_MUTE", "KICK", "WARNING", "TEMP_WARNING" -> true;
+            case "BAN", "TEMP_BAN", "IP_BAN", "TEMP_IP_BAN", "MUTE", "TEMP_MUTE",
+                    "KICK", "WARNING", "TEMP_WARNING" -> true;
             default -> false;
         };
     }
+
     private static Punishment.Type mapType(String name) {
         return switch (name) {
             case "BAN", "TEMP_BAN", "IP_BAN", "TEMP_IP_BAN" -> Punishment.Type.BAN;
@@ -182,63 +277,86 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             default -> throw new IllegalStateException("Unsupported AdvancedBan type: " + name);
         };
     }
-    private static String enumName(Object value) { return value instanceof Enum<?> type ? type.name() : String.valueOf(value); }
+
+    private static String enumName(Object value) {
+        return value instanceof Enum<?> type ? type.name() : String.valueOf(value);
+    }
 
     private Class<?> load(String name) {
-        try { return Class.forName(name, true, loader); }
-        catch (ClassNotFoundException | LinkageError ex) { throw new CompletionException(ex); }
+        try {
+            return Class.forName(name, true, loader);
+        } catch (ClassNotFoundException | LinkageError ex) {
+            throw new CompletionException(ex);
+        }
     }
+
     private Object invokeStatic(String className, String method, Class<?>[] signature, Object... args) {
-        try { return load(className).getMethod(method, signature).invoke(null, args); }
-        catch (ReflectiveOperationException | LinkageError ex) { throw reflectionFailure(ex); }
+        try {
+            return load(className).getMethod(method, signature).invoke(null, args);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            throw reflectionFailure(ex);
+        }
     }
+
     private Object invoke(Object target, String method, Class<?>[] signature, Object... args) {
         try {
             Method found;
-            try { found = target.getClass().getMethod(method, signature); }
-            catch (NoSuchMethodException missing) {
+            try {
+                found = target.getClass().getMethod(method, signature);
+            } catch (NoSuchMethodException missing) {
                 found = java.util.Arrays.stream(target.getClass().getMethods())
-                        .filter(m -> m.getName().equals(method) && m.getParameterCount() == args.length)
+                        .filter(candidate -> candidate.getName().equals(method)
+                                && candidate.getParameterCount() == args.length)
                         .findFirst().orElseThrow(() -> missing);
             }
             return found.invoke(target, args);
-        } catch (ReflectiveOperationException | LinkageError ex) { throw reflectionFailure(ex); }
-    }
-    private Object invoke(Object target, String method, Object... args) {
-        Class<?>[] signature = new Class<?>[args.length];
-        for (int i = 0; i < args.length; i++) {
-            signature[i] = args[i] instanceof Boolean ? boolean.class
-                    : args[i] instanceof Integer ? int.class
-                    : args[i] instanceof Long ? long.class
-                    : args[i] == null ? Object.class : args[i].getClass();
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            throw reflectionFailure(ex);
         }
-        return invoke(target, method, signature, args);
     }
-    private long number(Object target, String method) { return ((Number) invoke(target, method)).longValue(); }
+
+    private long number(Object target, String method) {
+        return ((Number) invoke(target, method)).longValue();
+    }
+
     private String string(Object target, String method, String fallback) {
         Object value = invoke(target, method);
         return value == null || String.valueOf(value).isBlank() ? fallback : String.valueOf(value);
     }
+
     private static RuntimeException reflectionFailure(Throwable error) {
         Throwable cause = error instanceof InvocationTargetException invocation && invocation.getCause() != null
                 ? invocation.getCause() : error;
         return new CompletionException("AdvancedBan provider API call failed", cause);
     }
+
     private static String safeReason(String reason) {
         String cleaned = reason == null ? "" : reason.replaceAll("[\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim();
+        if (cleaned.isBlank()) return "No reason specified";
         return cleaned.length() > 200 ? cleaned.substring(0, 200) : cleaned;
     }
-    private static String safeActor(String actor) {
-        String cleaned = actor == null ? "Console" : actor.replaceAll("[^A-Za-z0-9_\\-]", "_");
-        return cleaned.isBlank() ? "Console" : cleaned;
+
+    private static String safeTarget(String name) {
+        if (name == null || !name.matches("[A-Za-z0-9_.-]{1,32}")) {
+            throw new IllegalArgumentException("AdvancedBan requires a valid player name");
+        }
+        return name;
     }
+
     private <T> CompletableFuture<T> async(java.util.concurrent.Callable<T> action) {
         return CompletableFuture.supplyAsync(() -> {
-            if (!owner.isEnabled() || !provider.isEnabled())
+            if (!owner.isEnabled() || !provider.isEnabled()) {
                 throw new CompletionException(new IllegalStateException("Punishment provider is disabling"));
-            try { return action.call(); }
-            catch (Exception ex) { throw ex instanceof CompletionException completion ? completion : new CompletionException(ex); }
+            }
+            try {
+                return action.call();
+            } catch (Exception ex) {
+                throw ex instanceof CompletionException completion ? completion : new CompletionException(ex);
+            }
         });
     }
-    private static <T> CompletableFuture<T> failed(Throwable error) { return CompletableFuture.failedFuture(error); }
+
+    private static <T> CompletableFuture<T> failed(Throwable error) {
+        return CompletableFuture.failedFuture(error);
+    }
 }

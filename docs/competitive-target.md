@@ -19,9 +19,9 @@ SourceAdmin no duplica esos dominios.
 
 - Administración de jugadores, herramientas, inventarios online, snapshots recuperables y notas.
 - Staff mode persistente, vanish, freeze y staff chat.
-- Integración administrativa opcional con LiteBans, AdvancedBan 2.3.0 y LibertyBans 1.1.4. Solo se activa un proveedor conocido a la vez, con API disponible y aceptación manual de la versión exacta.
-- LiteBans conserva su API y comandos namespaced; AdvancedBan usa una compatibilidad fijada a su versión 2.3.0; LibertyBans usa su API pública 1.1.4.
-- No existe motor nativo de sanciones ni fallback SQLite. Los proveedores conservan autoridad sobre persistencia, enforcement y expiración; SourceAdmin no escribe en sus tablas.
+- Integración administrativa opcional con LiteBans mediante API pública; LiteBans conserva comandos, enforcement, almacenamiento e historial.
+- No existe motor nativo de sanciones ni fallback de sanciones SQLite. Sin proveedor compatible, SourceAdmin mantiene disponibles todos sus demás módulos y no ofrece gestión de sanciones.
+- Los proveedores no compatibles no bloquean SourceAdmin ni desactivan módulos ajenos; su integración se declara no disponible hasta instalar un adaptador verificable.
 - Reports, HelpOP y sugerencias persistentes con cooldowns, límites y protección contra duplicados.
 - Mantenimiento persistente, whitelist, operadores, anuncios y centro de comandos.
 - Auditoría persistente, exportación, GUI configurable, permisos granulares y soporte ES/EN.
@@ -37,8 +37,8 @@ SourceAdmin no duplica esos dominios.
 
 ## Limitaciones funcionales conocidas
 
-- Los adaptadores de sanciones se limitan a LiteBans, AdvancedBan 2.3.0 y LibertyBans 1.1.4; cada uno requiere aceptación exacta y pruebas en staging. No hay adaptadores universales ni sincronización entre servidores.
-- AdvancedBan no aporta UUID de operador ni motivo de revocación en la API usada; LibertyBans API 1.1.4 no expone metadatos de revocación en el modelo de SourceAdmin. Esos límites se declaran y no se rellenan con datos inventados.
+- La integración de sanciones disponible se limita a LiteBans 0.6.1 y necesita aceptación manual con la versión exacta instalada en staging.
+- AdvancedBan, LibertyBans y otros proveedores se reconocen solo para evitar una selección ambigua; no se integran ni se modifican sus sanciones.
 - Discord es webhook saliente; no incluye bot ni dashboard web.
 - Los inventarios de jugadores desconectados no se modifican.
 - Las sanciones requieren UUID conocido.

@@ -32,7 +32,7 @@ Todas vienen vacías. Valida primero en staging y copia la versión exacta, sin 
 
 ## AdvancedBan
 
-El adaptador está fijado a **AdvancedBan 2.3.0**. Comprueba sus clases en el classloader del propio plugin y usa su manager y sus métodos de ciclo de vida; SourceAdmin no consulta ni modifica directamente su base de datos. Se exige aceptación exacta porque AdvancedBan ha realizado cambios estructurales en su API entre versiones.
+El adaptador está fijado a **AdvancedBan 2.3.0**. Las mutaciones pasan por el CommandManager del propio AdvancedBan, de modo que se conservan sus comprobaciones de permisos, exenciones, duplicados y límites de duración. El manager del proveedor se usa para leer historial y verificar el resultado; SourceAdmin no consulta ni modifica directamente su base de datos. Se exige aceptación exacta porque AdvancedBan ha realizado cambios estructurales en su API entre versiones.
 
 AdvancedBan guarda el operador por nombre, no por UUID. Su API de borrado tampoco ofrece un campo para motivo de revocación. SourceAdmin conserva la acción y el motivo en su propia auditoría, pero no inventa metadatos en el historial del proveedor. AdvancedBan sigue controlando expiración y enforcement.
 
