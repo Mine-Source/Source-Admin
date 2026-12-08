@@ -35,7 +35,7 @@ Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `doc
 - Para compilar: JDK **21 o superior** y Maven **3.9.6 o superior** (comprobado por Maven Enforcer).
 - SQLite se carga mediante la sección `libraries` de `plugin.yml`.
 - LuckPerms y PlaceholderAPI son opcionales.
-- Para preproducción individual, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para probar el ecosistema coordinado, descarga el artifact `Source-Ecosystem-Preproduction-1.1.0-rc.1_4.2.0-rc.1` de una ejecución exitosa de **Source ecosystem integration**: contiene ambos JAR, SHA-256, manifiesto de compilación y checklists. Para una versión estable etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
+- Para preproducción individual, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para validar el funcionamiento independiente, descarga el artifact `SourceAdmin-Preproduction-1.1.0-rc.1` de una ejecución exitosa de **SourceAdmin standalone integration**: contiene SourceAdmin, su API compile-only, SHA-256, manifiesto y checklist. Para una versión estable etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
 
 ## Compilación y publicación
 
@@ -60,7 +60,7 @@ Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `doc
 
 ## English
 
-Advanced administration and staff management for **Paper 1.21.11 / Java 21**. SourceAdmin owns staff workflows: player administration, persistent punishments, staff mode, vanish, freeze, reports, HelpOP, suggestions, internal notes and audit logging.
+Advanced administration and staff management for **Paper 1.21.11 / Java 21**. SourceAdmin owns staff workflows: player administration, staff mode, vanish, freeze, reports, HelpOP, suggestions, internal notes and audit logging.
 
 ### Source ecosystem boundaries
 
@@ -72,7 +72,7 @@ Player administration tools, staff mode/vanish/freeze/staff chat, reports/HelpOP
 
 ### Requirements and installation
 
-Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. For pre-production, download the artifact from the latest successful Build run in GitHub Actions; for a tagged release, download the JAR from GitHub Releases and place it in `plugins/`.
+Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. For standalone pre-production, download the `SourceAdmin-Preproduction-1.1.0-rc.1` artifact from a successful `SourceAdmin standalone integration` run;  for a tagged release, download the JAR from GitHub Releases and place it in `plugins/`.
 
 The public addon API is also published as a separate `SourceAdminAPI-<version>-api.jar` compile-time artifact; it is not a server plugin and must not be placed in `plugins/`.
 
@@ -82,4 +82,4 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 
 ### Known limitations
 
-SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans public-API management adapter available; AdvancedBan/LibertyBans and generic third-party providers still need adapters; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans public-API management adapter available; AdvancedBan/LibertyBans and generic third-party providers still need adapters; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; the optional LiteBans adapter requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
