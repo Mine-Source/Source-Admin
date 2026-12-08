@@ -22,30 +22,6 @@ commands:
   suggest:
     description: "Send a suggestion"
     usage: "/suggest [suggestion]"
-  ban:
-    description: "Ban a player"
-    usage: "/ban <player> [reason]"
-  tempban:
-    description: "Temporarily ban a player"
-    usage: "/tempban <player> <duration> [reason]"
-  unban:
-    description: "Unban a player"
-    usage: "/unban <player> [reason]"
-  mute:
-    description: "Mute a player"
-    usage: "/mute <player> [reason]"
-  tempmute:
-    description: "Temporarily mute a player"
-    usage: "/tempmute <player> <duration> [reason]"
-  unmute:
-    description: "Unmute a player"
-    usage: "/unmute <player> [reason]"
-  kick:
-    description: "Kick a player"
-    usage: "/kick <player> [reason]"
-  warn:
-    description: "Warn a player"
-    usage: "/warn <player> [reason]"
   freeze:
     description: "Freeze or unfreeze a player"
     usage: "/freeze <player>"
