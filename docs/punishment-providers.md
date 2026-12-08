@@ -7,7 +7,7 @@
 - LiteBans, AdvancedBan, LibertyBans u otro proveedor conservan sus comandos, enforcement, almacenamiento, expiración, historial y reglas.
 - SourceAdmin no sustituye esos productos ni escribe en tablas privadas.
 - Si no existe un adaptador compatible, la integración de sanciones queda indisponible. Reportes, HelpOP, staff, auditoría y los demás módulos siguen funcionando.
-- La detección de un plugin por nombre no demuestra compatibilidad. Solo se habilita un adaptador cuando su API pública y versión están verificadas.
+- La detección de un plugin por nombre no demuestra compatibilidad. Esta versión no intenta habilitar adaptadores no incluidos.
 - Los comandos globales `/ban`, `/mute`, `/kick`, `/warn` y sus variantes pertenecen al proveedor especializado. SourceAdmin no los registra ni compite por esos alias.
 
 ## Estado de los adaptadores
@@ -15,9 +15,9 @@
 | Proveedor | Estado |
 | --- | --- |
 | LiteBans API 0.6.1 | Adaptador opcional; bloqueado hasta aceptar manualmente la versión exacta instalada en `punishments.yml` |
-| AdvancedBan | Detectado, adaptador pendiente |
-| LibertyBans | Detectado, adaptador pendiente |
-| Otros proveedores | Requieren addon/adaptador explícito y contrato verificable |
+| AdvancedBan | No soportado en 1.1.x |
+| LibertyBans | No soportado en 1.1.x |
+| Otros proveedores | No soportados en 1.1.x |
 
 LiteBans debe ser el único proveedor conocido activo para habilitar el adaptador actual. Si hay varios proveedores, si falta la API o si la versión no es compatible, SourceAdmin no selecciona uno arbitrariamente.
 
@@ -40,6 +40,3 @@ Antes de activar el módulo en producción, validar en staging la versión exact
 
 SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte su almacenamiento y no necesita que esté instalado. Su canal de staff y sus flujos administrativos funcionan de manera autónoma. Esta versión no publica una API genérica de addons ni una integración compartida con SourceChat.
 
-## Extensibilidad
-
-La API genérica de addons no forma parte de SourceAdmin 1.1.x. Un SPI específico para proveedores de sanciones queda aplazado; los adaptadores de esta versión son internos. No se publicará `PunishmentBackend` ni se prometerá soporte universal sin un contrato público y verificable.

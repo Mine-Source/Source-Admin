@@ -38,17 +38,13 @@ SourceAdmin no debe convertirse en otro LiteBans, AdvancedBan o LibertyBans ni m
 - SourceAdmin ofrece una capa de integración para presentar flujos administrativos y consultar/aplicar acciones únicamente mediante APIs públicas o comandos oficiales documentados del proveedor.
 - Nunca se escriben tablas privadas de terceros ni se deduce compatibilidad por el nombre del plugin.
 - Cada adaptador declara capacidades reales, versión/API compatible y limitaciones. Si no puede garantizar una operación, la oculta o la marca como no disponible.
-- Un proveedor desconocido puede integrarse mediante un addon/adaptador externo o un contrato configurable explícito; no se promete compatibilidad universal automática sin una interfaz utilizable.
+- Los proveedores distintos de LiteBans no están soportados en SourceAdmin 1.1.x; no se intenta integrarlos ni modificar sus datos.
 - Si no hay proveedor de sanciones, el resto de SourceAdmin sigue funcionando normalmente. No se debe activar un sistema nativo de sanciones como sustituto silencioso.
 - No se debe bloquear el arranque ni desactivar reportes, staff, auditoría u otras funciones porque haya varios proveedores instalados. Se deshabilita solo la integración ambigua y se informa con claridad.
 
 ## SourceChat: integración opcional
 
 SourceAdmin no importa clases de SourceChat, no exige su instalación y no comparte su base de datos. La comunicación opcional debe usar un contrato público o permisos/eventos documentados, con detección y degradación segura. El canal privado del staff, los reportes y HelpOP pertenecen a SourceAdmin; el chat público y sus sistemas sociales pertenecen a SourceChat.
-
-## Extensibilidad
-
-La API genérica de addons no forma parte de SourceAdmin 1.1.x. Se retira para reducir superficie de mantenimiento y evitar publicar contratos prematuros. Un SPI específico para proveedores de sanciones queda aplazado a una versión posterior; esta versión solo habilita integraciones internas verificadas. Nunca se publicará el backend interno ni se prometerá compatibilidad sin un contrato comprobable.
 
 ## Principios de ingeniería
 
