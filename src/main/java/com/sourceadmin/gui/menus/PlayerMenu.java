@@ -57,21 +57,7 @@ public final class PlayerMenu extends Menu {
     protected void build() {
         PlayerToolsService tools = plugin.service(PlayerToolsService.class).orElse(null);
         if (tools == null || !target.isOnline()) {
-            if (module("reports") && plugin.permissions().has(viewer, Permissions.REPORT_MANAGE)) {
-            ItemStack reports = plugin.icons().simple(Material.WRITABLE_BOOK,
-                    plugin.languages().component(viewer, "profile.gui.reports"),
-                    plugin.languages().components(viewer, "profile.gui.reports-lore"));
-            put(36, reports, new MenuButton(click ->
-                    ReportCenterMenu.open(plugin, viewer, this, null, false, target.getName()),
-                    Permissions.REPORT_MANAGE, "navigate"));
-        }
-        if (module("coreprotect") && plugin.permissions().has(viewer, Permissions.COREPROTECT_LOOKUP)) {
-            ItemStack history = plugin.icons().simple(Material.OBSERVER,
-                    plugin.languages().component(viewer, "coreprotect.gui.button"),
-                    plugin.languages().components(viewer, "coreprotect.gui.button-lore"));
-            put(35, history, new MenuButton(click -> CoreProtectHistoryMenu.open(plugin, viewer, this, lookup), Permissions.COREPROTECT_LOOKUP, "navigate"));
-        }
-        back(49);
+            back(49);
             return;
         }
         Placeholders who = Placeholders.of("player", target.getName());
@@ -152,6 +138,22 @@ public final class PlayerMenu extends Menu {
                             render();
                         });
             }
+        }
+        if (module("reports") && plugin.permissions().has(viewer, Permissions.REPORT_MANAGE)) {
+            ItemStack reports = plugin.icons().simple(Material.WRITABLE_BOOK,
+                    plugin.languages().component(viewer, "profile.gui.reports"),
+                    plugin.languages().components(viewer, "profile.gui.reports-lore"));
+            put(36, reports, new MenuButton(click ->
+                    ReportCenterMenu.open(plugin, viewer, this, null, false, target.getName()),
+                    Permissions.REPORT_MANAGE, "navigate"));
+        }
+        if (module("coreprotect") && plugin.permissions().has(viewer, Permissions.COREPROTECT_LOOKUP)) {
+            ItemStack history = plugin.icons().simple(Material.OBSERVER,
+                    plugin.languages().component(viewer, "coreprotect.gui.button"),
+                    plugin.languages().components(viewer, "coreprotect.gui.button-lore"));
+            put(35, history, new MenuButton(click ->
+                    CoreProtectHistoryMenu.open(plugin, viewer, this, lookup),
+                    Permissions.COREPROTECT_LOOKUP, "navigate"));
         }
         back(49);
     }
