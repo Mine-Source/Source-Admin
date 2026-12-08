@@ -23,7 +23,7 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 ### Startup, storage and modules
 
 - [ ] Fresh install creates the SQLite database, default YAML files and backups without console errors.
-- [ ] Existing database from schema version 3 upgrades to version 4 and retains player, punishment, report and staff data.
+- [ ] Existing databases upgrade transactionally to schema version 5 and retain player, punishment, report, HelpOP, suggestion and staff-recovery data. A v4 staff recovery row remains readable after the v5 armor/extra-slot migration.
 - [ ] Restart the server twice; migrations remain idempotent and no duplicate rows appear.
 - [ ] Check `/admin modules`: core modules start; LuckPerms and PlaceholderAPI modules report unavailable cleanly when dependencies are absent.
 - [ ] Confirm the `world` module is disabled by default.
@@ -42,6 +42,7 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 - [ ] Verify every original item and state is restored exactly once.
 - [ ] Enter staff mode and disconnect; reconnect and verify automatic recovery.
 - [ ] Enter staff mode and stop the test server abruptly; restart and verify recovery before the player can move, interact, consume items, open inventories, chat or run commands.
+- [ ] Verify storage, all four armor slots and every extra slot (including offhand) are restored. Test both legacy combined snapshots and schema-v5 separated blobs.
 - [ ] Repeat while the player was already vanished; the original vanish state must be preserved.
 - [ ] Simulate a storage failure during entry/exit/recovery. The plugin must not overwrite an unresolved recovery row; affected players must be disconnected safely rather than allowed to continue with an uncertain inventory.
 - [ ] Toggle staff mode and reload/disable the module while players are online; no staff tools or recovery rows are left behind. Confirm exit/recovery does not block the main thread on SQLite; the player stays locked until the async recovery-row deletion succeeds.
@@ -83,7 +84,6 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 - [ ] Verify audit and database backup files are created, retained and readable.
 
 ### GUI, language and integrations
-### Discord webhook safety
 
 - [ ] Confirm `discord.yml` is disabled by default and no network request occurs without explicit opt-in.
 - [ ] Verify only HTTPS `discord.com/api/webhooks/...` URLs are accepted; test foreign hosts, HTTP, user-info, query strings and custom ports.
