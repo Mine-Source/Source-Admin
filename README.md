@@ -3,7 +3,7 @@
 **Versión de preproducción:** `1.1.0-rc.1`  
 **ES** · [English below](#english)
 
-Administración avanzada y gestión de staff para **Paper 1.21.11 / Java 21**. SourceAdmin concentra las herramientas del equipo administrativo: perfiles y herramientas de gestión de jugadores, sanciones persistentes, staff mode, vanish, freeze, reportes, HelpOP, sugerencias, notas internas y auditoría.
+Administración avanzada y gestión de staff para **Paper 1.21.11 / Java 21**. SourceAdmin concentra las herramientas del equipo administrativo: perfiles y herramientas de gestión de jugadores, staff mode, vanish, freeze, reportes, HelpOP, sugerencias, notas internas y auditoría.
 
 ## Límites del ecosistema Source
 
@@ -11,7 +11,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 
 - **SourceEconomy:** no incluye economía, saldos, pagos, tiendas ni comandos Vault de dinero.
 - **SourceWarp:** no administra warps, homes, RTP ni el sistema de spawn del servidor.
-- **SourceChat:** es propietario del formato, canales, filtros y moderación del chat. SourceAdmin no duplica esos sistemas; conserva la aplicación administrativa de sanciones globales y un canal privado exclusivo para el staff. HelpOP y reportes también pertenecen a SourceAdmin.
+- **SourceChat:** es propietario del chat público, canales, formato y cosméticos sociales. SourceAdmin no depende de SourceChat ni accede a sus clases o almacenamiento. Su staff chat, HelpOP y reportes son funciones propias e independientes.
 - **SourceCosmetic:** no incluye cosméticos, mascotas, partículas, emotes ni efectos visuales de jugador.
 - **SourceGames:** no incluye minijuegos, eventos ni recompensas de juegos.
 - **SourceCore:** es propietario de Essentials, Protection y Performance. SourceAdmin no duplica esas funciones ni incluye gestión de regiones, teletransporte al spawn o edición del spawn; esos dominios pertenecen a SourceCore/SourceWarp. El módulo `world` permanece desactivado por defecto.
@@ -19,7 +19,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 ## Funcionalidades
 
 - **Administración de jugadores:** ficha, herramientas administrativas, inventarios online, snapshots, notas, efectos, experiencia y herramientas de objetos disponibles en el código.
-- **Sanciones:** ban/tempban, mute/tempmute, kick, warn, revocación, historial y expiración persistente.
+- **Integración de sanciones:** interfaz administrativa opcional para LiteBans mediante su API pública. LiteBans conserva comandos, enforcement, persistencia, expiración e historial; SourceAdmin no mantiene un sistema nativo de sanciones ni registra comandos `/ban`, `/mute`, `/kick` o `/warn`.
 - **Staff:** modo staff con persistencia, vanish, freeze y staff chat.
 - **Comunidad:** reportes, HelpOP y sugerencias con almacenamiento persistente.
 - **Servidor:** mantenimiento, whitelist, operadores, anuncios, apagado/reinicio con cuenta atrás y centro de comandos configurado.
@@ -47,7 +47,7 @@ Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `do
 ## Limitaciones conocidas
 
 - Persistencia SQLite; no se implementa MySQL/MariaDB.
-- Las sanciones usan el proveedor nativo de SourceAdmin cuando no hay otro proveedor instalado. Con LiteBans habilitado, SourceAdmin utiliza su adaptador de API pública 0.6.1: LiteBans conserva la autoridad de datos y SourceAdmin no modifica sus tablas. AdvancedBan y LibertyBans se detectan y bloquean como proveedores externos, pero todavía no tienen adaptador; en esos casos se desactivan las sanciones nativas para evitar dos autoridades simultáneas. No hay sanciones por IP ni detección de cuentas alternativas.
+- SourceAdmin no implementa sanciones propias ni actúa como reemplazo de LiteBans, AdvancedBan o LibertyBans. La integración administrativa disponible es LiteBans mediante API pública 0.6.1 y permanece desactivada por defecto; LiteBans conserva todos los comandos y la autoridad. AdvancedBan, LibertyBans y proveedores desconocidos todavía requieren un adaptador compatible. Sin un proveedor compatible, SourceAdmin sigue funcionando y simplemente no ofrece gestión de sanciones.
 - Discord ofrece notificaciones webhook salientes; no incluye bot, comandos interactivos ni panel web.
 - La compatibilidad objetivo es Paper 1.21.11; Folia no está soportado.
 - Los inventarios de jugadores desconectados no se modifican.
@@ -64,11 +64,11 @@ Advanced administration and staff management for **Paper 1.21.11 / Java 21**. So
 
 ### Source ecosystem boundaries
 
-SourceAdmin deliberately leaves these domains to their owners: economy/Vault money (SourceEconomy); warps, homes, RTP and spawn (SourceWarp); chat formatting, public channels, filters and moderation (SourceChat); cosmetics, pets and emotes (SourceCosmetic); minigames and events (SourceGames); and Essentials, Protection and Performance (SourceCore). SourceAdmin retains global administrative punishments, HelpOP/report workflows and private staff-only communication. Region protection and spawn ownership are excluded; the optional world-control module is disabled by default.
+SourceAdmin deliberately leaves these domains to their owners: economy/Vault money (SourceEconomy); warps, homes, RTP and spawn (SourceWarp); chat formatting, public channels, filters and moderation (SourceChat); cosmetics, pets and emotes (SourceCosmetic); minigames and events (SourceGames); and Essentials, Protection and Performance (SourceCore). SourceAdmin retains HelpOP/report workflows and private staff-only communication; it does not own a punishment engine. Region protection and spawn ownership are excluded; the optional world-control module is disabled by default.
 
 ### Features
 
-Player administration tools, persistent punishments and history, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, a versioned external addon API with provider capability discovery, and outbound Discord webhook notifications.
+Player administration tools, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, an optional LiteBans management adapter, a versioned external addon API, and outbound Discord webhook notifications.
 
 ### Requirements and installation
 
@@ -82,4 +82,4 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 
 ### Known limitations
 
-SQLite only; LiteBans public-API adapter available, AdvancedBan/LibertyBans adapters not yet implemented; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans public-API management adapter available; AdvancedBan/LibertyBans and generic third-party providers still need adapters; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; punishment lookup requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
