@@ -113,6 +113,32 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 - [ ] SourceCore remains the owner of Essentials, Protection and Performance. SourceAdmin has no region protection, spawn limits or performance profiler.
 - [ ] SourceEconomy, SourceCosmetic and SourceGames retain their own domains; SourceAdmin must not add economy/Vault, pets/cosmetics or minigames.
 
+## Load and soak validation
+
+Run this on a disposable copy of the exact production stack; never point a stress test at the live world or live database.
+
+### Controlled baseline
+
+- [ ] Record Paper build, Java 21 patch version, CPU/RAM limits, plugin versions, view/simulation distance, online player count and commit SHA.
+- [ ] Start with an empty server log and a clean copy of the staging database. Keep timings and logs for the whole run.
+- [ ] Warm up for 5 minutes, then run a 30-minute steady-state session with representative player activity and SourceAdmin features enabled.
+- [ ] During the session, have staff open/close the main GUI, inspect players, use staff chat, and process HelpOP/report/suggestion tickets while ordinary players remain online.
+- [ ] Repeat the session with optional integrations absent, then with the exact LuckPerms/PlaceholderAPI versions used by production.
+
+### Stress and recovery
+
+- [ ] Generate concurrent HelpOP, report and suggestion submissions from multiple accounts, including duplicate submissions and maximum-length input. Verify limits/cooldowns hold and every accepted record is persisted exactly once.
+- [ ] Exercise staff-mode entry/exit and recovery while the database is busy. No inventory, armor, offhand or recovery row may be lost or duplicated.
+- [ ] Run repeated login/logout cycles while temporary mutes expire and maintenance is toggled/reloaded on staging. No stale permission marker, task, listener or online-player state may remain.
+- [ ] Keep the session running for at least 2 hours before production approval; inspect for growing task counts, repeating exceptions, unbounded queues, SQLite lock errors, memory growth and delayed player actions.
+- [ ] Stop/restart Paper normally after the soak. Verify SQLite integrity with `PRAGMA integrity_check`, migration version, recovery rows and punishment expiry state.
+- [ ] Compare timings and memory against the same server with SourceAdmin disabled. Investigate any repeatable main-thread stall or material regression; do not set arbitrary universal TPS/RAM thresholds across different hosts.
+
+### Evidence to retain
+
+- [ ] Attach the complete server log, timings/spark report, database integrity result, plugin/version manifest, test duration, peak concurrent players and tested commit SHA to the acceptance record.
+- [ ] Record every failure with reproduction steps and resolve it before approval. A CI player smoke test is a regression guard, not a substitute for this soak test.
+
 ## Acceptance criteria
 
 Do not promote the build to production until all applicable checks pass on the real server stack, no data-loss issue is found, no unresolved permission escalation exists, and the console is free of unexpected exceptions. Record the Paper build, Java version, plugin versions and test results with the tested commit SHA.
