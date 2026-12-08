@@ -15,10 +15,11 @@ public record PunishmentCapabilities(
         /** SourceAdmin-issued mutes are mirrored to the SourceChat permission marker. */
         boolean sourceChatGlobalMuteBridge) {
 
-    /** SourceAdmin's built-in SQLite provider: local UUID sanctions with full local revocation metadata. */
+    /** @deprecated Legacy v1 capability factory; SourceAdmin no longer ships a native sanction provider. */
+    @Deprecated
     public static PunishmentCapabilities nativeLocal() {
         return new PunishmentCapabilities(true, false, false, true, true,
-                false, false, true);
+                false, false, false);
     }
 
     /** LiteBans adapter currently exposes UUID operations and history, but not IP/alts or a guaranteed network contract. */
