@@ -2,6 +2,7 @@ package com.sourceadmin.modules.punishments;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +18,7 @@ class PunishmentProviderGuardTest {
 
     @Test
     void ignoresUnrelatedPluginsAndNullOrBlankNames() {
-        assertTrue(PunishmentProviderGuard.detect(List.of("SourceChat", "PlaceholderAPI", "", "  ", null)).isEmpty());
+        assertTrue(PunishmentProviderGuard.detect(Arrays.asList("SourceChat", "PlaceholderAPI", "", "  ", null)).isEmpty());
     }
 
     @Test
