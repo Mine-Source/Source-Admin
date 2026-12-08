@@ -317,7 +317,7 @@ public final class PunishmentService {
             if (Bukkit.isPrimaryThread()) {
                 expireCachedMute(uuid, mute);
             } else {
-                plugin.sync(() -> expireCachedMute(uuid, mute, now));
+                plugin.sync(() -> expireCachedMute(uuid, mute));
             }
             backend.expireDue(now);
             return Optional.empty();
@@ -333,7 +333,7 @@ public final class PunishmentService {
     public void expireCachedMutes(long now) {
         activeMutes.forEach((uuid, mute) -> {
             if (mute.expired(now)) {
-                expireCachedMute(uuid, mute, now);
+                expireCachedMute(uuid, mute);
             }
         });
     }
