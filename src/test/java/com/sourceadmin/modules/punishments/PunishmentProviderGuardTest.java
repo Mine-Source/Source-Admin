@@ -11,18 +11,37 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PunishmentProviderGuardTest {
 
     @Test
-    void detectsKnownProvidersCaseInsensitivelyAndInStableOrder() {
+    void detectsEnabledKnownProvidersCaseInsensitivelyAndInStableOrder() {
         assertEquals(List.of("LiteBans", "AdvancedBan", "LibertyBans"),
-                PunishmentProviderGuard.detect(List.of("LuckPerms", "libertybans", "LITEBANS", "AdvancedBan")));
+                PunishmentProviderGuard.detect(List.of(
+                        new PunishmentProviderGuard.ProviderPlugin("LuckPerms", true),
+                        new PunishmentProviderGuard.ProviderPlugin("libertybans", true),
+                        new PunishmentProviderGuard.ProviderPlugin("LITEBANS", true),
+                        new PunishmentProviderGuard.ProviderPlugin("AdvancedBan", true))));
+    }
+
+    @Test
+    void disabledProviderDoesNotDisableNativePunishments() {
+        assertTrue(PunishmentProviderGuard.detect(List.of(
+                new PunishmentProviderGuard.ProviderPlugin("LiteBans", false),
+                new PunishmentProviderGuard.ProviderPlugin("AdvancedBan", false),
+                new PunishmentProviderGuard.ProviderPlugin("LibertyBans", false))).isEmpty());
     }
 
     @Test
     void ignoresUnrelatedPluginsAndNullOrBlankNames() {
-        assertTrue(PunishmentProviderGuard.detect(Arrays.asList("SourceChat", "PlaceholderAPI", "", "  ", null)).isEmpty());
+        assertTrue(PunishmentProviderGuard.detect(Arrays.asList(
+                new PunishmentProviderGuard.ProviderPlugin("SourceChat", true),
+                new PunishmentProviderGuard.ProviderPlugin("PlaceholderAPI", true),
+                new PunishmentProviderGuard.ProviderPlugin("", true),
+                new PunishmentProviderGuard.ProviderPlugin("  ", true),
+                new PunishmentProviderGuard.ProviderPlugin(null, true))).isEmpty());
     }
 
     @Test
     void doesNotInventAnAdapterForUnknownPunishmentPlugins() {
-        assertTrue(PunishmentProviderGuard.detect(List.of("CustomBanSystem", "StaffPlusPlus")).isEmpty());
+        assertTrue(PunishmentProviderGuard.detect(List.of(
+                new PunishmentProviderGuard.ProviderPlugin("CustomBanSystem", true),
+                new PunishmentProviderGuard.ProviderPlugin("StaffPlusPlus", true))).isEmpty());
     }
 }

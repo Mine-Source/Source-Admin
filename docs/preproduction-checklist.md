@@ -61,8 +61,9 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 
 - [ ] With no external provider installed, confirm SourceAdmin's native punishment module and commands work.
 - [ ] Install LiteBans, AdvancedBan and LibertyBans one at a time: SourceAdmin must load after the provider, log the detected provider, disable its native punishment module/GUI/command handlers and leave the provider's bare commands authoritative.
+- [ ] Verify only an **enabled** external provider disables native sanctions. A provider that is present but disabled or failed to enable must not suppress SourceAdmin's native module or commands.
 - [ ] Confirm this detection is a safety guard only: no external provider API is currently integrated, so do not expect SourceAdmin's punishment GUI/history to display external provider data.
-- [ ] If multiple external providers are installed, verify SourceAdmin disables native sanctions and logs all detected providers; resolve the external-provider conflict separately.
+- [ ] If multiple external providers are enabled, verify SourceAdmin disables native sanctions and logs all detected providers; resolve the external-provider conflict separately.
 
 - [ ] Test permanent and temporary bans, unban, permanent and temporary mute, unmute, kick, warn and history.
 - [ ] Test valid combined durations and malformed/overflowing durations; invalid input must not turn into a permanent punishment.
@@ -94,7 +95,6 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 - [ ] Verify `@everyone`, `@here` and role mentions cannot ping Discord users.
 - [ ] Confirm webhook requests never block the server thread and no webhook URL/token appears in logs.
 - [ ] Keep staff-chat mirroring disabled unless the destination channel is private and access-controlled.
-
 
 - [ ] Click every visible menu item with the correct permission and with the permission removed; no visible item should be inert.
 - [ ] Test Spanish and English messages, menu names, sounds, confirmations and chat prompts.
