@@ -129,22 +129,22 @@ public final class SourceAdmin extends JavaPlugin {
         externalPunishmentProviders = PunishmentProviderGuard.detect(Arrays.stream(getServer().getPluginManager().getPlugins())
                 .map(plugin -> new PunishmentProviderGuard.ProviderPlugin(plugin.getName(), plugin.isEnabled()))
                 .toList());
-        boolean nativePunishments = externalPunishmentProviders.isEmpty();
         boolean soleLiteBans = externalPunishmentProviders.size() == 1
                 && externalPunishmentProviders.contains("LiteBans");
-        punishmentAdapterAvailable = nativePunishments
-                || (soleLiteBans && PunishmentProviderGuard.hasLiteBansApi(getClass().getClassLoader()));
+        punishmentAdapterAvailable = soleLiteBans
+                && PunishmentProviderGuard.hasLiteBansApi(getClass().getClassLoader());
         if (punishmentAdapterAvailable) {
             modules.register(new PunishmentModule(this));
-            if (soleLiteBans) {
-                getLogger().info("LiteBans public API detected; its adapter is the sole punishment authority.");
-            }
+            getLogger().info("LiteBans public API detected; SourceAdmin exposes an optional management integration. "
+                    + "LiteBans remains the sole sanction authority.");
+        } else if (externalPunishmentProviders.isEmpty()) {
+            getLogger().info("No supported specialist punishment provider detected. "
+                    + "Punishment integration is unavailable; all other SourceAdmin modules remain available.");
         } else {
-            getLogger().warning("External punishment provider(s) detected: "
+            getLogger().warning("Specialist punishment provider(s) detected: "
                     + String.join(", ", externalPunishmentProviders)
-                    + ". Native punishments, /ban-family commands and SourceAdmin punishment GUI are disabled "
-                    + "to prevent competing sanction authorities. A single LiteBans installation is supported "
-                    + "only when its public API is available; multiple/other providers remain guarded.");
+                    + ". SourceAdmin will not create a native or competing sanction store. "
+                    + "Punishment integration remains unavailable until a compatible public-API adapter is installed.");
         }
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
