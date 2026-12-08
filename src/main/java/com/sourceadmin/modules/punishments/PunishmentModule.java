@@ -36,8 +36,9 @@ public final class PunishmentModule extends BaseModule {
                                     "Could not load the active mute for online player " + uuid, error);
                             return;
                         }
-                        if (plugin.getServer().getPlayer(uuid) != null) {
-                            mute.ifPresent(service::loadMute);
+                        PunishmentService current = service;
+                        if (current != null && plugin.getServer().getPlayer(uuid) != null) {
+                            mute.ifPresent(current::loadMute);
                         }
                     }));
         }
