@@ -7,6 +7,7 @@ import org.bukkit.scheduler.BukkitTask;
 public final class PunishmentModule extends BaseModule {
 
     private BukkitTask housekeeping;
+    private PunishmentService service;
 
     public PunishmentModule(SourceAdmin plugin) {
         super(plugin);
@@ -20,7 +21,7 @@ public final class PunishmentModule extends BaseModule {
     @Override
     protected void start() {
         PunishmentBackend backend = new PunishmentRepository(plugin.database());
-        PunishmentService service = provide(PunishmentService.class, new PunishmentService(plugin, backend));
+        service = provide(PunishmentService.class, new PunishmentService(plugin, backend));
         listen(new PunishmentListener(plugin, service));
         expireSafely(backend, "startup");
         housekeeping = plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin,
@@ -61,6 +62,10 @@ public final class PunishmentModule extends BaseModule {
         if (housekeeping != null) {
             housekeeping.cancel();
             housekeeping = null;
+        }
+        if (service != null) {
+            service.clearGlobalMuteMarkers();
+            service = null;
         }
     }
 }
