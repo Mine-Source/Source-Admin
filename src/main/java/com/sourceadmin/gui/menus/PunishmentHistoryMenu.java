@@ -39,7 +39,7 @@ public final class PunishmentHistoryMenu extends PaginatedMenu<Punishment> {
         if (!plugin.permissions().require(viewer, Permissions.PUNISH_HISTORY)) {
             return;
         }
-        CompletableFuture<Menu> future = service.repository().history(target.uuid(), 200)
+        CompletableFuture<Menu> future = service.history(target.uuid(), 200)
                 .<Menu>thenApply(list -> new PunishmentHistoryMenu(plugin, viewer, parent, target, list));
         plugin.menus().openAsync(viewer, future);
     }
