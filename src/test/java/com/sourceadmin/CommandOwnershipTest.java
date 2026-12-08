@@ -23,16 +23,16 @@ class CommandOwnershipTest {
     }
 
     @Test
-    void SourceAdminOwnsGlobalModerationAndStaffCommands() throws Exception {
+    void SourceAdminOwnsOnlyItsAdministrativeCommands() throws Exception {
         Map<?, ?> descriptor = loadYaml("plugin.yml");
         Object section = descriptor.get("commands");
         assertTrue(section instanceof Map<?, ?>, "plugin.yml must declare commands");
         Map<?, ?> commands = (Map<?, ?>) section;
 
-        for (String command : List.of("mute", "unmute", "staffchat", "helpop", "report", "suggest")) {
+        for (String command : List.of("staffchat", "helpop", "report", "suggest", "freeze", "vanish")) {
             assertTrue(commands.containsKey(command), "SourceAdmin must register /" + command);
         }
-        assertFalse(commands.containsKey("chatmute"));
+        for (String providerCommand : List.of("ban", "tempban", "unban", "mute", "tempmute", "unmute", "kick", "warn")) {\n            assertFalse(commands.containsKey(providerCommand), "SourceAdmin must not register provider-owned /" + providerCommand);\n        }\n        assertFalse(commands.containsKey("chatmute"));
         assertFalse(commands.containsKey("chatunmute"));
     }
 
