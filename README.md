@@ -72,7 +72,7 @@ Player administration tools, staff mode/vanish/freeze/staff chat, reports/HelpOP
 
 ### Requirements and installation
 
-Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. For standalone pre-production, download the `SourceAdmin-Preproduction-1.1.0-rc.1` artifact from a successful `SourceAdmin standalone integration` run;  for a tagged release, download the JAR from GitHub Releases and place it in `plugins/`.
+Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. For standalone pre-production, download the `SourceAdmin-Preproduction-1.1.0-rc.1` artifact from a successful `SourceAdmin standalone integration` run; for a tagged release, download the JAR from GitHub Releases and place it in `plugins/`.
 
 The public addon API is also published as a separate `SourceAdminAPI-<version>-api.jar` compile-time artifact; it is not a server plugin and must not be placed in `plugins/`.
 
