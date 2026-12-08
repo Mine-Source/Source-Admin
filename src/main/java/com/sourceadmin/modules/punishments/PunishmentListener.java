@@ -2,18 +2,15 @@ package com.sourceadmin.modules.punishments;
 
 import com.sourceadmin.SourceAdmin;
 import io.papermc.paper.event.player.AsyncChatEvent;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.List;
-import java.util.Optional;
 
 /** Enforces bans at login and mutes in chat and in configured commands. */
 public final class PunishmentListener implements Listener {
@@ -24,12 +21,6 @@ public final class PunishmentListener implements Listener {
     public PunishmentListener(SourceAdmin plugin, PunishmentService service) {
         this.plugin = plugin;
         this.service = service;
-    }
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onPreLogin(AsyncPlayerPreLoginEvent event) {
-        Optional<Component> screen = service.checkLogin(event.getUniqueId());
-        screen.ifPresent(message -> event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, message));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
