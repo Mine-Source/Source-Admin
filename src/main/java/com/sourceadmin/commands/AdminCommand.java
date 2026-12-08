@@ -64,7 +64,7 @@ public final class AdminCommand implements TabExecutor {
                     plugin.menus().open(player, online != null ? new PlayerMenu(plugin, player, null, online)
                             : new ProfileMenu(plugin, player, null, target.get()));
                 }))));
-        if (plugin.externalPunishmentProviders().isEmpty()) {
+        if (plugin.punishmentAdapterAvailable()) {
             register(new GuiSubCommand(plugin, "punish", Permissions.MENU, "/admin punish <player>", "punishments", true,
                     (player, args) -> plugin.lookup().resolve(args[0]).whenComplete((target, error) -> plugin.sync(() -> {
                         if (error != null || target.isEmpty()) {
