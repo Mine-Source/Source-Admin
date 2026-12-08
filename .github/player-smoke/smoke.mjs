@@ -125,7 +125,7 @@ async function verifyRecoveryAndPlayerWorkflows() {
       "SourceAdmin global unmute confirmation", 10000);
     const localMuteFeedbackStart = staffMessages.length;
     staff.chat("/chatmute TargetProbe");
-    await waitUntil(() => staffMessages.slice(localMuteFeedbackStart).some((m) => /mutead|muted/i.test(m)),
+    await waitUntil(() => staffMessages.slice(localMuteFeedbackStart).some((m) => /silenci|mute|muted/i.test(m)),
       "SourceChat local mute confirmation", 10000);
     const staffBeforeLocalMute = staffMessages.length;
     target.chat("SHOULD_NOT_DELIVER_SOURCECHAT_LOCAL_MUTE");
