@@ -65,11 +65,11 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                 if (!accepted) {
                     throw new CompletionException(new IllegalStateException("LiteBans rejected " + p.type() + " command"));
                 }
-                return findEffective(p.uuid(), p.type(), System.currentTimeMillis()).join()
+                return Optional.of(findEffective(p.uuid(), p.type(), System.currentTimeMillis()).join()
                         .orElseThrow(() -> new CompletionException(
-                                new IllegalStateException("LiteBans accepted the command but no active entry was returned")));
+                                new IllegalStateException("LiteBans accepted the command but no active entry was returned"))));
             }
-        }).thenApply(Optional::of);
+        });
     }
 
     @Override
