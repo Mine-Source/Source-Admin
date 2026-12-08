@@ -11,13 +11,11 @@ public record PunishmentCapabilities(
         boolean history,
         boolean revocationMetadata,
         boolean networkSynchronization,
-        boolean providerOwnsEnforcement,
-        /** Legacy compatibility flag. Current SourceAdmin adapters do not bridge mute state into SourceChat. */
-        boolean sourceChatGlobalMuteBridge) {
+        boolean providerOwnsEnforcement) {
 
     /** LiteBans adapter currently exposes UUID operations and history, but not IP/alts or a guaranteed network contract. */
     public static PunishmentCapabilities liteBans() {
         return new PunishmentCapabilities(true, false, false, true, false,
-                false, true, false);
+                false, true);
     }
 }

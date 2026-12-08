@@ -23,7 +23,7 @@ LiteBans debe ser el único proveedor conocido activo para habilitar el adaptado
 
 ## LiteBans adapter
 
-El adaptador solo se registra cuando LiteBans es el único proveedor conocido activo, su API pública está presente y `provider-acceptance.litebans-version` coincide exactamente con `getPluginMeta().getVersion()` de la instalación. La clave viene vacía por defecto. No se aceptan comodines, rangos ni aproximaciones. Tras probar una versión concreta en staging, el propietario debe copiar su versión exacta en `punishments.yml` y activar `modules.punishments` explícitamente.
+El adaptador solo se registra cuando LiteBans es el único proveedor conocido activo, su API pública está presente y `provider-acceptance.litebans-version` coincide exactamente con `getPluginMeta().getVersion()` de la instalación. La clave viene vacía por defecto. No se aceptan comodines, rangos ni aproximaciones. Tras probar una versión concreta en staging, el propietario debe copiar su versión exacta en `punishments.yml`, reiniciar completamente el servidor y activar `modules.punishments` explícitamente. Un `/admin reload` no vuelve a detectar proveedores ni cambia la aceptación de versión.
 
 - Lecturas por la API pública fuera del hilo principal.
 - Mutaciones mediante comandos namespaced oficiales ejecutados por consola.
@@ -38,7 +38,7 @@ Antes de activar el módulo en producción, validar en staging la versión exact
 
 ## Independencia de SourceChat
 
-SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte su almacenamiento y no necesita que esté instalado. Su canal de staff y sus flujos administrativos funcionan de manera autónoma. Si se desea una integración futura, deberá implementarse como addon opcional mediante contrato público y sin cambiar el comportamiento standalone.
+SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte su almacenamiento y no necesita que esté instalado. Su canal de staff y sus flujos administrativos funcionan de manera autónoma. Esta versión no publica una API genérica de addons ni una integración compartida con SourceChat.
 
 ## Extensibilidad
 

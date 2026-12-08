@@ -13,7 +13,6 @@ class PunishmentCapabilitiesTest {
         assertTrue(capabilities.uuidPunishments());
         assertTrue(capabilities.history());
         assertTrue(capabilities.providerOwnsEnforcement());
-        assertFalse(capabilities.sourceChatGlobalMuteBridge());
         assertFalse(capabilities.ipPunishments());
         assertFalse(capabilities.altDetection());
         assertFalse(capabilities.revocationMetadata());
