@@ -82,7 +82,7 @@ api.punishmentCapabilities().ifPresent(capabilities -> {
 });
 ```
 
-The current native and LiteBans adapters do not claim IP bans, alt detection or guaranteed SourceAdmin multi-instance synchronization. LiteBans remains the enforcement authority when its adapter is active.
+SourceAdmin does not ship a native punishment engine. The optional LiteBans adapter reports only capabilities guaranteed by LiteBans' public API; LiteBans remains the enforcement and storage authority. An empty Optional means no compatible punishment integration is active. The addon API v1 does not expose an SPI for third-party punishment providers yet.
 
 ## Compatibility contract
 
