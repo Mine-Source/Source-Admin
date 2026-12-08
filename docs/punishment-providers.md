@@ -15,9 +15,9 @@
 | Proveedor | Estado |
 | --- | --- |
 | LiteBans API 0.6.1 | Adaptador opcional; bloqueado hasta aceptar manualmente la versión exacta instalada en `punishments.yml` |
-| AdvancedBan | No soportado en 1.1.x |
-| LibertyBans | No soportado en 1.1.x |
-| Otros proveedores | No soportados en 1.1.x |
+| AdvancedBan | Detectado para evitar selección ambigua; no integrado |
+| LibertyBans | Detectado para evitar selección ambigua; no integrado |
+| Otros proveedores | Sin integración en 1.1.x |
 
 LiteBans debe ser el único proveedor conocido activo para habilitar el adaptador actual. Si hay varios proveedores, si falta la API o si la versión no es compatible, SourceAdmin no selecciona uno arbitrariamente.
 
@@ -38,5 +38,5 @@ Antes de activar el módulo en producción, validar en staging la versión exact
 
 ## Independencia de SourceChat
 
-SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte su almacenamiento y no necesita que esté instalado. Su canal de staff y sus flujos administrativos funcionan de manera autónoma. Esta versión no publica una API genérica de addons ni una integración compartida con SourceChat.
+SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte su almacenamiento y no necesita que esté instalado. Su canal de staff y sus flujos administrativos funcionan de manera autónoma. No hay integración compartida con SourceChat.
 

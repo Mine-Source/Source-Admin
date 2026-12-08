@@ -26,7 +26,6 @@ SourceAdmin no duplica esos dominios.
 - Mantenimiento persistente, whitelist, operadores, anuncios y centro de comandos.
 - Auditoría persistente, exportación, GUI configurable, permisos granulares y soporte ES/EN.
 - Integraciones opcionales LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante HTTPS webhook.
-- API genérica de addons retirada de esta versión; no se publica un JAR de integración ni se expone el registro interno de módulos.
 
 ## Persistencia y despliegue
 
@@ -39,7 +38,7 @@ SourceAdmin no duplica esos dominios.
 ## Limitaciones funcionales conocidas
 
 - La integración de sanciones disponible se limita a LiteBans 0.6.1 y necesita aceptación manual con la versión exacta instalada en staging.
-- AdvancedBan, LibertyBans y otros proveedores no están soportados por esta versión. No se intenta detectar, controlar ni modificar sus sanciones.
+- AdvancedBan, LibertyBans y otros proveedores se reconocen solo para evitar una selección ambigua; no se integran ni se modifican sus sanciones.
 - Discord es webhook saliente; no incluye bot ni dashboard web.
 - Los inventarios de jugadores desconectados no se modifican.
 - Las sanciones requieren UUID conocido.
