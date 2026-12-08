@@ -32,7 +32,10 @@ class CommandOwnershipTest {
         for (String command : List.of("staffchat", "helpop", "report", "suggest", "freeze", "vanish")) {
             assertTrue(commands.containsKey(command), "SourceAdmin must register /" + command);
         }
-        for (String providerCommand : List.of("ban", "tempban", "unban", "mute", "tempmute", "unmute", "kick", "warn")) {\n            assertFalse(commands.containsKey(providerCommand), "SourceAdmin must not register provider-owned /" + providerCommand);\n        }\n        assertFalse(commands.containsKey("chatmute"));
+        for (String providerCommand : List.of("ban", "tempban", "unban", "mute", "tempmute", "unmute", "kick", "warn")) {
+            assertFalse(commands.containsKey(providerCommand), "SourceAdmin must not register provider-owned /" + providerCommand);
+        }
+        assertFalse(commands.containsKey("chatmute"));
         assertFalse(commands.containsKey("chatunmute"));
     }
 
