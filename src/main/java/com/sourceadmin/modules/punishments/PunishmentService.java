@@ -319,7 +319,6 @@ public final class PunishmentService {
             } else {
                 plugin.sync(() -> expireCachedMute(uuid, mute));
             }
-            backend.expireDue(now);
             return Optional.empty();
         }
         return Optional.of(mute);
@@ -362,7 +361,6 @@ public final class PunishmentService {
                 long now = System.currentTimeMillis();
                 if (current.expired(now)) {
                     expireCachedMute(mute.uuid(), current);
-                    backend.expireDue(now);
                 } else {
                     scheduleMuteExpiry(current);
                 }
