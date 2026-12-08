@@ -266,6 +266,13 @@ gui:
     none: (none)
   reports:
     title: <dark_blue><bold>Report Center</bold>
+    metrics-title: <gold><bold>Operational overview</bold>
+    metrics-lore:
+    - '<gray>Pending: <white>{pending}</white> · In review: <white>{review}</white>'
+    - '<gray>Open: <white>{open}</white> · Unassigned: <white>{unassigned}</white>'
+    - '<gray>Resolved: <white>{resolved}</white> · Rejected: <white>{rejected}</white>'
+    - '<gray>Duplicates: <white>{duplicate}</white>'
+    - '<gray>Average resolution: <white>{avg-minutes}</white> min'
     name: <white>Report <gold>#{id}</gold> <dark_gray>- {status}
     lore:
     - '<gray>Reporter: <white>{player}</white>'

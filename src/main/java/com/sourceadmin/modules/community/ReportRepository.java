@@ -34,6 +34,12 @@ public final class ReportRepository {
     public record Comment(long id, long reportId, String authorName, String text, long createdAt) {
     }
 
+    /** Aggregate moderation workload; never exposes player content or ranks staff by punishment volume. */
+    public record Metrics(long pending, long inReview, long resolved, long rejected,
+                          long duplicate, long unassignedOpen, long averageResolutionMinutes) {
+        public long open() { return pending + inReview; }
+    }
+
     private static final String COLUMNS = "id, reporter_uuid, reporter_name, target_uuid, target_name, reason, description, "
             + "status, assigned_uuid, assigned_name, world, x, y, z, created_at, updated_at, resolution";
 
@@ -151,6 +157,26 @@ public final class ReportRepository {
 
     public CompletableFuture<Integer> countByStatus(Status status) {
         return database.supply(conn -> scalar(conn, "SELECT COUNT(*) FROM reports WHERE status = ?", status.name()));
+    }
+
+    /** One bounded aggregate query for the live report workload dashboard. */
+    public CompletableFuture<Metrics> metrics() {
+        return database.supply(conn -> {
+            String sql = "SELECT "
+                    + "COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status = 'IN_REVIEW' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status = 'RESOLVED' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status = 'DUPLICATE' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status IN ('PENDING','IN_REVIEW') AND assigned_uuid IS NULL THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(AVG(CASE WHEN status IN ('RESOLVED','REJECTED','DUPLICATE') "
+                    + "THEN MAX(0, updated_at - created_at) END), 0) FROM reports";
+            try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return new Metrics(0, 0, 0, 0, 0, 0, 0);
+                return new Metrics(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getLong(4),
+                        rs.getLong(5), rs.getLong(6), rs.getLong(7) / 60_000L);
+            }
+        });
     }
 
     private static int scalar(Connection conn, String sql, String arg) throws SQLException {

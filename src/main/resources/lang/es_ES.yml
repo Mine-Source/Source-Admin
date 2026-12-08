@@ -266,6 +266,13 @@ gui:
     none: (ninguna)
   reports:
     title: <dark_blue><bold>Centro de Reportes</bold>
+    metrics-title: <gold><bold>Estado operativo</bold>
+    metrics-lore:
+    - '<gray>Pendientes: <white>{pending}</white> · En revisión: <white>{review}</white>'
+    - '<gray>Abiertos: <white>{open}</white> · Sin asignar: <white>{unassigned}</white>'
+    - '<gray>Resueltos: <white>{resolved}</white> · Rechazados: <white>{rejected}</white>'
+    - '<gray>Duplicados: <white>{duplicate}</white>'
+    - '<gray>Tiempo medio de cierre: <white>{avg-minutes}</white> min'
     name: <white>Reporte <gold>#{id}</gold> <dark_gray>- {status}
     lore:
     - '<gray>Reportó: <white>{player}</white>'

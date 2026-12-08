@@ -13,6 +13,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CommunityRepositorySafetyTest {
 
@@ -78,6 +79,29 @@ class CommunityRepositorySafetyTest {
             long duplicates = attempts.stream().mapToLong(CompletableFuture::join).filter(id -> id == -2L).count();
             assertEquals(1L, created);
             assertEquals(11L, duplicates);
+        } finally {
+            database.close();
+        }
+    }
+
+    @Test
+    void reportMetricsSummarizeBacklogAssignmentsAndResolutionWithoutLoadingRows() throws Exception {
+        DatabaseManager database = openDatabase("report-metrics.db");
+        try {
+            ReportRepository repository = new ReportRepository(database);
+            UUID reporter = UUID.randomUUID();
+            UUID target = UUID.randomUUID();
+            long resolvedId = repository.create(report(reporter, target, 1)).join();
+            repository.setStatus(resolvedId, ReportRepository.Status.RESOLVED, "Reviewed").join();
+            repository.create(report(reporter, UUID.randomUUID(), 2)).join();
+
+            ReportRepository.Metrics metrics = repository.metrics().join();
+            assertEquals(1L, metrics.pending());
+            assertEquals(0L, metrics.inReview());
+            assertEquals(1L, metrics.resolved());
+            assertEquals(1L, metrics.unassignedOpen());
+            assertEquals(2L, metrics.open() + metrics.resolved());
+            assertTrue(metrics.averageResolutionMinutes() >= 0L);
         } finally {
             database.close();
         }
