@@ -153,10 +153,11 @@ jobs:
               "reports": db.execute("SELECT COUNT(*) FROM reports").fetchone()[0],
               "suggestions": db.execute("SELECT COUNT(*) FROM suggestions").fetchone()[0],
               "punishments": db.execute("SELECT COUNT(*) FROM punishments").fetchone()[0],
+              "revoked_mutes": db.execute("SELECT COUNT(*) FROM punishments WHERE type = 'MUTE' AND active = 0 AND revoked_at IS NOT NULL").fetchone()[0],
           }
           assert counts["staff_mode"] == 0, f"Recovery row should be consumed exactly once: {counts}"
           assert counts["helpop"] >= 1 and counts["reports"] >= 1 and counts["suggestions"] >= 1, f"Player-created community workflows were not persisted: {counts}"
-          assert counts["punishments"] >= 2, f"Global mute and unmute should both be recorded: {counts}"
+          assert counts["punishments"] >= 1 and counts["revoked_mutes"] >= 1, f"Global mute must be persisted then revoked in-place: {counts}"
           print("PERSISTENCE_ASSERTIONS_OK", counts)
           PY
 
