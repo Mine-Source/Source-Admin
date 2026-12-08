@@ -11,6 +11,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PunishmentProviderGuardTest {
 
     @Test
+    void missingLiteBansApiFailsClosedWithoutBreakingPluginStartup() {
+        ClassLoader isolated = new ClassLoader(null) {
+            @Override
+            protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+                throw new ClassNotFoundException(name);
+            }
+        };
+        assertTrue(!PunishmentProviderGuard.hasLiteBansApi(isolated));
+    }
+
+    @Test
     void detectsEnabledKnownProvidersCaseInsensitivelyAndInStableOrder() {
         assertEquals(List.of("LiteBans", "AdvancedBan", "LibertyBans"),
                 PunishmentProviderGuard.detect(List.of(

@@ -17,6 +17,16 @@ public final class PunishmentProviderGuard {
     private PunishmentProviderGuard() {
     }
 
+    /** Checks the optional API without linking it into SourceAdmin's own class signatures. */
+    public static boolean hasLiteBansApi(ClassLoader loader) {
+        try {
+            Class.forName("litebans.api.Database", false, loader);
+            return true;
+        } catch (ClassNotFoundException | LinkageError ex) {
+            return false;
+        }
+    }
+
     /** Minimal immutable input keeps provider detection independent of Bukkit for unit testing. */
     public record ProviderPlugin(String name, boolean enabled) {
     }

@@ -79,6 +79,7 @@ public final class SourceAdmin extends JavaPlugin {
     private ChatPromptService prompts;
     private PlayerLookupService lookup;
     private List<String> externalPunishmentProviders = List.of();
+    private boolean punishmentAdapterAvailable;
 
     @Override
     public void onEnable() {
@@ -124,17 +125,22 @@ public final class SourceAdmin extends JavaPlugin {
         externalPunishmentProviders = PunishmentProviderGuard.detect(Arrays.stream(getServer().getPluginManager().getPlugins())
                 .map(plugin -> new PunishmentProviderGuard.ProviderPlugin(plugin.getName(), plugin.isEnabled()))
                 .toList());
-        if (externalPunishmentProviders.isEmpty()
-                || (externalPunishmentProviders.size() == 1 && externalPunishmentProviders.contains("LiteBans"))) {
+        boolean nativePunishments = externalPunishmentProviders.isEmpty();
+        boolean soleLiteBans = externalPunishmentProviders.size() == 1
+                && externalPunishmentProviders.contains("LiteBans");
+        punishmentAdapterAvailable = nativePunishments
+                || (soleLiteBans && PunishmentProviderGuard.hasLiteBansApi(getClass().getClassLoader()));
+        if (punishmentAdapterAvailable) {
             modules.register(new PunishmentModule(this));
-            if (externalPunishmentProviders.contains("LiteBans")) {
-                getLogger().info("LiteBans API adapter selected as the sole punishment authority.");
+            if (soleLiteBans) {
+                getLogger().info("LiteBans public API detected; its adapter is the sole punishment authority.");
             }
         } else {
-            getLogger().warning("Multiple or unsupported external punishment provider(s) detected: "
+            getLogger().warning("External punishment provider(s) detected: "
                     + String.join(", ", externalPunishmentProviders)
                     + ". SourceAdmin punishment commands and GUI are disabled to avoid competing sanction authorities. "
-                    + "Only a single LiteBans installation currently has a SourceAdmin API adapter.");
+                    + "A single LiteBans installation is supported only when its public API is available; "
+                    + "multiple/other providers remain guarded.");
         }
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
@@ -195,8 +201,7 @@ public final class SourceAdmin extends JavaPlugin {
         bind("report", new CommunityCommands.Report(this));
         bind("helpop", new CommunityCommands.Helpop(this));
         bind("suggest", new CommunityCommands.Suggest(this));
-        if (externalPunishmentProviders.isEmpty()
-                || (externalPunishmentProviders.size() == 1 && externalPunishmentProviders.contains("LiteBans"))) {
+        if (punishmentAdapterAvailable) {
             bind("ban", PunishCommand.ban(this));
             bind("tempban", PunishCommand.tempban(this));
             bind("unban", PunishCommand.unban(this));
