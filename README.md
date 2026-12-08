@@ -18,13 +18,15 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 
 ## Funcionalidades
 
-- **Administración de jugadores:** ficha, herramientas administrativas, inventarios online, snapshots, notas, efectos, experiencia y herramientas de objetos disponibles en el código.
+- **Perfil unificado:** permisos/grupos de LuckPerms, sanciones del proveedor activo, historial de reportes, notas internas y actividad registrada por CoreProtect cuando está disponible.
+- **Investigación y casos:** expedientes de reportes con responsable, estado, comentarios y ubicación; acceso al historial CoreProtect desde el expediente.
+- **Administración de jugadores:** herramientas administrativas, inventarios online, snapshots, notas, efectos, experiencia y herramientas de objetos disponibles en el código.
 - **Integración de sanciones:** interfaz administrativa opcional para LiteBans, AdvancedBan 2.3.0 y LibertyBans 1.1.4. Solo se habilita un proveedor a la vez, con aceptación manual de su versión exacta. Cada proveedor conserva comandos, enforcement, persistencia y expiración; SourceAdmin no mantiene un sistema nativo ni registra comandos `/ban`, `/mute`, `/kick` o `/warn`.
 - **Staff:** modo staff con persistencia, vanish, freeze y staff chat.
 - **Comunidad:** reportes, HelpOP y sugerencias con almacenamiento persistente.
 - **Servidor:** mantenimiento, whitelist, operadores, anuncios, apagado/reinicio con cuenta atrás y centro de comandos configurado.
-- **Auditoría:** registro persistente de acciones administrativas con búsqueda/exportación.
-- **Integraciones opcionales:** LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante webhook.
+- **Auditoría y diagnóstico:** registro persistente de acciones administrativas con búsqueda/exportación; pantalla de diagnóstico para SQLite, JVM, módulos, integraciones y capacidades.
+- **Centro de integraciones:** estados y capacidades de LuckPerms, CoreProtect, LiteBans, AdvancedBan, LibertyBans y PlaceholderAPI. LuckPerms es el adaptador completo de permisos disponible; otros proveedores requieren un adaptador específico y no se consideran compatibles solo por estar instalados. CoreProtect 25.0+ se consulta mediante su API v13 pública, de forma asíncrona y solo lectura.
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
 Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md` y `docs/punishment-providers.md` para los detalles vigentes. La comparación técnica y los objetivos frente a los proyectos administrativos de referencia están en `docs/competitive-target.md`. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
@@ -38,7 +40,7 @@ SourceAdmin se distribuye bajo **GNU AGPL v3 o posterior** para cubrir la integr
 - Paper **1.21.11** y Java **21**.
 - Para compilar: JDK **21 o superior** y Maven **3.9.6 o superior** (comprobado por Maven Enforcer).
 - SQLite se carga mediante la sección `libraries` de `plugin.yml`.
-- LuckPerms y PlaceholderAPI son opcionales.
+- LuckPerms, CoreProtect 25.0+ y PlaceholderAPI son opcionales. CoreProtect no es dependencia de compilación ni se empaqueta dentro del JAR.
 - Para preproducción individual, descarga el artifact de la última ejecución **Build** exitosa en GitHub Actions. Para validar el funcionamiento independiente, descarga el artifact `SourceAdmin-Preproduction-1.1.0-rc.1` de una ejecución exitosa de **SourceAdmin standalone integration**: contiene SourceAdmin, SHA-256, manifiesto y checklist. Para una versión estable etiquetada, descarga el JAR de GitHub Releases. Colócalo en `plugins/`, inicia el servidor para generar la configuración y haz una copia de seguridad antes de actualizar.
 
 ## Compilación y publicación
@@ -51,11 +53,12 @@ SourceAdmin se distribuye bajo **GNU AGPL v3 o posterior** para cubrir la integr
 ## Limitaciones conocidas
 
 - Persistencia SQLite; no se implementa MySQL/MariaDB.
-- SourceAdmin no implementa sanciones propias ni sustituye a los proveedores. LiteBans, AdvancedBan 2.3.0 y LibertyBans 1.1.4 tienen adaptadores opcionales; se requiere exactamente un proveedor activo, API disponible y aceptación manual de la versión exacta en `punishments.yml`. Las actualizaciones invalidan la aceptación. Otros proveedores no están soportados. Si no hay proveedor compatible, SourceAdmin sigue funcionando sin la interfaz de sanciones.
+- SourceAdmin no implementa sanciones propias ni sustituye a los proveedores. LiteBans, AdvancedBan 2.3.0 y LibertyBans 1.1.4 tienen adaptadores opcionales; se requiere exactamente un proveedor activo, API disponible y aceptación manual de la versión exacta en `punishments.yml`. Las actualizaciones invalidan la aceptación. Otros proveedores de sanciones no están soportados. Si no hay proveedor compatible, SourceAdmin sigue funcionando sin la interfaz de sanciones. Para permisos, solo LuckPerms dispone actualmente de un adaptador completo; otros plugins requieren un adaptador validado contra su API pública.
 - Discord ofrece notificaciones webhook salientes; no incluye bot, comandos interactivos ni panel web.
 - La compatibilidad objetivo es Paper 1.21.11; Folia no está soportado.
 - Los inventarios de jugadores desconectados no se modifican.
 - Las sanciones requieren que SourceAdmin conozca el UUID del jugador.
+- CoreProtect requiere API v13 (CoreProtect 25.0+). La integración muestra hasta 100 eventos de los últimos 30 días, no consulta chat/comandos y no ofrece rollback/restore desde SourceAdmin. La compatibilidad con el JAR oficial debe validarse en staging antes de producción.
 - Plantillas/clonado avanzado de objetos, edición completa de atributos, carga/descarga de mundos, integración de economía Vault y herramientas de profiling no forman parte de la versión.
 - El módulo `world` permanece desactivado por defecto. La gestión de regiones, protección y spawn no forma parte de SourceAdmin.
 - El reinicio del proceso requiere que el sistema de inicio del servidor vuelva a levantarlo.
@@ -72,7 +75,7 @@ SourceAdmin deliberately leaves these domains to their owners: economy/Vault mon
 
 ### Features
 
-Player administration tools, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 management adapters (one provider at a time), and outbound Discord webhook notifications.
+Unified player investigation profile (LuckPerms permissions, active punishment-provider history, reports, notes and optional CoreProtect activity); moderation report cases with assignment, status, internal comments and location; Integration Hub with provider capability/status reporting; read-only asynchronous CoreProtect API v13 adapter (25.0+); risk-tiered two-stage confirmations for high-impact actions; runtime/database/integration diagnostics; staff mode/vanish/freeze/staff chat; HelpOP/suggestions; server administration; audit logs; configurable menus/icons/sounds; Spanish and English; optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 adapters (one provider at a time); outbound Discord webhooks.
 
 ### Licensing
 
@@ -89,4 +92,4 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 
 ### Known limitations
 
-SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 adapters require exact manual version acceptance and only one active provider; generic third-party providers are not supported; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; the optional LiteBans adapter requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 adapters require exact manual version acceptance and only one active provider. LuckPerms is the only full permission adapter currently supported; other permission plugins need a provider-specific adapter. CoreProtect 25.0+ is read-only (30-day window, up to 100 displayed events; no chat/command history or rollback/restore). Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; the optional LiteBans adapter requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.

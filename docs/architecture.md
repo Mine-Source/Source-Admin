@@ -98,3 +98,5 @@ El perfil del jugador centraliza notas internas, historial de sanciones del prov
 - El vaciado de inventario solo continúa después de guardar correctamente un snapshot de recuperación.
 - Los cambios de permisos de LuckPerms preservan nodos contextuales y temporales cuando la GUI modifica nodos globales; la eliminación de nodos globales no borra asignaciones contextuales.
 - Los ciclos de herencia de grupos se rechazan antes de guardar.
+
+CoreProtect se enlaza de forma reflectiva contra la interfaz pública `CoreProtectAPI` del plugin instalado. Esto evita una dependencia binaria o de compilación que todavía no está publicada para API v13; la integración valida `APIVersion() >= 13` antes de activarse. Cuando CoreProtect no está instalado, SourceAdmin no resuelve ni carga sus clases.

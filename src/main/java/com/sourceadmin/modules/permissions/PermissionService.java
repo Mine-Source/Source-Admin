@@ -31,9 +31,12 @@ public final class PermissionService {
     }
 
     private boolean hasGlobal(CommandSender actor, String node) {
-        return actor instanceof Player player
-                ? bridge.hasGlobalPermission(player.getUniqueId(), node)
-                : actor.hasPermission(node);
+        if (actor instanceof Player player) {
+            // Bukkit's plugin.yml default-op grant is not represented in LuckPerms cached data.
+            if (player.isOp() && node.equals(Permissions.PERMISSIONS_MANAGE)) return true;
+            return bridge.hasGlobalPermission(player.getUniqueId(), node);
+        }
+        return actor.hasPermission(node);
     }
 
     private boolean canEdit(CommandSender actor, Subject subject) {
@@ -63,6 +66,9 @@ public final class PermissionService {
         }
         String lower = node.toLowerCase(Locale.ROOT);
         boolean heldGlobally = hasGlobal(actor, lower);
+        if (!heldGlobally && actor instanceof Player player && player.isOp()) {
+            heldGlobally = player.hasPermission(lower);
+        }
         if (lower.contains("*") || lower.startsWith("sourceadmin.") || !heldGlobally) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", node));
             return false;

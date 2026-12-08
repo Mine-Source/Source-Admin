@@ -84,7 +84,9 @@ public final class LuckPermsBridge implements PermissionBridge {
             List<String> list = new ArrayList<>();
             if (holder != null) {
                 for (InheritanceNode node : holder.getNodes(NodeType.INHERITANCE)) {
-                    list.add(node.getGroupName());
+                    if (!node.hasExpiry() && node.getContexts().isEmpty()) {
+                        list.add(node.getGroupName());
+                    }
                 }
             }
             list.sort(String.CASE_INSENSITIVE_ORDER);

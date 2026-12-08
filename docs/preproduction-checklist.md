@@ -84,9 +84,12 @@ SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, en
 - [ ] Probar LuckPerms con usuarios, grupos, herencias, tracks, nodos globales, contextuales y temporales.
 - [ ] Intentar editar un grupo que contribuya a los permisos del propio administrador; debe bloquearse salvo permiso explícito de escalado.
 - [ ] Confirmar que editar o eliminar nodos globales no elimina nodos contextuales ni temporales.
+- [ ] Confirmar que la GUI marca como solo lectura los nodos contextuales/temporales y no permite alternarlos ni eliminarlos desde la vista global.
+- [ ] Confirmar que la lista de herencias solo expone vínculos globales permanentes para modificación; herencias contextuales/temporales deben conservarse.
 - [ ] Probar que la autorización para conceder nodos se evalúa en contexto global y no depende de un permiso temporal de mundo.
 - [ ] No anunciar compatibilidad con otro plugin de permisos hasta tener un adaptador real, operaciones/capacidades declaradas y pruebas con su API pública.
-- [ ] CoreProtect 25.0 / API v13: instalar el JAR oficial, validar detección, historial de bloques, entidades, contenedores y objetos.
+- [ ] CoreProtect 25.0 / API v13: instalar el JAR oficial, validar detección reflectiva de la API, historial de bloques, entidades, contenedores y objetos.
+- [ ] Arrancar SourceAdmin sin CoreProtect instalado y confirmar que no hay NoClassDefFoundError ni carga de clases opcionales.
 - [ ] Probar la consulta CoreProtect por UUID con cambios de nombre; el historial debe reunir los nombres históricos devueltos por CoreProtect.
 - [ ] Confirmar que todas las consultas CoreProtect se ejecutan fuera del hilo principal, están limitadas a 30 días y máximo 100 entradas mostradas.
 - [ ] Confirmar que SourceAdmin no consulta ni modifica directamente la base de datos de CoreProtect y no muestra chat/comandos registrados.
