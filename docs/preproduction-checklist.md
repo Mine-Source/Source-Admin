@@ -76,6 +76,36 @@ SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, en
 - [ ] Probar PlaceholderAPI con y sin el plugin instalado.
 - [ ] Confirmar que SourceAdmin funciona igual con SourceChat presente o ausente.
 
+
+## Centro de integraciones e inteligencia
+
+- [ ] Confirmar que el Integration Hub distingue correctamente disponible, detectado sin adaptador, desactivado, ausente e incompatible.
+- [ ] Verificar que las capacidades mostradas corresponden al adaptador real; un plugin detectado sin adaptador nunca debe aparecer como integrado.
+- [ ] Probar LuckPerms con usuarios, grupos, herencias, tracks, nodos globales, contextuales y temporales.
+- [ ] Intentar editar un grupo que contribuya a los permisos del propio administrador; debe bloquearse salvo permiso explícito de escalado.
+- [ ] Confirmar que editar o eliminar nodos globales no elimina nodos contextuales ni temporales.
+- [ ] Probar que la autorización para conceder nodos se evalúa en contexto global y no depende de un permiso temporal de mundo.
+- [ ] No anunciar compatibilidad con otro plugin de permisos hasta tener un adaptador real, operaciones/capacidades declaradas y pruebas con su API pública.
+- [ ] CoreProtect 25.0 / API v13: instalar el JAR oficial, validar detección, historial de bloques, entidades, contenedores y objetos.
+- [ ] Probar la consulta CoreProtect por UUID con cambios de nombre; el historial debe reunir los nombres históricos devueltos por CoreProtect.
+- [ ] Confirmar que todas las consultas CoreProtect se ejecutan fuera del hilo principal, están limitadas a 30 días y máximo 100 entradas mostradas.
+- [ ] Confirmar que SourceAdmin no consulta ni modifica directamente la base de datos de CoreProtect y no muestra chat/comandos registrados.
+- [ ] Confirmar que CoreProtect no ofrece rollback/restore desde SourceAdmin en esta versión; no debe aparecer ninguna acción destructiva no implementada.
+- [ ] En el perfil del jugador, abrir historial de sanciones, reportes, notas y actividad CoreProtect; verificar UUID, objetivo y permisos.
+- [ ] Desde un expediente de reporte, abrir la actividad CoreProtect del jugador correcto; confirmar que comentarios, asignación, estado y ubicación siguen intactos.
+- [ ] Abrir Diagnóstico y verificar versión de Paper, Java, memoria, threads, SQLite, módulos, integraciones y capacidades.
+- [ ] Simular API ausente, desactivada o incompatible; el módulo afectado debe quedar indisponible y el resto de SourceAdmin debe continuar funcionando.
+
+## Poka-Yoke y operaciones críticas
+
+- [ ] Reinicio, apagado, sanción, revocación, kill, clear, restore, eliminación de entidades y mantenimiento deben requerir dos confirmaciones.
+- [ ] Retirar el permiso del operador entre la primera y segunda confirmación; la acción debe rechazarse.
+- [ ] Confirmar que la acción crítica se ejecuta una sola vez aunque el usuario haga doble clic o repita el evento.
+- [ ] Confirmar que las operaciones sencillas no reciben confirmaciones innecesarias.
+- [ ] Intentar limpiar inventario cuando el snapshot falla; el inventario original debe permanecer intacto.
+- [ ] Intentar restaurar un snapshot inválido o ya consumido; la operación debe rechazarse sin sobrescribir el estado actual.
+- [ ] Verificar que mantenimiento y acciones de servidor dejan auditoría con actor, operación y resultado.
+
 ## Criterio de salida
 
 - [ ] Build Java 21 / Maven verify y suite consolidada completadas.
