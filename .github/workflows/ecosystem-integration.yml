@@ -37,6 +37,16 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      - name: Set up Node.js 24 for real-player smoke tests
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: .github/player-smoke/package.json
+
+      - name: Install isolated Mineflayer smoke client
+        working-directory: .github/player-smoke
+        run: npm install --no-audit --no-fund
 
       - name: Build and test both plugins
         run: |
@@ -44,7 +54,7 @@ jobs:
           mvn -B -ntp clean verify
           (cd SourceChat && mvn -B -ntp clean verify)
 
-      - name: Start Paper 1.21.11 with both plugins
+      - name: Start Paper 1.21.11 and exercise both plugins with real player clients
         run: |
           set -Eeuo pipefail
           USER_AGENT="Mine-Source-Ecosystem-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
@@ -74,8 +84,6 @@ jobs:
           cd smoke
           mkfifo console.pipe
           exec 3<>console.pipe
-          java -Xms512M -Xmx1G -jar ../paper.jar --nogui <&3 >server.log 2>&1 &
-          SERVER_PID=$!
           cleanup() {
             printf 'stop\n' >&3 || true
             wait "${SERVER_PID}" || true
@@ -83,7 +91,7 @@ jobs:
           dump_server_log_on_error() {
             status=$?
             if [ "${status}" -ne 0 ]; then
-              echo "Combined Paper integration failed; server.log follows:"
+              echo "Paper player integration failed; server.log follows:"
               cat server.log || true
             fi
             exit "${status}"
@@ -91,35 +99,67 @@ jobs:
           trap cleanup EXIT
           trap dump_server_log_on_error ERR
 
-          READY=false
-          for _ in $(seq 1 180); do
-            if grep -q 'Done (' server.log; then READY=true; break; fi
-            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
+          start_paper() {
+            java -Xms512M -Xmx1G -jar ../paper.jar --nogui <&3 >server.log 2>&1 &
+            SERVER_PID=$!
+            READY=false
+            for _ in $(seq 1 180); do
+              if grep -q 'Done (' server.log; then READY=true; break; fi
+              if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
+                cat server.log
+                return 1
+              fi
+              sleep 2
+            done
+            if [ "${READY}" != true ]; then
               cat server.log
-              exit 1
+              echo "Paper 1.21.11 did not finish startup within 6 minutes."
+              return 1
             fi
-            sleep 2
-          done
-          if [ "${READY}" != true ]; then
-            cat server.log
-            echo "Paper 1.21.11 did not finish startup within 6 minutes."
-            exit 1
-          fi
+            grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
+            grep -q 'Enabling SourceChat v4.2.0-rc.1' server.log
+          }
 
-          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
-          grep -q 'Enabling SourceChat v4.2.0-rc.1' server.log
-          printf 'plugins\nadmin modules\nsourcechat info\nsourcechat reload\nhelp mute\nhelp chatmute\nhelp staffchat\nhelp helpop\nhelp report\nhelp suggest\n' >&3
-          sleep 6
-          grep -Eq 'Módulos activos:|Active modules:' server.log
-          grep -Eq 'Configuración e idiomas recargados|Configuration and languages reloaded' server.log
+          start_paper
+          printf 'op StaffProbe\n' >&3
+          PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --prepare
+          wait "${SERVER_PID}" || true
+          mv server.log server-crash-recovery-setup.log
+
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
+          row = db.execute("SELECT data, armor_data, extra_data FROM staff_mode WHERE uuid = (SELECT uuid FROM staff_mode LIMIT 1)").fetchone()
+          assert row is not None, "Crash simulation must leave a durable staff-mode recovery row"
+          assert row[0] and row[1] and row[2], "Recovery snapshot must contain storage, armor and extra-slot data"
+          assert len(row[1]) > 0 and len(row[2]) > 0, "Armor and offhand blobs must be non-empty serialized arrays"
+          print("STAFF_MODE_CRASH_SNAPSHOT_OK")
+          PY
+
+          start_paper
+          printf 'op StaffProbe\n' >&3
+          PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --recover
+
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
+          counts = {
+              "staff_mode": db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0],
+              "helpop": db.execute("SELECT COUNT(*) FROM helpop_tickets").fetchone()[0],
+              "reports": db.execute("SELECT COUNT(*) FROM reports").fetchone()[0],
+              "suggestions": db.execute("SELECT COUNT(*) FROM suggestions").fetchone()[0],
+              "punishments": db.execute("SELECT COUNT(*) FROM punishments").fetchone()[0],
+          }
+          assert counts["staff_mode"] == 0, f"Recovery row should be consumed exactly once: {counts}"
+          assert counts["helpop"] >= 1 and counts["reports"] >= 1 and counts["suggestions"] >= 1, f"Player-created community workflows were not persisted: {counts}"
+          assert counts["punishments"] >= 2, f"Global mute and unmute should both be recorded: {counts}"
+          print("PERSISTENCE_ASSERTIONS_OK", counts)
+          PY
+
           if grep -E 'Unknown command|Error occurred while enabling (SourceAdmin|SourceChat)|Could not load .?(SourceAdmin|SourceChat)|NoClassDefFoundError' server.log; then
             exit 1
           fi
-          printf 'stop\n' >&3
-          wait "${SERVER_PID}"
-          trap - EXIT
-          grep -q 'Done (' server.log
-          echo "Both SourceAdmin 1.1.0-rc.1 and SourceChat 4.2.0-rc.1 loaded and responded on Paper ${PAPER_VERSION} build ${BUILD_ID}."
+          echo "Both plugins passed Paper ${PAPER_VERSION} build ${BUILD_ID}, two real-player sessions, crash recovery and persistence assertions."
       - name: Generate checksums and preproduction manifest
         run: |
           set -Eeuo pipefail
