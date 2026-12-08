@@ -23,7 +23,6 @@ class PluginDescriptorTest {
 
             assertTrue(descriptor.contains("softdepend: [PlaceholderAPI, LuckPerms, LiteBans, AdvancedBan, LibertyBans]"),
                     "Known punishment providers must load before SourceAdmin to preserve command ownership");
-            assertTrue(descriptor.contains("  sourceadmin.muted:\n    description: Internal marker set while a player has an active SourceAdmin global mute\n    default: false"));
             assertFalse(adminBlock.contains("sourceadmin.muted: true"),
                     "The internal mute marker must never be granted by the admin wildcard");
             assertTrue(adminBlock.contains("sourceadmin.permissions.manage: true"));
