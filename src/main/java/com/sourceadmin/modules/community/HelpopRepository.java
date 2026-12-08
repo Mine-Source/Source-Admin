@@ -17,6 +17,10 @@ import java.util.concurrent.CompletableFuture;
 
 public final class HelpopRepository {
 
+    private static int safeLimit(int requested) {
+        return Math.max(1, Math.min(200, requested));
+    }
+
     public enum Status { PENDING, CLAIMED, IN_PROGRESS, RESOLVED, CLOSED }
 
     public enum Priority { LOW, NORMAL, HIGH, URGENT }

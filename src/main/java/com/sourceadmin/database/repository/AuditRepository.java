@@ -52,7 +52,7 @@ public final class AuditRepository {
 
     /** Real pagination: newest first, zero-based page index. */
     public CompletableFuture<List<AuditEntry>> findPage(int page, int size) {
-        final int limit = Math.max(1, size);
+        final int limit = safeLimit(size);
         final long offset = (long) Math.max(0, page) * limit;
         return database.supply(conn -> {
             List<AuditEntry> result = new ArrayList<>();
@@ -80,6 +80,10 @@ public final class AuditRepository {
                 return rs.next() ? rs.getLong(1) : 0L;
             }
         });
+    }
+
+    private static int safeLimit(int requested) {
+        return Math.max(1, Math.min(200, requested));
     }
 
     private static void setNullableUuid(PreparedStatement ps, int index, UUID uuid) throws SQLException {
@@ -135,7 +139,7 @@ public final class AuditRepository {
 
     /** Filtered, newest first, real SQL pagination (zero-based page). */
     public CompletableFuture<List<AuditEntry>> search(Filter filter, int page, int size) {
-        final int limit = Math.max(1, size);
+        final int limit = safeLimit(size);
         final long offset = (long) Math.max(0, page) * limit;
         return database.supply(conn -> {
             List<Object> args = new ArrayList<>();

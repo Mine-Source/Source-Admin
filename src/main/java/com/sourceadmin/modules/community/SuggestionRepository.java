@@ -15,6 +15,10 @@ import java.util.concurrent.CompletableFuture;
 
 public final class SuggestionRepository {
 
+    private static int safeLimit(int requested) {
+        return Math.max(1, Math.min(200, requested));
+    }
+
     public enum Status { PENDING, UNDER_REVIEW, APPROVED, REJECTED, PLANNED, IMPLEMENTED }
 
     public record Suggestion(long id, UUID authorUuid, String authorName, String category, String text,
