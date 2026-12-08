@@ -27,13 +27,22 @@ public final class SourceAdminApiProbe extends JavaPlugin {
                 || !api.enabledModules().contains("staff")) {
             throw new IllegalStateException("SourceAdmin API version/module snapshot mismatch");
         }
-        var capabilities = api.punishmentCapabilities()
-                .orElseThrow(() -> new IllegalStateException("Punishment capabilities should be available"));
         boolean liteBansInstalled = Bukkit.getPluginManager().getPlugin("LiteBans") != null;
-        if (!capabilities.uuidPunishments() || capabilities.ipPunishments() || capabilities.altDetection()
-                || capabilities.networkSynchronization()
-                || capabilities.providerOwnsEnforcement() != liteBansInstalled) {
-            throw new IllegalStateException("Punishment capability declaration does not match active provider");
+        var capabilities = api.punishmentCapabilities();
+        if (liteBansInstalled) {
+            // The CI LiteBans stub intentionally lacks the public API. SourceAdmin must fail closed
+            // and must not advertise a punishment backend whose provider API is unavailable.
+            if (capabilities.isPresent() || api.isModuleEnabled("punishments")) {
+                throw new IllegalStateException("Unavailable LiteBans API must leave punishments disabled and capabilities empty");
+            }
+        } else {
+            var nativeCapabilities = capabilities.orElseThrow(
+                    () -> new IllegalStateException("Native punishment capabilities should be available"));
+            if (!nativeCapabilities.uuidPunishments() || nativeCapabilities.ipPunishments()
+                    || nativeCapabilities.altDetection() || nativeCapabilities.networkSynchronization()
+                    || nativeCapabilities.providerOwnsEnforcement()) {
+                throw new IllegalStateException("Native punishment capability declaration is inaccurate");
+            }
         }
         try {
             api.enabledModules().add("should-fail");
