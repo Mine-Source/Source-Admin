@@ -80,6 +80,7 @@ public final class SourceAdmin extends JavaPlugin {
     private PlayerLookupService lookup;
     private List<String> externalPunishmentProviders = List.of();
     private boolean punishmentAdapterAvailable;
+    private String activePunishmentProvider;
 
     @Override
     public void onEnable() {
@@ -125,28 +126,36 @@ public final class SourceAdmin extends JavaPlugin {
         externalPunishmentProviders = PunishmentProviderGuard.detect(Arrays.stream(getServer().getPluginManager().getPlugins())
                 .map(plugin -> new PunishmentProviderGuard.ProviderPlugin(plugin.getName(), plugin.isEnabled()))
                 .toList());
-        boolean soleLiteBans = externalPunishmentProviders.size() == 1
-                && externalPunishmentProviders.contains("LiteBans");
-        Plugin liteBans = getServer().getPluginManager().getPlugin("LiteBans");
-        String installedLiteBansVersion = liteBans == null ? "" : liteBans.getPluginMeta().getVersion();
-        String acceptedLiteBansVersion = configuration.get("punishments.yml")
-                .getString("provider-acceptance.litebans-version", "").trim();
-        boolean liteBansApiPresent = PunishmentProviderGuard.hasLiteBansApi(getClass().getClassLoader());
-        boolean liteBansVersionAccepted = PunishmentProviderGuard.isExactVersionAccepted(
-                installedLiteBansVersion, acceptedLiteBansVersion);
-        punishmentAdapterAvailable = soleLiteBans && liteBansApiPresent && liteBansVersionAccepted;
+        activePunishmentProvider = null;
+        punishmentAdapterAvailable = false;
+        if (externalPunishmentProviders.size() == 1) {
+            String providerName = externalPunishmentProviders.getFirst();
+            Plugin provider = getServer().getPluginManager().getPlugin(providerName);
+            String installedVersion = provider == null ? "" : provider.getPluginMeta().getVersion();
+            String acceptedVersion = configuration.get("punishments.yml")
+                    .getString("provider-acceptance." + providerName.toLowerCase(java.util.Locale.ROOT) + "-version", "").trim();
+            boolean apiPresent = switch (providerName) {
+                case "LiteBans" -> PunishmentProviderGuard.hasLiteBansApi(getClass().getClassLoader());
+                case "AdvancedBan" -> PunishmentProviderGuard.hasAdvancedBanApi(provider);
+                case "LibertyBans" -> PunishmentProviderGuard.hasLibertyBansApi(provider);
+                default -> false;
+            };
+            if (apiPresent && PunishmentProviderGuard.isExactVersionAccepted(installedVersion, acceptedVersion)) {
+                activePunishmentProvider = providerName;
+                punishmentAdapterAvailable = true;
+            }
+        }
         if (punishmentAdapterAvailable) {
             modules.register(new PunishmentModule(this));
-            getLogger().info("LiteBans public API detected; SourceAdmin exposes an optional management integration. "
-                    + "LiteBans remains the sole sanction authority.");
+            getLogger().info(activePunishmentProvider + " adapter enabled after exact version acceptance. "
+                    + activePunishmentProvider + " remains the sole sanction authority.");
         } else if (externalPunishmentProviders.isEmpty()) {
-            getLogger().info("No supported specialist punishment provider detected. "
-                    + "Punishment integration is unavailable; all other SourceAdmin modules remain available.");
+            getLogger().info("No specialist punishment provider detected. Punishment management is unavailable; "
+                    + "all other SourceAdmin modules continue normally.");
         } else {
-            getLogger().warning("Specialist punishment provider(s) detected: "
-                    + String.join(", ", externalPunishmentProviders)
-                    + ". SourceAdmin will not create a native or competing sanction store. "
-                    + "Punishment integration remains unavailable until a compatible public-API adapter is installed.");
+            getLogger().warning("Detected specialist provider(s): " + String.join(", ", externalPunishmentProviders)
+                    + ". Punishment management stays fail-closed until exactly one provider's API and exact version "
+                    + "are accepted in punishments.yml. No native fallback or provider auto-selection is performed.");
         }
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
@@ -337,6 +346,11 @@ public final class SourceAdmin extends JavaPlugin {
     /** True only when a verified optional specialist-provider adapter can be offered. */
     public boolean punishmentAdapterAvailable() {
         return punishmentAdapterAvailable;
+    }
+
+    /** Provider selected at startup after exact version and API checks; null when unavailable. */
+    public String activePunishmentProvider() {
+        return activePunishmentProvider;
     }
 
     public Optional<StaffService> staff() {

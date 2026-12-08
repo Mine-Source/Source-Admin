@@ -1,42 +1,63 @@
 # Integraciones de proveedores de sanciones
 
-> Alcance: SourceAdmin 1.1.0-rc.1. Las sanciones pertenecen a plugins especializados; SourceAdmin no mantiene un motor nativo ni una base de datos paralela de sanciones.
+> Alcance: SourceAdmin 1.1.0-rc.1. Un único servidor Paper 1.21.11 / Java 21.
 
 ## Filosofía y autoridad
 
-- LiteBans, AdvancedBan, LibertyBans u otro proveedor conservan sus comandos, enforcement, almacenamiento, expiración, historial y reglas.
-- SourceAdmin no sustituye esos productos ni escribe en tablas privadas.
-- Si no existe un adaptador compatible, la integración de sanciones queda indisponible. Reportes, HelpOP, staff, auditoría y los demás módulos siguen funcionando.
-- La detección de un plugin por nombre no demuestra compatibilidad. Esta versión no intenta habilitar adaptadores no incluidos.
-- Los comandos globales `/ban`, `/mute`, `/kick`, `/warn` y sus variantes pertenecen al proveedor especializado. SourceAdmin no los registra ni compite por esos alias.
+- LiteBans, AdvancedBan y LibertyBans conservan almacenamiento, enforcement, expiración y mensajes dirigidos al jugador.
+- SourceAdmin no crea una base paralela, no escribe SQL en tablas privadas y no registra aliases globales `/ban`, `/mute`, `/kick` o `/warn`.
+- Se requiere exactamente un proveedor conocido habilitado. Si hay dos o más, la interfaz de sanciones se desactiva para evitar elegir uno arbitrariamente.
+- Detectar un plugin no demuestra compatibilidad. Cada adaptador exige API disponible y aceptación manual de la versión exacta instalada en `punishments.yml`.
+- Los cambios de proveedor y de versión se aplican al reiniciar. `/admin reload` no puede cambiar la autoridad de sanciones.
+- Si el proveedor falla, la acción falla cerrada. No existe fallback local ni conmutación automática.
 
-## Estado de los adaptadores
+## Adaptadores
 
-| Proveedor | Estado |
-| --- | --- |
-| LiteBans API 0.6.1 | Adaptador opcional; bloqueado hasta aceptar manualmente la versión exacta instalada en `punishments.yml` |
-| AdvancedBan | Detectado para evitar selección ambigua; no integrado |
-| LibertyBans | Detectado para evitar selección ambigua; no integrado |
-| Otros proveedores | Sin integración en 1.1.x |
+| Proveedor | Compatibilidad | Interfaz | Estado |
+| --- | --- | --- | --- |
+| LiteBans | API 0.6.1 + versión exacta aceptada | API pública y comandos namespaced | Integrado |
+| AdvancedBan | 2.3.0 exacta | Manager y ciclo de vida del plugin por classloader aislado | Integrado con compatibilidad fijada |
+| LibertyBans | API 1.1.4 + versión exacta aceptada | API pública oficial | Integrado |
 
-LiteBans debe ser el único proveedor conocido activo para habilitar el adaptador actual. Si hay varios proveedores, si falta la API o si la versión no es compatible, SourceAdmin no selecciona uno arbitrariamente.
+Solo se habilita el proveedor que sea el único proveedor conocido activo.
 
-## LiteBans adapter
+## Aceptación de versión
 
-El adaptador solo se registra cuando LiteBans es el único proveedor conocido activo, su API pública está presente y `provider-acceptance.litebans-version` coincide exactamente con `getPluginMeta().getVersion()` de la instalación. La clave viene vacía por defecto. No se aceptan comodines, rangos ni aproximaciones. Tras probar una versión concreta en staging, el propietario debe copiar su versión exacta en `punishments.yml`, reiniciar completamente el servidor y activar `modules.punishments` explícitamente. Un `/admin reload` no vuelve a detectar proveedores ni cambia la aceptación de versión.
+Configura únicamente la clave del proveedor instalado:
+- `provider-acceptance.litebans-version`
+- `provider-acceptance.advancedban-version`
+- `provider-acceptance.libertybans-version`
 
-- Lecturas por la API pública fuera del hilo principal.
-- Mutaciones mediante comandos namespaced oficiales ejecutados por consola.
-- Verificación posterior de la operación mediante la API pública.
-- Historial consultado desde la API/base de datos documentada por LiteBans.
-- Sin escrituras directas de SourceAdmin en las tablas de LiteBans.
-- Sin registro de alias globales de sanciones por parte de SourceAdmin.
+Todas vienen vacías. Valida primero en staging y copia la versión exacta, sin comodines ni rangos. Cualquier actualización invalida la aceptación.
 
-LiteBans conserva la autoridad de enforcement y datos. La interfaz SourceAdmin solo se habilita si el módulo `punishments` está activado explícitamente en `modules.yml`; permanece desactivada por defecto.
+## AdvancedBan
 
-Antes de activar el módulo en producción, validar en staging la versión exacta de LiteBans, sintaxis de comandos, targeting por UUID, permisos de consola, disponibilidad de API y esquema de historial. Cambiar o actualizar LiteBans invalida la aceptación hasta que el propietario acepte manualmente la nueva versión exacta. Si una operación no puede verificarse, debe fallar de forma explícita; nunca debe escribir o cambiar a un backend nativo alternativo.
+El adaptador está fijado a **AdvancedBan 2.3.0**. Comprueba sus clases en el classloader del propio plugin y usa su manager y sus métodos de ciclo de vida; SourceAdmin no consulta ni modifica directamente su base de datos. Se exige aceptación exacta porque AdvancedBan ha realizado cambios estructurales en su API entre versiones.
+
+AdvancedBan guarda el operador por nombre, no por UUID. Su API de borrado tampoco ofrece un campo para motivo de revocación. SourceAdmin conserva la acción y el motivo en su propia auditoría, pero no inventa metadatos en el historial del proveedor. AdvancedBan sigue controlando expiración y enforcement.
+
+## LibertyBans
+
+El adaptador usa la API pública **1.1.4**:
+- Creación mediante `PunishmentDrafter`.
+- Lectura e historial mediante `PunishmentSelector`.
+- Revocación mediante `PunishmentRevoker`.
+- Operador atribuido al UUID del staff cuando la acción la realiza un jugador; consola cuando procede.
+
+La API pública no expone los metadatos de revocación que requiere el modelo actual de SourceAdmin. El historial muestra el estado activo/inactivo/expirado sin fabricar autor o fecha de revocación. No se escriben tablas de LibertyBans ni se implementa expiración propia.
+
+## LiteBans
+
+El adaptador LiteBans conserva su API pública y comandos namespaced. Solo se registra cuando LiteBans es el único proveedor conocido, la API está presente y el propietario acepta la versión exacta. Las lecturas se ejecutan fuera del hilo principal; las mutaciones usan comandos namespaced del proveedor en el hilo del servidor y se verifican mediante la API. No hay escrituras directas en sus tablas.
+
+## Límites de esta versión
+
+- La compatibilidad de SourceAdmin se valida para un único servidor Paper. No se configura ni prueba sincronización de proxy/red.
+- La GUI no expone IP bans/mutes, detección de alts, edición, purga ni rollback masivo.
+- Kick requiere jugador conectado.
+- Los proveedores conservan permisos, exenciones, layouts, plantillas y reglas. SourceAdmin no reemplaza su configuración.
+- Sin proveedor compatible, reportes, HelpOP, sugerencias, staff, auditoría y los demás módulos siguen funcionando.
 
 ## Independencia de SourceChat
 
-SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte su almacenamiento y no necesita que esté instalado. Su canal de staff y sus flujos administrativos funcionan de manera autónoma. No hay integración compartida con SourceChat.
-
+SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte almacenamiento y no necesita que esté instalado.

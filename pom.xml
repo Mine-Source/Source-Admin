@@ -30,6 +30,10 @@
             <id>placeholderapi</id>
             <url>https://repo.helpch.at/releases/</url>
         </repository>
+        <repository>
+            <id>libertybans-api</id>
+            <url>https://mvn-repo.arim.space/affero-gpl3/</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -57,6 +61,13 @@
             <groupId>litebans</groupId>
             <artifactId>api</artifactId>
             <version>0.6.1</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Optional public API; compile-only and never shaded into SourceAdmin. -->
+        <dependency>
+            <groupId>space.arim.libertybans</groupId>
+            <artifactId>bans-api</artifactId>
+            <version>1.1.4</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

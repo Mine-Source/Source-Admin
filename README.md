@@ -19,7 +19,7 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 ## Funcionalidades
 
 - **Administración de jugadores:** ficha, herramientas administrativas, inventarios online, snapshots, notas, efectos, experiencia y herramientas de objetos disponibles en el código.
-- **Integración de sanciones:** interfaz administrativa opcional para LiteBans mediante su API pública. LiteBans conserva comandos, enforcement, persistencia, expiración e historial; SourceAdmin no mantiene un sistema nativo de sanciones ni registra comandos `/ban`, `/mute`, `/kick` o `/warn`.
+- **Integración de sanciones:** interfaz administrativa opcional para LiteBans, AdvancedBan 2.3.0 y LibertyBans 1.1.4. Solo se habilita un proveedor a la vez, con aceptación manual de su versión exacta. Cada proveedor conserva comandos, enforcement, persistencia y expiración; SourceAdmin no mantiene un sistema nativo ni registra comandos `/ban`, `/mute`, `/kick` o `/warn`.
 - **Staff:** modo staff con persistencia, vanish, freeze y staff chat.
 - **Comunidad:** reportes, HelpOP y sugerencias con almacenamiento persistente.
 - **Servidor:** mantenimiento, whitelist, operadores, anuncios, apagado/reinicio con cuenta atrás y centro de comandos configurado.
@@ -28,6 +28,10 @@ SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
 - **Idiomas:** español e inglés; menús, iconos y sonidos configurables.
 
 Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md`, `docs/discord-webhooks.md` y `docs/punishment-providers.md` para los detalles vigentes. La comparación técnica y los objetivos frente a los proyectos administrativos de referencia están en `docs/competitive-target.md`. Usa `docs/preproduction-checklist.md` como puerta de validación antes de producción.
+
+## Licencia
+
+SourceAdmin se distribuye bajo **GNU AGPL v3 o posterior** para cubrir la integración opcional con la API de LibertyBans. Los plugins proveedores siguen siendo dependencias separadas y no se incluyen dentro del JAR de SourceAdmin.
 
 ## Requisitos e instalación
 
@@ -47,7 +51,7 @@ Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `doc
 ## Limitaciones conocidas
 
 - Persistencia SQLite; no se implementa MySQL/MariaDB.
-- SourceAdmin no implementa sanciones propias ni actúa como reemplazo de LiteBans, AdvancedBan o LibertyBans. La integración administrativa disponible es LiteBans mediante API pública 0.6.1; además de estar desactivada por defecto, exige que el propietario acepte en `punishments.yml` la versión exacta instalada tras validarla en staging. Cualquier actualización invalida esa aceptación. AdvancedBan, LibertyBans y proveedores desconocidos no están soportados en esta versión. Sin un proveedor compatible, SourceAdmin sigue funcionando y simplemente no ofrece gestión de sanciones.
+- SourceAdmin no implementa sanciones propias ni sustituye a los proveedores. LiteBans, AdvancedBan 2.3.0 y LibertyBans 1.1.4 tienen adaptadores opcionales; se requiere exactamente un proveedor activo, API disponible y aceptación manual de la versión exacta en `punishments.yml`. Las actualizaciones invalidan la aceptación. Otros proveedores no están soportados. Si no hay proveedor compatible, SourceAdmin sigue funcionando sin la interfaz de sanciones.
 - Discord ofrece notificaciones webhook salientes; no incluye bot, comandos interactivos ni panel web.
 - La compatibilidad objetivo es Paper 1.21.11; Folia no está soportado.
 - Los inventarios de jugadores desconectados no se modifican.
@@ -68,7 +72,11 @@ SourceAdmin deliberately leaves these domains to their owners: economy/Vault mon
 
 ### Features
 
-Player administration tools, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, an optional LiteBans management adapter, and outbound Discord webhook notifications.
+Player administration tools, staff mode/vanish/freeze/staff chat, reports/HelpOP/suggestions, internal notes, server administration, audit logs, configurable menus/icons/sounds, Spanish and English messages, optional LuckPerms/PlaceholderAPI integrations, optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 management adapters (one provider at a time), and outbound Discord webhook notifications.
+
+### Licensing
+
+SourceAdmin is distributed under **GNU AGPL v3 or later** to cover the optional LibertyBans API integration. Provider plugins remain separate dependencies and are not bundled into SourceAdmin.
 
 ### Requirements and installation
 
@@ -81,4 +89,4 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 
 ### Known limitations
 
-SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans public-API management adapter available; AdvancedBan/LibertyBans and generic third-party providers are not supported; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; the optional LiteBans adapter requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 adapters require exact manual version acceptance and only one active provider; generic third-party providers are not supported; Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; the optional LiteBans adapter requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.

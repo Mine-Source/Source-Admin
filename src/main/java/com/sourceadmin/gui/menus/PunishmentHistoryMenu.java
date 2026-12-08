@@ -66,9 +66,12 @@ public final class PunishmentHistoryMenu extends PaginatedMenu<Punishment> {
     @Override
     protected ItemStack icon(Punishment p) {
         long now = System.currentTimeMillis();
-        String statusKey = p.revokedAt() != null ? "gui.history.status-revoked"
-                : p.effective(now) && (p.type() == Punishment.Type.BAN || p.type() == Punishment.Type.MUTE) ? "gui.history.status-active"
-                : p.type() == Punishment.Type.BAN || p.type() == Punishment.Type.MUTE ? "gui.history.status-expired" : "gui.history.status-none";
+        boolean revocable = p.type() == Punishment.Type.BAN || p.type() == Punishment.Type.MUTE;
+        boolean revoked = revocable && (p.revokedAt() != null
+                || (!p.active() && (p.expiresAt() == null || p.expiresAt() > now)));
+        String statusKey = revoked ? "gui.history.status-revoked"
+                : p.effective(now) && revocable ? "gui.history.status-active"
+                : revocable ? "gui.history.status-expired" : "gui.history.status-none";
         Placeholders ph = Placeholders.of("type", p.type().name(), "reason", p.reason(), "by", p.actorName(),
                 "id", String.valueOf(p.id()), "date", DateUtil.format(p.createdAt()),
                 "expires", p.expiresAt() == null ? plugin.languages().raw(plugin.languages().languageOf(viewer),

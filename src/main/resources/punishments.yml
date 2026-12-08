@@ -1,10 +1,11 @@
-# Punishment integration. No native sanction backend is provided.
-# Provider acceptance is checked at startup; changing this section requires a full server restart.
-# Reason presets and text limits can be reloaded with /admin reload.
-# LiteBans is only eligible after the server owner manually accepts its exact installed version.
-# Leave blank until you have tested that exact version on a staging copy. No wildcards or ranges.
+# Specialist punishment integration. No native sanction backend or fallback exists.
+# Exactly one known provider must be enabled. API presence and exact version must both match.
+# Changing provider acceptance requires a full server restart; /admin reload cannot switch providers.
+# Leave each value blank until that exact release has been validated on a staging copy.
 provider-acceptance:
   litebans-version: ""
+  advancedban-version: ""
+  libertybans-version: ""
 
 default-reason: "No reason specified"
 max-reason-length: 200
