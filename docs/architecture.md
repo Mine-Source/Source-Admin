@@ -35,7 +35,7 @@ Una herramienta de administración puede actuar sobre una función de otro plugi
 SourceAdmin no debe convertirse en otro LiteBans, AdvancedBan o LibertyBans ni mantener una autoridad paralela de bans/mutes/warns.
 
 - Los proveedores especializados conservan íntegramente la autoridad, persistencia, expiración, enforcement e historial de sus sanciones.
-- SourceAdmin ofrece una capa de integración para presentar flujos administrativos y consultar/aplicar acciones únicamente mediante APIs públicas o comandos oficiales documentados del proveedor.
+- SourceAdmin integra únicamente proveedores que tengan un adaptador interno incluido y validado; el proveedor conserva su autoridad y sus datos.
 - Nunca se escriben tablas privadas de terceros ni se deduce compatibilidad por el nombre del plugin.
 - Cada adaptador declara capacidades reales, versión/API compatible y limitaciones. Si no puede garantizar una operación, la oculta o la marca como no disponible.
 - Los proveedores distintos de LiteBans no están soportados en SourceAdmin 1.1.x; no se intenta integrarlos ni modificar sus datos.
@@ -44,7 +44,7 @@ SourceAdmin no debe convertirse en otro LiteBans, AdvancedBan o LibertyBans ni m
 
 ## SourceChat: integración opcional
 
-SourceAdmin no importa clases de SourceChat, no exige su instalación y no comparte su base de datos. La comunicación opcional debe usar un contrato público o permisos/eventos documentados, con detección y degradación segura. El canal privado del staff, los reportes y HelpOP pertenecen a SourceAdmin; el chat público y sus sistemas sociales pertenecen a SourceChat.
+SourceAdmin no importa clases de SourceChat, no exige su instalación y no comparte su base de datos. No existe un puente de comunicación ni de sanciones entre ambos plugins en 1.1.x. El canal privado del staff, los reportes y HelpOP pertenecen a SourceAdmin; el chat público y sus sistemas sociales pertenecen a SourceChat.
 
 ## Principios de ingeniería
 
@@ -67,15 +67,13 @@ La refactorización ya aplicada en esta rama:
 - Deja la integración de sanciones desactivada por defecto y solo registra el adaptador LiteBans cuando su API pública está presente y es el único proveedor conocido activo.
 - Si falta un proveedor compatible o hay ambigüedad, no se ofrece gestión de sanciones; los módulos de staff, reportes, HelpOP, auditoría y servidor siguen habilitados.
 - Retira el enforcement duplicado de login/chat y el marcador de mute específico para SourceChat. SourceAdmin no necesita ni consulta SourceChat para funcionar.
-- No publica una API genérica de addons en esta línea; las integraciones incluidas permanecen internas y opcionales.
 
-## Trabajo pendiente para competir con las suites administrativas grandes
+## Aceptación pendiente antes de producción
 
-1. Diseñar y publicar un SPI de proveedores de sanciones versionado, separado de los tipos internos actuales. Esto permitirá que otros plugins/addons implementen adaptadores sin acoplarse a clases privadas.
-2. Incorporar adaptadores para AdvancedBan, LibertyBans y otros proveedores solo cuando exista una API pública o contrato oficial verificable; no recurrir a escrituras SQL privadas ni reflexión frágil.
-3. Mejorar el contrato de integraciones para descubrir capacidades, estado, compatibilidad de versiones y motivos de indisponibilidad desde la GUI de SourceAdmin.
-4. Completar la auditoría funcional de herramientas administrativas, staff, mantenimiento, permisos, snapshots y recuperación; eliminar código/configuración heredados que ya no tengan consumidor.
-5. Mantener SourceAdmin probadamente independiente: CI de arranque sin SourceChat ni plugins de sanciones, y pruebas separadas para integraciones opcionales.
-6. Completar aceptación manual de LiteBans en staging y pruebas de carga/soak en Paper real antes de declarar producción.
+1. Completar aceptación manual en un servidor staging real: permisos efectivos, menús, configuración, módulos, recuperación de inventario y flujos administrativos completos.
+2. Validar LiteBans con la versión exacta instalada en staging antes de habilitar el módulo de sanciones.
+3. Ejecutar prueba prolongada y benchmark representativo en Paper 1.21.11 real.
+
+AdvancedBan, LibertyBans, proveedores genéricos, Folia y dashboard web no forman parte del alcance 1.1.x.
 
 No declarar paridad o superioridad global sin comparar únicamente funcionalidades que pertenecen al alcance de SourceAdmin y probarlas bajo condiciones equivalentes.
