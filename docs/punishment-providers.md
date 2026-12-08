@@ -77,3 +77,6 @@ Before enabling this adapter on a live server, validate the exact LiteBans relea
 
 
 LiteBans player feedback is not duplicated by SourceAdmin: the provider owns kick/ban/mute/warn delivery and chat cancellation. SourceAdmin retains its own staff/audit/Discord feedback and publishes the temporary `sourceadmin.muted` permission marker so SourceChat can enforce the shared ecosystem mute state.
+
+
+SourceAdmin also verifies that the LiteBans public API class is visible through the enabled plugin dependency classloader before enabling its adapter. If the provider is a stub, damaged installation or incompatible build without the API, SourceAdmin keeps native punishments disabled and does not attempt to load the adapter. This prevents a missing optional API from crashing plugin startup or silently switching sanction databases.
