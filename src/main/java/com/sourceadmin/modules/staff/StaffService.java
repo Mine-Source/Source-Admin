@@ -399,8 +399,32 @@ public final class StaffService {
 
             StaffModeRepository.Saved data = saved.get();
             final ItemStack[] contents;
+            final ItemStack[] armor;
+            final ItemStack[] extra;
             try {
-                contents = ItemStack.deserializeItemsFromBytes(data.data());
+                ItemStack[] legacy = ItemStack.deserializeItemsFromBytes(data.data());
+                int storageSize = player.getInventory().getStorageContents().length;
+                int armorSize = player.getInventory().getArmorContents().length;
+                int extraSize = player.getInventory().getExtraContents().length;
+                contents = normalizeItems(legacy, storageSize);
+
+                // Before schema v5, getContents() was serialized as one array. Depending on
+                // the Bukkit implementation that array can include armor and extra slots.
+                // Extract those trailing slots when the new dedicated blobs are absent.
+                ItemStack[] legacyArmor = legacy.length > storageSize
+                        ? java.util.Arrays.copyOfRange(legacy, storageSize,
+                                Math.min(legacy.length, storageSize + armorSize))
+                        : new ItemStack[0];
+                ItemStack[] legacyExtra = legacy.length > storageSize + armorSize
+                        ? java.util.Arrays.copyOfRange(legacy, storageSize + armorSize,
+                                Math.min(legacy.length, storageSize + armorSize + extraSize))
+                        : new ItemStack[0];
+                armor = data.armorData() == null
+                        ? normalizeItems(legacyArmor, armorSize)
+                        : normalizeItems(ItemStack.deserializeItemsFromBytes(data.armorData()), armorSize);
+                extra = data.extraData() == null
+                        ? normalizeItems(legacyExtra, extraSize)
+                        : normalizeItems(ItemStack.deserializeItemsFromBytes(data.extraData()), extraSize);
             } catch (RuntimeException ex) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                         "Staff-mode recovery data is invalid for " + id, ex);
@@ -426,15 +450,7 @@ public final class StaffService {
                 mode = GameMode.SURVIVAL;
             }
             try {
-                ItemStack[] armor = data.armorData() == null
-                    ? new ItemStack[player.getInventory().getArmorContents().length]
-                    : normalizeItems(ItemStack.deserializeItemsFromBytes(data.armorData()),
-                            player.getInventory().getArmorContents().length);
-            ItemStack[] extra = data.extraData() == null
-                    ? new ItemStack[player.getInventory().getExtraContents().length]
-                    : normalizeItems(ItemStack.deserializeItemsFromBytes(data.extraData()),
-                            player.getInventory().getExtraContents().length);
-            restore(player, contents, armor, extra, mode, location, data.allowFlight(), data.flying());
+                restore(player, contents, armor, extra, mode, location, data.allowFlight(), data.flying());
             } catch (RuntimeException ex) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                         "Could not restore staff-mode state for " + id, ex);
