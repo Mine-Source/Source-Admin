@@ -39,6 +39,14 @@ Interfaz: `PunishmentBackend`
 7. **Compatibilidad explícita.** Comprobar la versión/API disponible y declarar capacidades; no usar reflexión sobre clases internas ni asumir esquemas SQL.
 8. **Desactivación segura.** Al deshabilitar el adaptador, cancelar tareas, retirar listeners y no dejar la caché con permisos de mute obsoletos.
 
+## Integración de mute global con SourceChat
+
+Cuando el proveedor nativo de SourceAdmin está activo, los jugadores con un mute efectivo reciben temporalmente el permiso interno `sourceadmin.muted`. SourceAdmin lo aplica al entrar/aplicar el mute y lo retira al revocar, expirar, desconectar o deshabilitar el módulo. No lo concedas manualmente ni lo incluyas en grupos.
+
+SourceChat consulta ese marcador en chat público, mensajes privados, conversaciones y SourceMail (incluidas las rutas de envío por API para remitentes conectados). El bloqueo de comandos sigue siendo una segunda barrera, no la única. El mute local `/chatmute` de SourceChat sigue siendo independiente.
+
+Este puente solo cubre el proveedor nativo de SourceAdmin. Con LiteBans, AdvancedBan o LibertyBans detectados, no hay todavía un adaptador que traduzca sus sanciones al marcador; el proveedor externo conserva toda la autoridad.
+
 ## Modelo de datos compartido
 
 El modelo `Punishment` usa:
