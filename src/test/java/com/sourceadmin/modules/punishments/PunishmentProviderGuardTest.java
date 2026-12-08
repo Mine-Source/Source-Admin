@@ -22,6 +22,16 @@ class PunishmentProviderGuardTest {
     }
 
     @Test
+    void liteBansVersionRequiresExactManualAcceptance() {
+        assertTrue(PunishmentProviderGuard.isExactVersionAccepted("3.15.0", "3.15.0"));
+        assertTrue(!PunishmentProviderGuard.isExactVersionAccepted("3.15.0", ""));
+        assertTrue(!PunishmentProviderGuard.isExactVersionAccepted("3.15.0", "3.15"));
+        assertTrue(!PunishmentProviderGuard.isExactVersionAccepted("3.15.0", "3.15.0-SNAPSHOT"));
+        assertTrue(!PunishmentProviderGuard.isExactVersionAccepted("3.15.0", "3.15.1"));
+        assertTrue(!PunishmentProviderGuard.isExactVersionAccepted(null, "3.15.0"));
+    }
+
+    @Test
     void detectsEnabledKnownProvidersCaseInsensitivelyAndInStableOrder() {
         assertEquals(List.of("LiteBans", "AdvancedBan", "LibertyBans"),
                 PunishmentProviderGuard.detect(List.of(

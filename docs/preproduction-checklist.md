@@ -64,7 +64,7 @@ Esta lista es la puerta de aceptación manual antes de producción. CI demuestra
 SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, enforcement, persistencia, expiración e historial.
 
 - [ ] Sin proveedor instalado: confirmar que SourceAdmin arranca normalmente, no registra el módulo de sanciones y mantiene disponibles todos los demás módulos.
-- [ ] LiteBans: comprobar la versión exacta y su API pública. El módulo de integración debe estar desactivado por defecto y activarse explícitamente en `modules.yml`.
+- [ ] LiteBans: confirmar la versión exacta instalada y la API pública; dejar `provider-acceptance.litebans-version` vacío hasta completar pruebas en staging, y luego copiar literalmente la versión aceptada. Una actualización de LiteBans invalida la aceptación anterior. El módulo también debe activarse explícitamente en `modules.yml`.
 - [ ] En staging, probar la GUI de LiteBans para ban/tempban/mute/tempmute/unban/unmute/kick/warn, historial, recuentos, UUID y motivos.
 - [ ] Confirmar que LiteBans conserva autoridad completa, que sus comandos globales no son reemplazados y que SourceAdmin no escribe directamente en sus tablas.
 - [ ] Simular API ausente/incompatible o error de proveedor; la integración debe permanecer indisponible sin cambiar a un backend nativo ni afectar otros módulos.
@@ -86,7 +86,7 @@ SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, en
 - [ ] Build Java 21 / Maven verify y suite consolidada completadas.
 - [ ] Smoke standalone Paper 1.21.11 completado sin SourceChat ni proveedor de sanciones.
 - [ ] Smoke separado de selección fail-closed con proveedor de sanciones sin API completado.
-- [ ] Hashes SHA-256 del JAR del plugin y JAR API verificados.
+- [ ] Hash SHA-256 del JAR del plugin verificado.
 - [ ] Backup, permisos reales, migración y recuperación aceptados en staging.
 - [ ] Prueba prolongada y carga representativa completadas antes de declarar producción.
 

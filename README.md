@@ -47,7 +47,7 @@ Consulta `docs/architecture.md`, `docs/commands.md`, `docs/permissions.md`, `doc
 ## Limitaciones conocidas
 
 - Persistencia SQLite; no se implementa MySQL/MariaDB.
-- SourceAdmin no implementa sanciones propias ni actúa como reemplazo de LiteBans, AdvancedBan o LibertyBans. La integración administrativa disponible es LiteBans mediante API pública 0.6.1 y permanece desactivada por defecto; LiteBans conserva todos los comandos y la autoridad. AdvancedBan, LibertyBans y proveedores desconocidos todavía requieren un adaptador compatible. Sin un proveedor compatible, SourceAdmin sigue funcionando y simplemente no ofrece gestión de sanciones.
+- SourceAdmin no implementa sanciones propias ni actúa como reemplazo de LiteBans, AdvancedBan o LibertyBans. La integración administrativa disponible es LiteBans mediante API pública 0.6.1; además de estar desactivada por defecto, exige que el propietario acepte en `punishments.yml` la versión exacta instalada tras validarla en staging. Cualquier actualización invalida esa aceptación. AdvancedBan, LibertyBans y proveedores desconocidos todavía requieren un adaptador compatible. Sin un proveedor compatible, SourceAdmin sigue funcionando y simplemente no ofrece gestión de sanciones.
 - Discord ofrece notificaciones webhook salientes; no incluye bot, comandos interactivos ni panel web.
 - La compatibilidad objetivo es Paper 1.21.11; Folia no está soportado.
 - Los inventarios de jugadores desconectados no se modifican.

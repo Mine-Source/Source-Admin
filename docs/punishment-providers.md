@@ -14,7 +14,7 @@
 
 | Proveedor | Estado |
 | --- | --- |
-| LiteBans API 0.6.1 | Adaptador opcional disponible; requiere aceptación manual de la versión instalada |
+| LiteBans API 0.6.1 | Adaptador opcional; bloqueado hasta aceptar manualmente la versión exacta instalada en `punishments.yml` |
 | AdvancedBan | Detectado, adaptador pendiente |
 | LibertyBans | Detectado, adaptador pendiente |
 | Otros proveedores | Requieren addon/adaptador explícito y contrato verificable |
@@ -23,7 +23,7 @@ LiteBans debe ser el único proveedor conocido activo para habilitar el adaptado
 
 ## LiteBans adapter
 
-Cuando LiteBans es el único proveedor detectado y su API pública está disponible, SourceAdmin puede ofrecer una interfaz administrativa opcional:
+El adaptador solo se registra cuando LiteBans es el único proveedor conocido activo, su API pública está presente y `provider-acceptance.litebans-version` coincide exactamente con `getPluginMeta().getVersion()` de la instalación. La clave viene vacía por defecto. No se aceptan comodines, rangos ni aproximaciones. Tras probar una versión concreta en staging, el propietario debe copiar su versión exacta en `punishments.yml` y activar `modules.punishments` explícitamente.
 
 - Lecturas por la API pública fuera del hilo principal.
 - Mutaciones mediante comandos namespaced oficiales ejecutados por consola.
@@ -34,7 +34,7 @@ Cuando LiteBans es el único proveedor detectado y su API pública está disponi
 
 LiteBans conserva la autoridad de enforcement y datos. La interfaz SourceAdmin solo se habilita si el módulo `punishments` está activado explícitamente en `modules.yml`; permanece desactivada por defecto.
 
-Antes de activar el módulo en producción, validar en staging la versión exacta de LiteBans, sintaxis de comandos, targeting por UUID, permisos de consola, disponibilidad de API y esquema de historial. Si una operación no puede verificarse, debe fallar de forma explícita; nunca debe escribir o cambiar a un backend nativo alternativo.
+Antes de activar el módulo en producción, validar en staging la versión exacta de LiteBans, sintaxis de comandos, targeting por UUID, permisos de consola, disponibilidad de API y esquema de historial. Cambiar o actualizar LiteBans invalida la aceptación hasta que el propietario acepte manualmente la nueva versión exacta. Si una operación no puede verificarse, debe fallar de forma explícita; nunca debe escribir o cambiar a un backend nativo alternativo.
 
 ## Independencia de SourceChat
 

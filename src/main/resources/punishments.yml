@@ -1,4 +1,8 @@
-# Punishment system. Applies with /admin reload.
+# Punishment integration. No native sanction backend is provided.
+# LiteBans is only eligible after the server owner manually accepts its exact installed version.
+# Leave blank until you have tested that exact version on a staging copy. No wildcards or ranges.
+provider-acceptance:
+  litebans-version: ""
 
 default-reason: "No reason specified"
 max-reason-length: 200

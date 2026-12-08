@@ -19,8 +19,9 @@ public final class PunishmentModule extends BaseModule {
 
     @Override
     protected void start() {
-        if (!plugin.externalPunishmentProviders().equals(java.util.List.of("LiteBans"))) {
-            throw new IllegalStateException("Punishment integration requires LiteBans as the sole supported provider");
+        if (!plugin.punishmentAdapterAvailable()
+                || !plugin.externalPunishmentProviders().equals(java.util.List.of("LiteBans"))) {
+            throw new IllegalStateException("Punishment integration requires an explicitly accepted, verified LiteBans version as the sole provider");
         }
         service = provide(PunishmentService.class,
                 new PunishmentService(plugin, new LiteBansPunishmentBackend(plugin)));

@@ -29,7 +29,7 @@ import com.sourceadmin.modules.audit.AuditService;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -130,8 +130,14 @@ public final class SourceAdmin extends JavaPlugin {
                 .toList());
         boolean soleLiteBans = externalPunishmentProviders.size() == 1
                 && externalPunishmentProviders.contains("LiteBans");
-        punishmentAdapterAvailable = soleLiteBans
-                && PunishmentProviderGuard.hasLiteBansApi(getClass().getClassLoader());
+        Plugin liteBans = getServer().getPluginManager().getPlugin("LiteBans");
+        String installedLiteBansVersion = liteBans == null ? "" : liteBans.getPluginMeta().getVersion();
+        String acceptedLiteBansVersion = configuration.get("punishments.yml")
+                .getString("provider-acceptance.litebans-version", "").trim();
+        boolean liteBansApiPresent = PunishmentProviderGuard.hasLiteBansApi(getClass().getClassLoader());
+        boolean liteBansVersionAccepted = PunishmentProviderGuard.isExactVersionAccepted(
+                installedLiteBansVersion, acceptedLiteBansVersion);
+        punishmentAdapterAvailable = soleLiteBans && liteBansApiPresent && liteBansVersionAccepted;
         if (punishmentAdapterAvailable) {
             modules.register(new PunishmentModule(this));
             getLogger().info("LiteBans public API detected; SourceAdmin exposes an optional management integration. "

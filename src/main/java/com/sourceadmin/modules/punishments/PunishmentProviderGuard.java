@@ -27,6 +27,16 @@ public final class PunishmentProviderGuard {
         }
     }
 
+    /**
+     * Requires an explicit, exact version acknowledgement by the server owner.
+     * Empty, wildcard, range, and approximate versions are intentionally rejected.
+     */
+    public static boolean isExactVersionAccepted(String installedVersion, String acceptedVersion) {
+        return installedVersion != null && !installedVersion.isBlank()
+                && acceptedVersion != null && !acceptedVersion.isBlank()
+                && installedVersion.equals(acceptedVersion.trim());
+    }
+
     /** Minimal immutable input keeps provider detection independent of Bukkit for unit testing. */
     public record ProviderPlugin(String name, boolean enabled) {
     }
