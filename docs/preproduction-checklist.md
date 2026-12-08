@@ -84,6 +84,10 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 ### Server administration and audit
 
 - [ ] Test whitelist, operator management, maintenance mode, announcements, configured command center and world time/weather/difficulty/PvP controls.
+- [ ] Enable maintenance, restart, and confirm it remains enabled; disable it and restart to confirm it remains disabled.
+- [ ] With maintenance enabled, reload the module while ordinary players are online; they must be disconnected, while bypass-permission staff remain online.
+- [ ] On a staging copy only, make `state.yml` malformed/unreadable and reload: maintenance must fail closed. Restore a valid file afterward.
+- [ ] On a staging copy only, simulate an unwritable plugin data directory; a maintenance toggle must report failure and leave the previous runtime state unchanged.
 - [ ] Test shutdown countdown and restart with the actual panel/process supervisor. Paper's restart API may stop the server if no restart script is configured.
 - [ ] Search audit entries by actor, target, action and date.
 - [ ] Export CSV and verify spreadsheet formula-like text is neutralized.
