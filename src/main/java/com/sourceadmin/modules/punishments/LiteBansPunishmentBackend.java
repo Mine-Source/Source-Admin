@@ -22,17 +22,9 @@ import java.util.concurrent.CompletionException;
  */
 public final class LiteBansPunishmentBackend implements PunishmentBackend {
 
-    private static final Object[] CREATE_LOCKS = createLocks();
-
     private final Plugin owner;
-
-    private static Object[] createLocks() {
-        Object[] locks = new Object[64];
-        for (int i = 0; i < locks.length; i++) {
-            locks[i] = new Object();
-        }
-        return locks;
-    }
+    private final com.sourceadmin.utilities.AsyncKeyedSerialExecutor<UUID> createSerial =
+            new com.sourceadmin.utilities.AsyncKeyedSerialExecutor<>();
 
     public LiteBansPunishmentBackend(Plugin owner) {
         this.owner = owner;
@@ -52,24 +44,23 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         if (p.type() != Punishment.Type.BAN && p.type() != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("LiteBans exclusive creation supports BAN and MUTE only"));
         }
-        // Serialize check-and-create per UUID inside this server process. LiteBans remains the
-        // authority across servers; this guard prevents concurrent SourceAdmin GUI/command races.
-        Object lock = CREATE_LOCKS[(p.uuid().hashCode() & Integer.MAX_VALUE) % CREATE_LOCKS.length];
-        return CompletableFuture.supplyAsync(() -> {
-            synchronized (lock) {
-                Optional<Punishment> existing = findEffective(p.uuid(), p.type(), now).join();
-                if (existing.isPresent()) {
-                    return Optional.empty();
-                }
-                boolean accepted = dispatch(mutationCommand(p)).join();
-                if (!accepted) {
-                    throw new CompletionException(new IllegalStateException("LiteBans rejected " + p.type() + " command"));
-                }
-                return Optional.of(findEffective(p.uuid(), p.type(), System.currentTimeMillis()).join()
-                        .orElseThrow(() -> new CompletionException(
-                                new IllegalStateException("LiteBans accepted the command but no active entry was returned"))));
-            }
-        });
+        // Serialize asynchronous check-and-create per UUID without blocking a worker thread.
+        // This prevents duplicate GUI/command submissions in this process; LiteBans remains the
+        // cross-instance authority for network-wide uniqueness and enforcement.
+        return createSerial.submit(p.uuid(), () -> findEffective(p.uuid(), p.type(), now)
+                .thenCompose(existing -> {
+                    if (existing.isPresent()) {
+                        return CompletableFuture.completedFuture(Optional.empty());
+                    }
+                    return dispatch(mutationCommand(p)).thenCompose(accepted -> {
+                        if (!accepted) {
+                            return failed(new IllegalStateException("LiteBans rejected " + p.type() + " command"));
+                        }
+                        return findEffective(p.uuid(), p.type(), System.currentTimeMillis()).thenApply(created ->
+                                Optional.of(created.orElseThrow(() -> new CompletionException(
+                                        new IllegalStateException("LiteBans accepted the command but no active entry was returned")))));
+                    });
+                }));
     }
 
     @Override
@@ -259,7 +250,11 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         if (Bukkit.isPrimaryThread()) {
             action.run();
         } else {
-            Bukkit.getScheduler().runTask(owner, action);
+            try {
+                Bukkit.getScheduler().runTask(owner, action);
+            } catch (RuntimeException ex) {
+                result.completeExceptionally(ex);
+            }
         }
         return result;
     }
