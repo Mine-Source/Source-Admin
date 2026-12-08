@@ -138,6 +138,17 @@ async function verifyRecoveryAndPlayerWorkflows() {
     staff.chat("/mailprobe TargetProbe StaffProbe SOURCEADMIN_MUTE_REMOVED_MAIL_API");
     await waitUntil(() => staffMessages.some((m) => m.includes("SOURCE_MAIL_PROBE:true")),
       "SourceMail API resumes after SourceAdmin unmute removes the marker", 10000);
+
+    const tempMuteFeedbackStart = staffMessages.length;
+    staff.chat("/tempmute TargetProbe 2s expiry-probe");
+    await waitUntil(() => staffMessages.slice(tempMuteFeedbackStart).some((m) => /mutead|muted/i.test(m)),
+      "SourceAdmin temporary mute confirmation", 10000);
+    await sleep(2800);
+    const expiredMuteMessageStart = staffMessages.length;
+    target.chat("/msg StaffProbe TEMP_MUTE_EXPIRED_PM_DELIVERED");
+    await waitUntil(() => staffMessages.slice(expiredMuteMessageStart).some((m) => m.includes("TEMP_MUTE_EXPIRED_PM_DELIVERED")),
+      "temporary mute expiry must automatically remove the SourceChat global-mute marker", 10000);
+
     const localMuteFeedbackStart = staffMessages.length;
     staff.chat("/chatmute TargetProbe");
     await waitUntil(() => staffMessages.slice(localMuteFeedbackStart).some((m) => /silenci|mute|muted/i.test(m)),
