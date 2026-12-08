@@ -100,3 +100,8 @@ El perfil del jugador centraliza notas internas, historial de sanciones del prov
 - Los ciclos de herencia de grupos se rechazan antes de guardar.
 
 CoreProtect se enlaza de forma reflectiva contra la interfaz pública `CoreProtectAPI` del plugin instalado. Esto evita una dependencia binaria o de compilación que todavía no está publicada para API v13; la integración valida `APIVersion() >= 13` antes de activarse. Cuando CoreProtect no está instalado, SourceAdmin no resuelve ni carga sus clases.
+
+
+## Coexistencia opcional con SourceGames
+
+SourceAdmin no depende de SourceGames. Si SourceGames está instalado, sus jugadores inscritos/participantes publican el metadato Bukkit `sourcegames:active-session` mientras el snapshot del minijuego es la autoridad sobre inventario y estado. SourceAdmin respeta ese marcador y bloquea acciones que el cierre de la partida sobrescribiría (curación, modo, vuelo, atributos, XP, efectos, limpieza, edición de inventario y restauración de snapshots). La ficha, notas, reportes e historial siguen disponibles. Si SourceGames no está instalado, SourceAdmin funciona igual.
