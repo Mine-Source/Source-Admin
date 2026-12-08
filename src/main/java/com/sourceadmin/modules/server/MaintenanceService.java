@@ -33,7 +33,23 @@ public final class MaintenanceService {
         this.enabled = loadState();
     }
 
-    private boolean loadState() {\n        if (!stateFile.isFile()) {\n            return false;\n        }\n        YamlConfiguration state = new YamlConfiguration();\n        try {\n            state.load(stateFile);\n            return state.getBoolean("maintenance", false);\n        } catch (IOException | InvalidConfigurationException ex) {\n            // A corrupt state file must not silently disable a protection feature.\n            plugin.getLogger().log(Level.SEVERE,\n                    "Could not read maintenance state; enabling maintenance mode as a fail-closed safeguard.", ex);\n            return true;\n        }\n    }\n\n    public boolean enabled() {
+    private boolean loadState() {
+        if (!stateFile.isFile()) {
+            return false;
+        }
+        YamlConfiguration state = new YamlConfiguration();
+        try {
+            state.load(stateFile);
+            return state.getBoolean("maintenance", false);
+        } catch (IOException | InvalidConfigurationException ex) {
+            // A corrupt state file must not silently disable a protection feature.
+            plugin.getLogger().log(Level.SEVERE,
+                    "Could not read maintenance state; enabling maintenance mode as a fail-closed safeguard.", ex);
+            return true;
+        }
+    }
+
+    public boolean enabled() {
         return enabled;
     }
 
