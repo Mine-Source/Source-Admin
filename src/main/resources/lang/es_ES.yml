@@ -2138,8 +2138,8 @@ diagnostics:
     memory: '<gray>Memoria JVM: <white>{used}</white> / {max} MB'
     threads: '<gray>Hilos JVM: <white>{value}'
     pending: <yellow>Comprobando SQLite…
-    database-ok: <green>SQLite: operativo
-    database-failed: <red>SQLite: error de salud
+    database-ok: '<green>SQLite: operativo'
+    database-failed: '<red>SQLite: error de salud'
     module: '<gray>Módulo <white>{name}</white>: {state}'
     integration: '<aqua>{name}</aqua> <dark_gray>v{version}'
     detail: '<gray>Estado: <white>{detail}'

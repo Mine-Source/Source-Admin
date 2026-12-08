@@ -2139,8 +2139,8 @@ diagnostics:
     memory: '<gray>JVM memory: <white>{used}</white> / {max} MB'
     threads: '<gray>JVM threads: <white>{value}'
     pending: <yellow>Checking SQLite…
-    database-ok: <green>SQLite: healthy
-    database-failed: <red>SQLite: health check failed
+    database-ok: '<green>SQLite: healthy'
+    database-failed: '<red>SQLite: health check failed'
     module: '<gray>Module <white>{name}</white>: {state}'
     integration: '<aqua>{name}</aqua> <dark_gray>v{version}'
     detail: '<gray>Status: <white>{detail}'
