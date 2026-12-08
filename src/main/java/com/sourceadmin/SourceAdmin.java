@@ -122,7 +122,8 @@ public final class SourceAdmin extends JavaPlugin {
         modules.register(new AuditModule(this, new AuditRepository(database)));
         modules.register(new PlayerToolsModule(this));
         externalPunishmentProviders = PunishmentProviderGuard.detect(Arrays.stream(getServer().getPluginManager().getPlugins())
-                .map(org.bukkit.plugin.Plugin::getName).toList());
+                .map(plugin -> new PunishmentProviderGuard.ProviderPlugin(plugin.getName(), plugin.isEnabled()))
+                .toList());
         if (externalPunishmentProviders.isEmpty()) {
             modules.register(new PunishmentModule(this));
         } else {
