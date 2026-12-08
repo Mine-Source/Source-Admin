@@ -7,7 +7,7 @@ modules:
   player-tools:
     enabled: true
   punishments:
-    enabled: true
+    enabled: false # Optional specialist-provider integration; never a native sanction fallback
   staff:
     enabled: true
   reports:
