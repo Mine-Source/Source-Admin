@@ -3,9 +3,6 @@
 default-reason: "No reason specified"
 max-reason-length: 200
 
-# Commands a muted player cannot use (without the leading slash).
-muted-blocked-commands: [msg, m, tell, w, whisper, r, reply, me, say, conv, mail, correo, mailbox, broadcast, bc, announce, ann, anuncio]
-
 # Reasons shown in the punishment GUI. "label" is plain text or "lang:<key>".
 # ban / mute: duration such as 30m, 12h, 7d, 2w or "permanent". Kick and warn ignore durations.
 reasons:
