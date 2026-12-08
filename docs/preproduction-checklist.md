@@ -41,6 +41,7 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 - [ ] Enter and exit staff mode with a non-empty inventory, armor, offhand, a non-default game mode, flight permission, active flight and a non-default location.
 - [ ] Verify every original item and state is restored exactly once.
 - [ ] Enter staff mode and disconnect; reconnect and verify automatic recovery.
+- [ ] Disconnect during the asynchronous staff-mode entry save, and disable/reload while that save is pending; no stale snapshot may overwrite the player's later inventory or delete an older recovery record.
 - [ ] Enter staff mode and stop the test server abruptly; restart and verify recovery before the player can move, interact, consume items, open inventories, chat or run commands.
 - [ ] Verify storage, all four armor slots and every extra slot (including offhand) are restored. Test both legacy combined snapshots and schema-v5 separated blobs.
 - [ ] Repeat while the player was already vanished; the original vanish state must be preserved.
