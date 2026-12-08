@@ -67,3 +67,10 @@ When LiteBans is the only detected external punishment provider, SourceAdmin sel
 The adapter supports UUID bans, temporary bans, mutes, temporary mutes, unban, unmute, kick, warn, active login checks, punishment history and counts. LiteBans owns expiration; SourceAdmin does not run expiry mutations against its database. The API dependency is compile-time provided and is not shaded into SourceAdmin.
 
 AdvancedBan and LibertyBans remain guarded but not adapted. Do not enable more than one external punishment provider alongside SourceAdmin's native punishment authority. Validate LiteBans command syntax, permissions and the exact LiteBans build on a staging server before production.
+
+
+### Adapter validation boundary
+
+The LiteBans adapter is compiled against the official `litebans:api:0.6.1` artifact and does not package that API. Database access is performed asynchronously through `Database.get()`; no LiteBans tables are modified directly. Mutations are dispatched through namespaced LiteBans commands on the Bukkit main thread and checked against the public API afterward.
+
+Before enabling this adapter on a live server, validate the exact LiteBans release's command flags, UUID targeting, console permission behavior and history-table schema on a staging copy. If any API call or SQL query fails, the adapter completes exceptionally rather than falling back to SourceAdmin's independent SQLite sanction store.
