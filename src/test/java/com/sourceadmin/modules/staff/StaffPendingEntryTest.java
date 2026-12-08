@@ -7,6 +7,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,7 +40,7 @@ class StaffPendingEntryTest {
                     return CompletableFuture.completedFuture(true);
                 });
 
-        assertTrue(!cleanup.isDone());
+        assertFalse(cleanup.isDone());
         assertEquals(0, deleteCalls.get());
 
         pendingSave.complete(null);
