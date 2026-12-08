@@ -151,7 +151,7 @@ public final class PunishmentService {
 
         CompletableFuture<Optional<Punishment>> result = (type == Type.BAN || type == Type.MUTE)
                 ? backend.createExclusive(draft, now)
-                : repository.record(draft).thenApply(Optional::of);
+                : backend.record(draft).thenApply(Optional::of);
 
         result.whenComplete((stored, error) -> plugin.sync(() -> {
             if (error != null) {
@@ -207,7 +207,7 @@ public final class PunishmentService {
         plugin.discord().send("punishments", "Punishment " + p.type().name() + " applied to **" + target.name()
                 + "** by **" + actor.getName() + "**. Reason: " + p.reason()
                 + (p.temporary() ? " | Expires: " + DateUtil.format(p.expiresAt()) : " | Permanent"));
-        repository.count(p.uuid(), p.type()).thenAccept(count -> {
+        backend.count(p.uuid(), p.type()).thenAccept(count -> {
             if (count > 1) {
                 plugin.sync(() -> plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY, null,
                         "punish.notify.repeat", ph.with("count", String.valueOf(count))));
@@ -236,7 +236,7 @@ public final class PunishmentService {
             return;
         }
         final String cleaned = cleanReason(reason);
-        repository.revoke(target.uuid(), type, actor.getName(), cleaned, System.currentTimeMillis())
+        backend.revoke(target.uuid(), type, actor.getName(), cleaned, System.currentTimeMillis())
                 .whenComplete((changed, error) -> plugin.sync(() -> {
                     if (error != null) {
                         plugin.languages().send(actor, "messages.internal-error");
@@ -269,8 +269,8 @@ public final class PunishmentService {
     public Optional<Component> checkLogin(UUID uuid) {
         long now = System.currentTimeMillis();
         try {
-            Optional<Punishment> ban = repository.findEffective(uuid, Type.BAN, now).get(5, TimeUnit.SECONDS);
-            Optional<Punishment> mute = repository.findEffective(uuid, Type.MUTE, now).get(5, TimeUnit.SECONDS);
+            Optional<Punishment> ban = backend.findEffective(uuid, Type.BAN, now).get(5, TimeUnit.SECONDS);
+            Optional<Punishment> mute = backend.findEffective(uuid, Type.MUTE, now).get(5, TimeUnit.SECONDS);
             mute.ifPresent(m -> activeMutes.put(uuid, m));
             return ban.map(b -> screen(uuid, "punish.screen.ban", b));
         } catch (InterruptedException ex) {
@@ -296,7 +296,7 @@ public final class PunishmentService {
         }
         if (mute.expired(System.currentTimeMillis())) {
             activeMutes.remove(uuid);
-            repository.expireDue(System.currentTimeMillis());
+            backend.expireDue(System.currentTimeMillis());
             return Optional.empty();
         }
         return Optional.of(mute);
