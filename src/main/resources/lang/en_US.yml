@@ -48,6 +48,7 @@ messages:
     logs: Browses the audit log
   module-disabled: <red>That module is disabled or unavailable.
   player-offline: <red>That player is not online.
+  player-in-game: <red>That player is enrolled in or playing a minigame; wait until it ends before changing their state or inventory.
   prompt:
     cancelled: <yellow>Cancelled.
     expired: <red>The input expired. Try again.
