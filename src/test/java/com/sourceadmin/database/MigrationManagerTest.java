@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -68,19 +69,22 @@ class MigrationManagerTest {
                 }
                 return names;
             });
-            assertTrue(staffColumns.containsAll(Set.of("flying", "vanished_before")),
-                    "Staff recovery migration must preserve flight and vanish state");
+            assertTrue(staffColumns.containsAll(Set.of("flying", "vanished_before", "armor_data", "extra_data")),
+                    "Staff recovery migrations must preserve flight, vanish, armor and extra slots");
 
             StaffModeRepository repository = new StaffModeRepository(database);
             UUID uuid = UUID.randomUUID();
             StaffModeRepository.Saved saved = new StaffModeRepository.Saved(
-                    new byte[]{1, 2, 3}, "SURVIVAL", "world", 1.0, 64.0, 2.0,
-                    90.0f, 10.0f, true, true, true);
+                    new byte[]{1, 2, 3}, new byte[]{4, 5}, new byte[]{6},
+                    "SURVIVAL", "world", 1.0, 64.0, 2.0, 90.0f, 10.0f, true, true, true);
             repository.save(uuid, saved).join();
             assertThrows(java.util.concurrent.CompletionException.class,
                     () -> repository.save(uuid, saved).join(),
                     "An unresolved recovery row must never be overwritten");
             StaffModeRepository.Saved loaded = repository.load(uuid).join().orElseThrow();
+            assertArrayEquals(new byte[]{1, 2, 3}, loaded.data());
+            assertArrayEquals(new byte[]{4, 5}, loaded.armorData());
+            assertArrayEquals(new byte[]{6}, loaded.extraData());
             assertTrue(loaded.allowFlight());
             assertTrue(loaded.flying());
             assertTrue(loaded.vanishedBefore());
