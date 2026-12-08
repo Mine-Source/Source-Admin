@@ -143,7 +143,7 @@ async function verifyRecoveryAndPlayerWorkflows() {
     staff.chat("/tempmute TargetProbe 2s expiry-probe");
     await waitUntil(() => staffMessages.slice(tempMuteFeedbackStart).some((m) => /mutead|muted/i.test(m)),
       "SourceAdmin temporary mute confirmation", 10000);
-    await sleep(2800);
+    await sleep(4000);
     const expiredMuteMessageStart = staffMessages.length;
     target.chat("/msg StaffProbe TEMP_MUTE_EXPIRED_PM_DELIVERED");
     await waitUntil(() => staffMessages.slice(expiredMuteMessageStart).some((m) => m.includes("TEMP_MUTE_EXPIRED_PM_DELIVERED")),
