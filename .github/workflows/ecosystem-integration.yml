@@ -135,6 +135,7 @@ jobs:
             fi
             grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
             grep -q 'Enabling SourceChat v4.2.0-rc.1' server.log
+            grep -q 'Enabling SourceMailProbe v0.0.1' server.log
           }
 
           start_paper
@@ -201,7 +202,7 @@ jobs:
           print("PERSISTENCE_ASSERTIONS_OK", counts)
           PY
 
-          if grep -E 'Unknown command|Error occurred while enabling (SourceAdmin|SourceChat)|Could not load .?(SourceAdmin|SourceChat)|NoClassDefFoundError' server.log; then
+          if grep -E 'Unknown command|Error occurred while enabling (SourceAdmin|SourceChat|SourceMailProbe)|Could not load .?(SourceAdmin|SourceChat|SourceMailProbe)|NoClassDefFoundError' server.log; then
             exit 1
           fi
 
