@@ -45,7 +45,7 @@ Cuando el proveedor nativo de SourceAdmin está activo, los jugadores con un mut
 
 SourceChat consulta ese marcador en chat público, mensajes privados, conversaciones y SourceMail (incluidas las rutas de envío por API para remitentes conectados). El bloqueo de comandos sigue siendo una segunda barrera, no la única. El mute local `/chatmute` de SourceChat sigue siendo independiente.
 
-Este puente solo cubre el proveedor nativo de SourceAdmin. Con LiteBans, AdvancedBan o LibertyBans detectados, no hay todavía un adaptador que traduzca sus sanciones al marcador; el proveedor externo conserva toda la autoridad.
+El puente de mute global funciona con el backend nativo y con LiteBans cuando su adaptador está activo. AdvancedBan y LibertyBans siguen protegidos contra doble autoridad, pero todavía no publican su estado de mute al marcador interno de SourceChat.
 
 ## Modelo de datos compartido
 
@@ -66,7 +66,7 @@ When LiteBans is the only detected external punishment provider, SourceAdmin sel
 
 The adapter supports UUID bans, temporary bans, mutes, temporary mutes, unban, unmute, kick, warn, active login checks, punishment history and counts. LiteBans owns expiration; SourceAdmin does not run expiry mutations against its database. The API dependency is compile-time provided and is not shaded into SourceAdmin.
 
-AdvancedBan and LibertyBans remain guarded but not adapted. Do not enable more than one external punishment provider alongside SourceAdmin's native punishment authority. Validate LiteBans command syntax, permissions and the exact LiteBans build on a staging server before production.
+AdvancedBan and LibertyBans remain guarded but not adapted. Do not enable more than one external punishment provider. Validate LiteBans command syntax, permissions, API visibility and the exact LiteBans build on a staging server before production.
 
 
 ### Adapter validation boundary
