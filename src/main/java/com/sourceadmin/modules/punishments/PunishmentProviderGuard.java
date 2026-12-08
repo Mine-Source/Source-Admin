@@ -7,8 +7,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Prevents SourceAdmin's native sanctions from competing with an enabled specialist provider.
- * This is a safety guard, not an API adapter: external provider data remains authoritative.
+ * Selects only known specialist providers for optional adapters. Detection never disables unrelated
+ * SourceAdmin modules and does not claim that an adapter exists for every detected provider.
  */
 public final class PunishmentProviderGuard {
 
