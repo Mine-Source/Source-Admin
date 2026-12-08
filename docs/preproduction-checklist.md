@@ -59,9 +59,13 @@ SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, en
 - [ ] En staging, probar la GUI de LiteBans para ban/tempban/mute/tempmute/unban/unmute/kick/warn, historial, recuentos, UUID y motivos.
 - [ ] Confirmar que LiteBans conserva autoridad completa, que sus comandos globales no son reemplazados y que SourceAdmin no escribe directamente en sus tablas.
 - [ ] Simular API ausente/incompatible o error de proveedor; la integración debe permanecer indisponible sin cambiar a un backend nativo ni afectar otros módulos.
-- [ ] AdvancedBan, LibertyBans u otro proveedor: confirmar que SourceAdmin no registra comandos ni modifica sanciones; su detección solo evita seleccionar LiteBans cuando hay más de un proveedor conocido activo.
-- [ ] Si hay varios proveedores activos, confirmar que no se selecciona uno arbitrariamente.
-- [ ] No habilitar el adaptador en producción hasta aceptar la versión exacta del proveedor en staging.
+- [ ] AdvancedBan **2.3.0**: aceptar versión exacta en punishments.yml y probar ban/tempban, mute/tempmute, unban/unmute, kick, warn, permisos, exenciones, historial y persistencia tras reinicio.
+- [ ] LibertyBans **1.1.4**: aceptar versión exacta en punishments.yml y probar ban/tempban, mute/tempmute, unban/unmute, kick, warn, permisos, exenciones, historial y persistencia tras reinicio.
+- [ ] LiteBans: aceptar la versión exacta en punishments.yml y probar todas las acciones e historial.
+- [ ] Confirmar que solo un proveedor conocido está activo; con dos o más, la interfaz de sanciones debe permanecer desactivada.
+- [ ] Confirmar que la auditoría SourceAdmin conserva operador y motivo, sin inventar metadatos de revocación que los proveedores no exponen.
+- [ ] Simular API ausente, versión no aceptada y error del proveedor: la integración debe fallar cerrada sin fallback nativo ni afectar otros módulos.
+- [ ] No habilitar ningún adaptador en producción hasta validar el proveedor exacto en staging.
 
 ## Integraciones, GUI e idiomas
 

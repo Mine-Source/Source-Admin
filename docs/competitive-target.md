@@ -19,9 +19,9 @@ SourceAdmin no duplica esos dominios.
 
 - Administración de jugadores, herramientas, inventarios online, snapshots recuperables y notas.
 - Staff mode persistente, vanish, freeze y staff chat.
-- Integración administrativa opcional con LiteBans mediante API pública; LiteBans conserva comandos, enforcement, almacenamiento e historial.
-- No existe motor nativo de sanciones ni fallback de sanciones SQLite. Sin proveedor compatible, SourceAdmin mantiene disponibles todos sus demás módulos y no ofrece gestión de sanciones.
-- Los proveedores no compatibles no bloquean SourceAdmin ni desactivan módulos ajenos; su integración se declara no disponible hasta instalar un adaptador verificable.
+- Integración administrativa opcional con LiteBans, AdvancedBan 2.3.0 y LibertyBans 1.1.4. Solo se activa un proveedor conocido a la vez y requiere aceptación manual de versión exacta.
+- LiteBans conserva su API y comandos namespaced; AdvancedBan y LibertyBans reciben las mutaciones a través de sus propios comandos para preservar permisos y exenciones. LibertyBans API se usa para lectura e historial.
+- No existe motor nativo de sanciones ni fallback SQLite. Los proveedores conservan autoridad sobre persistencia, enforcement y expiración; SourceAdmin no escribe en sus tablas.
 - Reports, HelpOP y sugerencias persistentes con cooldowns, límites y protección contra duplicados.
 - Mantenimiento persistente, whitelist, operadores, anuncios y centro de comandos.
 - Auditoría persistente, exportación, GUI configurable, permisos granulares y soporte ES/EN.

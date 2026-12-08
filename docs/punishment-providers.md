@@ -38,11 +38,7 @@ AdvancedBan guarda el operador por nombre, no por UUID. Su API de borrado tampoc
 
 ## LibertyBans
 
-El adaptador usa la API pública **1.1.4**:
-- Creación mediante `PunishmentDrafter`.
-- Lectura e historial mediante `PunishmentSelector`.
-- Revocación mediante `PunishmentRevoker`.
-- Operador atribuido al UUID del staff cuando la acción la realiza un jugador; consola cuando procede.
+El adaptador usa la API pública **1.1.4** para leer sanciones, historiales y recuentos. Las mutaciones se envían al comando raíz namespaced de LibertyBans con el remitente original. Así se conservan sus permisos base, permisos por tipo, permisos de duración y exenciones; la API de creación directa no recibe un remitente y no se utiliza para eludir esas comprobaciones.
 
 La API pública no expone los metadatos de revocación que requiere el modelo actual de SourceAdmin. El historial muestra el estado activo/inactivo/expirado sin fabricar autor o fecha de revocación. No se escriben tablas de LibertyBans ni se implementa expiración propia.
 

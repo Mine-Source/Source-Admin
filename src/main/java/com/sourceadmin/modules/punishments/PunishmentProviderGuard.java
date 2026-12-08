@@ -19,6 +19,7 @@ public final class PunishmentProviderGuard {
         if (provider == null) return false;
         ClassLoader loader = provider.getClass().getClassLoader();
         return hasClass("me.leoko.advancedban.manager.PunishmentManager", loader)
+                && hasClass("me.leoko.advancedban.manager.CommandManager", loader)
                 && hasClass("me.leoko.advancedban.utils.Punishment", loader)
                 && hasClass("me.leoko.advancedban.utils.PunishmentType", loader);
     }
