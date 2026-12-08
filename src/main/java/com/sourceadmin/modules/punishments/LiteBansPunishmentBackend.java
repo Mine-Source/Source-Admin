@@ -23,7 +23,7 @@ import java.util.concurrent.CompletionException;
 public final class LiteBansPunishmentBackend implements PunishmentBackend {
 
     private final Plugin owner;
-    private final com.sourceadmin.utilities.AsyncKeyedSerialExecutor<UUID> createSerial =
+    private final com.sourceadmin.utilities.AsyncKeyedSerialExecutor<UUID> mutationSerial =
             new com.sourceadmin.utilities.AsyncKeyedSerialExecutor<>();
 
     public LiteBansPunishmentBackend(Plugin owner) {
@@ -51,8 +51,8 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         }
         // Serialize asynchronous check-and-create per UUID without blocking a worker thread.
         // This prevents duplicate GUI/command submissions in this process; LiteBans remains the
-        // cross-instance authority for network-wide uniqueness and enforcement.
-        return createSerial.submit(p.uuid(), () -> findEffective(p.uuid(), p.type(), now)
+        // sole source of truth; this queue serializes SourceAdmin operations for this UUID on this server.
+        return mutationSerial.submit(p.uuid(), () -> findEffective(p.uuid(), p.type(), now)
                 .thenCompose(existing -> {
                     if (existing.isPresent()) {
                         return CompletableFuture.completedFuture(Optional.empty());
@@ -73,14 +73,14 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         if (p.type() != Punishment.Type.KICK && p.type() != Punishment.Type.WARN) {
             return failed(new IllegalArgumentException("LiteBans record supports KICK and WARN only"));
         }
-        return dispatch(mutationCommand(p)).thenCompose(ok -> {
+        return mutationSerial.submit(p.uuid(), () -> dispatch(mutationCommand(p)).thenCompose(ok -> {
             if (!ok) {
                 return failed(new IllegalStateException("LiteBans rejected " + p.type() + " command"));
             }
             return readEntry(p.uuid(), p.type()).thenApply(entry -> entry
                     .orElseThrow(() -> new CompletionException(
                             new IllegalStateException("LiteBans accepted the command but no entry was returned"))));
-        });
+        }));
     }
 
     @Override
@@ -105,7 +105,7 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("Only BAN and MUTE can be revoked"));
         }
-        return findEffective(uuid, type, now).thenCompose(existing -> {
+        return mutationSerial.submit(uuid, () -> findEffective(uuid, type, now).thenCompose(existing -> {
             if (existing.isEmpty()) {
                 return CompletableFuture.completedFuture(false);
             }
@@ -117,7 +117,7 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                         }
                         return findEffective(uuid, type, System.currentTimeMillis()).thenApply(after -> after.isEmpty());
                     });
-        });
+        }));
     }
 
     @Override
