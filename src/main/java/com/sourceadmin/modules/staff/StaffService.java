@@ -20,7 +20,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
  * Vanish, freeze, staff chat and staff mode. Staff mode keeps a copy of the staff member's state in memory
@@ -44,6 +46,7 @@ public final class StaffService {
     private final Set<UUID> staffChat = ConcurrentHashMap.newKeySet();
     private final Map<UUID, ModeState> inMode = new ConcurrentHashMap<>();
     private final Set<UUID> entering = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, CompletableFuture<Void>> pendingEntrySaves = new ConcurrentHashMap<>();
     private final Set<UUID> recovering = ConcurrentHashMap.newKeySet();
     private volatile boolean stopping;
 
@@ -239,8 +242,18 @@ public final class StaffService {
                 location.getZ(), location.getYaw(), location.getPitch(), state.allowFlight(),
                 state.flying(), state.vanishedBefore());
 
-        repository.save(id, saved).whenComplete((v, error) -> plugin.sync(() -> {
+        CompletableFuture<Void> pendingSave = repository.save(id, saved);
+        pendingEntrySaves.put(id, pendingSave);
+        pendingSave.whenComplete((v, error) -> plugin.sync(() -> {
+            // A quit or plugin shutdown takes ownership of the pending save and chains its
+            // cleanup after the write. Do not enter staff mode or leave a stale recovery row.
+            if (!pendingEntrySaves.remove(id, pendingSave)) {
+                return;
+            }
             if (stopping || !entering.remove(id)) {
+                if (error == null) {
+                    deleteRecoverySnapshot(id);
+                }
                 return;
             }
             if (error != null) {
@@ -252,6 +265,7 @@ public final class StaffService {
                 return;
             }
             if (!player.isOnline()) {
+                deleteRecoverySnapshot(id);
                 return;
             }
             inMode.put(id, state);
@@ -484,8 +498,46 @@ public final class StaffService {
         }));
     }
 
+    private void deleteRecoverySnapshot(UUID uuid) {
+        repository.delete(uuid).whenComplete((deleted, error) -> {
+            if (error != null || !Boolean.TRUE.equals(deleted)) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING,
+                        "Could not remove an unused staff-mode recovery snapshot for " + uuid,
+                        error == null ? new IllegalStateException("Recovery row was not deleted") : error);
+            }
+        });
+    }
+
+    /**
+     * Cancels an entry that never reached staff mode. The database executor serializes the
+     * save and delete, so cleanup runs only after a successful save and never deletes an older
+     * recovery row when the attempted save failed.
+     */
+    private void cancelPendingEntry(UUID uuid) {
+        entering.remove(uuid);
+        CompletableFuture<Void> pendingSave = pendingEntrySaves.remove(uuid);
+        if (pendingSave != null) {
+            pendingSave.thenCompose(ignored -> repository.delete(uuid))
+                    .whenComplete((deleted, error) -> {
+                        if (error != null || !Boolean.TRUE.equals(deleted)) {
+                            plugin.getLogger().log(java.util.logging.Level.WARNING,
+                                    "Could not clean up cancelled staff-mode entry for " + uuid,
+                                    error == null ? new IllegalStateException("Recovery row was not deleted") : error);
+                        }
+                    });
+        }
+    }
+
+    static CompletableFuture<Boolean> deleteAfterSuccessfulSave(
+            CompletableFuture<Void> save, Supplier<CompletableFuture<Boolean>> delete) {
+        return save.thenCompose(ignored -> delete.get());
+    }
+
     public void shutdown() {
         stopping = true;
+        for (UUID uuid : Set.copyOf(pendingEntrySaves.keySet())) {
+            cancelPendingEntry(uuid);
+        }
         entering.clear();
         recovering.clear();
         exitAll();
@@ -504,7 +556,7 @@ public final class StaffService {
         frozen.remove(uuid);
         staffChat.remove(uuid);
         vanished.remove(uuid);
-        entering.remove(uuid);
+        cancelPendingEntry(uuid);
         recovering.remove(uuid);
     }
 
