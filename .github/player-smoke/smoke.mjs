@@ -114,16 +114,22 @@ async function verifyRecoveryAndPlayerWorkflows() {
     await waitUntil(() => staffMessages.slice(muteFeedbackStart).some((m) => /mutead|muted/i.test(m)),
       "SourceAdmin global mute confirmation", 10000);
     const staffBeforeMutedMessage = staffMessages.length;
+    const targetBeforeMutedMessage = targetMessages.length;
     target.chat("/msg StaffProbe SHOULD_NOT_DELIVER_GLOBAL_MUTE");
     target.chat("SHOULD_NOT_DELIVER_GLOBAL_MUTE_PUBLIC_CHAT");
     target.chat("/mail send StaffProbe blocked|SHOULD_NOT_DELIVER_GLOBAL_MUTE_MAIL");
+    target.chat("/conv StaffProbe");
     staff.chat("/mailprobe TargetProbe StaffProbe SHOULD_NOT_DELIVER_GLOBAL_MUTE_API");
     await waitUntil(() => staffMessages.slice(staffBeforeMutedMessage).some((m) => m.includes("SOURCE_MAIL_PROBE:false")),
       "SourceAdmin global mute marker must reject direct SourceMail API sends", 10000);
+    await waitUntil(() => targetMessages.slice(targetBeforeMutedMessage).some((m) => /sanción global|global mute/i.test(m)),
+      "SourceChat must reject private-message and mail sends through the global-mute marker", 10000);
+    await waitUntil(() => targetMessages.slice(targetBeforeMutedMessage).some((m) => /silenciad|muted/i.test(m)),
+      "SourceAdmin command guard must still block the configured /conv command", 10000);
     await sleep(1200);
     assert(!staffMessages.slice(staffBeforeMutedMessage).some((m) =>
       m.includes("SHOULD_NOT_DELIVER_GLOBAL_MUTE") || /correo enviado|mail sent/i.test(m)),
-      "SourceAdmin global mute must block SourceChat private messages, public chat and command mail");
+      "Global mute must block SourceChat private messages, public chat and mail without storing or delivering them");
 
     const unmuteFeedbackStart = staffMessages.length;
     staff.chat("/unmute TargetProbe preproduction-test");
