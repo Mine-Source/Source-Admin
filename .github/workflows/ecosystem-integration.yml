@@ -85,7 +85,6 @@ jobs:
           mkdir -p smoke/plugins
           cp target/SourceAdmin-*.jar smoke/plugins/
           cp SourceChat/target/SourceChat-*.jar smoke/plugins/
-          cp provider-stub/LiteBansStub.jar smoke/plugins/
           cp provider-stub/SourceMailProbe.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           cat > smoke/server.properties <<'EOF'
