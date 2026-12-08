@@ -166,12 +166,12 @@ jobs:
 
           chat_config = Path("plugins/SourceChat/config.yml")
           chat_content = chat_config.read_text(encoding="utf-8")
-          prefix, mail_section = chat_content.split("\\nmail:\\n", 1)
-          mail_block, suffix = mail_section.split("\\n\\n", 1)
+          prefix, mail_section = chat_content.split("\nmail:\n", 1)
+          mail_block, suffix = mail_section.split("\n\n", 1)
           mail_block, cooldown_count = re.subn(r"(?m)^  cooldown-seconds:.*$",
                                                 "  cooldown-seconds: 0", mail_block)
           assert cooldown_count == 1, "Expected SourceMail cooldown setting for deterministic API expiry tests"
-          chat_config.write_text(prefix + "\\nmail:\\n" + mail_block + "\\n\\n" + suffix, encoding="utf-8")
+          chat_config.write_text(prefix + "\nmail:\n" + mail_block + "\n\n" + suffix, encoding="utf-8")
           print("MUTE_COMMAND_GUARD_AND_MAIL_API_TEST_CONFIG_OK")
           PY
 
