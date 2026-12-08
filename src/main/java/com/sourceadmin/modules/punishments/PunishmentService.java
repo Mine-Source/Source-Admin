@@ -315,7 +315,7 @@ public final class PunishmentService {
         long now = System.currentTimeMillis();
         if (mute.expired(now)) {
             if (Bukkit.isPrimaryThread()) {
-                expireCachedMute(uuid, mute, now);
+                expireCachedMute(uuid, mute);
             } else {
                 plugin.sync(() -> expireCachedMute(uuid, mute, now));
             }
@@ -338,11 +338,10 @@ public final class PunishmentService {
         });
     }
 
-    private void expireCachedMute(UUID uuid, Punishment expected, long now) {
+    private void expireCachedMute(UUID uuid, Punishment expected) {
         if (activeMutes.remove(uuid, expected)) {
             cancelMuteExpiry(uuid);
             removeGlobalMuteMarker(uuid);
-            backend.expireDue(now);
         }
     }
 
@@ -353,7 +352,7 @@ public final class PunishmentService {
         }
         long remainingMillis = mute.expiresAt() - System.currentTimeMillis();
         if (remainingMillis <= 0L) {
-            expireCachedMute(mute.uuid(), mute, System.currentTimeMillis());
+            expireCachedMute(mute.uuid(), mute);
             return;
         }
         long ticks = Math.max(1L, (remainingMillis + 49L) / 50L);
@@ -362,7 +361,8 @@ public final class PunishmentService {
             if (current != null && current.id() == mute.id()) {
                 long now = System.currentTimeMillis();
                 if (current.expired(now)) {
-                    expireCachedMute(mute.uuid(), current, now);
+                    expireCachedMute(mute.uuid(), current);
+                    backend.expireDue(now);
                 } else {
                     scheduleMuteExpiry(current);
                 }
