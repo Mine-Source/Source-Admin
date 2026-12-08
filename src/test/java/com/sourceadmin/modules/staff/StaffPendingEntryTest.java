@@ -28,6 +28,27 @@ class StaffPendingEntryTest {
     }
 
     @Test
+    void cleanupWaitsUntilTheAsynchronousSaveHasFinished() {
+        AtomicInteger deleteCalls = new AtomicInteger();
+        CompletableFuture<Void> pendingSave = new CompletableFuture<>();
+
+        CompletableFuture<Boolean> cleanup = StaffService.deleteAfterSuccessfulSave(
+                pendingSave,
+                () -> {
+                    deleteCalls.incrementAndGet();
+                    return CompletableFuture.completedFuture(true);
+                });
+
+        assertTrue(!cleanup.isDone());
+        assertEquals(0, deleteCalls.get());
+
+        pendingSave.complete(null);
+
+        assertTrue(cleanup.join());
+        assertEquals(1, deleteCalls.get());
+    }
+
+    @Test
     void failedSaveNeverDeletesAnExistingRecoverySnapshot() {
         AtomicInteger deleteCalls = new AtomicInteger();
         CompletableFuture<Void> failedSave = new CompletableFuture<>();
