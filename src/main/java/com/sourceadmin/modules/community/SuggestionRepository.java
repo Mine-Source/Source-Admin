@@ -148,7 +148,7 @@ public final class SuggestionRepository {
                 for (String arg : args) {
                     ps.setString(index++, arg);
                 }
-                ps.setInt(index, limit);
+                ps.setInt(index, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(read(rs));
@@ -230,7 +230,7 @@ public final class SuggestionRepository {
                     "SELECT id, author_name, text, created_at FROM suggestion_comments WHERE suggestion_id = ? "
                             + "ORDER BY id DESC LIMIT ?")) {
                 ps.setLong(1, id);
-                ps.setInt(2, limit);
+                ps.setInt(2, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(new Comment(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getLong(4)));

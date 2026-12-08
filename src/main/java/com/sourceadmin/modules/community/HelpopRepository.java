@@ -172,7 +172,7 @@ public final class HelpopRepository {
                 for (String arg : args) {
                     ps.setString(index++, arg);
                 }
-                ps.setInt(index, limit);
+                ps.setInt(index, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(read(rs));
@@ -245,7 +245,7 @@ public final class HelpopRepository {
                     "SELECT id, ticket_id, author_name, staff, text, created_at FROM helpop_messages "
                             + "WHERE ticket_id = ? ORDER BY id DESC LIMIT ?")) {
                 ps.setLong(1, ticketId);
-                ps.setInt(2, limit);
+                ps.setInt(2, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(new Message(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getInt(4) != 0,
