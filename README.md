@@ -47,7 +47,7 @@ Consulta `docs/commands.md`, `docs/permissions.md`, `docs/configuration.md` y `d
 ## Limitaciones conocidas
 
 - Persistencia SQLite; no se implementa MySQL/MariaDB.
-- Las sanciones usan el proveedor nativo de SourceAdmin; todavía no hay adaptadores para LiteBans, AdvancedBan o LibertyBans, ni sanciones por IP/detección de cuentas alternativas. **No actives el sistema de sanciones de SourceAdmin junto con otro proveedor de sanciones:** aún no existe un puente que evite duplicación de autoridad y conflictos de comandos.
+- Las sanciones usan el proveedor nativo de SourceAdmin cuando no hay otro proveedor instalado. Si detecta LiteBans, AdvancedBan o LibertyBans, desactiva automáticamente su módulo nativo y sus comandos/GUI de sanciones, y carga después del proveedor externo para evitar conflictos de autoridad y comandos. **Esto es un bloqueo preventivo, no una integración:** todavía no hay adaptadores API; usa los comandos del proveedor externo. Tampoco hay sanciones por IP ni detección de cuentas alternativas.
 - Discord ofrece notificaciones webhook salientes; no incluye bot, comandos interactivos ni panel web.
 - La compatibilidad objetivo es Paper 1.21.11; Folia no está soportado.
 - Los inventarios de jugadores desconectados no se modifican.
