@@ -11,6 +11,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Enforces bans at login and mutes in chat and in configured commands. */
 public final class PunishmentListener implements Listener {
