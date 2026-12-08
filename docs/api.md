@@ -82,7 +82,7 @@ api.punishmentCapabilities().ifPresent(capabilities -> {
 });
 ```
 
-SourceAdmin does not ship a native punishment engine. The optional LiteBans adapter reports only capabilities guaranteed by LiteBans' public API; LiteBans remains the enforcement and storage authority. An empty Optional means no compatible punishment integration is active. The addon API v1 does not expose an SPI for third-party punishment providers yet.
+SourceAdmin does not ship a native punishment engine. The optional LiteBans adapter reports only capabilities guaranteed by LiteBans' public API; LiteBans remains the enforcement and storage authority. An empty Optional means no compatible punishment integration is active. The addon API v1 does not expose an SPI for third-party punishment providers yet. The legacy `sourceChatGlobalMuteBridge` capability field is retained for binary compatibility but is always false in current adapters; `nativeLocal()` is deprecated and is not an active backend.
 
 ## Compatibility contract
 
