@@ -119,3 +119,11 @@ SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, en
 - [ ] Prueba prolongada y carga representativa completadas antes de declarar producción.
 
 Folia, dashboard web, bot de Discord y adaptadores universales de sanciones no forman parte de esta versión.
+
+
+## Integración opcional con SourceGames
+
+- [ ] Sin SourceGames instalado, SourceAdmin inicia y todas sus funciones nativas siguen disponibles.
+- [ ] Con SourceGames instalado, mientras un jugador esté inscrito o en una partida, SourceAdmin bloquea cambios de estado/inventario que el snapshot del juego restauraría.
+- [ ] Al salir de la inscripción o terminar/restaurar la partida, el marcador se retira y SourceAdmin vuelve a permitir las acciones.
+- [ ] Reportes, notas, sanciones y consultas de historial siguen disponibles durante la partida.
