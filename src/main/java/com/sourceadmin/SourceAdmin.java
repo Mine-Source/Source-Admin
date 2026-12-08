@@ -124,14 +124,17 @@ public final class SourceAdmin extends JavaPlugin {
         externalPunishmentProviders = PunishmentProviderGuard.detect(Arrays.stream(getServer().getPluginManager().getPlugins())
                 .map(plugin -> new PunishmentProviderGuard.ProviderPlugin(plugin.getName(), plugin.isEnabled()))
                 .toList());
-        if (externalPunishmentProviders.isEmpty()) {
+        if (externalPunishmentProviders.isEmpty()
+                || (externalPunishmentProviders.size() == 1 && externalPunishmentProviders.contains("LiteBans"))) {
             modules.register(new PunishmentModule(this));
+            if (externalPunishmentProviders.contains("LiteBans")) {
+                getLogger().info("LiteBans API adapter selected as the sole punishment authority.");
+            }
         } else {
-            getLogger().warning("External punishment provider(s) detected: "
+            getLogger().warning("Multiple or unsupported external punishment provider(s) detected: "
                     + String.join(", ", externalPunishmentProviders)
-                    + ". Native punishments, /ban-family commands and SourceAdmin punishment GUI are disabled "
-                    + "to prevent competing sanction authorities. No provider API adapter is available yet; "
-                    + "use the external provider's own commands until an adapter is installed.");
+                    + ". SourceAdmin punishment commands and GUI are disabled to avoid competing sanction authorities. "
+                    + "Only a single LiteBans installation currently has a SourceAdmin API adapter.");
         }
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
@@ -192,7 +195,8 @@ public final class SourceAdmin extends JavaPlugin {
         bind("report", new CommunityCommands.Report(this));
         bind("helpop", new CommunityCommands.Helpop(this));
         bind("suggest", new CommunityCommands.Suggest(this));
-        if (externalPunishmentProviders.isEmpty()) {
+        if (externalPunishmentProviders.isEmpty()
+                || (externalPunishmentProviders.size() == 1 && externalPunishmentProviders.contains("LiteBans"))) {
             bind("ban", PunishCommand.ban(this));
             bind("tempban", PunishCommand.tempban(this));
             bind("unban", PunishCommand.unban(this));

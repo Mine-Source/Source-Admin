@@ -20,7 +20,9 @@ public final class PunishmentModule extends BaseModule {
 
     @Override
     protected void start() {
-        PunishmentBackend backend = new PunishmentRepository(plugin.database());
+        PunishmentBackend backend = plugin.externalPunishmentProviders().contains("LiteBans")
+                ? new LiteBansPunishmentBackend(plugin)
+                : new PunishmentRepository(plugin.database());
         service = provide(PunishmentService.class, new PunishmentService(plugin, backend));
         PunishmentService startedService = service;
         listen(new PunishmentListener(plugin, startedService));

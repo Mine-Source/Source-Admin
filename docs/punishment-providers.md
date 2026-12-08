@@ -58,3 +58,12 @@ El modelo `Punishment` usa:
 - Tipos actuales: `BAN`, `MUTE`, `KICK`, `WARN`.
 
 El contrato todavía no define cómo se registran implementaciones externas en tiempo de ejecución. Esa parte debe quedar diseñada y probada antes de anunciar una integración o publicar el contrato como API estable.
+
+
+## LiteBans adapter (0.6.1)
+
+When LiteBans is the only detected external punishment provider, SourceAdmin selects its optional public API adapter. LiteBans remains the authoritative store: reads use `litebans.api.Database` off the server thread, while writes are routed through LiteBans' namespaced console commands on the server thread. SourceAdmin never writes directly to LiteBans tables. Its own SQLite punishment repository is not used in this mode.
+
+The adapter supports UUID bans, temporary bans, mutes, temporary mutes, unban, unmute, kick, warn, active login checks, punishment history and counts. LiteBans owns expiration; SourceAdmin does not run expiry mutations against its database. The API dependency is compile-time provided and is not shaded into SourceAdmin.
+
+AdvancedBan and LibertyBans remain guarded but not adapted. Do not enable more than one external punishment provider alongside SourceAdmin's native punishment authority. Validate LiteBans command syntax, permissions and the exact LiteBans build on a staging server before production.
