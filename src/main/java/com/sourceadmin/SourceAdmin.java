@@ -138,9 +138,9 @@ public final class SourceAdmin extends JavaPlugin {
         } else {
             getLogger().warning("External punishment provider(s) detected: "
                     + String.join(", ", externalPunishmentProviders)
-                    + ". SourceAdmin punishment commands and GUI are disabled to avoid competing sanction authorities. "
-                    + "A single LiteBans installation is supported only when its public API is available; "
-                    + "multiple/other providers remain guarded.");
+                    + ". Native punishments, /ban-family commands and SourceAdmin punishment GUI are disabled "
+                    + "to prevent competing sanction authorities. A single LiteBans installation is supported "
+                    + "only when its public API is available; multiple/other providers remain guarded.");
         }
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
