@@ -517,7 +517,7 @@ public final class StaffService {
         entering.remove(uuid);
         CompletableFuture<Void> pendingSave = pendingEntrySaves.remove(uuid);
         if (pendingSave != null) {
-            pendingSave.thenCompose(ignored -> repository.delete(uuid))
+            deleteAfterSuccessfulSave(pendingSave, () -> repository.delete(uuid))
                     .whenComplete((deleted, error) -> {
                         if (error != null || !Boolean.TRUE.equals(deleted)) {
                             plugin.getLogger().log(java.util.logging.Level.WARNING,
