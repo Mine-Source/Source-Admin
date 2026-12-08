@@ -124,7 +124,7 @@ async function verifyRecoveryAndPlayerWorkflows() {
       "SourceAdmin global mute marker must reject direct SourceMail API sends", 10000);
     await waitUntil(() => targetMessages.slice(targetBeforeMutedMessage).some((m) => /sanción global|global mute/i.test(m)),
       "SourceChat must reject private-message and mail sends through the global-mute marker", 10000);
-    await waitUntil(() => targetMessages.slice(targetBeforeMutedMessage).some((m) => /silenciad|muted/i.test(m)),
+    await waitUntil(() => targetMessages.slice(targetBeforeMutedMessage).some((m) => /mutead|muted/i.test(m)),
       "SourceAdmin command guard must still block the configured /conv command", 10000);
     await sleep(1200);
     assert(!staffMessages.slice(staffBeforeMutedMessage).some((m) =>
