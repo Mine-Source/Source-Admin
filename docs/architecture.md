@@ -66,17 +66,24 @@ Los contratos para proveedores de sanciones, si se exponen a terceros, deben dis
 8. Pruebas consolidadas de contratos y flujos críticos; evitar tests triviales redundantes.
 9. Mantener el objetivo de un solo servidor Paper y Java 21 en esta línea.
 
-## Brechas que deben cerrarse en el código actual
+## Estado de implementación en esta rama
 
-La implementación 1.1.0-rc.1 todavía conserva un módulo y comandos de sanciones nativos SQLite, un backend interno de proveedor, un adaptador LiteBans específico y un marcador de mute que puede consumir SourceChat. También detecta AdvancedBan/LibertyBans sin adaptarlos. Esas piezas no representan todavía el objetivo final descrito aquí.
+La refactorización ya aplicada en esta rama:
+- Retira el backend SQLite nativo de sanciones como fallback activo.
+- Archiva los registros históricos que existían en la tabla nativa mediante migración, sin borrarlos.
+- Elimina los alias globales de sanciones del descriptor; los comandos siguen perteneciendo al proveedor especializado.
+- Deja la integración de sanciones desactivada por defecto y solo registra el adaptador LiteBans cuando su API pública está presente y es el único proveedor conocido activo.
+- Si falta un proveedor compatible o hay ambigüedad, no se ofrece gestión de sanciones; los módulos de staff, reportes, HelpOP, auditoría y servidor siguen habilitados.
+- Retira el enforcement duplicado de login/chat y el marcador de mute específico para SourceChat. SourceAdmin no necesita ni consulta SourceChat para funcionar.
+- Conserva la API pública v1 de addons y su JAR independiente.
 
-La siguiente refactorización debe:
-1. Retirar el backend nativo SQLite de sanciones como autoridad de fallback.
-2. Convertir sanciones en una integración opcional y desacoplada; mantener LiteBans solo mediante API pública y añadir adaptadores cuando exista contrato público verificable.
-3. Sustituir la detección que desactiva sanciones por proveedor por selección/estado de adaptadores que no afecte a módulos no relacionados.
-4. Aislar el puente de mute hacia SourceChat como integración opcional; no conceder ni requerir permisos especiales de SourceChat para el funcionamiento de SourceAdmin.
-5. Revisar comandos, menús, permisos, configuración, migraciones, mensajes y documentación para eliminar las funciones que SourceAdmin no debe poseer.
-6. Mantener la API pública v1 de addons compatible; diseñar por separado cualquier SPI futuro para proveedores.
-7. Ejecutar una única validación consolidada de compilación y flujos críticos al terminar la refactorización.
+## Trabajo pendiente para competir con las suites administrativas grandes
 
-No declarar esta refactorización terminada hasta que el código, no solo la documentación, cumpla estos requisitos.
+1. Diseñar y publicar un SPI de proveedores de sanciones versionado, separado de los tipos internos actuales. Esto permitirá que otros plugins/addons implementen adaptadores sin acoplarse a clases privadas.
+2. Incorporar adaptadores para AdvancedBan, LibertyBans y otros proveedores solo cuando exista una API pública o contrato oficial verificable; no recurrir a escrituras SQL privadas ni reflexión frágil.
+3. Mejorar el contrato de integraciones para descubrir capacidades, estado, compatibilidad de versiones y motivos de indisponibilidad desde la GUI de SourceAdmin.
+4. Completar la auditoría funcional de herramientas administrativas, staff, mantenimiento, permisos, snapshots y recuperación; eliminar código/configuración heredados que ya no tengan consumidor.
+5. Mantener SourceAdmin probadamente independiente: CI de arranque sin SourceChat ni plugins de sanciones, y pruebas separadas para integraciones opcionales.
+6. Completar aceptación manual de LiteBans en staging y pruebas de carga/soak en Paper real antes de declarar producción.
+
+No declarar paridad o superioridad global sin comparar únicamente funcionalidades que pertenecen al alcance de SourceAdmin y probarlas bajo condiciones equivalentes.
