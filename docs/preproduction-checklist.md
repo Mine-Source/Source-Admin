@@ -66,7 +66,8 @@ This checklist is the required gate before installing SourceAdmin on a live serv
 
 - [ ] Test permanent and temporary bans, unban, permanent and temporary mute, unmute, kick, warn and history.
 - [ ] Test valid combined durations and malformed/overflowing durations; invalid input must not turn into a permanent punishment.
-- [ ] Test global mute against normal chat, `/msg`, `/r`, `/conv`, `/mail` and namespaced command labels used by SourceChat; add any custom communication command aliases to `punishments.yml`.
+- [ ] Test global mute against public chat, `/msg`, `/r`, `/conv`, `/mail`, SourceMail GUI/API sends and namespaced command labels used by SourceChat; add any custom communication command aliases to `punishments.yml`.
+- [ ] Verify the internal `sourceadmin.muted` marker is attached on login/apply, removed on unmute/expiry/quit/module shutdown, and never granted through staff wildcard permissions. Reconnect and reload the module while a mute is active.
 - [ ] Confirm staff chat and private support/report commands behave according to the server's moderation policy.
 - [ ] Test expiry after restart and revoke of active punishments.
 - [ ] Simulate an unavailable/corrupt punishment database during login; login verification must fail closed rather than bypass an active ban.
