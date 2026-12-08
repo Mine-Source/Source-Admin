@@ -31,10 +31,6 @@
             <url>https://repo.helpch.at/releases/</url>
         </repository>
         <repository>
-            <id>playpro</id>
-            <url>https://maven.playpro.com</url>
-        </repository>
-        <repository>
             <id>libertybans-api</id>
             <url>https://mvn-repo.arim.space/affero-gpl3/</url>
         </repository>
@@ -72,12 +68,6 @@
             <groupId>space.arim.libertybans</groupId>
             <artifactId>bans-api</artifactId>
             <version>1.1.4</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>net.coreprotect</groupId>
-            <artifactId>coreprotect</artifactId>
-            <version>25.0</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

@@ -30,17 +30,26 @@ public final class PermissionService {
         return bridge;
     }
 
+    private boolean hasGlobal(CommandSender actor, String node) {
+        return actor instanceof Player player
+                ? bridge.hasGlobalPermission(player.getUniqueId(), node)
+                : actor.hasPermission(node);
+    }
+
     private boolean canEdit(CommandSender actor, Subject subject) {
-        if (!plugin.permissions().require(actor, Permissions.PERMISSIONS_MANAGE)) {
+        if (!plugin.permissions().require(actor, Permissions.PERMISSIONS_MANAGE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_MANAGE)) {
+            plugin.languages().send(actor, "perms.msg.escalation",
+                    Placeholders.of("node", Permissions.PERMISSIONS_MANAGE));
             return false;
         }
         if (!subject.group() && actor instanceof Player player && player.getUniqueId().equals(subject.uuid())
-                && !player.hasPermission(Permissions.PERMISSIONS_SELF)) {
+                && !hasGlobal(actor, Permissions.PERMISSIONS_SELF)) {
             plugin.languages().send(actor, "perms.msg.self");
             return false;
         }
         if (subject.group() && actor instanceof Player player
-                && !player.hasPermission(Permissions.PERMISSIONS_ESCALATE)
+                && !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)
                 && bridge.isUserInGroup(player.getUniqueId(), subject.id())) {
             plugin.languages().send(actor, "perms.msg.self-group");
             return false;
@@ -49,13 +58,11 @@ public final class PermissionService {
     }
 
     private boolean canGrant(CommandSender actor, String node) {
-        if (actor.hasPermission(Permissions.PERMISSIONS_ESCALATE)) {
+        if (hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
             return true;
         }
         String lower = node.toLowerCase(Locale.ROOT);
-        boolean heldGlobally = actor instanceof Player player
-                ? bridge.hasGlobalPermission(player.getUniqueId(), lower)
-                : actor.hasPermission(lower);
+        boolean heldGlobally = hasGlobal(actor, lower);
         if (lower.contains("*") || lower.startsWith("sourceadmin.") || !heldGlobally) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", node));
             return false;
@@ -143,10 +150,8 @@ public final class PermissionService {
             if (afterwards != null) afterwards.run();
             return;
         }
-        if (!actor.hasPermission(Permissions.PERMISSIONS_ESCALATE)
-                && !(actor instanceof Player player
-                ? bridge.hasGlobalPermission(player.getUniqueId(), "group." + key.toLowerCase(Locale.ROOT))
-                : actor.hasPermission("group." + key.toLowerCase(Locale.ROOT)))) {
+        if (!hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)
+                && !hasGlobal(actor, "group." + key.toLowerCase(Locale.ROOT))) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "group." + key));
             if (afterwards != null) afterwards.run();
             return;
@@ -175,8 +180,8 @@ public final class PermissionService {
             if (afterwards != null) afterwards.run();
             return;
         }
-        if (!actor.hasPermission(Permissions.PERMISSIONS_ESCALATE)
-                && !actor.hasPermission("group." + key.toLowerCase(Locale.ROOT))) {
+        if (!hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)
+                && !hasGlobal(actor, "group." + key.toLowerCase(Locale.ROOT))) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "group." + key));
             if (afterwards != null) afterwards.run();
             return;
@@ -195,7 +200,7 @@ public final class PermissionService {
             if (afterwards != null) afterwards.run();
             return;
         }
-        if (!actor.hasPermission(Permissions.PERMISSIONS_ESCALATE)) {
+        if (!hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "track." + key));
             if (afterwards != null) afterwards.run();
             return;

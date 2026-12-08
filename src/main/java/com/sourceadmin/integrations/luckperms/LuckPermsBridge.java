@@ -8,6 +8,7 @@ import net.luckperms.api.model.PermissionHolder;
 import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.Node;
+import net.luckperms.api.query.QueryOptions;
 import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.node.types.PermissionNode;
@@ -152,7 +153,7 @@ public final class LuckPermsBridge implements PermissionBridge {
     @Override
     public boolean isUserInGroup(UUID uuid, String groupName) {
         User user = luckPerms.getUserManager().getUser(uuid);
-        return user != null && user.getInheritedGroups(ImmutableContextSet.empty()).stream()
+        return user != null && user.getInheritedGroups(QueryOptions.nonContextual()).stream()
                 .anyMatch(group -> group.getName().equalsIgnoreCase(groupName));
     }
 
@@ -160,7 +161,7 @@ public final class LuckPermsBridge implements PermissionBridge {
     public boolean hasGlobalPermission(UUID uuid, String node) {
         User user = luckPerms.getUserManager().getUser(uuid);
         return user != null && user.getCachedData()
-                .getPermissionData(ImmutableContextSet.empty()).checkPermission(node).asBoolean();
+                .getPermissionData(QueryOptions.nonContextual()).checkPermission(node).asBoolean();
     }
 
     @Override

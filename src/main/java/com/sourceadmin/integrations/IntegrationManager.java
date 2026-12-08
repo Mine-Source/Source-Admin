@@ -47,14 +47,16 @@ public final class IntegrationManager {
         }
         if (name.equalsIgnoreCase("CoreProtect")) {
             try {
+                ClassLoader loader = target.getClass().getClassLoader();
+                Class<?> apiType = Class.forName("net.coreprotect.CoreProtectAPI", true, loader);
                 Object api = target.getClass().getMethod("getAPI").invoke(target);
-                boolean enabled = (boolean) api.getClass().getMethod("isEnabled").invoke(api);
-                int apiVersion = (int) api.getClass().getMethod("APIVersion").invoke(api);
+                boolean enabled = (boolean) apiType.getMethod("isEnabled").invoke(api);
+                int apiVersion = (int) apiType.getMethod("APIVersion").invoke(api);
                 if (!enabled || apiVersion < 13)
                     return incompatible(name, version, "Requires enabled CoreProtect API v13 (25.0+)");
                 return new Integration(name, Status.AVAILABLE, version, "Public API v" + apiVersion,
                         List.of("block-history", "entity-history", "container-history", "item-history", "username-history"));
-            } catch (ReflectiveOperationException | RuntimeException ex) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
                 return incompatible(name, version, "CoreProtect public API unavailable or incompatible");
             }
         }
