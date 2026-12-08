@@ -37,11 +37,14 @@ public final class SourceAdminApiProbe extends JavaPlugin {
         if (!api.registeredAddons().contains("ci-api-probe")) {
             throw new IllegalStateException("Addon registration was not visible");
         }
+        boolean duplicateRejected = false;
         try {
             api.registerAddon(this, addon("ci-api-probe", api, disabled));
-            throw new IllegalStateException("Duplicate addon ID was accepted");
         } catch (IllegalStateException expected) {
-            // expected
+            duplicateRejected = true;
+        }
+        if (!duplicateRejected) {
+            throw new IllegalStateException("Duplicate addon ID was accepted");
         }
         if (!api.unregisterAddon(this, "ci-api-probe") || disabled.get() != 1) {
             throw new IllegalStateException("Owner-scoped unregister did not invoke addon shutdown");
