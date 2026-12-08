@@ -34,6 +34,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Optional;
+import java.util.Arrays;
+import java.util.List;
 import com.sourceadmin.core.ChatPromptService;
 import com.sourceadmin.core.PlayerLookupService;
 import com.sourceadmin.commands.CommunityCommands;
@@ -45,6 +47,7 @@ import com.sourceadmin.modules.community.CommunityModules;
 import com.sourceadmin.modules.permissions.PermissionsModule;
 import com.sourceadmin.modules.player.PlayerToolsModule;
 import com.sourceadmin.modules.punishments.PunishmentModule;
+import com.sourceadmin.modules.punishments.PunishmentProviderGuard;
 import com.sourceadmin.modules.server.ServerModule;
 import com.sourceadmin.modules.staff.StaffModule;
 import com.sourceadmin.modules.staff.StaffService;
@@ -75,6 +78,7 @@ public final class SourceAdmin extends JavaPlugin {
     private ModuleManager modules;
     private ChatPromptService prompts;
     private PlayerLookupService lookup;
+    private List<String> externalPunishmentProviders = List.of();
 
     @Override
     public void onEnable() {
@@ -117,7 +121,17 @@ public final class SourceAdmin extends JavaPlugin {
         modules = new ModuleManager(this);
         modules.register(new AuditModule(this, new AuditRepository(database)));
         modules.register(new PlayerToolsModule(this));
-        modules.register(new PunishmentModule(this));
+        externalPunishmentProviders = PunishmentProviderGuard.detect(Arrays.stream(getServer().getPluginManager().getPlugins())
+                .map(org.bukkit.plugin.Plugin::getName).toList());
+        if (externalPunishmentProviders.isEmpty()) {
+            modules.register(new PunishmentModule(this));
+        } else {
+            getLogger().warning("External punishment provider(s) detected: "
+                    + String.join(", ", externalPunishmentProviders)
+                    + ". Native punishments, /ban-family commands and SourceAdmin punishment GUI are disabled "
+                    + "to prevent competing sanction authorities. No provider API adapter is available yet; "
+                    + "use the external provider's own commands until an adapter is installed.");
+        }
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
         modules.register(new CommunityModules.Helpop(this));
@@ -177,14 +191,16 @@ public final class SourceAdmin extends JavaPlugin {
         bind("report", new CommunityCommands.Report(this));
         bind("helpop", new CommunityCommands.Helpop(this));
         bind("suggest", new CommunityCommands.Suggest(this));
-        bind("ban", PunishCommand.ban(this));
-        bind("tempban", PunishCommand.tempban(this));
-        bind("unban", PunishCommand.unban(this));
-        bind("mute", PunishCommand.mute(this));
-        bind("tempmute", PunishCommand.tempmute(this));
-        bind("unmute", PunishCommand.unmute(this));
-        bind("kick", PunishCommand.kick(this));
-        bind("warn", PunishCommand.warn(this));
+        if (externalPunishmentProviders.isEmpty()) {
+            bind("ban", PunishCommand.ban(this));
+            bind("tempban", PunishCommand.tempban(this));
+            bind("unban", PunishCommand.unban(this));
+            bind("mute", PunishCommand.mute(this));
+            bind("tempmute", PunishCommand.tempmute(this));
+            bind("unmute", PunishCommand.unmute(this));
+            bind("kick", PunishCommand.kick(this));
+            bind("warn", PunishCommand.warn(this));
+        }
         bind("freeze", new StaffCommands.Freeze(this));
         bind("vanish", new StaffCommands.Vanish(this));
         bind("staffchat", new StaffCommands.Chat(this));
@@ -305,6 +321,11 @@ public final class SourceAdmin extends JavaPlugin {
     /** A module's service, empty while the module is disabled or unavailable. */
     public <T> Optional<T> service(Class<T> type) {
         return services.get(type);
+    }
+
+    /** Installed specialist sanction providers; non-empty means native sanctions are fail-closed. */
+    public List<String> externalPunishmentProviders() {
+        return externalPunishmentProviders;
     }
 
     public Optional<StaffService> staff() {
