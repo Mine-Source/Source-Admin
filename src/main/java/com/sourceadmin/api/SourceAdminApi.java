@@ -3,7 +3,10 @@ package com.sourceadmin.api;
 import org.bukkit.plugin.Plugin;
 import java.util.Set;
 
-/** Public, versioned integration contract for external SourceAdmin addons. */
+/**
+ * Public, versioned integration contract for external SourceAdmin addons.
+ * All methods except apiVersion() and pluginVersion() must be called on the server primary thread.
+ */
 public interface SourceAdminApi {
     int API_VERSION = 1;
     int apiVersion();

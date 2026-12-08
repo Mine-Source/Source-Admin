@@ -29,7 +29,10 @@ public final class SourceAdminApiImpl implements SourceAdminApi, Listener, AutoC
 
     @Override public int apiVersion() { return API_VERSION; }
     @Override public String pluginVersion() { return plugin.getPluginMeta().getVersion(); }
-    @Override public boolean isModuleEnabled(String id) { return id != null && plugin.modules().isActive(id); }
+    @Override public boolean isModuleEnabled(String id) {
+        requirePrimaryThread();
+        return id != null && plugin.modules().isActive(id);
+    }
 
     @Override
     public java.util.Optional<com.sourceadmin.api.PunishmentCapabilities> punishmentCapabilities() {
@@ -40,6 +43,7 @@ public final class SourceAdminApiImpl implements SourceAdminApi, Listener, AutoC
 
     @Override
     public Set<String> enabledModules() {
+        requirePrimaryThread();
         Set<String> result = new LinkedHashSet<>();
         for (ModuleManager.ModuleInfo module : plugin.modules().list()) {
             if (module.active()) result.add(module.id());
@@ -66,9 +70,9 @@ public final class SourceAdminApiImpl implements SourceAdminApi, Listener, AutoC
         addons.put(id, registration);
         try {
             addon.onEnable(this);
-        } catch (Throwable error) {
+        } catch (RuntimeException | LinkageError error) {
             addons.remove(id, registration);
-            try { addon.onDisable(); } catch (Throwable cleanup) { error.addSuppressed(cleanup); }
+            try { addon.onDisable(); } catch (RuntimeException | LinkageError cleanup) { error.addSuppressed(cleanup); }
             throw new AddonLifecycleException("Addon failed to enable: " + id, error);
         }
         plugin.getLogger().info("External addon enabled: " + id + " (" + owner.getName() + ")");
@@ -83,10 +87,14 @@ public final class SourceAdminApiImpl implements SourceAdminApi, Listener, AutoC
         return true;
     }
 
-    @Override public Set<String> registeredAddons() { return Set.copyOf(addons.keySet()); }
+    @Override public Set<String> registeredAddons() {
+        requirePrimaryThread();
+        return Set.copyOf(addons.keySet());
+    }
 
     @EventHandler
     public void onPluginDisable(PluginDisableEvent event) {
+        requirePrimaryThread();
         Plugin owner = event.getPlugin();
         for (Map.Entry<String, Registration> entry : Map.copyOf(addons).entrySet()) {
             if (entry.getValue().owner() == owner) disable(entry.getKey(), entry.getValue());

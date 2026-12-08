@@ -7,6 +7,8 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** CI-only black-box test of SourceAdmin's public addon lifecycle API. */
@@ -40,10 +42,33 @@ public final class SourceAdminApiProbe extends JavaPlugin {
             // expected
         }
 
+        boolean offThreadRejected = CompletableFuture.supplyAsync(() -> {
+            try {
+                api.enabledModules();
+                return false;
+            } catch (IllegalStateException expected) {
+                return true;
+            }
+        }).get(2, TimeUnit.SECONDS);
+        if (!offThreadRejected) throw new IllegalStateException("Off-thread API access was not rejected");
+
         AtomicInteger disabled = new AtomicInteger();
+        boolean reservedRejected = false;
+        try {
+            api.registerAddon(this, addon("staff", api, disabled));
+        } catch (IllegalStateException expected) {
+            reservedRejected = true;
+        }
+        if (!reservedRejected) throw new IllegalStateException("Built-in module ID was not reserved");
         api.registerAddon(this, addon("ci-api-probe", api, disabled));
         if (!api.registeredAddons().contains("ci-api-probe")) {
             throw new IllegalStateException("Addon registration was not visible");
+        }
+        try {
+            api.registeredAddons().add("should-fail");
+            throw new IllegalStateException("Addon snapshot must be immutable");
+        } catch (UnsupportedOperationException expected) {
+            // expected
         }
         boolean duplicateRejected = false;
         try {
@@ -75,9 +100,13 @@ public final class SourceAdminApiProbe extends JavaPlugin {
         return new SourceAdminAddon() {
             @Override public String id() { return id; }
             @Override public void onEnable(SourceAdminApi api) {
+                if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Addon enable callback was not on primary thread");
                 if (api != expectedApi) throw new IllegalStateException("Unexpected API instance");
             }
-            @Override public void onDisable() { disabled.incrementAndGet(); }
+            @Override public void onDisable() {
+                if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Addon disable callback was not on primary thread");
+                disabled.incrementAndGet();
+            }
         };
     }
 }
