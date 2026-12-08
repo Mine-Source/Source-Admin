@@ -2081,3 +2081,10 @@ coreprotect:
       actor: <gray>Por <white>{actor}</white> · {date}
       location: <dark_gray>{world} {x}, {y}, {z}
       rolled-back: <yellow>Revertido
+
+profile:
+  gui:
+    reports: <gold>Historial de reportes
+    reports-lore:
+      - <gray>Consulta reportes realizados
+      - <gray>contra este jugador.

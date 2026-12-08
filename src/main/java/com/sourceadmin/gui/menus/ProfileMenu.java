@@ -56,6 +56,14 @@ public final class ProfileMenu extends Menu {
             item("notes", "player-notes", who, 15, "navigate", Permissions.PLAYER_NOTES,
                     click -> NotesMenu.open(plugin, viewer, this, target));
         }
+        if (module("reports") && plugin.permissions().has(viewer, Permissions.REPORT_MANAGE)) {
+            ItemStack reports = plugin.icons().simple(Material.WRITABLE_BOOK,
+                    plugin.languages().component(viewer, "profile.gui.reports"),
+                    plugin.languages().components(viewer, "profile.gui.reports-lore"));
+            put(20, reports, new MenuButton(click ->
+                    ReportCenterMenu.open(plugin, viewer, this, null, false, target.name()),
+                    Permissions.REPORT_MANAGE, "navigate"));
+        }
         if (module("coreprotect") && plugin.permissions().has(viewer, Permissions.COREPROTECT_LOOKUP)) {
             ItemStack history = plugin.icons().simple(Material.OBSERVER,
                     plugin.languages().component(viewer, "coreprotect.gui.button"),

@@ -59,3 +59,7 @@ Una build correcta no sustituye la prueba en el servidor real del operador. Sour
 ## Integración CoreProtect
 
 CoreProtect es la fuente de verdad para historial de bloques, entidades, contenedores y transacciones de objetos. SourceAdmin consulta mediante API v13 fuera del hilo principal, con ventana de 30 días y límite combinado de 100 entradas mostradas. No se incluye historial de chat/comandos ni rollbacks/restores en esta integración inicial.
+
+## Diagnóstico operacional
+
+La pantalla de diagnóstico reúne versiones de Paper/Java, memoria y threads de la JVM, estado de los módulos, estado/capacidades de integraciones y una consulta de salud SQLite ejecutada en el hilo de base de datos. No realiza escaneos costosos ni consultas síncronas desde el hilo principal.

@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
@@ -115,6 +116,16 @@ public final class DatabaseManager implements AutoCloseable {
             }
             throw ex;
         }
+    }
+
+    /** Lightweight asynchronous health probe used by the diagnostics screen. */
+    public CompletableFuture<Boolean> healthCheck() {
+        return supply(conn -> {
+            try (Statement statement = conn.createStatement();
+                 ResultSet result = statement.executeQuery("SELECT 1")) {
+                return result.next() && result.getInt(1) == 1;
+            }
+        });
     }
 
     /** Runs a database operation asynchronously on the database thread. */

@@ -85,3 +85,7 @@ No declarar paridad o superioridad global sin comparar únicamente funcionalidad
 - CoreProtect conserva sus registros como fuente de verdad. SourceAdmin consulta su API pública de forma asíncrona y nunca accede directamente a sus tablas.
 - La integración de CoreProtect requiere API v13 (CoreProtect 25.0+) y expone historial de bloques, entidades, contenedores y transacciones de objetos. Las consultas se limitan a 30 días y 100 resultados por categoría.
 - El perfil no expone historial de chat ni comandos de CoreProtect en esta etapa. Los rollbacks/restores tampoco se habilitan sin un flujo separado de previsualización, alcance y confirmación.
+
+## Perfil de investigación y expedientes
+
+El perfil del jugador centraliza notas internas, historial de sanciones del proveedor activo, reportes presentados contra el jugador y, si CoreProtect está disponible, su actividad registrada. Los expedientes de reporte conservan asignación, estado, comentarios internos y ubicación inicial; desde el expediente se puede abrir la investigación de CoreProtect sin duplicar registros externos.

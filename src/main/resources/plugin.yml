@@ -49,6 +49,7 @@ permissions:
       sourceadmin.settings.language: true
       sourceadmin.settings.sounds: true
       sourceadmin.modules.view: true
+      sourceadmin.diagnostics.view: true
       sourceadmin.reload: true
       sourceadmin.player.view: true
       sourceadmin.player.teleport: true
@@ -201,6 +202,9 @@ permissions:
     default: false
   sourceadmin.modules.view:
     description: "View modules and integrations"
+    default: false
+  sourceadmin.diagnostics.view:
+    description: "View server and integration diagnostics"
     default: false
   sourceadmin.reload:
     description: "Reload configuration"

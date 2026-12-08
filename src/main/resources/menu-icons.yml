@@ -987,3 +987,9 @@ icons:
     name: lang:icons.logs-export.name
     lore:
     - lang:icons.logs-export.lore
+
+  coreprotect-history:
+    material: OBSERVER
+    name: lang:coreprotect.gui.button
+    lore:
+    - lang:coreprotect.gui.button-lore
