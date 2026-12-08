@@ -2056,6 +2056,7 @@ perms:
     failed: <red>El cambio para <aqua>{subject}</aqua> no se aplicó (<white>{detail}</white>).
     self: <red>No puedes editar tus propios permisos.
     self-group: <red>No puedes editar un grupo que forma parte de tus propios permisos.
+    context-readonly: <yellow>Los permisos contextuales y temporales son de solo lectura aquí para evitar cambios globales accidentales.
     escalation: <red>No puedes conceder <white>{node}</white> porque tú no lo tienes.
     invalid-node: <red>Nodo de permiso inválido.
     no-group: <red>El grupo <white>{group}</white> no existe.

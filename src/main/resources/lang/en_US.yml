@@ -2057,6 +2057,7 @@ perms:
     failed: <red>The change for <aqua>{subject}</aqua> was not applied (<white>{detail}</white>).
     self: <red>You cannot edit your own permissions.
     self-group: <red>You cannot edit a group that contributes to your own permissions.
+    context-readonly: <yellow>Contextual and temporary nodes are read-only here to prevent accidental global changes.
     escalation: <red>You cannot grant <white>{node}</white> because you do not have it yourself.
     invalid-node: <red>Invalid permission node.
     no-group: <red>The group <white>{group}</white> does not exist.
