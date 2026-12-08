@@ -28,7 +28,7 @@ class PunishmentRepositoryTest {
     private PunishmentBackend backend;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         Logger logger = Logger.getLogger("SourceAdmin-PunishmentRepositoryTest");
         database = new DatabaseManager(tempDir.resolve("punishments.db"), true, logger);
         database.open();
