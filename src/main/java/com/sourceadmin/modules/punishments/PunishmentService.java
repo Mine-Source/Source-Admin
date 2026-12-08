@@ -183,9 +183,10 @@ public final class PunishmentService {
     private void applied(CommandSender actor, Target target, Punishment p) {
         Player online = plugin.getServer().getPlayer(target.uuid());
         Placeholders ph = describe(p);
+        boolean providerHandlesPlayerEffects = "litebans".equals(backend.providerId());
         switch (p.type()) {
             case BAN -> {
-                if (online != null) {
+                if (!providerHandlesPlayerEffects && online != null) {
                     online.kick(screen(online.getUniqueId(), "punish.screen.ban", p));
                 }
             }
@@ -193,17 +194,20 @@ public final class PunishmentService {
                 activeMutes.put(p.uuid(), p);
                 scheduleMuteExpiry(p);
                 if (online != null) {
+                    // Publish the Source ecosystem marker even when LiteBans owns chat enforcement.
                     applyGlobalMuteMarker(online);
-                    plugin.languages().send(online, "punish.msg.you-muted", ph);
+                    if (!providerHandlesPlayerEffects) {
+                        plugin.languages().send(online, "punish.msg.you-muted", ph);
+                    }
                 }
             }
             case KICK -> {
-                if (online != null) {
+                if (!providerHandlesPlayerEffects && online != null) {
                     online.kick(screen(online.getUniqueId(), "punish.screen.kick", p));
                 }
             }
             case WARN -> {
-                if (online != null) {
+                if (!providerHandlesPlayerEffects && online != null) {
                     plugin.languages().send(online, "punish.msg.you-warned", ph);
                     plugin.sounds().play(online, "error");
                 }
@@ -270,7 +274,7 @@ public final class PunishmentService {
                     String name = type == Type.BAN ? "unban" : "unmute";
                     plugin.languages().send(actor, "punish.msg." + name, ph);
                     Player online = plugin.getServer().getPlayer(target.uuid());
-                    if (online != null && type == Type.MUTE) {
+                    if (online != null && type == Type.MUTE && !"litebans".equals(backend.providerId())) {
                         plugin.languages().send(online, "punish.msg.you-unmuted", ph);
                     }
                     plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY,

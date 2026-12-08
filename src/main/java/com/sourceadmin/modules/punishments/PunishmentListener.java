@@ -34,6 +34,11 @@ public final class PunishmentListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onChat(AsyncChatEvent event) {
+        // LiteBans already cancels chat and emits its configured feedback. SourceAdmin still
+        // publishes sourceadmin.muted for SourceChat, but must not double-enforce the same chat.
+        if ("litebans".equals(service.backendId())) {
+            return;
+        }
         Player player = event.getPlayer();
         Optional<Punishment> mute = service.activeMute(player.getUniqueId());
         if (mute.isPresent()) {
@@ -72,6 +77,9 @@ public final class PunishmentListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent event) {
+        if ("litebans".equals(service.backendId())) {
+            return;
+        }
         Player player = event.getPlayer();
         Optional<Punishment> mute = service.activeMute(player.getUniqueId());
         if (mute.isEmpty()) {

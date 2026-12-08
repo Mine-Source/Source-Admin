@@ -149,8 +149,8 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                                 Optional.ofNullable(Database.get().getPlayerName(uuid)).orElse(uuid.toString()),
                                 Punishment.Type.valueOf(rs.getString("type")), rs.getString("reason"),
                                 parseUuid(actorUuid), rs.getString("actor_name"), rs.getLong("created_at"),
-                                expiresAt, revokedAt == null, revokedAt, rs.getString("revoked_by"),
-                                rs.getString("revoke_reason")));
+                                expiresAt, revokedAt == null && (expiresAt == null || expiresAt > System.currentTimeMillis()),
+                                revokedAt, rs.getString("revoked_by"), rs.getString("revoke_reason")));
                     }
                 }
             } catch (SQLException ex) {
@@ -203,13 +203,13 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         long start = entry.getDateStart();
         long end = entry.getDateEnd();
         Long expires = entry.isPermanent() || end <= 0L ? null : end;
-        long revoked = entry.getRemovedByDate();
-        Long revokedAt = revoked <= 0L ? null : revoked;
+        // LiteBans API 0.6.1 exposes current-entry metadata, but not revocation timestamp/reason.
+        // Historical revocation details are read from LiteBans' documented prepared-statement API.
         return new Punishment(entry.getId(), uuid,
                 Optional.ofNullable(Database.get().getPlayerName(uuid)).orElse(uuid.toString()),
                 type, entry.getReason(), parseUuid(entry.getExecutorUUID()),
                 Optional.ofNullable(entry.getExecutorName()).orElse("Console"), start, expires,
-                entry.isActive(), revokedAt, entry.getRemovedByName(), entry.getRemovedByReason());
+                entry.isActive(), null, null, null);
     }
 
     private String mutationCommand(Punishment p) {
