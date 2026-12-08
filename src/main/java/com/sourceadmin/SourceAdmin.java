@@ -166,7 +166,9 @@ public final class SourceAdmin extends JavaPlugin {
         modules.register(new WorldModule(this));
         modules.register(new ServerModule(this));
         modules.register(new PermissionsModule(this));
-        modules.register(new CoreProtectModule(this));
+        if (integrations.isAvailable("CoreProtect")) {
+            modules.register(new CoreProtectModule(this));
+        }
         modules.register(new PlaceholderModule(this));
         modules.applyConfiguration();
 
