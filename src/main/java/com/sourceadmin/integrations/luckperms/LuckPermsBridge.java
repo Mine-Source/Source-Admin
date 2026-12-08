@@ -153,7 +153,7 @@ public final class LuckPermsBridge implements PermissionBridge {
     @Override
     public boolean isUserInGroup(UUID uuid, String groupName) {
         User user = luckPerms.getUserManager().getUser(uuid);
-        return user != null && user.getInheritedGroups(QueryOptions.nonContextual()).stream()
+        return user == null || user.getInheritedGroups(QueryOptions.nonContextual()).stream()
                 .anyMatch(group -> group.getName().equalsIgnoreCase(groupName));
     }
 
@@ -162,13 +162,6 @@ public final class LuckPermsBridge implements PermissionBridge {
         User user = luckPerms.getUserManager().getUser(uuid);
         return user != null && user.getCachedData()
                 .getPermissionData(QueryOptions.nonContextual()).checkPermission(node).asBoolean();
-    }
-
-    @Override
-    public boolean isUserInGroup(UUID uuid, String groupName) {
-        User user = luckPerms.getUserManager().getUser(uuid);
-        return user == null || user.getInheritedGroups(ImmutableContextSet.empty()).stream()
-                .anyMatch(group -> group.getName().equalsIgnoreCase(groupName));
     }
 
     @Override

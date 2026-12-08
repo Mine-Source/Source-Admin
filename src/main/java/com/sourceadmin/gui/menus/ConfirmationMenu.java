@@ -35,7 +35,7 @@ public final class ConfirmationMenu extends Menu {
     @Override protected void build() {
         if (requiresSecondConfirmation() && !armed) {
             Component armName = plugin.languages().component(viewer, "gui.confirm.arm-name");
-            List<Component> armLore = plugin.languages().components(viewer, "gui.confirm.arm-lore");
+            List<Component> armLore = plugin.languages().components(viewer, "gui.confirm.arm-lore", Placeholders.EMPTY);
             put(11, plugin.icons().build(viewer, "confirm-arm", armName, armLore),
                     new MenuButton(click -> {
                         if (permission != null && !plugin.permissions().require(viewer, permission)) return;

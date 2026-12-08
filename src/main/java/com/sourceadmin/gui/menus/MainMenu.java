@@ -73,7 +73,7 @@ public final class MainMenu extends Menu {
         if (plugin.permissions().has(viewer, Permissions.DIAGNOSTICS_VIEW)) {
             put(24, plugin.icons().simple(Material.COMPARATOR,
                     plugin.languages().component(viewer, "diagnostics.gui.button"),
-                    plugin.languages().components(viewer, "diagnostics.gui.button-lore")),
+                    plugin.languages().components(viewer, "diagnostics.gui.button-lore", Placeholders.EMPTY)),
                     new MenuButton(click -> DiagnosticsMenu.open(plugin, viewer, this),
                             Permissions.DIAGNOSTICS_VIEW, "navigate"));
         }
