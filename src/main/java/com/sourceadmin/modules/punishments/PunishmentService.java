@@ -283,14 +283,27 @@ public final class PunishmentService {
 
     // ------------------------------------------------------------------ login and chat checks
 
+    record LoginPunishments(Optional<Punishment> ban, Optional<Punishment> mute) {
+    }
+
+    /** Starts both provider lookups together so login verification has one bounded wait. */
+    static CompletableFuture<LoginPunishments> findLoginPunishments(
+            PunishmentBackend backend, UUID uuid, long now) {
+        CompletableFuture<Optional<Punishment>> ban = backend.findEffective(uuid, Type.BAN, now);
+        CompletableFuture<Optional<Punishment>> mute = backend.findEffective(uuid, Type.MUTE, now);
+        return ban.thenCombine(mute, LoginPunishments::new);
+    }
+
     /** Called on the async pre-login thread: returns the ban screen message if the player is banned. */
     public Optional<Component> checkLogin(UUID uuid) {
         long now = System.currentTimeMillis();
         try {
-            Optional<Punishment> ban = backend.findEffective(uuid, Type.BAN, now).get(5, TimeUnit.SECONDS);
-            Optional<Punishment> mute = backend.findEffective(uuid, Type.MUTE, now).get(5, TimeUnit.SECONDS);
-            mute.ifPresent(m -> activeMutes.put(uuid, m));
-            return ban.map(b -> screen(uuid, "punish.screen.ban", b));
+            LoginPunishments punishments = findLoginPunishments(backend, uuid, now).get(5, TimeUnit.SECONDS);
+            // A player denied for a ban never joins, so do not retain their mute in the online cache.
+            if (punishments.ban().isEmpty()) {
+                punishments.mute().ifPresent(m -> activeMutes.put(uuid, m));
+            }
+            return punishments.ban().map(b -> screen(uuid, "punish.screen.ban", b));
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
