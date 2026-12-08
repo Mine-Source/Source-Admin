@@ -32,7 +32,7 @@ class PunishmentProviderGuardTest {
     }
 
     @Test
-    void disabledProviderDoesNotDisableNativePunishments() {
+    void disabledProviderIsNotAdvertisedAsAnActiveProvider() {
         assertTrue(PunishmentProviderGuard.detect(List.of(
                 new PunishmentProviderGuard.ProviderPlugin("LiteBans", false),
                 new PunishmentProviderGuard.ProviderPlugin("AdvancedBan", false),
