@@ -9,6 +9,23 @@ public record Punishment(long id, UUID uuid, String name, Type type, String reas
 
     public enum Type { BAN, MUTE, KICK, WARN }
 
+    /**
+     * Converts a requested duration to an expiry timestamp. Null means permanent.
+     * Only bans and mutes support durations; invalid or overflowing values are rejected.
+     */
+    static Long expiryAt(Type type, long now, Long durationMillis) {
+        if (durationMillis == null) {
+            return null;
+        }
+        if (type != Type.BAN && type != Type.MUTE) {
+            throw new IllegalArgumentException("Only bans and mutes can have a duration");
+        }
+        if (durationMillis <= 0) {
+            throw new IllegalArgumentException("Punishment duration must be positive");
+        }
+        return Math.addExact(now, durationMillis);
+    }
+
     public boolean expired(long now) {
         return expiresAt != null && expiresAt <= now;
     }
