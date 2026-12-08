@@ -105,7 +105,7 @@ public final class SourceAdminApiImpl implements SourceAdminApi, Listener, AutoC
         if (!addons.remove(id, registration)) return;
         try {
             registration.addon().onDisable();
-        } catch (Throwable error) {
+        } catch (RuntimeException | LinkageError error) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE, "External addon failed to disable: " + id, error);
         }
         plugin.getLogger().info("External addon disabled: " + id);

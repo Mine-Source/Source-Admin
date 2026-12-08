@@ -2,6 +2,35 @@
 
 SourceAdmin exposes `com.sourceadmin.api.SourceAdminApi` through Bukkit's ServicesManager. Each GitHub Release publishes `SourceAdminAPI-<version>-api.jar`; use it as a compile-only/provided dependency. The plugin JAR also contains the same API classes. Never shade or relocate them.
 
+## Compile-time dependency and plugin ordering
+
+Download the API JAR from the Build artifact or GitHub Release and place it in your project under `libs/`.
+
+Gradle:
+
+```kotlin
+dependencies {
+    compileOnly(files("libs/SourceAdminAPI-1.1.0-rc.1-api.jar"))
+}
+```
+
+Maven: install the local API JAR once, then declare it as `provided`:
+
+```bash
+mvn install:install-file -Dfile=libs/SourceAdminAPI-1.1.0-rc.1-api.jar -DgroupId=com.sourceadmin -DartifactId=sourceadmin-api -Dversion=1.1.0-rc.1 -Dpackaging=jar
+```
+
+```xml
+<dependency>
+  <groupId>com.sourceadmin</groupId>
+  <artifactId>sourceadmin-api</artifactId>
+  <version>1.1.0-rc.1</version>
+  <scope>provided</scope>
+</dependency>
+```
+
+Declare `softdepend: [SourceAdmin]` in your addon's `plugin.yml` so the service is registered before your addon's `onEnable`.
+
 ## Obtain the service
 
 ```java
@@ -33,6 +62,8 @@ public final class ExampleAddon implements SourceAdminAddon {
 // From your plugin's onEnable(), on the server primary thread:
 api.registerAddon(this, new ExampleAddon());
 ```
+
+Only `apiVersion()` and `pluginVersion()` are safe to call from asynchronous threads. Module/addon state queries and lifecycle operations are primary-thread-only; off-thread access throws immediately. Returned module/addon sets are immutable snapshots.
 
 Addon IDs must match `[a-z][a-z0-9._-]{0,47}`; built-in module IDs are reserved. Duplicate IDs, invalid owners, off-thread lifecycle calls and invalid states fail immediately rather than silently replacing an addon. If `onEnable` throws, SourceAdmin releases the ID and calls `onDisable` as best-effort cleanup.
 
