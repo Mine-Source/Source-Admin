@@ -19,16 +19,16 @@ public final class PunishmentModule extends BaseModule {
 
     @Override
     protected void start() {
-        PunishmentRepository repository = new PunishmentRepository(plugin.database());
-        PunishmentService service = provide(PunishmentService.class, new PunishmentService(plugin, repository));
+        PunishmentBackend backend = new PunishmentRepository(plugin.database());
+        PunishmentService service = provide(PunishmentService.class, new PunishmentService(plugin, backend));
         listen(new PunishmentListener(plugin, service));
-        expireSafely(repository, "startup");
+        expireSafely(backend, "startup");
         housekeeping = plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin,
-                () -> expireSafely(repository, "scheduled cleanup"), 6000L, 6000L);
+                () -> expireSafely(backend, "scheduled cleanup"), 6000L, 6000L);
         // Players already online (module enabled after startup or via reload) need their mute loaded.
         for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
             final java.util.UUID uuid = player.getUniqueId();
-            repository.findEffective(uuid, Punishment.Type.MUTE, System.currentTimeMillis())
+            backend.findEffective(uuid, Punishment.Type.MUTE, System.currentTimeMillis())
                     .whenComplete((mute, error) -> plugin.sync(() -> {
                         if (error != null) {
                             plugin.getLogger().log(java.util.logging.Level.SEVERE,
@@ -42,9 +42,9 @@ public final class PunishmentModule extends BaseModule {
         }
     }
 
-    private void expireSafely(PunishmentRepository repository, String source) {
+    private void expireSafely(PunishmentBackend backend, String source) {
         try {
-            repository.expireDue(System.currentTimeMillis()).whenComplete((expired, error) -> {
+            backend.expireDue(System.currentTimeMillis()).whenComplete((expired, error) -> {
                 if (error != null) {
                     plugin.getLogger().log(java.util.logging.Level.SEVERE,
                             "Punishment expiry failed during " + source + ".", error);
