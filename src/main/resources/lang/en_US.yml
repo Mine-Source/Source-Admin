@@ -2065,3 +2065,19 @@ prompts:
   suggestion-comment: <yellow>Type the internal comment.
   suggestion-response: <yellow>Type the public response for the author.
   suggestion-text: <yellow>Type your suggestion.
+
+coreprotect:
+  gui:
+    button: <gold>CoreProtect activity
+    button-lore:
+      - <gray>View recorded blocks, containers,
+      - <gray>items and entity activity.
+    title: <dark_gray>Activity · <white>{player}
+    loading: <yellow>Loading recorded activity…
+    empty: <gray>No activity found in the last 30 days.
+    unavailable: <red>CoreProtect is unavailable or its API is disabled.
+    entry:
+      action: <white>{action}</white> · <aqua>{object}
+      actor: <gray>By <white>{actor}</white> · {date}
+      location: <dark_gray>{world} {x}, {y}, {z}
+      rolled-back: <yellow>Rolled back

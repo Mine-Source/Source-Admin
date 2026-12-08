@@ -4,7 +4,7 @@ version: '${project.version}'
 api-version: '1.21'
 authors: [SourceAdmin]
 description: Advanced administration and staff management plugin
-softdepend: [PlaceholderAPI, LuckPerms, LiteBans, AdvancedBan, LibertyBans]
+softdepend: [PlaceholderAPI, LuckPerms, CoreProtect, LiteBans, AdvancedBan, LibertyBans]
 libraries:
   - org.xerial:sqlite-jdbc:${sqlite.version}
 
@@ -72,6 +72,7 @@ permissions:
       sourceadmin.player.attackdamage: true
       sourceadmin.player.snapshots: true
       sourceadmin.player.notes: true
+      sourceadmin.coreprotect.lookup: true
       sourceadmin.tools.anvil: true
       sourceadmin.tools.enchanting: true
       sourceadmin.tools.workbench: true
@@ -269,6 +270,9 @@ permissions:
     default: false
   sourceadmin.player.notes:
     description: "Manage internal player notes"
+    default: false
+  sourceadmin.coreprotect.lookup:
+    description: "View player activity recorded by CoreProtect"
     default: false
   sourceadmin.tools.anvil:
     description: "Open a virtual anvil"

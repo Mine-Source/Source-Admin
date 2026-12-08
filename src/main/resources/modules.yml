@@ -22,5 +22,7 @@ modules:
     enabled: true
   permissions:
     enabled: true
+  coreprotect:
+    enabled: true
   placeholders:
     enabled: true

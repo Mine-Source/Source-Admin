@@ -24,6 +24,7 @@ import com.sourceadmin.integrations.discord.DiscordWebhookService;
 import com.sourceadmin.listeners.PlayerConnectionListener;
 import com.sourceadmin.modules.audit.AuditModule;
 import com.sourceadmin.modules.audit.AuditService;
+import com.sourceadmin.modules.coreprotect.CoreProtectModule;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -165,6 +166,7 @@ public final class SourceAdmin extends JavaPlugin {
         modules.register(new WorldModule(this));
         modules.register(new ServerModule(this));
         modules.register(new PermissionsModule(this));
+        modules.register(new CoreProtectModule(this));
         modules.register(new PlaceholderModule(this));
         modules.applyConfiguration();
 

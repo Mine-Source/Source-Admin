@@ -25,7 +25,7 @@ SourceAdmin no duplica esos dominios.
 - Reports, HelpOP y sugerencias persistentes con cooldowns, límites y protección contra duplicados.
 - Mantenimiento persistente, whitelist, operadores, anuncios y centro de comandos.
 - Auditoría persistente, exportación, GUI configurable, permisos granulares y soporte ES/EN.
-- Integraciones opcionales LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante HTTPS webhook.
+- Integraciones opcionales LuckPerms, CoreProtect API v13+, PlaceholderAPI y notificaciones salientes de Discord mediante HTTPS webhook.
 
 ## Persistencia y despliegue
 
@@ -37,8 +37,8 @@ SourceAdmin no duplica esos dominios.
 
 ## Limitaciones funcionales conocidas
 
-- La integración de sanciones disponible se limita a LiteBans 0.6.1 y necesita aceptación manual con la versión exacta instalada en staging.
-- AdvancedBan, LibertyBans y otros proveedores se reconocen solo para evitar una selección ambigua; no se integran ni se modifican sus sanciones.
+- Los adaptadores de sanciones LiteBans, AdvancedBan y LibertyBans necesitan validación con sus JAR oficiales y aceptación manual de versión exacta en staging.
+- Los proveedores desconocidos solo se detectan para evitar selección ambigua; no se integran ni se modifican sus sanciones.
 - Discord es webhook saliente; no incluye bot ni dashboard web.
 - Los inventarios de jugadores desconectados no se modifican.
 - Las sanciones requieren UUID conocido.
@@ -55,3 +55,7 @@ La versión puede pasar a pruebas de preproducción cuando:
 4. El operador complete la lista manual de staging en `preproduction-checklist.md`, especialmente permisos reales, copias de seguridad, recuperación de inventarios y cualquier proveedor externo que vaya a instalar.
 
 Una build correcta no sustituye la prueba en el servidor real del operador. SourceAdmin no se declara superior a UniversalAdmin, LibertyBans o LiteBans sin pruebas comparables de las capacidades que sí pertenecen al alcance de un solo servidor.
+
+## Integración CoreProtect
+
+CoreProtect es la fuente de verdad para historial de bloques, entidades, contenedores y transacciones de objetos. SourceAdmin consulta mediante API v13 fuera del hilo principal, con ventana de 30 días y límite combinado de 100 entradas mostradas. No se incluye historial de chat/comandos ni rollbacks/restores en esta integración inicial.

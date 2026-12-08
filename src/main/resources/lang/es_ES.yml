@@ -2065,3 +2065,19 @@ prompts:
   suggestion-comment: <yellow>Escribe el comentario interno.
   suggestion-response: <yellow>Escribe la respuesta pública para el autor.
   suggestion-text: <yellow>Escribe tu sugerencia.
+
+coreprotect:
+  gui:
+    button: <gold>Actividad de CoreProtect
+    button-lore:
+      - <gray>Consulta bloques, contenedores,
+      - <gray>objetos y actividad de entidades.
+    title: <dark_gray>Actividad · <white>{player}
+    loading: <yellow>Cargando actividad registrada…
+    empty: <gray>No se encontró actividad en los últimos 30 días.
+    unavailable: <red>CoreProtect no está disponible o su API está desactivada.
+    entry:
+      action: <white>{action}</white> · <aqua>{object}
+      actor: <gray>Por <white>{actor}</white> · {date}
+      location: <dark_gray>{world} {x}, {y}, {z}
+      rolled-back: <yellow>Revertido

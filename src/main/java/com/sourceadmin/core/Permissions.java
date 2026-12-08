@@ -31,6 +31,7 @@ public final class Permissions {
     public static final String PLAYER_ATTACK = "sourceadmin.player.attackdamage";
     public static final String PLAYER_SNAPSHOTS = "sourceadmin.player.snapshots";
     public static final String PLAYER_NOTES = "sourceadmin.player.notes";
+    public static final String COREPROTECT_LOOKUP = "sourceadmin.coreprotect.lookup";
     public static final String TOOLS_ANVIL = "sourceadmin.tools.anvil";
     public static final String TOOLS_ENCHANTING = "sourceadmin.tools.enchanting";
     public static final String TOOLS_WORKBENCH = "sourceadmin.tools.workbench";

@@ -38,7 +38,7 @@ SourceAdmin no debe convertirse en otro LiteBans, AdvancedBan o LibertyBans ni m
 - SourceAdmin integra únicamente proveedores que tengan un adaptador interno incluido y validado; el proveedor conserva su autoridad y sus datos.
 - Nunca se escriben tablas privadas de terceros ni se deduce compatibilidad por el nombre del plugin.
 - Cada adaptador declara capacidades reales, versión/API compatible y limitaciones. Si no puede garantizar una operación, la oculta o la marca como no disponible.
-- Los proveedores distintos de LiteBans no están soportados en SourceAdmin 1.1.x; no se intenta integrarlos ni modificar sus datos.
+- Los adaptadores de sanciones habilitados se limitan a LiteBans, AdvancedBan y LibertyBans, sujetos a las comprobaciones de API y aceptación exacta de versión descritas en la rama de preproducción.
 - Si no hay proveedor de sanciones, el resto de SourceAdmin sigue funcionando normalmente. No se debe activar un sistema nativo de sanciones como sustituto silencioso.
 - No se debe bloquear el arranque ni desactivar reportes, staff, auditoría u otras funciones porque haya varios proveedores instalados. Se deshabilita solo la integración ambigua y se informa con claridad.
 
@@ -64,7 +64,7 @@ La refactorización ya aplicada en esta rama:
 - Retira el backend SQLite nativo de sanciones como fallback activo.
 - Archiva los registros históricos que existían en la tabla nativa mediante migración, sin borrarlos.
 - Elimina los alias globales de sanciones del descriptor; los comandos siguen perteneciendo al proveedor especializado.
-- Deja la integración de sanciones desactivada por defecto y solo registra el adaptador LiteBans cuando su API pública está presente y es el único proveedor conocido activo.
+- La integración de sanciones permanece desactivada por defecto y solo registra un adaptador cuando su API pública está presente, hay un único proveedor conocido activo y su versión exacta fue aceptada.
 - Si falta un proveedor compatible o hay ambigüedad, no se ofrece gestión de sanciones; los módulos de staff, reportes, HelpOP, auditoría y servidor siguen habilitados.
 - Retira el enforcement duplicado de login/chat y el marcador de mute específico para SourceChat. SourceAdmin no necesita ni consulta SourceChat para funcionar.
 
@@ -74,6 +74,14 @@ La refactorización ya aplicada en esta rama:
 2. Validar LiteBans con la versión exacta instalada en staging antes de habilitar el módulo de sanciones.
 3. Ejecutar prueba prolongada y benchmark representativo en Paper 1.21.11 real.
 
-AdvancedBan, LibertyBans, proveedores genéricos, Folia y dashboard web no forman parte del alcance 1.1.x.
+AdvancedBan y LibertyBans tienen adaptadores en la rama de preproducción, pendientes de staging con sus JAR oficiales. Los proveedores genéricos, Folia y dashboard web no forman parte del alcance 1.1.x.
 
 No declarar paridad o superioridad global sin comparar únicamente funcionalidades que pertenecen al alcance de SourceAdmin y probarlas bajo condiciones equivalentes.
+
+## Integraciones de administración
+
+- LuckPerms es el proveedor de permisos preferente y conserva la autoridad de usuarios, grupos, nodos, herencias y tracks. SourceAdmin opera mediante su API oficial.
+- El contrato interno PermissionBridge desacopla la GUI del proveedor. Un segundo plugin de permisos requiere un adaptador propio que implemente las operaciones soportadas y declare sus capacidades; Bukkit no ofrece una API universal para administrar grupos y herencias.
+- CoreProtect conserva sus registros como fuente de verdad. SourceAdmin consulta su API pública de forma asíncrona y nunca accede directamente a sus tablas.
+- La integración de CoreProtect requiere API v13 (CoreProtect 25.0+) y expone historial de bloques, entidades, contenedores y transacciones de objetos. Las consultas se limitan a 30 días y 100 resultados por categoría.
+- El perfil no expone historial de chat ni comandos de CoreProtect en esta etapa. Los rollbacks/restores tampoco se habilitan sin un flujo separado de previsualización, alcance y confirmación.

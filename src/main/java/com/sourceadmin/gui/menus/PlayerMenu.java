@@ -12,6 +12,8 @@ import com.sourceadmin.utilities.Placeholders;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.Material;
+import com.sourceadmin.gui.MenuButton;
 
 import java.util.function.Consumer;
 
@@ -55,7 +57,13 @@ public final class PlayerMenu extends Menu {
     protected void build() {
         PlayerToolsService tools = plugin.service(PlayerToolsService.class).orElse(null);
         if (tools == null || !target.isOnline()) {
-            back(49);
+            if (module("coreprotect") && plugin.permissions().has(viewer, Permissions.COREPROTECT_LOOKUP)) {
+            ItemStack history = plugin.icons().simple(Material.OBSERVER,
+                    plugin.languages().component(viewer, "coreprotect.gui.button"),
+                    plugin.languages().components(viewer, "coreprotect.gui.button-lore"));
+            put(35, history, new MenuButton(click -> CoreProtectHistoryMenu.open(plugin, viewer, this, lookup), Permissions.COREPROTECT_LOOKUP, "navigate"));
+        }
+        back(49);
             return;
         }
         Placeholders who = Placeholders.of("player", target.getName());
