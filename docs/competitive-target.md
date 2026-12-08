@@ -26,7 +26,7 @@ SourceAdmin no duplica esos dominios.
 - Mantenimiento persistente, whitelist, operadores, anuncios y centro de comandos.
 - Auditoría persistente, exportación, GUI configurable, permisos granulares y soporte ES/EN.
 - Integraciones opcionales LuckPerms, PlaceholderAPI y notificaciones salientes de Discord mediante HTTPS webhook.
-- API pública v1 para addons, lifecycle, estado de módulos y capacidades declaradas del proveedor.
+- API genérica de addons retirada de esta versión; no se publica un JAR de integración ni se expone el registro interno de módulos.
 
 ## Persistencia y despliegue
 
@@ -51,7 +51,7 @@ SourceAdmin no duplica esos dominios.
 La versión puede pasar a pruebas de preproducción cuando:
 
 1. CI compile con Java 21 y todas las pruebas automatizadas pasen.
-2. La integración automatizada en Paper 1.21.11 valide startup, comandos propios, API y recuperación; SourceChat no es requisito de instalación ni de arranque.
+2. La integración automatizada en Paper 1.21.11 valide startup, comandos propios, persistencia y recuperación; SourceChat no es requisito de instalación ni de arranque.
 3. Los hashes de los JAR entregados se verifiquen.
 4. El operador complete la lista manual de staging en `preproduction-checklist.md`, especialmente permisos reales, copias de seguridad, recuperación de inventarios y cualquier proveedor externo que vaya a instalar.
 
