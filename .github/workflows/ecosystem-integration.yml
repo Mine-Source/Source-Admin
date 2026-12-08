@@ -62,6 +62,13 @@ jobs:
           cp .github/player-smoke/litebans-plugin.yml provider-stub/classes/plugin.yml
           jar --create --file provider-stub/LiteBansStub.jar -C provider-stub/classes .
 
+          mkdir -p provider-stub/mail-classes
+          SOURCECHAT_JAR="$(find SourceChat/target -maxdepth 1 -type f -name 'SourceChat-*.jar' -print -quit)"
+          test -n "${SOURCECHAT_JAR}"
+          javac -cp "${MAVEN_CLASSPATH}:${SOURCECHAT_JAR}" -d provider-stub/mail-classes .github/player-smoke/SourceMailProbe.java
+          cp .github/player-smoke/source-mail-probe.yml provider-stub/mail-classes/plugin.yml
+          jar --create --file provider-stub/SourceMailProbe.jar -C provider-stub/mail-classes .
+
       - name: Start Paper 1.21.11 and exercise both plugins with real player clients
         run: |
           set -Eeuo pipefail
@@ -78,6 +85,8 @@ jobs:
           mkdir -p smoke/plugins
           cp target/SourceAdmin-*.jar smoke/plugins/
           cp SourceChat/target/SourceChat-*.jar smoke/plugins/
+          cp provider-stub/LiteBansStub.jar smoke/plugins/
+          cp provider-stub/SourceMailProbe.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           cat > smoke/server.properties <<'EOF'
           online-mode=false
