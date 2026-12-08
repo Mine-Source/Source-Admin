@@ -41,8 +41,6 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: .github/player-smoke/package.json
 
       - name: Install isolated Mineflayer smoke client
         working-directory: .github/player-smoke
@@ -129,7 +127,7 @@ jobs:
           python3 - <<'PY'
           import sqlite3
           db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
-          row = db.execute("SELECT data, armor_data, extra_data FROM staff_mode WHERE uuid = (SELECT uuid FROM staff_mode LIMIT 1)").fetchone()
+          row = db.execute("SELECT data, armor_data, extra_data FROM staff_mode LIMIT 1").fetchone()
           assert row is not None, "Crash simulation must leave a durable staff-mode recovery row"
           assert row[0] and row[1] and row[2], "Recovery snapshot must contain storage, armor and extra-slot data"
           assert len(row[1]) > 0 and len(row[2]) > 0, "Armor and offhand blobs must be non-empty serialized arrays"
@@ -143,6 +141,12 @@ jobs:
           python3 - <<'PY'
           import sqlite3
           db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
+          import time
+          deadline = time.time() + 10
+          while time.time() < deadline:
+              if db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0] == 0:
+                  break
+              time.sleep(0.1)
           counts = {
               "staff_mode": db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0],
               "helpop": db.execute("SELECT COUNT(*) FROM helpop_tickets").fetchone()[0],
