@@ -1,8 +1,0 @@
-name: SourceMailProbe
-main: smoke.mail.SourceMailProbe
-version: 0.0.1
-api-version: '1.21'
-softdepend: [SourceChat]
-commands:
-  mailprobe:
-    description: CI-only SourceMail API moderation-boundary probe
