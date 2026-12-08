@@ -56,8 +56,9 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         return serial.submit(draft.uuid(), () -> findEffective(draft.uuid(), draft.type(), now).thenCompose(existing -> {
             if (existing.isPresent()) return CompletableFuture.completedFuture(Optional.empty());
             return async(() -> {
+                Set<HistoryFingerprint> before = historyFingerprints(draft);
                 executeCreate(draft);
-                return awaitCreated(draft);
+                return awaitCreated(draft, before);
             }).thenApply(Optional::of);
         }));
     }
@@ -68,8 +69,9 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             return failed(new IllegalArgumentException("AdvancedBan record supports KICK and WARN only"));
         }
         return serial.submit(draft.uuid(), () -> async(() -> {
+            Set<HistoryFingerprint> before = historyFingerprints(draft);
             executeCreate(draft);
-            return awaitCreated(draft);
+            return awaitCreated(draft, before);
         }));
     }
 
@@ -166,14 +168,28 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
                 sender, command, args);
     }
 
-    private Punishment awaitCreated(Punishment draft) throws InterruptedException {
+    private Punishment awaitCreated(Punishment draft, Set<HistoryFingerprint> before) throws InterruptedException {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (System.nanoTime() < deadline) {
-            Optional<Punishment> created = newestHistoryEntry(draft);
+            Optional<Punishment> created = newestHistoryEntry(draft, before);
             if (created.isPresent()) return created.get();
             Thread.sleep(50L);
         }
         throw new IllegalStateException("AdvancedBan rejected or did not persist the action; check its command permission, target exemptions, duration limits and logs");
+    }
+
+    private Set<HistoryFingerprint> historyFingerprints(Punishment draft) {
+        List<?> history = query(manager(), draft.uuid(), enumValue(basicType(draft.type())), false);
+        Set<HistoryFingerprint> fingerprints = new HashSet<>();
+        for (Object entry : history) fingerprints.add(fingerprint(entry));
+        return fingerprints;
+    }
+
+    private HistoryFingerprint fingerprint(Object entry) {
+        return new HistoryFingerprint(((Number) invoke(entry, "getId")).intValue(),
+                number(entry, "getStart"), enumName(invoke(entry, "getType")),
+                string(entry, "getName", ""), string(entry, "getOperator", ""),
+                string(entry, "getReason", ""));
     }
 
     private void awaitCondition(java.util.concurrent.Callable<Boolean> condition, String failure)
@@ -208,10 +224,11 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         }
     }
 
-    private Optional<Punishment> newestHistoryEntry(Punishment draft) {
+    private Optional<Punishment> newestHistoryEntry(Punishment draft, Set<HistoryFingerprint> before) {
         List<?> history = query(manager(), draft.uuid(), enumValue(basicType(draft.type())), false);
         String expectedReason = safeReason(draft.reason()).replace("'", "");
         return history.stream()
+                .filter(entry -> !before.contains(fingerprint(entry)))
                 .filter(entry -> mapType(enumName(invoke(entry, "getType"))) == draft.type())
                 .map(entry -> convert(entry, false))
                 .filter(entry -> entry.createdAt() >= draft.createdAt() - 10_000L)
@@ -315,6 +332,17 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         }
     }
 
+    private Object invoke(Object target, String method, Object... args) {
+        Class<?>[] signature = new Class<?>[args.length];
+        for (int i = 0; i < args.length; i++) {
+            signature[i] = args[i] instanceof Boolean ? boolean.class
+                    : args[i] instanceof Integer ? int.class
+                    : args[i] instanceof Long ? long.class
+                    : args[i] == null ? Object.class : args[i].getClass();
+        }
+        return invoke(target, method, signature, args);
+    }
+
     private long number(Object target, String method) {
         return ((Number) invoke(target, method)).longValue();
     }
@@ -355,6 +383,8 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             }
         });
     }
+
+    private record HistoryFingerprint(int id, long start, String type, String name, String operator, String reason) {}
 
     private static <T> CompletableFuture<T> failed(Throwable error) {
         return CompletableFuture.failedFuture(error);
