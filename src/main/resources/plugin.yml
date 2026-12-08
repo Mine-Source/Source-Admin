@@ -165,9 +165,6 @@ permissions:
     children:
       sourceadmin.items.edit: true
       sourceadmin.items.repair: true
-  sourceadmin.muted:
-    description: Internal marker set while a player has an active SourceAdmin global mute
-    default: false
   sourceadmin.punishments.*:
     description: All punishments permissions
     default: false
