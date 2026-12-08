@@ -130,6 +130,10 @@ public final class MigrationManager {
             new Migration(4, "Staff mode recovery preserves flight and vanish state", List.of(
                     "ALTER TABLE staff_mode ADD COLUMN flying INTEGER NOT NULL DEFAULT 0",
                     "ALTER TABLE staff_mode ADD COLUMN vanished_before INTEGER NOT NULL DEFAULT 0"
+            )),
+            new Migration(5, "Staff mode recovery preserves armor and extra inventory slots", List.of(
+                    "ALTER TABLE staff_mode ADD COLUMN armor_data BLOB",
+                    "ALTER TABLE staff_mode ADD COLUMN extra_data BLOB"
             ))
     );
 
