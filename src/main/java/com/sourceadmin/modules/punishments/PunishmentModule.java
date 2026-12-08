@@ -22,7 +22,8 @@ public final class PunishmentModule extends BaseModule {
     protected void start() {
         PunishmentBackend backend = new PunishmentRepository(plugin.database());
         service = provide(PunishmentService.class, new PunishmentService(plugin, backend));
-        listen(new PunishmentListener(plugin, service));
+        PunishmentService startedService = service;
+        listen(new PunishmentListener(plugin, startedService));
         expireSafely(backend, "startup");
         housekeeping = plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin,
                 () -> expireSafely(backend, "scheduled cleanup"), 6000L, 6000L);
@@ -36,9 +37,8 @@ public final class PunishmentModule extends BaseModule {
                                     "Could not load the active mute for online player " + uuid, error);
                             return;
                         }
-                        PunishmentService current = service;
-                        if (current != null && plugin.getServer().getPlayer(uuid) != null) {
-                            mute.ifPresent(current::loadMute);
+                        if (service == startedService && plugin.getServer().getPlayer(uuid) != null) {
+                            mute.ifPresent(startedService::loadMute);
                         }
                     }));
         }
