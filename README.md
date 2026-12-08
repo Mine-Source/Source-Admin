@@ -96,3 +96,8 @@ SQLite for SourceAdmin-owned data only; no native punishment store. Optional Lit
 
 
 The ecosystem-boundary regression test verifies that SourceAdmin has no peer Source plugin dependencies and does not register economy, teleport, chat or provider-owned punishment commands.
+
+
+### Coexistencia con SourceGames
+
+SourceAdmin no depende de SourceGames. Durante una inscripción o partida, el marcador temporal sourcegames:active-session evita que acciones administrativas o una ventana invsee ya abierta modifiquen inventario/estado que el snapshot del juego restaurará. Reportes, notas e historial siguen disponibles; al terminar la restauración se libera el bloqueo.
