@@ -1,6 +1,6 @@
 # Contrato de proveedores de sanciones
 
-> Estado: contrato interno experimental de SourceAdmin 1.1.0-rc.1. Todavía no es una API pública estable ni existe un mecanismo de registro para plugins externos.
+> Estado: contrato interno experimental de sanciones de SourceAdmin 1.1.0-rc.1. La API pública v1 de addons ya existe, pero este contrato de backend de sanciones todavía no forma parte de ella y no puede implementarse desde terceros.
 
 SourceAdmin separa el servicio de sanciones de su almacenamiento. El contrato `PunishmentBackend` permite sustituir el backend SQLite sin cambiar los comandos, la GUI, las notificaciones ni las comprobaciones de login.
 
@@ -57,7 +57,7 @@ El modelo `Punishment` usa:
 - `revokedAt`, `revokedBy` y `revokeReason` para revocaciones explícitas.
 - Tipos actuales: `BAN`, `MUTE`, `KICK`, `WARN`.
 
-El contrato todavía no define cómo se registran implementaciones externas en tiempo de ejecución. Esa parte debe quedar diseñada y probada antes de anunciar una integración o publicar el contrato como API estable.
+El contrato de backend de sanciones permanece interno. La API pública v1 actual solo ofrece lifecycle de addons y estado de módulos; no expone ni permite sustituir proveedores de sanciones. Ese contrato requiere versionado, capacidades declaradas y pruebas de compatibilidad antes de abrirlo a terceros.
 
 
 ## LiteBans adapter (0.6.1)

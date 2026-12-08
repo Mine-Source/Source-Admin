@@ -1,6 +1,6 @@
 # SourceAdmin public API v1
 
-SourceAdmin exposes `com.sourceadmin.api.SourceAdminApi` through Bukkit's ServicesManager. Addons should compile against the SourceAdmin plugin/API classes with a provided or compile-only dependency; never shade or relocate them.
+SourceAdmin exposes `com.sourceadmin.api.SourceAdminApi` through Bukkit's ServicesManager. Each GitHub Release publishes `SourceAdminAPI-<version>-api.jar`; use it as a compile-only/provided dependency. The plugin JAR also contains the same API classes. Never shade or relocate them.
 
 ## Obtain the service
 

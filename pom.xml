@@ -141,6 +141,22 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.5.1</version>
+                <executions>
+                    <execution>
+                        <id>public-api-jar</id>
+                        <phase>package</phase>
+                        <goals><goal>jar</goal></goals>
+                        <configuration>
+                            <classifier>api</classifier>
+                            <finalName>SourceAdminAPI-${project.version}</finalName>
+                            <includes>
+                                <include>com/sourceadmin/api/SourceAdminApi.class</include>
+                                <include>com/sourceadmin/api/SourceAdminAddon.class</include>
+                                <include>com/sourceadmin/api/AddonLifecycleException.class</include>
+                            </includes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

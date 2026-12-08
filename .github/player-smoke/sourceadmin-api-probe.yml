@@ -1,0 +1,5 @@
+name: SourceAdminApiProbe
+main: smoke.api.SourceAdminApiProbe
+version: 0.0.1
+api-version: '1.21'
+depend: [SourceAdmin]

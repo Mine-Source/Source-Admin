@@ -2,6 +2,13 @@
 
 This checklist is the required gate before installing SourceAdmin on a live server. A successful CI build proves compilation and automated tests; it does not replace testing on the exact Paper build and plugin combination used by the server.
 
+## Public addon API
+
+- [ ] Verify the Bukkit service is available only after SourceAdmin bootstrap.
+- [ ] Verify duplicate IDs and built-in module ID collisions fail without replacing an existing addon.
+- [ ] Verify owner-scoped unregister, automatic cleanup on owner disable, and cleanup on SourceAdmin shutdown.
+- [ ] Confirm lifecycle callbacks run on the primary thread and immutable module/addon snapshots cannot be modified.
+
 ## Test environment
 
 - Paper **1.21.11**, Java **21**.

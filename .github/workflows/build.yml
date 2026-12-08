@@ -34,6 +34,8 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: SourceAdmin-${{ github.sha }}
-          path: target/SourceAdmin-*.jar
+          path: |
+            target/SourceAdmin-*.jar
+            target/SourceAdminAPI-*.jar
           if-no-files-found: error
           retention-days: 14
