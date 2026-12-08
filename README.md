@@ -104,3 +104,6 @@ SourceAdmin no depende de SourceGames. Durante una inscripción o partida, el ma
 
 
 The SourceGames snapshot guard also protects an already-open invsee window: click and drag edits are cancelled while the target carries the active-session marker, not just when the inventory menu is opened.
+
+
+The active-game guard is part of the player-tools module and is optional by contract: it only reacts to the documented SourceGames metadata marker and has no SourceGames class or plugin dependency.
