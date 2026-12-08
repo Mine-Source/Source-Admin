@@ -117,16 +117,22 @@ async function verifyRecoveryAndPlayerWorkflows() {
     target.chat("/msg StaffProbe SHOULD_NOT_DELIVER_GLOBAL_MUTE");
     target.chat("SHOULD_NOT_DELIVER_GLOBAL_MUTE_PUBLIC_CHAT");
     target.chat("/mail send StaffProbe blocked|SHOULD_NOT_DELIVER_GLOBAL_MUTE_MAIL");
+    staff.chat("/mailprobe TargetProbe StaffProbe SHOULD_NOT_DELIVER_GLOBAL_MUTE_API");
+    await waitUntil(() => staffMessages.slice(staffBeforeMutedMessage).some((m) => m.includes("SOURCE_MAIL_PROBE:false")),
+      "SourceAdmin global mute marker must reject direct SourceMail API sends", 10000);
     await sleep(1200);
     assert(!staffMessages.slice(staffBeforeMutedMessage).some((m) =>
       m.includes("SHOULD_NOT_DELIVER_GLOBAL_MUTE") || /correo enviado|mail sent/i.test(m)),
-      "SourceAdmin global mute must block SourceChat private messages, public chat and mail");
+      "SourceAdmin global mute must block SourceChat private messages, public chat and command mail");
 
     const unmuteFeedbackStart = staffMessages.length;
     staff.chat("/unmute TargetProbe preproduction-test");
     await waitUntil(() => staffMessages.slice(unmuteFeedbackStart).some((m) => /desmutead|unmuted/i.test(m)),
       "SourceAdmin global unmute confirmation", 10000);
     target.chat("/mail send StaffProbe allowed|SOURCEADMIN_MUTE_REMOVED_MAIL");
+    staff.chat("/mailprobe TargetProbe StaffProbe SOURCEADMIN_MUTE_REMOVED_MAIL_API");
+    await waitUntil(() => staffMessages.some((m) => m.includes("SOURCE_MAIL_PROBE:true")),
+      "SourceMail API resumes after SourceAdmin unmute removes the marker", 10000);
     await waitUntil(() => targetMessages.some((m) => /correo enviado|mail sent/i.test(m)),
       "SourceChat mail resumes after SourceAdmin global unmute", 10000);
     const localMuteFeedbackStart = staffMessages.length;
