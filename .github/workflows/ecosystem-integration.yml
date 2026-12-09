@@ -194,7 +194,7 @@ jobs:
           } > PREPRODUCTION-BUILD-INFO.txt
 
       - name: Upload standalone preproduction bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: SourceAdmin-Preproduction-1.1.0-rc.1
           path: |
