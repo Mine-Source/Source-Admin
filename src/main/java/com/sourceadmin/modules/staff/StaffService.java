@@ -30,6 +30,9 @@ import java.util.function.Supplier;
  */
 public final class StaffService {
 
+    /** Optional Bukkit metadata contract for visual plugins that must respect staff vanish. */
+    public static final String VANISH_METADATA_KEY = "sourceadmin:vanished";
+
     public static final String[] TOOL_IDS = {"players", "freeze", "inspect", "vanish", "menu", "exit"};
     private static final int[] TOOL_SLOTS = {0, 1, 2, 4, 6, 8};
 
@@ -78,8 +81,10 @@ public final class StaffService {
     private void applyVanish(Player target, boolean on) {
         if (on) {
             vanished.add(target.getUniqueId());
+            target.setMetadata(VANISH_METADATA_KEY, new org.bukkit.metadata.FixedMetadataValue(plugin, true));
         } else {
             vanished.remove(target.getUniqueId());
+            target.removeMetadata(VANISH_METADATA_KEY, plugin);
         }
         for (Player other : plugin.getServer().getOnlinePlayers()) {
             if (other.getUniqueId().equals(target.getUniqueId())) {
