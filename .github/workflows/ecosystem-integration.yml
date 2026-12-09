@@ -229,6 +229,9 @@ jobs:
           - plugin: SourceCore
             repository: Mine-Source/Source-Core
             ref: work/sourcecore-preproduction-hardening
+          - plugin: SourceCosmetics
+            repository: Mine-Source/Source-Cosmetics
+            ref: audit/source-ecosystem-integration
     steps:
       - name: Checkout public ecosystem repository
         env:
