@@ -13,6 +13,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EcosystemBoundaryTest {
     @Test
+    void staffVanishPublishesStableOptionalMetadataContract() {
+        assertEquals("sourceadmin:vanished", com.sourceadmin.modules.staff.StaffService.VANISH_METADATA_KEY);
+    }
+
+    @Test
     void adminHasNoPeerSourcePluginDependenciesOrDuplicateDomainCommands() throws Exception {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream("plugin.yml")) {
             assertNotNull(input);
