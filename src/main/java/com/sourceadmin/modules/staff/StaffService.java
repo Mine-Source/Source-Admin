@@ -118,6 +118,11 @@ public final class StaffService {
 
     /** Hides vanished players from a player who just joined. */
     public void hideVanishedFrom(Player joiner) {
+        // A forced server restart may bypass shutdown cleanup. Never carry a stale marker
+        // into a new session when this player is not currently vanished.
+        if (!vanished.contains(joiner.getUniqueId())) {
+            joiner.getPersistentDataContainer().remove(vanishKey);
+        }
         if (joiner.hasPermission(Permissions.STAFF_VANISH_SEE)) {
             return;
         }
@@ -543,6 +548,9 @@ public final class StaffService {
 
     public void shutdown() {
         stopping = true;
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            player.getPersistentDataContainer().remove(vanishKey);
+        }
         for (UUID uuid : Set.copyOf(pendingEntrySaves.keySet())) {
             cancelPendingEntry(uuid);
         }
@@ -561,6 +569,10 @@ public final class StaffService {
     }
 
     public void forget(UUID uuid) {
+        Player player = plugin.getServer().getPlayer(uuid);
+        if (player != null) {
+            player.getPersistentDataContainer().remove(vanishKey);
+        }
         frozen.remove(uuid);
         staffChat.remove(uuid);
         vanished.remove(uuid);
