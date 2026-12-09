@@ -31,6 +31,7 @@ import java.util.function.Supplier;
 public final class StaffService {
 
     /** Optional Bukkit metadata contract for visual plugins that must respect staff vanish. */
+    /** Persistent-data key for other plugins that need to respect staff vanish. */
     public static final String VANISH_METADATA_KEY = "sourceadmin:vanished";
 
     public static final String[] TOOL_IDS = {"players", "freeze", "inspect", "vanish", "menu", "exit"};
@@ -44,6 +45,7 @@ public final class StaffService {
     private final SourceAdmin plugin;
     private final StaffModeRepository repository;
     private final NamespacedKey toolKey;
+    private final NamespacedKey vanishKey;
     private final Set<UUID> vanished = ConcurrentHashMap.newKeySet();
     private final Set<UUID> frozen = ConcurrentHashMap.newKeySet();
     private final Set<UUID> staffChat = ConcurrentHashMap.newKeySet();
@@ -57,6 +59,7 @@ public final class StaffService {
         this.plugin = plugin;
         this.repository = repository;
         this.toolKey = new NamespacedKey(plugin, "staff_tool");
+        this.vanishKey = new NamespacedKey(plugin, "vanished");
     }
 
     private FileConfiguration cfg() {
@@ -81,10 +84,10 @@ public final class StaffService {
     private void applyVanish(Player target, boolean on) {
         if (on) {
             vanished.add(target.getUniqueId());
-            target.setMetadata(VANISH_METADATA_KEY, new org.bukkit.metadata.FixedMetadataValue(plugin, true));
+            target.getPersistentDataContainer().set(vanishKey, PersistentDataType.BYTE, (byte) 1);
         } else {
             vanished.remove(target.getUniqueId());
-            target.removeMetadata(VANISH_METADATA_KEY, plugin);
+            target.getPersistentDataContainer().remove(vanishKey);
         }
         for (Player other : plugin.getServer().getOnlinePlayers()) {
             if (other.getUniqueId().equals(target.getUniqueId())) {
