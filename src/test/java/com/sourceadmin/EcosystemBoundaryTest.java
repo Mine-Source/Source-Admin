@@ -23,7 +23,7 @@ class EcosystemBoundaryTest {
             assertNotNull(input);
             YamlConfiguration descriptor = YamlConfiguration.loadConfiguration(
                     new InputStreamReader(input, StandardCharsets.UTF_8));
-            List<String> peers = List.of("SourceChat", "SourceCore", "SourceEconomy", "SourceWarp", "SourceGames");
+            List<String> peers = List.of("SourceChat", "SourceCore", "SourceEconomy", "SourceWarp", "SourceGames", "SourceCosmetics");
             for (String peer : peers) {
                 assertFalse(descriptor.getStringList("depend").stream().anyMatch(peer::equalsIgnoreCase), peer);
                 assertFalse(descriptor.getStringList("softdepend").stream().anyMatch(peer::equalsIgnoreCase), peer);
