@@ -115,7 +115,9 @@ public final class WorldService {
                 @SuppressWarnings("unchecked")
                 org.bukkit.GameRule<Integer> typed = (org.bukkit.GameRule<Integer>) rule;
                 Integer parsed = reset ? world.getGameRuleDefault(typed) : Integer.valueOf(value);
-                if (parsed == null) {
+                if (parsed == null
+                        || (rule.getKey().asString().equals("minecraft:players_sleeping_percentage")
+                        && (parsed < 0 || parsed > 100))) {
                     plugin.languages().send(actor, "world.msg.gamerule-invalid");
                     return;
                 }
