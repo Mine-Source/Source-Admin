@@ -74,26 +74,13 @@ gui:
     - <yellow>Esta acción tiene impacto alto.
     - <yellow>Haz clic otra vez para continuar.
     perms-temp-add:
-    name: <aqua><bold>Permiso temporal / contextual</bold>
-    lore:
-    - <gray>Asigna un nodo con vencimiento y contexto opcional.
-    - ''
-    - <yellow>Clic para configurar
-  perms-temp: <yellow>Escribe <white>nodo true|false duración [clave=valor]</white>, p. ej. <white>essentials.fly true 7d world=survival</white>.
-  perms-group-weight:
-    name: <aqua><bold>Configurar peso</bold>
-    lore:
-    - <gray>Define la prioridad del grupo.
-    - <gray>Un valor menor elimina el peso explícito.
-    - ''
-    - <yellow>Clic para cambiar
-  perms-group-display:
-    name: <aqua><bold>Nombre visible</bold>
-    lore:
-    - <gray>Configura o restablece el alias.
-    - ''
-    - <yellow>Clic para cambiar
-  perms-group-create:
+      title: <dark_red><bold>¿Asignar nodo temporal?</bold>
+      description:
+      - '<gray>Objetivo: <white>{subject}</white>'
+      - '<gray>Nodo: <white>{node}={value}</white>'
+      - '<gray>Duración: <white>{duration}</white>'
+      - '<gray>Contexto: <white>{context}</white>'
+    perms-group-create:
       title: <dark_red><bold>¿Crear el grupo {group}?</bold>
       description:
       - <gray>Se creará directamente en LuckPerms.
@@ -2181,8 +2168,6 @@ prompts:
   note-add: <yellow>Escribe la nota.
   note-edit: '<yellow>Escribe el nuevo texto. Actual: <gray>{text}'
   perms-add: <yellow>Escribe <white>[nodo] [true|false]</white>.
-  perms-group-weight: <yellow>Escribe un entero entre <white>-1000000</white> y <white>1000000</white> (negativo elimina el peso).
-  perms-group-display: <yellow>Escribe el nombre visible; vacío restablece el original.
   perms-group: <yellow>Escribe el nombre del grupo.
   perms-search: <yellow>Escribe parte de un nodo para buscar entre los nodos registrados.
   player-name: <yellow>Escribe el nombre del jugador.
