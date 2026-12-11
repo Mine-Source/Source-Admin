@@ -2366,7 +2366,7 @@ prompts:
   perms-user-prefix: <yellow>Escribe <white>prioridad|prefijo</white> (solo prefijo para prioridad 100; vacío para borrar).
   perms-user-suffix: <yellow>Escribe <white>prioridad|sufijo</white> (solo sufijo para prioridad 100; vacío para borrar).
   perms-user-meta: <yellow>Escribe <white>clave=valor</white> (valor vacío para borrar).
-  punish-provider-command: <yellow>Escribe <white>acción comando</white>, p. ej. <white>ban litebans:ban</white>. Para LibertyBans: <white>ban libertybans:libertybans ban</white>.
+  punish-provider-command: <yellow>Escribe <white>acción comando</white> (usa <white>default</white> para restaurar), p. ej. <white>ban litebans:ban</white>. Para LibertyBans: <white>ban libertybans:libertybans ban</white>.
   moderation-case-title: <yellow>Escribe un título para el expediente (1–100 caracteres).
   moderation-case-attachment: <yellow>Escribe <white>etiqueta|https://enlace-a-la-captura</white>. El servidor no puede capturar la pantalla local del jugador.
   moderation-case-note: <yellow>Escribe una nota interna de investigación (máximo 2000 caracteres).
