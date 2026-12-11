@@ -12,6 +12,8 @@ import net.luckperms.api.query.QueryOptions;
 import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.node.types.PermissionNode;
+import net.luckperms.api.node.types.WeightNode;
+import net.luckperms.api.node.types.DisplayNameNode;
 import net.luckperms.api.track.Track;
 
 import java.util.ArrayList;
