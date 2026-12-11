@@ -203,6 +203,9 @@ permissions:
   sourceadmin.modules.view:
     description: "View modules and integrations"
     default: false
+  sourceadmin.modules.manage:
+    description: "Enable or disable SourceAdmin modules from the GUI"
+    default: op
   sourceadmin.diagnostics.view:
     description: "View server and integration diagnostics"
     default: false
