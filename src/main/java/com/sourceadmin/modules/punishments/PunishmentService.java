@@ -179,9 +179,8 @@ public final class PunishmentService {
         plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + type, punishment.uuid(),
                 "#" + punishment.id() + " " + punishment.reason()
                         + (punishment.temporary() ? " until " + DateUtil.format(punishment.expiresAt()) : "")));
-        plugin.discord().send("punishments", "Punishment " + punishment.type() + " requested for **"
-                + target.name() + "** by **" + actor.getName() + "**. Reason: " + punishment.reason()
-                + (punishment.temporary() ? " | Expires: " + DateUtil.format(punishment.expiresAt()) : " | Permanent"));
+        plugin.discord().send("punishments", "Punishment event #" + punishment.id() + " recorded (" + punishment.type()
+                + "). Player identity and reason are available only in the permission-gated in-game history.");
         backend.count(punishment.uuid(), punishment.type()).thenAccept(count -> {
             if (count > 1) {
                 plugin.sync(() -> plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY, null,
@@ -228,9 +227,8 @@ public final class PunishmentService {
                             actor instanceof Player player ? player.getUniqueId() : null,
                             "punish.notify." + action, placeholders);
                     plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + action, target.uuid(), cleaned));
-                    plugin.discord().send("punishments", "Punishment " + action.toUpperCase(java.util.Locale.ROOT)
-                            + " requested for **" + target.name() + "** by **" + actor.getName()
-                            + "**. Reason: " + cleaned);
+                    plugin.discord().send("punishments", "Punishment event recorded: " + action.toUpperCase(java.util.Locale.ROOT)
+                            + ". Player identity and reason are available only in the permission-gated in-game history.");
                 }));
     }
 }
