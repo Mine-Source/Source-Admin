@@ -76,6 +76,12 @@ public interface PermissionBridge {
 
     CompletableFuture<Boolean> setGroupMeta(String name, String key, String value);
 
+    CompletableFuture<Boolean> setSubjectPrefix(Subject subject, String prefix, int priority);
+
+    CompletableFuture<Boolean> setSubjectSuffix(Subject subject, String suffix, int priority);
+
+    CompletableFuture<Boolean> setSubjectMeta(Subject subject, String key, String value);
+
     CompletableFuture<Boolean> createTrack(String name);
 
     CompletableFuture<Boolean> deleteTrack(String name);
