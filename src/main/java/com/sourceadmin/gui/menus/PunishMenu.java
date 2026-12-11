@@ -61,6 +61,10 @@ public final class PunishMenu extends Menu {
                         .ifPresent(s -> s.revoke(p, target, Type.MUTE, "")))));
         item("history", "player-history", who, 22, "navigate", Permissions.PUNISH_HISTORY,
                 click -> PunishmentHistoryMenu.open(plugin, viewer, this, target));
+        plugin.service(PunishmentService.class).ifPresent(service ->
+                item("provider", "punish-provider", Placeholders.of("provider", service.backendId()), 30,
+                        "navigate", Permissions.PUNISH_HISTORY,
+                        click -> plugin.menus().open(viewer, new PunishmentProviderMenu(plugin, viewer, this, service))));
         back(31);
     }
 }
