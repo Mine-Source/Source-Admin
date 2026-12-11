@@ -63,6 +63,7 @@ public final class ModulesMenu extends PaginatedMenu<ModulesMenu.Entry> {
     @Override
     protected void onEntryClick(Entry entry, MenuClick click) {
         if (entry.moduleId() == null) return; // Integrations are informational, not module lifecycle switches.
+        if (!plugin.permissions().require(viewer, Permissions.MODULES_MANAGE)) return;
         var info = plugin.modules().list().stream()
                 .filter(module -> module.id().equals(entry.moduleId())).findFirst().orElse(null);
         if (info == null || !info.available()) return;
@@ -70,7 +71,7 @@ public final class ModulesMenu extends PaginatedMenu<ModulesMenu.Entry> {
         plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "module-toggle",
                 Placeholders.of("module", info.id(), "state", plugin.languages().template(viewer,
                         next ? "gui.state.on" : "gui.state.off")),
-                Permissions.MODULES_VIEW, actor -> {
+                Permissions.MODULES_MANAGE, actor -> {
                     plugin.modules().setEnabled(actor, info.id(), next);
                     render();
                 }));
