@@ -67,6 +67,16 @@ public final class ModerationCaseService {
                 repository.createFromReport(reportId, uuid(actor), actor.getName(), clean), afterwards);
     }
 
+    public void linkReport(CommandSender actor, long caseId, long reportId, Runnable afterwards) {
+        if (!canManage(actor)) return;
+        if (caseId <= 0 || reportId <= 0) {
+            plugin.languages().send(actor, "moderation.case.msg.invalid");
+            return;
+        }
+        complete(actor, "link-report", null, "case #" + caseId + " linked report #" + reportId,
+                repository.linkReport(caseId, reportId, uuid(actor), actor.getName()), afterwards);
+    }
+
     public void assign(CommandSender actor, long caseId, Runnable afterwards) {
         if (!canManage(actor)) return;
         if (!(actor instanceof Player player)) {
