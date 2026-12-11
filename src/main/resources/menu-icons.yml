@@ -1133,3 +1133,14 @@ icons:
     name: lang:icons.perms-track-delete.name
     lore:
     - lang:icons.perms-track-delete.lore
+
+  moderation-case-attach:
+    material: MAP
+    name: lang:moderation.case.gui.attach
+    lore:
+    - lang:moderation.case.gui.attach-lore
+  moderation-case-attachments:
+    material: FILLED_MAP
+    name: lang:moderation.case.gui.attachments
+    lore:
+    - lang:moderation.case.gui.attachments-lore
