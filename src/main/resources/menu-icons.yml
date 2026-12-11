@@ -937,6 +937,11 @@ icons:
     name: lang:icons.perms-add.name
     lore:
     - lang:icons.perms-add.lore
+  perms-temp-add:
+    material: CLOCK
+    name: lang:icons.perms-temp-add.name
+    lore:
+    - lang:icons.perms-temp-add.lore
   perms-registered:
     material: BOOKSHELF
     name: lang:icons.perms-registered.name
