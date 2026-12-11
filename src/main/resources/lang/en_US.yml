@@ -2312,11 +2312,6 @@ diagnostics:
       - '<gray>Duration: <white>{duration}</white>'
       - '<gray>Context: <white>{context}</white>'
 
-
-
- <yellow>Enter a case title (1–100 characters).
-  moderation-case-note: <yellow>Enter a private investigation note (maximum 2000 characters).
-  moderation-case-resolution: <yellow>Describe the resolution or reason for closing.
 moderation:
   case:
     msg:
@@ -2328,6 +2323,7 @@ moderation:
     gui:
       queue-button: <gold>Moderation cases
       queue-lore: <gray>Investigation and follow-up cases.
+      queue-title: <dark_blue><bold>Moderation cases
       entry: '<aqua>#{id}</aqua> <white>{title}</white> · {target}'
       entry-lore:
         - '<gray>Status: <white>{status}</white>'
