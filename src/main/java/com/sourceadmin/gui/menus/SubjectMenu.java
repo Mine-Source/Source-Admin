@@ -111,6 +111,48 @@ public final class SubjectMenu extends Menu {
                     }));
         }
         if (!subject.group()) {
+            item("user-prefix", "perms-user-prefix", ph, 23, "navigate", Permissions.PERMISSIONS_ESCALATE,
+                    click -> plugin.prompts().ask(viewer, "prompts.perms-user-prefix", ph, text -> {
+                        String[] parts = text.split("\\|", 2);
+                        int priority = 100;
+                        String value = text;
+                        if (parts.length == 2) {
+                            try { priority = Integer.parseInt(parts[0].trim()); }
+                            catch (NumberFormatException ex) { plugin.languages().send(viewer, "perms.msg.invalid-group"); return; }
+                            value = parts[1].trim();
+                        }
+                        final int order = priority;
+                        final String prefix = value;
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-user-prefix",
+                                Placeholders.of("name", subject.name(), "prefix", prefix, "priority", String.valueOf(order)),
+                                Permissions.PERMISSIONS_ESCALATE, actor -> service.setSubjectPrefix(actor, subject, prefix, order, () -> { })));
+                    }));
+            item("user-suffix", "perms-user-suffix", ph, 24, "navigate", Permissions.PERMISSIONS_ESCALATE,
+                    click -> plugin.prompts().ask(viewer, "prompts.perms-user-suffix", ph, text -> {
+                        String[] parts = text.split("\\|", 2);
+                        int priority = 100;
+                        String value = text;
+                        if (parts.length == 2) {
+                            try { priority = Integer.parseInt(parts[0].trim()); }
+                            catch (NumberFormatException ex) { plugin.languages().send(viewer, "perms.msg.invalid-group"); return; }
+                            value = parts[1].trim();
+                        }
+                        final int order = priority;
+                        final String suffix = value;
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-user-suffix",
+                                Placeholders.of("name", subject.name(), "suffix", suffix, "priority", String.valueOf(order)),
+                                Permissions.PERMISSIONS_ESCALATE, actor -> service.setSubjectSuffix(actor, subject, suffix, order, () -> { })));
+                    }));
+            item("user-meta", "perms-user-meta", ph, 25, "navigate", Permissions.PERMISSIONS_ESCALATE,
+                    click -> plugin.prompts().ask(viewer, "prompts.perms-user-meta", ph, text -> {
+                        String[] pair = text.split("=", 2);
+                        if (pair.length != 2) { plugin.languages().send(viewer, "perms.msg.invalid-group"); return; }
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-user-meta",
+                                Placeholders.of("name", subject.name(), "meta-key", pair[0].trim(), "meta-value", pair[1].trim()),
+                                Permissions.PERMISSIONS_ESCALATE, actor -> service.setSubjectMeta(actor, subject, pair[0], pair[1], () -> { })));
+                    }));
+        }
+        if (!subject.group()) {
             item("tracks", "perms-tracks", ph, 14, "navigate", Permissions.PERMISSIONS_TRACKS_MANAGE,
                     click -> plugin.menus().open(viewer, new TrackMenu(plugin, viewer, this, subject)));
         }
