@@ -139,7 +139,7 @@ public final class LuckPermsBridge implements PermissionBridge {
         return mutate(subject, holder -> {
             if (holder == null) return false;
             for (PermissionNode existing : new ArrayList<>(holder.getNodes(NodeType.PERMISSION))) {
-                if (existing.getKey().equalsIgnoreCase(key)
+                if (existing.getKey().equalsIgnoreCase(key) && !existing.hasExpiry()
                         && existing.getContexts().contains(contextKey, contextValue)) {
                     holder.data().remove(existing);
                 }
