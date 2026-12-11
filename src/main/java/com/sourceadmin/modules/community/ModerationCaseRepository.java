@@ -30,7 +30,7 @@ public final class ModerationCaseRepository {
 
     public ModerationCaseRepository(DatabaseManager database) { this.database = database; }
 
-    private static Case read(ResultSet rs) throws Exception {
+    private static Case read(ResultSet rs) throws java.sql.SQLException {
         String assigned = rs.getString(6);
         return new Case(rs.getLong(1), UUID.fromString(rs.getString(2)), rs.getString(3),
                 rs.getString(4), Status.valueOf(rs.getString(5)),
