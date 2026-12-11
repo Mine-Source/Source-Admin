@@ -752,11 +752,16 @@ icons:
     name: lang:icons.world-pvp.name
     lore:
     - lang:icons.world-pvp.lore
-  world-sleeping-percentage:
-    material: WHITE_BED
-    name: lang:icons.world-sleeping-percentage.name
+  world-gamerules:
+    material: KNOWLEDGE_BOOK
+    name: lang:icons.world-gamerules.name
     lore:
-    - lang:icons.world-sleeping-percentage.lore
+    - lang:icons.world-gamerules.lore
+  world-gamerule:
+    material: COMMAND_BLOCK
+    name: lang:icons.world-gamerule.name
+    lore:
+    - lang:icons.world-gamerule.lore
   time-day:
     material: YELLOW_CONCRETE
     name: lang:icons.time-day.name
