@@ -617,7 +617,7 @@ modules:
   suggestions:
     description: Sugerencias con votación opcional.
   world:
-    description: Información de mundos, hora, clima y PvP.
+    description: Información de mundos, hora, clima, PvP y reglas por mundo.
   server:
     description: Control del servidor, mantenimiento, reinicios y rendimiento.
   regions:
@@ -1556,6 +1556,14 @@ icons:
     - '<gray>Actual: <white>{pvp}</white>'
     - ''
     - <yellow>Clic para alternar
+  world-sleeping-percentage:
+    name: <aqua><bold>Porcentaje de jugadores durmiendo</bold>
+    lore:
+    - '<gray>Actual: <white>{value}%</white>'
+    - <gray>Porcentaje de jugadores conectados que deben dormir.
+    - <gray>0 permite saltar la noche sin exigir durmientes.
+    - ''
+    - <yellow>Clic para introducir un valor (0–100)
   world-limits:
     name: <aqua><bold>Límites de aparición</bold>
     lore:
@@ -2116,6 +2124,8 @@ world:
     time: <green>Hora de <aqua>{world}</aqua> establecida a <white>{value}</white>.
     weather: '<green>Clima de <aqua>{world}</aqua>: <white>{value}</white>.'
     pvp: '<green>PvP en <aqua>{world}</aqua>: <white>{value}</white>.'
+    sleeping-percentage: '<green>Porcentaje para saltar la noche en <aqua>{world}</aqua>: <white>{value}%</white>.'
+    sleeping-percentage-invalid: <red>Introduce un número entero entre 0 y 100.
     spawn-limit: '<green>Límite de aparición en <aqua>{world}</aqua>: <white>{value}</white> (hasta reiniciar).'
 server:
   msg:
@@ -2186,6 +2196,7 @@ prompts:
   perms-group-display: <yellow>Escribe el nombre visible; vacío restablece el original.
   perms-group-rename: <yellow>Escribe el nuevo identificador del grupo (letras, números, punto, guion o guion bajo).
   announcement: <yellow>Escribe el anuncio que se enviará a todos.
+  sleeping-percentage: '<yellow>Escribe el porcentaje para <white>{world}</white> (0–100). Actual: <white>{value}%</white>.'
   filter-player: <yellow>Escribe el nombre del jugador reportado para filtrar.
   helpop-message: <yellow>Describe en qué necesitas ayuda.
   helpop-reply: <yellow>Escribe tu respuesta.
