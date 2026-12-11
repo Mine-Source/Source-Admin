@@ -287,7 +287,7 @@ gui:
   perms:
     title: <dark_blue><bold>Permissions</bold>
   punish-provider:
-    title: <dark_blue><bold>Provider: {provider}</bold>
+    title: '<dark_blue><bold>Provider: {provider}</bold>'
     name: <gold>Verified capabilities
     lore:
     - '<gray>UUID punishments: <white>{uuid}</white>'
