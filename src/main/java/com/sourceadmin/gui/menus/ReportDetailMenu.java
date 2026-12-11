@@ -91,6 +91,14 @@ public final class ReportDetailMenu extends Menu {
         item("comment", "report-comment", ph, 14, "navigate", Permissions.REPORT_MANAGE, click ->
                 plugin.prompts().ask(viewer, "prompts.report-comment", Placeholders.EMPTY, text ->
                         plugin.service(ReportService.class).ifPresent(s -> s.comment(viewer, report.id(), text, this::reopen))));
+        item("case", "moderation-case-create", ph, 16, "navigate", Permissions.MODERATION_CASES_MANAGE, click ->
+                plugin.prompts().ask(viewer, "prompts.moderation-case-title", ph, title ->
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "case-create",
+                                Placeholders.of("id", String.valueOf(report.id()), "title", title.trim()),
+                                Permissions.MODERATION_CASES_MANAGE, actor ->
+                                        plugin.service(com.sourceadmin.modules.community.ModerationCaseService.class)
+                                                .ifPresent(service -> service.createFromReport(actor, report.id(), title,
+                                                        () -> ModerationCasesMenu.open(plugin, viewer, this)))))));
 
         List<Component> lines = new ArrayList<>();
         for (Comment c : comments) {
