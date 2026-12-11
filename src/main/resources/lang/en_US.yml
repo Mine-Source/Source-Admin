@@ -551,6 +551,8 @@ gui:
     - ''
     - '<yellow>Left: allow · Right: deny'
     - '<yellow>Shift-click: unset'
+  diagnostics:
+    title: <dark_blue><bold>Server diagnostics
   perms-nodes:
     title: '<dark_blue><bold>Permissions: {name}</bold>'
     name-true: <green>{node}
