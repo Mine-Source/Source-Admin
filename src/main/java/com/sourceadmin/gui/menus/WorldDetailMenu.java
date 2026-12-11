@@ -5,6 +5,7 @@ import com.sourceadmin.core.Permissions;
 import com.sourceadmin.gui.Menu;
 import com.sourceadmin.modules.world.WorldService;
 import com.sourceadmin.modules.world.WorldService.Weather;
+import org.bukkit.GameRules;
 import com.sourceadmin.utilities.Placeholders;
 import net.kyori.adventure.text.Component;
 import org.bukkit.World;
@@ -45,6 +46,22 @@ public final class WorldDetailMenu extends Menu {
         put(4, plugin.icons().build(viewer, "world-info", ph), null);
         item("difficulty", "world-difficulty", ph, 11, "navigate", perm, act(s -> s.cycleDifficulty(viewer, world)));
         item("pvp", "world-pvp", ph, 12, "toggle", perm, act(s -> s.togglePvp(viewer, world)));
+        item("world-sleeping-percentage", "world-sleeping-percentage",
+                Placeholders.of("value", String.valueOf(world.getGameRuleValue(GameRules.PLAYERS_SLEEPING_PERCENTAGE))), 13,
+                "navigate", perm, click -> plugin.prompts().ask(viewer, "prompts.sleeping-percentage",
+                        Placeholders.of("world", world.getName(),
+                                "value", String.valueOf(world.getGameRuleValue(GameRules.PLAYERS_SLEEPING_PERCENTAGE))),
+                        input -> {
+                            final int percentage;
+                            try {
+                                percentage = Integer.parseInt(input);
+                            } catch (NumberFormatException ex) {
+                                plugin.languages().send(viewer, "world.msg.sleeping-percentage-invalid");
+                                return;
+                            }
+                            plugin.service(WorldService.class)
+                                    .ifPresent(service -> service.setPlayersSleepingPercentage(viewer, world, percentage));
+                        }));
         item("time-day", "time-day", ph, 19, "navigate", perm, act(s -> s.setTime(viewer, world, 1000L, "day")));
         item("time-noon", "time-noon", ph, 20, "navigate", perm, act(s -> s.setTime(viewer, world, 6000L, "noon")));
         item("time-night", "time-night", ph, 21, "navigate", perm, act(s -> s.setTime(viewer, world, 13000L, "night")));
