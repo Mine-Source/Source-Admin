@@ -100,6 +100,18 @@ public final class SubjectMenu extends Menu {
                                     Placeholders.of("name", subject.name(), "display", text.trim()),
                                     Permissions.PERMISSIONS_ESCALATE,
                                     actor -> service.setGroupDisplayName(actor, subject.id(), text, () -> { })))));
+            item("rename", "perms-group-rename", ph, 25, "navigate", Permissions.PERMISSIONS_ESCALATE, click ->
+                    plugin.prompts().ask(viewer, "prompts.perms-group-rename", ph, newName ->
+                            plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-group-rename",
+                                    Placeholders.of("name", subject.name(), "new-name", newName.trim()),
+                                    Permissions.PERMISSIONS_ESCALATE,
+                                    actor -> service.renameGroup(actor, subject.id(), newName, () ->
+                                            plugin.menus().open(viewer, new GroupBrowserMenu(plugin, viewer, parent)))))));
+            item("delete", "perms-group-delete", ph, 26, "navigate", Permissions.PERMISSIONS_ESCALATE, click ->
+                    plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-group-delete",
+                            Placeholders.of("name", subject.name()), Permissions.PERMISSIONS_ESCALATE,
+                            actor -> service.deleteGroup(actor, subject.id(), () ->
+                                    plugin.menus().open(viewer, new GroupBrowserMenu(plugin, viewer, parent))))));
         }
         back(31);
     }
