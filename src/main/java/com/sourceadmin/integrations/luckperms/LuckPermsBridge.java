@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -333,9 +334,9 @@ public final class LuckPermsBridge implements PermissionBridge {
     }
 
     /**
-     * LuckPerms has no atomic rename operation. To avoid orphaning memberships, this GUI only
-     * renames unreferenced groups: copy all own nodes, persist the replacement, then delete old.
-     * If the old group cannot be deleted, the replacement is rolled back best-effort.
+     * Migrates a group through LuckPerms' public API. The old group remains in storage until
+     * every user, child-group and track reference has been rewritten successfully.
+     * If a migration step fails, the old group is retained so no reference points to a deleted group.
      */
     @Override
     public CompletableFuture<Boolean> renameGroup(String oldName, String newName) {
@@ -343,25 +344,98 @@ public final class LuckPermsBridge implements PermissionBridge {
                 || !oldName.matches("[A-Za-z0-9_.-]{1,64}")
                 || !newName.matches("[A-Za-z0-9_.-]{1,64}")
                 || oldName.equalsIgnoreCase("default")
-                || oldName.equalsIgnoreCase(newName)
-                || groupExists(newName)) {
+                || oldName.equalsIgnoreCase(newName)) {
             return CompletableFuture.completedFuture(false);
         }
-        return luckPerms.getGroupManager().loadGroup(oldName).thenCompose(optional -> {
-            if (optional.isEmpty()) return CompletableFuture.completedFuture(false);
-            Group original = optional.get();
-            return groupHasReferences(oldName).thenCompose(used -> {
-                if (used) return CompletableFuture.completedFuture(false);
-                return luckPerms.getGroupManager().createAndLoadGroup(newName).thenCompose(replacement -> {
-                    original.getNodes().forEach(node -> replacement.data().add(node));
-                    return luckPerms.getGroupManager().saveGroup(replacement).thenCompose(ignored ->
-                            luckPerms.getGroupManager().deleteGroup(original).thenApply(deleted -> true)
-                                    .exceptionallyCompose(error ->
-                                            luckPerms.getGroupManager().deleteGroup(replacement)
-                                                    .handle((rolledBack, rollbackError) -> false)));
+
+        return luckPerms.getGroupManager().loadAllGroups()
+                .thenCompose(ignored -> luckPerms.getTrackManager().loadAllTracks())
+                .thenCompose(ignored -> luckPerms.getGroupManager().loadGroup(oldName))
+                .thenCompose(originalOptional -> {
+                    if (originalOptional.isEmpty()) return CompletableFuture.completedFuture(false);
+                    Group original = originalOptional.get();
+                    return luckPerms.getGroupManager().loadGroup(newName).thenCompose(existing -> {
+                        if (existing.isPresent()) return CompletableFuture.completedFuture(false);
+                        InheritanceNode matcher = InheritanceNode.builder(oldName).build();
+                        return luckPerms.getUserManager().searchAll(matcher)
+                                .thenCombine(luckPerms.getGroupManager().searchAll(matcher),
+                                        (users, groups) -> Map.entry(users, groups))
+                                .thenCompose(references -> luckPerms.getGroupManager()
+                                        .createAndLoadGroup(newName).thenCompose(replacement -> {
+                                    for (Node node : original.getNodes()) {
+                                        if (node instanceof InheritanceNode inheritance
+                                                && inheritance.getGroupName().equalsIgnoreCase(oldName)) {
+                                            replacement.data().add(inheritance.toBuilder().group(newName).build());
+                                        } else {
+                                            replacement.data().add(node);
+                                        }
+                                    }
+
+                                    CompletableFuture<Void> migration = luckPerms.getGroupManager().saveGroup(replacement);
+
+                                    // Update every known user that directly references the old group.
+                                    for (UUID uuid : references.getKey().keySet()) {
+                                        migration = migration.thenCompose(ignored ->
+                                                luckPerms.getUserManager().modifyUser(uuid, user -> {
+                                                    String primaryBefore = user.getPrimaryGroup();
+                                                    List<InheritanceNode> memberships =
+                                                            new ArrayList<>(user.getNodes(NodeType.INHERITANCE));
+                                                    for (InheritanceNode node : memberships) {
+                                                        if (node.getGroupName().equalsIgnoreCase(oldName)) {
+                                                            InheritanceNode migrated =
+                                                                    node.toBuilder().group(newName).build();
+                                                            user.data().add(migrated);
+                                                            user.data().remove(node);
+                                                        }
+                                                    }
+                                                    if (primaryBefore.equalsIgnoreCase(oldName)) {
+                                                        user.setPrimaryGroup(newName);
+                                                    }
+                                                }));
+                                    }
+
+                                    // Update child groups; the replacement's own nodes were copied above.
+                                    for (String groupName : references.getValue().keySet()) {
+                                        if (groupName.equalsIgnoreCase(oldName)) continue;
+                                        migration = migration.thenCompose(ignored ->
+                                                luckPerms.getGroupManager().modifyGroup(groupName, group -> {
+                                                    List<InheritanceNode> parents =
+                                                            new ArrayList<>(group.getNodes(NodeType.INHERITANCE));
+                                                    for (InheritanceNode node : parents) {
+                                                        if (node.getGroupName().equalsIgnoreCase(oldName)) {
+                                                            group.data().add(node.toBuilder().group(newName).build());
+                                                            group.data().remove(node);
+                                                        }
+                                                    }
+                                                }));
+                                    }
+
+                                    // Preserve the old group's position on each track.
+                                    for (Track track : luckPerms.getTrackManager().getLoadedTracks()) {
+                                        List<String> names = new ArrayList<>(track.getGroups());
+                                        int oldIndex = -1;
+                                        for (int i = 0; i < names.size(); i++) {
+                                            if (names.get(i).equalsIgnoreCase(oldName)) {
+                                                oldIndex = i;
+                                                break;
+                                            }
+                                        }
+                                        if (oldIndex < 0) continue;
+                                        int position = oldIndex;
+                                        boolean alreadyPresent = names.stream().anyMatch(n -> n.equalsIgnoreCase(newName));
+                                        migration = migration.thenCompose(ignored -> {
+                                            track.removeGroup(oldName);
+                                            if (!alreadyPresent) track.insertGroup(replacement, Math.min(position, track.getGroups().size()));
+                                            return luckPerms.getTrackManager().saveTrack(track);
+                                        });
+                                    }
+
+                                    // Delete only after every reference update and save completed.
+                                    return migration.thenCompose(ignored ->
+                                            luckPerms.getGroupManager().deleteGroup(original).thenApply(deleted -> true));
+                                }));
+                    });
                 });
-            });
-        });
     }
 
 }
