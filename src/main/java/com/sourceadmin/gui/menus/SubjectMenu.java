@@ -77,6 +77,21 @@ public final class SubjectMenu extends Menu {
                                     "context", context.isBlank() ? "global" : context, "subject", subject.name()),
                             perm, actor -> service.setTemporaryPermission(actor, subject, node, value, duration, context, () -> { })));
                 }));
+        item("contextual", "perms-context-add", ph, 21, "navigate", Permissions.PERMISSIONS_CONTEXTS_MANAGE,
+                click -> plugin.prompts().ask(viewer, "prompts.perms-context-add", ph, text -> {
+                    String[] parts = text.trim().split("\\\\s+", 3);
+                    if (parts.length != 3) {
+                        plugin.languages().send(viewer, "perms.msg.invalid-context");
+                        return;
+                    }
+                    String node = parts[0];
+                    boolean value = !parts[1].equalsIgnoreCase("false");
+                    String context = parts[2];
+                    plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-context-add",
+                            Placeholders.of("subject", subject.name(), "node", node, "value", String.valueOf(value), "context", context),
+                            Permissions.PERMISSIONS_CONTEXTS_MANAGE, actor ->
+                                    service.setContextualPermission(actor, subject, node, value, context, () -> { })));
+                }));
         if (!subject.group()) {
             item("tracks", "perms-tracks", ph, 14, "navigate", Permissions.PERMISSIONS_TRACKS_MANAGE,
                     click -> plugin.menus().open(viewer, new TrackMenu(plugin, viewer, this, subject)));
