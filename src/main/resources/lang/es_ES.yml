@@ -81,6 +81,12 @@ gui:
       description:
         - '<gray>Expediente: <white>#{id}</white>'
         - '<gray>Objetivo: <white>{target}</white>'
+    case-attachment:
+      title: <dark_red><bold>¿Adjuntar evidencia al expediente?
+      description:
+        - '<gray>Expediente: <white>#{id}</white>'
+        - '<gray>Etiqueta: <white>{label}</white>'
+        - '<gray>URL: <white>{url}</white>'
     case-close:
       title: <dark_red><bold>¿Cerrar expediente?</bold>
       description:
@@ -2281,6 +2287,7 @@ logs:
     exported: <green>Exportadas <white>{count}</white> fila(s) a <white>{file}</white>.
 prompts:
   moderation-case-title: <yellow>Escribe un título para el expediente (1–100 caracteres).
+  moderation-case-attachment: <yellow>Escribe <white>etiqueta|https://enlace-a-la-captura</white>. El servidor no puede capturar la pantalla local del jugador.
   moderation-case-note: <yellow>Escribe una nota interna de investigación (máximo 2000 caracteres).
   moderation-case-resolution: <yellow>Describe la resolución o el motivo del cierre.
   perms-temp: <yellow>Escribe <white>nodo true|false duración [clave=valor]</white>, p. ej. <white>essentials.fly true 7d world=survival</white>.
@@ -2388,6 +2395,10 @@ moderation:
       invalid: <red>Datos inválidos para el expediente.
       not-found: <red>El expediente ya no existe.
       resolution-required: <red>Escribe una resolución antes de cerrar el expediente.
+      attachment-invalid: <red>Usa una etiqueta y una URL HTTPS válida separadas por |.
+      attachment-added: <green>Captura o evidencia vinculada al expediente.
+      no-attachments: <yellow>Este expediente no tiene capturas adjuntas.
+      attachments-title: <gold>Evidencias adjuntas: {count}
     gui:
       queue-button: <gold>Expedientes de moderación
       queue-lore: <gray>Casos de investigación y seguimiento.
@@ -2419,6 +2430,10 @@ moderation:
       close-lore: <gray>Cerrar el expediente con una nota.
       evidence: <gold>Reporte vinculado
       evidence-lore: <gray>Abrir el reporte usado como evidencia.
+      attach: <gold>Adjuntar captura
+      attach-lore: <gray>Vincula una captura alojada mediante URL HTTPS.
+      attachments: <gold>Ver capturas adjuntas
+      attachments-lore: <gray>Envía los enlaces privados al chat del staff.
       notes-title: <gold>Notas de investigación
       no-notes: <gray>Este expediente todavía no tiene notas.
       note-line: '<gray>{date} · <white>{author}</white>: {text}'
