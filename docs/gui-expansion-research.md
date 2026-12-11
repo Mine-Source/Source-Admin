@@ -1,0 +1,103 @@
+# SourceAdmin GUI expansion research and implementation contract
+
+Status: research baseline for the `work/sourceadmin-gui-expansion` branch.
+Target remains Paper 1.21.11 / Java 21. This document deliberately separates verified integrations from candidates that still need official API and runtime validation.
+
+## 1. Permission management: provider strategy
+
+### Recommended supported provider
+- **LuckPerms 5.x** is the primary and currently implemented provider. Its public API supports user/group managers, inheritance nodes, contextual nodes, tracks, weights, metadata, prefixes/suffixes and asynchronous user loading/modification. SourceAdmin must continue to use the public API, never edit LuckPerms storage files or SQL tables.
+- LuckPerms supports server/world contexts and network contexts. Every mutation must make the target context explicit. The default GUI action should be global only when the operator deliberately selects Global; a world/server-scoped action must construct a context-specific node.
+- Group inheritance must be cycle-checked. Track promotion/demotion must use LuckPerms Track API. Group deletion must be blocked while inherited by other groups or assigned to users unless the GUI presents an explicit impact report and confirmation.
+- Temporary nodes should be displayed with expiry and context. Do not silently turn a temporary/contextual node into a permanent global node.
+
+### GUI capabilities to expose through LuckPerms
+1. Group list, create, rename (implemented as create + safe migration + delete only after validation), delete with dependency report.
+2. Display name, weight, prefix, suffix, metadata, and inheritance parents.
+3. Permission-node search, add, deny, unset, context editor (world, server, and supported contexts), temporary duration, and effective-permission preview.
+4. User lookup by online player and known UUID; group membership add/remove; primary group display; parent inheritance.
+5. Tracks: list/create/delete, ordered groups, promote/demote, and preview next/previous rank.
+6. Group/user info: direct nodes vs inherited/effective nodes, context, expiry, origin and value.
+7. Safe bulk operations only after a preview of affected users/groups, with bounded execution and audit.
+8. Import/export should use LuckPerms-supported formats or API operations; never manipulate its private database.
+9. Permission templates/presets may be offered as SourceAdmin-owned templates, but applying them must still write through LuckPerms API and show a diff first.
+10. Audit actor, target, provider, operation, context, before/after values, and result.
+
+### Security invariants
+- Separate `sourceadmin.permissions.view`, `manage`, `groups.create`, `groups.delete`, `tracks.manage`, `bulk`, `contexts.manage`, and `escalate` capabilities.
+- Preserve existing no-self-edit and no-escalation controls. Add explicit checks against granting wildcard or SourceAdmin administrative nodes unless a dedicated escalation capability is held.
+- Recheck authorization at click, confirmation and service execution. All user/group mutation calls remain asynchronous and are serialized per subject.
+- Never infer provider compatibility from a plugin name alone. A provider is enabled only after its API and version are positively detected.
+
+### Other permission plugins researched
+- **UltraPermissions** is a GUI-oriented alternative, but it must not be advertised as supported until a maintained public API, compatible release for the target Paper version, and group/node/context operations are validated. Do not shell out to its commands as a substitute for an API adapter.
+- **PermissionsEx, GroupManager and PowerRanks** are legacy choices and should not be new supported adapters for this Paper 1.21.11 product. If a server still has them installed, show a detected/unsupported diagnostic and do not write their files.
+- Other newer permission managers may be detected later through a provider SPI. Do not add adapters based only on third-party comparison lists.
+
+## 2. Punishment GUI: provider-specific adapters
+
+SourceAdmin must remain a GUI client of exactly one authoritative sanction provider, not a second punishment database. Existing documented providers are LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4. The existing exact-version acceptance and one-provider-only guard remain mandatory until official JAR/API compatibility tests pass.
+
+Provider-specific screens should expose only capabilities the adapter explicitly reports:
+- Ban / temporary ban / unban.
+- Mute / temporary mute / unmute.
+- Kick (online target only).
+- Warn and warning history when the provider supports it.
+- Active and historical sanctions, expiry, issuer, reason, revocation state and source server when the API supplies those fields.
+- Optional IP/alternate-account features only when the provider API and SourceAdmin privacy/security review explicitly support them; never make IP data a default GUI field.
+
+The adapter contract should report granular capabilities (read history, create ban, revoke ban, create mute, revoke mute, kick, warn, lookup by UUID, lookup by name, temporary duration, issuer metadata). Each provider GUI should be built from those capabilities, not from assumptions that all plugins implement identical semantics.
+
+Never write provider SQL, infer private table layouts, or invoke unnamespaced ambiguous `/ban` commands. If a provider API does not expose an operation, show it as unavailable. Mutations must preserve the original actor/permission semantics and verify the result by querying the provider API after execution. Audit failures and do not silently fall back to another provider.
+
+## 3. Maintenance countdown UX
+
+Desired configurable sequence:
+- GUI asks for delay (default 30 seconds; allow 0 for immediate) and optional reminder interval.
+- Broadcast a localized MiniMessage announcement when scheduled.
+- Display a BossBar countdown with configurable color/style/title and optional ActionBar/title/chat reminders. Sound cues are configurable and disabled or subtle by default.
+- At zero, persist maintenance state atomically, activate the join gate, then kick non-bypass online players with the configured localized message.
+- Cancellation clears the task and BossBar for every viewer and broadcasts cancellation.
+- Re-check bypass permissions at execution time. A countdown must not enable maintenance if the task was cancelled or the plugin is shutting down.
+- On restart, do not resume an in-memory countdown unless a separately persisted deadline and recovery policy are explicitly configured.
+- The maintenance gate must continue to block new joins while enabled; notification is not a substitute for enforcement.
+
+## 4. Per-world settings
+
+The existing ServerMenu currently calls `setTimeAll`, `setWeatherAll`, `cycleDifficultyAll` and `togglePvpAll`. This is a global action, not a world editor. The intended GUI should first select a loaded world and then expose settings scoped to that exact world:
+- Time, weather, difficulty and PvP.
+- Game rules with per-world values.
+- Spawn limits clearly marked as runtime-only if they are not persisted.
+- Current world name, environment, loaded chunks, players and entity counts.
+- Confirmation for destructive or broad operations.
+
+No setting should silently affect all worlds from a screen that appears to be editing one world. Keep global actions separate and label them explicitly. World protection, regions and spawn ownership remain outside SourceAdmin (SourceCore/SourceWarp own those domains).
+
+## 5. Module controls and diagnostics
+
+- Diagnostics must have complete translations in both bundled locales. The main-menu references `diagnostics.gui.button` and `diagnostics.gui.button-lore`; these keys are now supplied in es_ES.yml and en_US.yml.
+- Module GUI should distinguish view-only integration status from module enable/disable controls. Runtime toggles are allowed only for modules whose lifecycle is safe to stop/start; otherwise the GUI must state that a restart is required.
+- Persist module changes to modules.yml atomically, apply only after successful persistence, and audit the actor and previous/new state. Never toggle integrations by merely hiding their menu.
+- Failed module startup must remain visibly failed and must not be represented as enabled.
+
+## 6. Research references
+
+- LuckPerms project and supported platform overview: https://modrinth.com/plugin/luckperms/
+- LuckPerms source/API project: https://github.com/LuckPerms/LuckPerms
+- 2026 permissions comparison (secondary source; useful for identifying candidates, not proof of API compatibility): https://www.itechguides.com/best/minecraft-permissions-plugins-for-your-server-in-2026/
+- UltraPermissions/legacy alternatives context (secondary source): https://www.millida.net/en/docs/hosting/plugins-permissions-plugins
+- LibertyBans punishment types, command semantics and UUID behavior: https://github.com/A248/LibertyBans/blob/master/docs/Getting-Started.md
+- LibertyBans migration/provider comparison: https://github.com/A248/LibertyBans/blob/master/docs/Importing-from-Other-Plugins.md
+- Paper Maintenance reference for countdowns, configurable messages, timers and bypass behavior: https://hangar.papermc.io/kennytv/Maintenance
+- Adventure BossBar/ActionBar patterns: https://docs.advntr.dev/
+
+## 7. Production acceptance gates
+
+Do not mark the expanded GUI complete until:
+- LuckPerms group CRUD, inheritance, tracks, contextual and temporary nodes are tested against the exact supported API version on Paper 1.21.11.
+- Every permission mutation has escalation tests, cycle tests, context-preservation tests and audit assertions.
+- Official LiteBans, AdvancedBan and LibertyBans JARs are tested independently; provider-specific capability matrices match actual behavior.
+- Maintenance countdown cancellation, restart, bypass, persistence failure and concurrent toggles are integration-tested.
+- Per-world actions are tested with at least two worlds and prove no unintended cross-world mutation.
+- GUI interactions, translations, click cooldown, permission rechecks, and menu reopen behavior are covered by tests.
+- Build/test runs on Java 21 and a real Paper 1.21.11 staging server are green.
