@@ -74,26 +74,13 @@ gui:
     - <yellow>This is a high-impact action.
     - <yellow>Click once more to continue.
     perms-temp-add:
-    name: <aqua><bold>Temporary / contextual node</bold>
-    lore:
-    - <gray>Assign a node with expiry and optional context.
-    - ''
-    - <yellow>Click to configure
-  perms-temp: <yellow>Type <white>node true|false duration [key=value]</white>, e.g. <white>essentials.fly true 7d world=survival</white>.
-  perms-group-weight:
-    name: <aqua><bold>Set weight</bold>
-    lore:
-    - <gray>Set the group's priority.
-    - <gray>A negative value clears explicit weight.
-    - ''
-    - <yellow>Click to change
-  perms-group-display:
-    name: <aqua><bold>Display name</bold>
-    lore:
-    - <gray>Set or reset the display alias.
-    - ''
-    - <yellow>Click to change
-  perms-group-create:
+      title: <dark_red><bold>Assign temporary node?</bold>
+      description:
+      - '<gray>Subject: <white>{subject}</white>'
+      - '<gray>Node: <white>{node}={value}</white>'
+      - '<gray>Duration: <white>{duration}</white>'
+      - '<gray>Context: <white>{context}</white>'
+    perms-group-create:
       title: <dark_red><bold>Create group {group}?</bold>
       description:
       - <gray>The group will be created in LuckPerms.
@@ -2182,8 +2169,6 @@ prompts:
   note-add: <yellow>Type the note.
   note-edit: '<yellow>Type the new text. Current: <gray>{text}'
   perms-add: <yellow>Type <white>[node] [true|false]</white>.
-  perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
-  perms-group-display: <yellow>Type the display name; empty resets the original.
   perms-group: <yellow>Type the group name.
   perms-search: <yellow>Type part of a permission node to search registered nodes.
   player-name: <yellow>Type the player's name.
