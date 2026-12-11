@@ -1,7 +1,7 @@
 # Permissions / Permisos
 
-`sourceadmin.admin` (default: op) grants every administrative node below except `sourceadmin.permissions.self` and `sourceadmin.permissions.escalate`.
-Player-facing nodes (`report`, `helpop`, `suggest`) default to **true**; everything else defaults to **false**.
+`sourceadmin.admin` (default: op) grants the administrative menu and its operational capabilities, but deliberately does **not** grant `sourceadmin.permissions.self` or `sourceadmin.permissions.escalate`. Privilege escalation remains a separate high-impact permission.
+Player-facing nodes (`report`, `helpop`, `suggest`) default to **true**. Most administrative nodes default to **false**; module management, punishment-provider configuration, moderation-case management, and advanced LuckPerms group/track/context controls default to **op**.
 Wildcards `sourceadmin.player.*`, `sourceadmin.tools.*`, `sourceadmin.items.*`, `sourceadmin.punishments.*`, `sourceadmin.staff.*`, `sourceadmin.world.*`, `sourceadmin.server.*` and `sourceadmin.logs.*` are declared in `plugin.yml`.
 
 Permissions are checked when a menu opens **and** again on every click, confirmation and command execution. The `sourceadmin.punishments.*` nodes only govern the optional LiteBans management GUI when its adapter/module is active; they do not register or override LiteBans commands.
@@ -80,7 +80,6 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.permissions.groups.delete` | Rename or delete unreferenced groups in the LuckPerms adapter |
 | `sourceadmin.permissions.tracks.manage` | Create/delete tracks, edit ordered group membership and promote/demote users |
 | `sourceadmin.permissions.contexts.manage` | Assign contextual nodes in the LuckPerms adapter |
-| `sourceadmin.permissions.bulk` | Reserved for reviewed bulk permission operations (not exposed until implemented) |
 | `sourceadmin.server.manage` | Manage server settings |
 | `sourceadmin.server.operators` | Manage operators |
 | `sourceadmin.server.restart` | Restart and shut down the server |
