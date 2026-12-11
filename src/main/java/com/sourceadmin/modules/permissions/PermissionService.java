@@ -5,6 +5,7 @@ import com.sourceadmin.core.Permissions;
 import com.sourceadmin.integrations.luckperms.PermissionBridge;
 import com.sourceadmin.integrations.luckperms.PermissionBridge.Subject;
 import com.sourceadmin.utilities.Placeholders;
+import com.sourceadmin.utilities.DurationParser;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -263,5 +264,42 @@ public final class PermissionService {
         }
         run(actor, new Subject(true, name, name), "group.display-name",
                 value.isEmpty() ? "(reset)" : value, bridge.setGroupDisplayName(name, value), afterwards);
+    }
+
+    public void setTemporaryPermission(CommandSender actor, Subject subject, String node, boolean value,
+            String duration, String context, Runnable afterwards) {
+        if (!canEdit(actor, subject)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        String key = node == null ? "" : node.trim();
+        var millis = DurationParser.parse(duration);
+        String contextKey = null;
+        String contextValue = null;
+        if (context != null && !context.isBlank()) {
+            String[] pair = context.trim().split("=", 2);
+            if (pair.length != 2 || !pair[0].matches("[A-Za-z0-9_.-]{1,64}")
+                    || !pair[1].matches("[A-Za-z0-9_.:-]{1,128}")) {
+                plugin.languages().send(actor, "perms.msg.invalid-context");
+                if (afterwards != null) afterwards.run();
+                return;
+            }
+            contextKey = pair[0];
+            contextValue = pair[1];
+        }
+        if (!validNode(key) || millis.isEmpty()) {
+            plugin.languages().send(actor, "perms.msg.invalid-node");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (!canGrant(actor, key)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        long expiry = java.time.Instant.now().plusMillis(millis.get()).getEpochSecond();
+        String detail = key + "=" + value + " until " + expiry
+                + (contextKey == null ? "" : " context " + contextKey + "=" + contextValue);
+        run(actor, subject, "set.temporary", detail,
+                bridge.setTemporaryPermission(subject, key, value, expiry, contextKey, contextValue), afterwards);
     }
 }
