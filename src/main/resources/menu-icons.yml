@@ -1096,3 +1096,19 @@ icons:
     name: lang:moderation.case.gui.evidence
     lore:
     - lang:moderation.case.gui.evidence-lore
+
+  perms-group-prefix:
+    material: NAME_TAG
+    name: lang:icons.perms-group-prefix.name
+    lore:
+    - lang:icons.perms-group-prefix.lore
+  perms-group-suffix:
+    material: NAME_TAG
+    name: lang:icons.perms-group-suffix.name
+    lore:
+    - lang:icons.perms-group-suffix.lore
+  perms-group-meta:
+    material: BOOK
+    name: lang:icons.perms-group-meta.name
+    lore:
+    - lang:icons.perms-group-meta.lore
