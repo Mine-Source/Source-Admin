@@ -59,14 +59,26 @@ public final class ServerMenu extends Menu {
 
         MaintenanceService maintenance = plugin.service(MaintenanceService.class).orElse(null);
         if (maintenance != null) {
-            item("maintenance", "server-maintenance", Placeholders.EMPTY.withRaw("state",
-                            plugin.languages().template(viewer, maintenance.enabled() ? "gui.state.on" : "gui.state.off")),
-                    23, "toggle", Permissions.SERVER_MAINTENANCE, click ->
-                    plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance",
-                            Placeholders.EMPTY, Permissions.SERVER_MAINTENANCE, p -> {
-                                maintenance.toggle(p);
-                                render();
-                            })));
+            if (maintenance.countdownRunning()) {
+                item("cancel-countdown", "server-cancel", Placeholders.of("seconds",
+                                String.valueOf(maintenance.countdownRemaining())),
+                        23, "toggle", Permissions.SERVER_MAINTENANCE, click ->
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance-cancel",
+                                Placeholders.of("seconds", String.valueOf(maintenance.countdownRemaining())),
+                                Permissions.SERVER_MAINTENANCE, p -> {
+                                    maintenance.cancelCountdown(p);
+                                    render();
+                                })));
+            } else {
+                item("maintenance", "server-maintenance", Placeholders.EMPTY.withRaw("state",
+                                plugin.languages().template(viewer, maintenance.enabled() ? "gui.state.on" : "gui.state.off")),
+                        23, "toggle", Permissions.SERVER_MAINTENANCE, click ->
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance",
+                                Placeholders.EMPTY, Permissions.SERVER_MAINTENANCE, p -> {
+                                    maintenance.startCountdown(p);
+                                    render();
+                                })));
+            }
         }
         item("commands", "server-commands", none, 24, "navigate", Permissions.SERVER_COMMANDS,
                 click -> plugin.menus().open(viewer, new CommandCenterMenu(plugin, viewer, this)));
