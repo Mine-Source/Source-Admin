@@ -106,9 +106,9 @@ Do not mark the expanded GUI complete until:
 ## Implementation progress on `work/sourceadmin-gui-expansion`
 
 The branch now includes:
-- Interactive module enable/disable controls with confirmation, atomic `modules.yml` replacement, lifecycle application, audit, and rollback on startup failure.
+- Interactive module enable/disable controls with confirmation, a dedicated `sourceadmin.modules.manage` permission (separate from read-only `sourceadmin.modules.view`), atomic `modules.yml` replacement, lifecycle application, audit, and rollback on startup failure.
 - A cancellable maintenance countdown with configurable delay (30 seconds by default; 0 is immediate), localized broadcast, BossBar, late-join handling, and module-stop cleanup. The existing persisted maintenance state and connection enforcement remain authoritative.
-- LuckPerms GUI group creation, weight and display-name controls, plus temporary permission assignments with optional context. Group metadata changes require the dedicated escalation permission and are audited.
+- LuckPerms GUI group creation, weight and display-name controls, plus temporary permission assignments with optional context. Group metadata changes and group creation require the dedicated escalation permission and are audited.
 - A punishment-provider information screen that displays only the active adapter's declared capabilities. Provider APIs remain responsible for enforcement; SourceAdmin does not issue guessed commands or touch provider databases.
 - Spanish and English strings and icon definitions for these controls.
 
