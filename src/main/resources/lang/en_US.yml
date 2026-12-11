@@ -118,7 +118,6 @@ gui:
         - '<gray>Duration: <white>{duration}</white>'
         - '<gray>Context: <white>{context}</white>'
     perms-context-add:
-  perms-temp-parent: <yellow>Type <white>group duration [key=value]</white>, e.g. <white>vip 7d world=survival</white>.
       title: <dark_red><bold>Assign contextual permission?
       description:
         - '<gray>Subject: <white>{subject}</white>'
@@ -2364,6 +2363,7 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · target {target} · {details}'
     exported: <green>Exported <white>{count}</white> row(s) to <white>{file}</white>.
 prompts:
+  perms-temp-parent: <yellow>Type <white>group duration [key=value]</white>, e.g. <white>vip 7d world=survival</white>.
   perms-user-prefix: <yellow>Type <white>priority|prefix</white> (prefix alone uses priority 100; empty clears it).
   perms-user-suffix: <yellow>Type <white>priority|suffix</white> (suffix alone uses priority 100; empty clears it).
   perms-user-meta: <yellow>Type <white>key=value</white> (empty value removes it).
