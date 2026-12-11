@@ -135,6 +135,10 @@ public final class IntegrationManager {
                         "LuckPerms public API unavailable or incompatible");
             }
         }
+        if (name.equalsIgnoreCase("UltraPermissions")) {
+            return unavailable(name, Status.DETECTED, version,
+                    "Paper-compatible release detected; SourceAdmin adapter is not enabled because the current public API contract is not sufficiently documented for safe mutations");
+        }
         if (name.equalsIgnoreCase("Vault")) {
             try {
                 ClassLoader loader = target.getClass().getClassLoader();
