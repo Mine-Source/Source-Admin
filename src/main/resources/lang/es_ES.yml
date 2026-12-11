@@ -97,7 +97,7 @@ gui:
       title: <dark_red><bold>¿Renombrar el grupo {name}?</bold>
       description:
       - '<gray>Nuevo nombre: <white>{new-name}</white>'
-      - <yellow>Solo se permite si no tiene miembros, herencias ni tracks.
+      - <yellow>Migra miembros, herencias y tracks antes de retirar el grupo anterior.
     perms-group-delete:
       title: <dark_red><bold>¿Eliminar el grupo {name}?</bold>
       description:
