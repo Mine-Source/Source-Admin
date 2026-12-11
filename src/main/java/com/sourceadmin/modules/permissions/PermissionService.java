@@ -237,6 +237,54 @@ public final class PermissionService {
         run(actor, subject, "group.create", key, bridge.createGroup(key), afterwards);
     }
 
+    public void deleteGroup(CommandSender actor, String name, Runnable afterwards) {
+        if (!canManageGroups(actor)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (name == null || !name.matches("[A-Za-z0-9_.-]{1,64}") || name.equalsIgnoreCase("default")
+                || !bridge.groupExists(name)) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        bridge.groupHasReferences(name).whenComplete((used, error) -> plugin.sync(() -> {
+            if (error != null || !Boolean.FALSE.equals(used)) {
+                plugin.languages().send(actor, "perms.msg.group-in-use");
+                if (afterwards != null) afterwards.run();
+                return;
+            }
+            run(actor, new Subject(true, name, name), "group.delete", "delete " + name,
+                    bridge.deleteGroup(name), afterwards);
+        }));
+    }
+
+    public void renameGroup(CommandSender actor, String oldName, String newName, Runnable afterwards) {
+        if (!canManageGroups(actor)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        String replacement = newName == null ? "" : newName.trim();
+        if (oldName == null || !oldName.matches("[A-Za-z0-9_.-]{1,64}")
+                || oldName.equalsIgnoreCase("default")
+                || !replacement.matches("[A-Za-z0-9_.-]{1,64}")
+                || oldName.equalsIgnoreCase(replacement) || !bridge.groupExists(oldName)
+                || bridge.groupExists(replacement)) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        bridge.groupHasReferences(oldName).whenComplete((used, error) -> plugin.sync(() -> {
+            if (error != null || !Boolean.FALSE.equals(used)) {
+                plugin.languages().send(actor, "perms.msg.group-in-use");
+                if (afterwards != null) afterwards.run();
+                return;
+            }
+            run(actor, new Subject(true, oldName, oldName), "group.rename", oldName + " -> " + replacement,
+                    bridge.renameGroup(oldName, replacement), afterwards);
+        }));
+    }
+
     public void setGroupWeight(CommandSender actor, String name, int weight, Runnable afterwards) {
         if (!canManageGroups(actor)) {
             if (afterwards != null) afterwards.run();
