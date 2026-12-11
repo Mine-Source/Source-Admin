@@ -28,7 +28,7 @@ public final class ConfirmationMenu extends Menu {
     private boolean requiresSecondConfirmation() {
         return switch (key) {
             case "kill", "clear", "restore", "entities", "restart", "shutdown",
-                    "punish", "unban", "unmute", "maintenance" -> true;
+                    "punish", "unban", "unmute", "maintenance", "case-create", "case-resolve", "case-close" -> true;
             default -> false;
         };
     }
