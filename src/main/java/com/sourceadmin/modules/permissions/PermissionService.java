@@ -207,7 +207,9 @@ public final class PermissionService {
             if (afterwards != null) afterwards.run();
             return;
         }
-        if (!hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
+        if (!plugin.permissions().require(actor, Permissions.PERMISSIONS_TRACKS_MANAGE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_TRACKS_MANAGE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "track." + key));
             if (afterwards != null) afterwards.run();
             return;
@@ -216,15 +218,17 @@ public final class PermissionService {
                 up ? bridge.promote(user.uuid(), key) : bridge.demote(user.uuid(), key), afterwards);
     }
 
-    private boolean canManageGroups(CommandSender actor) {
+    private boolean canManageGroups(CommandSender actor, String capability) {
         return plugin.permissions().require(actor, Permissions.PERMISSIONS_MANAGE)
+                && plugin.permissions().require(actor, capability)
                 && plugin.permissions().require(actor, Permissions.PERMISSIONS_ESCALATE)
+                && hasGlobal(actor, capability)
                 && hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE);
     }
 
     public void createGroup(CommandSender actor, String name, Runnable afterwards) {
         String key = name == null ? "" : name.trim();
-        if (!canManageGroups(actor)) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_GROUP_CREATE)) {
             if (afterwards != null) afterwards.run();
             return;
         }
@@ -238,7 +242,7 @@ public final class PermissionService {
     }
 
     public void deleteGroup(CommandSender actor, String name, Runnable afterwards) {
-        if (!canManageGroups(actor)) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_GROUP_DELETE)) {
             if (afterwards != null) afterwards.run();
             return;
         }
@@ -260,7 +264,7 @@ public final class PermissionService {
     }
 
     public void renameGroup(CommandSender actor, String oldName, String newName, Runnable afterwards) {
-        if (!canManageGroups(actor)) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_GROUP_DELETE)) {
             if (afterwards != null) afterwards.run();
             return;
         }
@@ -279,7 +283,7 @@ public final class PermissionService {
     }
 
     public void setGroupWeight(CommandSender actor, String name, int weight, Runnable afterwards) {
-        if (!canManageGroups(actor)) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_ESCALATE)) {
             if (afterwards != null) afterwards.run();
             return;
         }
@@ -293,7 +297,7 @@ public final class PermissionService {
     }
 
     public void setGroupDisplayName(CommandSender actor, String name, String displayName, Runnable afterwards) {
-        if (!canManageGroups(actor)) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_ESCALATE)) {
             if (afterwards != null) afterwards.run();
             return;
         }
@@ -318,6 +322,13 @@ public final class PermissionService {
         String contextKey = null;
         String contextValue = null;
         if (context != null && !context.isBlank()) {
+            if (!plugin.permissions().require(actor, Permissions.PERMISSIONS_CONTEXTS_MANAGE)
+                    || !hasGlobal(actor, Permissions.PERMISSIONS_CONTEXTS_MANAGE)
+                    || !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
+                plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "context." + context));
+                if (afterwards != null) afterwards.run();
+                return;
+            }
             String[] pair = context.trim().split("=", 2);
             if (pair.length != 2 || !pair[0].matches("[A-Za-z0-9_.-]{1,64}")
                     || !pair[1].matches("[A-Za-z0-9_.:-]{1,128}")) {
