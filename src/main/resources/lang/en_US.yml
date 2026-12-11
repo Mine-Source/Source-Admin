@@ -374,6 +374,7 @@ gui:
     - '<gray>Revocation metadata: <white>{revocation}</white>'
     - '<gray>Network synchronization: <white>{network}</white>'
     - '<gray>Provider enforcement: <white>{enforcement}</white>'
+    - '<gray>Configured commands: <white>{commands}</white>'
   perms-groups:
     title: <dark_blue><bold>LuckPerms groups</bold>
     name: <aqua>{group} <dark_gray>({display})
