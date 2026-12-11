@@ -92,6 +92,12 @@ gui:
       description:
         - '<gray>Expediente: <white>#{id}</white>'
         - '<gray>Objetivo: <white>{target}</white>'
+    perms-context-add:
+      title: <dark_red><bold>¿Asignar permiso contextual?
+      description:
+        - '<gray>Objetivo: <white>{subject}</white>'
+        - '<gray>Nodo: <white>{node}={value}</white>'
+        - '<gray>Contexto: <white>{context}</white>'
     perms-temp-add:
       title: <dark_red><bold>¿Asignar nodo temporal?</bold>
       description:
@@ -696,6 +702,11 @@ modules:
   placeholders:
     description: Expansión de PlaceholderAPI (requiere PlaceholderAPI).
 icons:
+  perms-context-add:
+    name: <aqua><bold>Permiso contextual permanente</bold>
+    lore:
+      - <gray>Asigna un nodo limitado por contexto.
+      - <gray>Ejemplo: world=survival.
   perms-temp-add:
     name: <aqua><bold>Permiso temporal / contextual</bold>
     lore:
@@ -2291,6 +2302,7 @@ prompts:
   moderation-case-note: <yellow>Escribe una nota interna de investigación (máximo 2000 caracteres).
   moderation-case-resolution: <yellow>Describe la resolución o el motivo del cierre.
   perms-temp: <yellow>Escribe <white>nodo true|false duración [clave=valor]</white>, p. ej. <white>essentials.fly true 7d world=survival</white>.
+  perms-context-add: <yellow>Escribe <white>nodo true|false clave=valor</white>, p. ej. <white>essentials.fly true world=survival</white>.
   perms-group-weight: <yellow>Escribe un entero entre <white>-1000000</white> y <white>1000000</white> (negativo elimina el peso).
   perms-group-display: <yellow>Escribe el nombre visible; vacío restablece el original.
   perms-group-rename: <yellow>Escribe el nuevo identificador del grupo (letras, números, punto, guion o guion bajo).
