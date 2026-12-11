@@ -138,6 +138,27 @@ public final class MigrationManager {
             new Migration(6, "Archive legacy native punishment records; specialist providers own sanctions", List.of(
                     "ALTER TABLE punishments RENAME TO legacy_punishments"
             )),
+            new Migration(8, "Moderation cases with linked reports and private investigation timeline", List.of(
+                    "CREATE TABLE moderation_cases ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, target_uuid TEXT NOT NULL, target_name TEXT NOT NULL, "
+                            + "title TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN', "
+                            + "assigned_uuid TEXT, assigned_name TEXT, created_by_uuid TEXT, created_by_name TEXT NOT NULL, "
+                            + "created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, resolution TEXT)",
+                    "CREATE INDEX idx_moderation_cases_status ON moderation_cases(status, id DESC)",
+                    "CREATE INDEX idx_moderation_cases_target ON moderation_cases(target_uuid, id DESC)",
+                    "CREATE INDEX idx_moderation_cases_assigned ON moderation_cases(assigned_uuid, status, id DESC)",
+                    "CREATE TABLE moderation_case_reports ("
+                            + "case_id INTEGER NOT NULL REFERENCES moderation_cases(id) ON DELETE CASCADE, "
+                            + "report_id INTEGER NOT NULL UNIQUE REFERENCES reports(id) ON DELETE CASCADE, "
+                            + "linked_at INTEGER NOT NULL, linked_by_uuid TEXT, linked_by_name TEXT NOT NULL, "
+                            + "PRIMARY KEY(case_id, report_id))",
+                    "CREATE INDEX idx_case_reports_case ON moderation_case_reports(case_id, linked_at DESC)",
+                    "CREATE TABLE moderation_case_comments ("
+                            + "id INTEGER PRIMARY KEY AUTOINCREMENT, case_id INTEGER NOT NULL "
+                            + "REFERENCES moderation_cases(id) ON DELETE CASCADE, author_uuid TEXT, "
+                            + "author_name TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_case_comments_timeline ON moderation_case_comments(case_id, id DESC)"
+            )),
             new Migration(7, "Composite indexes for staff queues, case timelines and audit searches", List.of(
                     "CREATE INDEX idx_reports_status_id ON reports(status, id DESC)",
                     "CREATE INDEX idx_reports_target_name ON reports(target_name COLLATE NOCASE, id DESC)",
