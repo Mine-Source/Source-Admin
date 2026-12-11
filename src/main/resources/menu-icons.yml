@@ -902,6 +902,16 @@ icons:
     name: lang:icons.perms-group-display.name
     lore:
     - lang:icons.perms-group-display.lore
+  perms-group-rename:
+    material: NAME_TAG
+    name: lang:icons.perms-group-rename.name
+    lore:
+    - lang:icons.perms-group-rename.lore
+  perms-group-delete:
+    material: BARRIER
+    name: lang:icons.perms-group-delete.name
+    lore:
+    - lang:icons.perms-group-delete.lore
   perms-group-create:
     material: EMERALD
     name: lang:icons.perms-group-create.name
