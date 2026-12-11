@@ -386,6 +386,50 @@ public final class LuckPermsBridge implements PermissionBridge {
     }
 
     @Override
+    public CompletableFuture<Boolean> setSubjectPrefix(Subject subject, String prefix, int priority) {
+        String clean = prefix == null ? "" : prefix.trim();
+        if (clean.length() > 128 || priority < -1_000_000 || priority > 1_000_000)
+            return CompletableFuture.completedFuture(false);
+        return mutate(subject, holder -> {
+            if (holder == null) return false;
+            for (PrefixNode node : new ArrayList<>(holder.getNodes(NodeType.PREFIX))) {
+                if (node.getContexts().isEmpty() && !node.hasExpiry()) holder.data().remove(node);
+            }
+            return clean.isEmpty() || holder.data().add(PrefixNode.builder(priority, clean).build()).wasSuccessful();
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setSubjectSuffix(Subject subject, String suffix, int priority) {
+        String clean = suffix == null ? "" : suffix.trim();
+        if (clean.length() > 128 || priority < -1_000_000 || priority > 1_000_000)
+            return CompletableFuture.completedFuture(false);
+        return mutate(subject, holder -> {
+            if (holder == null) return false;
+            for (SuffixNode node : new ArrayList<>(holder.getNodes(NodeType.SUFFIX))) {
+                if (node.getContexts().isEmpty() && !node.hasExpiry()) holder.data().remove(node);
+            }
+            return clean.isEmpty() || holder.data().add(SuffixNode.builder(priority, clean).build()).wasSuccessful();
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setSubjectMeta(Subject subject, String key, String value) {
+        String cleanKey = key == null ? "" : key.trim();
+        String cleanValue = value == null ? "" : value.trim();
+        if (!cleanKey.matches("[A-Za-z0-9_.-]{1,64}") || cleanValue.length() > 128)
+            return CompletableFuture.completedFuture(false);
+        return mutate(subject, holder -> {
+            if (holder == null) return false;
+            for (MetaNode node : new ArrayList<>(holder.getNodes(NodeType.META))) {
+                if (node.getMetaKey().equalsIgnoreCase(cleanKey) && node.getContexts().isEmpty() && !node.hasExpiry())
+                    holder.data().remove(node);
+            }
+            return cleanValue.isEmpty() || holder.data().add(MetaNode.builder(cleanKey, cleanValue).build()).wasSuccessful();
+        });
+    }
+
+    @Override
     public CompletableFuture<Boolean> createTrack(String name) {
         if (name == null || !name.matches("[A-Za-z0-9_.-]{1,64}"))
             return CompletableFuture.completedFuture(false);
