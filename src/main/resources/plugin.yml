@@ -4,7 +4,7 @@ version: '${project.version}'
 api-version: '1.21'
 authors: [SourceAdmin]
 description: Advanced administration and staff management plugin
-softdepend: [PlaceholderAPI, LuckPerms, UltraPermissions, Vault, WorldGuard, CoreProtect, LiteBans, AdvancedBan, LibertyBans]
+softdepend: [PlaceholderAPI, LuckPerms, CoreProtect, LiteBans, AdvancedBan, LibertyBans, UltraPermissions, Vault, WorldGuard]
 libraries:
   - org.xerial:sqlite-jdbc:${sqlite.version}
 
