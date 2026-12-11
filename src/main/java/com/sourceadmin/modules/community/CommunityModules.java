@@ -23,6 +23,8 @@ public final class CommunityModules {
         protected void start() {
             ReportService service = provide(ReportService.class,
                     new ReportService(plugin, new ReportRepository(plugin.database())));
+            provide(ModerationCaseService.class,
+                    new ModerationCaseService(plugin, new ModerationCaseRepository(plugin.database())));
             listen(new CommunityListener(plugin, service::onJoin, service::forget));
         }
     }
