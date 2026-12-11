@@ -67,6 +67,24 @@ gui:
   modules:
     title: <dark_blue><bold>Módulos e integraciones</bold>
   confirm:
+    perms-user-prefix:
+      title: <dark_red><bold>¿Cambiar prefijo del jugador?
+      description:
+        - '<gray>Jugador: <white>{name}</white>'
+        - '<gray>Prefijo: <white>{prefix}</white>'
+        - '<gray>Prioridad: <white>{priority}</white>'
+    perms-user-suffix:
+      title: <dark_red><bold>¿Cambiar sufijo del jugador?
+      description:
+        - '<gray>Jugador: <white>{name}</white>'
+        - '<gray>Sufijo: <white>{suffix}</white>'
+        - '<gray>Prioridad: <white>{priority}</white>'
+    perms-user-meta:
+      title: <dark_red><bold>¿Cambiar metadata del jugador?
+      description:
+        - '<gray>Jugador: <white>{name}</white>'
+        - '<gray>Clave: <white>{meta-key}</white>'
+        - '<gray>Valor: <white>{meta-value}</white>'
     arm-name: <gold><bold>Confirma otra vez para ejecutar
     arm-lore:
     - <yellow>Esta acción tiene impacto alto.
@@ -718,6 +736,18 @@ modules:
   placeholders:
     description: Expansión de PlaceholderAPI (requiere PlaceholderAPI).
 icons:
+  perms-user-prefix:
+    name: <aqua><bold>Prefijo del jugador</bold>
+    lore:
+    - <gray>Configura el prefijo y su prioridad.
+  perms-user-suffix:
+    name: <aqua><bold>Sufijo del jugador</bold>
+    lore:
+    - <gray>Configura el sufijo y su prioridad.
+  perms-user-meta:
+    name: <aqua><bold>Metadata del jugador</bold>
+    lore:
+    - <gray>Establece o elimina una clave de metadata.
   perms-temp-parent:
     name: <aqua><bold>Rango temporal</bold>
     lore:
@@ -2333,6 +2363,9 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · objetivo {target} · {details}'
     exported: <green>Exportadas <white>{count}</white> fila(s) a <white>{file}</white>.
 prompts:
+  perms-user-prefix: <yellow>Escribe <white>prioridad|prefijo</white> (solo prefijo para prioridad 100; vacío para borrar).
+  perms-user-suffix: <yellow>Escribe <white>prioridad|sufijo</white> (solo sufijo para prioridad 100; vacío para borrar).
+  perms-user-meta: <yellow>Escribe <white>clave=valor</white> (valor vacío para borrar).
   punish-provider-command: <yellow>Escribe <white>acción comando</white>, p. ej. <white>ban litebans:ban</white>. Para LibertyBans: <white>ban libertybans:libertybans ban</white>.
   moderation-case-title: <yellow>Escribe un título para el expediente (1–100 caracteres).
   moderation-case-attachment: <yellow>Escribe <white>etiqueta|https://enlace-a-la-captura</white>. El servidor no puede capturar la pantalla local del jugador.
