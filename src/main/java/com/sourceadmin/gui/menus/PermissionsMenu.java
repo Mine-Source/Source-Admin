@@ -22,6 +22,15 @@ public final class PermissionsMenu extends Menu {
 
     @Override
     protected void build() {
+        if (plugin.getServer().getPluginManager().isPluginEnabled("UltraPermissions")) {
+            item("ultra-permissions", "perms-ultra", Placeholders.EMPTY, 16, "navigate",
+                    Permissions.PERMISSIONS_MANAGE, click -> {
+                        boolean dispatched = viewer.performCommand("uperms");
+                        if (!dispatched) {
+                            plugin.languages().send(viewer, "perms.ultra.command-unavailable");
+                        }
+                    });
+        }
         if (!module("permissions")) {
             item("track-admin", "perms-tracks-admin", Placeholders.EMPTY, 16, "navigate",
                 Permissions.PERMISSIONS_TRACKS_MANAGE,
