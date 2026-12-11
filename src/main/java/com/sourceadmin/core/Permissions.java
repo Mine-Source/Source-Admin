@@ -8,6 +8,7 @@ public final class Permissions {
     public static final String SETTINGS_LANGUAGE = "sourceadmin.settings.language";
     public static final String SETTINGS_SOUNDS = "sourceadmin.settings.sounds";
     public static final String MODULES_VIEW = "sourceadmin.modules.view";
+    public static final String MODULES_MANAGE = "sourceadmin.modules.manage";
     public static final String DIAGNOSTICS_VIEW = "sourceadmin.diagnostics.view";
     public static final String RELOAD = "sourceadmin.reload";
     public static final String PLAYER_VIEW = "sourceadmin.player.view";
