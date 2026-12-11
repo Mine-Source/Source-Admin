@@ -90,6 +90,7 @@ permissions:
       sourceadmin.punishments.kick: true
       sourceadmin.punishments.warn: true
       sourceadmin.punishments.history: true
+      sourceadmin.punishments.configure: true
       sourceadmin.punishments.exempt: true
       sourceadmin.punishments.notify: true
       sourceadmin.staff.mode: true
@@ -337,6 +338,9 @@ permissions:
   sourceadmin.punishments.history:
     description: "View punishment history"
     default: false
+  sourceadmin.punishments.configure:
+    description: "Edit provider-specific punishment command aliases"
+    default: op
   sourceadmin.punishments.exempt:
     description: "Cannot be punished"
     default: false
