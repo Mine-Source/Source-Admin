@@ -53,6 +53,9 @@ menus:
   modules:
     title: "lang:gui.modules.title"
 
+  diagnostics:
+    title: "lang:gui.diagnostics.title"
+
   world-detail:
     items:
       gamerules:
