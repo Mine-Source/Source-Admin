@@ -81,9 +81,18 @@ public final class MaintenanceService {
 
     /** Starts a configurable maintenance countdown; zero seconds means immediate activation. */
     public void startCountdown(CommandSender actor) {
-        if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE) || enabled || countdownRunning()) return;
-        int seconds = Math.max(0, Math.min(3600,
+        int configured = Math.max(0, Math.min(3600,
                 plugin.configuration().get("server.yml").getInt("maintenance.countdown-seconds", 30)));
+        startCountdown(actor, configured);
+    }
+
+    /** Starts a GUI-selected delay; 0 activates immediately and values above one hour are rejected. */
+    public void startCountdown(CommandSender actor, int seconds) {
+        if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE) || enabled || countdownRunning()) return;
+        if (seconds < 0 || seconds > 3600) {
+            plugin.languages().send(actor, "maintenance.countdown.invalid-delay");
+            return;
+        }
         if (seconds == 0) {
             toggle(actor);
             return;
