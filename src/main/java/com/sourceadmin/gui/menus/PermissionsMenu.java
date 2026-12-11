@@ -32,10 +32,7 @@ public final class PermissionsMenu extends Menu {
                     });
         }
         if (!module("permissions")) {
-            item("track-admin", "perms-tracks-admin", Placeholders.EMPTY, 16, "navigate",
-                Permissions.PERMISSIONS_TRACKS_MANAGE,
-                click -> plugin.menus().open(viewer, new TrackAdminMenu(plugin, viewer, this)));
-        back(22);
+            back(22);
             return;
         }
         String perm = Permissions.PERMISSIONS_MANAGE;
