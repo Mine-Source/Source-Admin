@@ -33,6 +33,7 @@ public final class WorldMenu extends PaginatedMenu<World> {
                 "players", String.valueOf(world.getPlayers().size()), "entities", String.valueOf(world.getEntityCount()),
                 "chunks", String.valueOf(world.getChunkCount()), "difficulty", world.getDifficulty().name(),
                 "time", String.valueOf(world.getTime()), "weather", weather, "pvp", String.valueOf(Boolean.TRUE.equals(world.getGameRuleValue(GameRules.PVP))),
+                "sleeping-percentage", String.valueOf(world.getGameRuleValue(GameRules.PLAYERS_SLEEPING_PERCENTAGE)),
                 "seed", plugin.permissions().has(viewer, Permissions.WORLD_MANAGE) ? String.valueOf(world.getSeed()) : "-");
     }
 
