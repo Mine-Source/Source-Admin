@@ -1,5 +1,6 @@
 package com.sourceadmin.modules.punishments;
 
+import com.sourceadmin.SourceAdmin;
 import litebans.api.Database;
 import litebans.api.Entry;
 import org.bukkit.Bukkit;
@@ -25,11 +26,11 @@ import java.util.concurrent.CompletionException;
  */
 public final class LiteBansPunishmentBackend implements PunishmentBackend {
 
-    private final Plugin owner;
+    private final SourceAdmin owner;
     private final com.sourceadmin.utilities.AsyncKeyedSerialExecutor<UUID> mutationSerial =
             new com.sourceadmin.utilities.AsyncKeyedSerialExecutor<>();
 
-    public LiteBansPunishmentBackend(Plugin owner) {
+    public LiteBansPunishmentBackend(SourceAdmin owner) {
         this.owner = owner;
         if (Bukkit.getPluginManager().getPlugin("LiteBans") == null
                 || !Bukkit.getPluginManager().isPluginEnabled("LiteBans")) {
@@ -112,7 +113,8 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
             if (existing.isEmpty()) {
                 return CompletableFuture.completedFuture(false);
             }
-            String command = type == Punishment.Type.BAN ? "litebans:unban " : "litebans:unmute ";
+            String command = configuredCommand(type == Punishment.Type.BAN ? "unban" : "unmute",
+                    type == Punishment.Type.BAN ? "litebans:unban" : "litebans:unmute") + " ";
             return dispatch(command + uuid + " --sender=" + safeToken(revokedBy) + " " + safeReason(reason))
                     .thenCompose(ok -> {
                         if (!ok) {
@@ -232,16 +234,24 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                 entry.isActive(), null, null, null);
     }
 
+    private String configuredCommand(String key, String fallback) {
+        String command = owner.configuration().get("punishments.yml")
+                .getString("provider-commands.litebans." + key, fallback).trim();
+        if (!command.matches("[A-Za-z0-9_:-]{1,64}"))
+            throw new IllegalArgumentException("Invalid LiteBans command mapping: " + key);
+        return command;
+    }
+
     private String mutationCommand(Punishment p) {
         String actor = "--sender=" + safeToken(p.actorName());
         if (p.actorUuid() != null) {
             actor += " --sender-uuid=" + p.actorUuid();
         }
         String base = switch (p.type()) {
-            case BAN -> p.expiresAt() == null ? "litebans:ban " : "litebans:tempban ";
-            case MUTE -> p.expiresAt() == null ? "litebans:mute " : "litebans:tempmute ";
-            case KICK -> "litebans:kick ";
-            case WARN -> "litebans:warn ";
+            case BAN -> configuredCommand(p.expiresAt() == null ? "ban" : "tempban", p.expiresAt() == null ? "litebans:ban" : "litebans:tempban") + " ";
+            case MUTE -> configuredCommand(p.expiresAt() == null ? "mute" : "tempmute", p.expiresAt() == null ? "litebans:mute" : "litebans:tempmute") + " ";
+            case KICK -> configuredCommand("kick", "litebans:kick") + " ";
+            case WARN -> configuredCommand("warn", "litebans:warn") + " ";
         };
         String duration = p.expiresAt() == null ? "" : compactDuration(Math.max(1L, p.expiresAt() - p.createdAt())) + " ";
         return base + p.uuid() + " " + duration + actor + " " + safeReason(p.reason());
