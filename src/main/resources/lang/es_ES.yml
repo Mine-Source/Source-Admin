@@ -92,7 +92,15 @@ gui:
       description:
         - '<gray>Expediente: <white>#{id}</white>'
         - '<gray>Objetivo: <white>{target}</white>'
+    perms-temp-parent:
+      title: <dark_red><bold>¿Asignar rango temporal?
+      description:
+        - '<gray>Jugador: <white>{subject}</white>'
+        - '<gray>Grupo: <white>{group}</white>'
+        - '<gray>Duración: <white>{duration}</white>'
+        - '<gray>Contexto: <white>{context}</white>'
     perms-context-add:
+  perms-temp-parent: <yellow>Escribe <white>grupo duración [clave=valor]</white>, p. ej. <white>vip 7d world=survival</white>.
       title: <dark_red><bold>¿Asignar permiso contextual?
       description:
         - '<gray>Objetivo: <white>{subject}</white>'
@@ -702,6 +710,11 @@ modules:
   placeholders:
     description: Expansión de PlaceholderAPI (requiere PlaceholderAPI).
 icons:
+  perms-temp-parent:
+    name: <aqua><bold>Rango temporal</bold>
+    lore:
+      - <gray>Asigna un grupo con vencimiento.
+      - <gray>Admite contexto opcional.
   perms-context-add:
     name: <aqua><bold>Permiso contextual permanente</bold>
     lore:
