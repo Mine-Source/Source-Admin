@@ -1150,3 +1150,9 @@ icons:
     name: lang:icons.perms-context-add.name
     lore:
     - lang:icons.perms-context-add.lore
+
+  perms-temp-parent:
+    material: CLOCK
+    name: lang:icons.perms-temp-parent.name
+    lore:
+    - lang:icons.perms-temp-parent.lore
