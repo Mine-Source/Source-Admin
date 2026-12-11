@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 
 import java.util.function.Consumer;
 
-/** Server control hub. Settings apply to every overworld-type world. */
+/** Server control hub. World settings are managed individually from the world selector. */
 public final class ServerMenu extends Menu {
 
     public ServerMenu(SourceAdmin plugin, Player viewer, Menu parent) {
