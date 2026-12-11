@@ -128,6 +128,22 @@ gui:
       description:
         - '<gray>Clave: <white>{meta-key}</white>'
         - '<gray>Valor: <white>{meta-value}</white>'
+    perms-track-create:
+      title: <dark_red><bold>¿Crear track {track}?
+      description:
+        - <gray>Se creará una nueva progresión de rangos.
+    perms-track-delete:
+      title: <dark_red><bold>¿Eliminar track {track}?
+      description:
+        - <red>Se eliminará su progresión completa.
+    perms-track-group-add:
+      title: <dark_red><bold>¿Añadir {group} a {track}?
+      description:
+        - '<gray>Posición: <white>{position}</white>'
+    perms-track-group-remove:
+      title: <dark_red><bold>¿Quitar {group} de {track}?
+      description:
+        - <yellow>El grupo dejará de formar parte de esta progresión.
     perms-group-delete:
       title: <dark_red><bold>¿Eliminar el grupo {name}?</bold>
       description:
@@ -556,6 +572,18 @@ gui:
     lore:
     - '<yellow>Clic izquierdo: ascender'
     - '<red>Clic derecho: descender'
+  perms-track-admin:
+    title: <dark_blue><bold>Administrar tracks
+    entry: <aqua>{track}
+    entry-lore:
+      - <gray>Editar los rangos ordenados del track.
+      - <yellow>Clic para administrar
+  perms-track-detail:
+    title: '<dark_blue><bold>Track: {track}</bold>'
+    group: <aqua>{group}
+    group-lore:
+      - <gray>Posición en la progresión.
+      - <red>Clic para quitar del track
   perms-registered:
     title: '<dark_blue><bold>Nodos: {query}</bold>'
     name: <white>{node}
@@ -1817,6 +1845,22 @@ icons:
     - <gray>Asciende o desciende al usuario.
     - ''
     - <yellow>Clic para abrir
+  perms-tracks-admin:
+    name: <aqua><bold>Administrar tracks</bold>
+    lore:
+      - <gray>Crear tracks y ordenar grupos.
+  perms-track-create:
+    name: <green><bold>Crear track</bold>
+    lore:
+      - <gray>Crear una progresión de rangos.
+  perms-track-add-group:
+    name: <aqua><bold>Añadir grupo</bold>
+    lore:
+      - <gray>Añade un grupo en una posición.
+  perms-track-delete:
+    name: <red><bold>Eliminar track</bold>
+    lore:
+      - <gray>Elimina esta progresión de rangos.
   perms-parent-add:
     name: <aqua><bold>Añadir grupo padre</bold>
     lore:
@@ -2239,6 +2283,8 @@ prompts:
   perms-group-weight: <yellow>Escribe un entero entre <white>-1000000</white> y <white>1000000</white> (negativo elimina el peso).
   perms-group-display: <yellow>Escribe el nombre visible; vacío restablece el original.
   perms-group-rename: <yellow>Escribe el nuevo identificador del grupo (letras, números, punto, guion o guion bajo).
+  perms-track-name: <yellow>Escribe el nombre del nuevo track.
+  perms-track-add-group: <yellow>Escribe <white>grupo</white> o <white>grupo|posición</white> (posición desde 1).
   perms-group-prefix: <yellow>Escribe <white>prioridad|prefijo</white> (p. ej. <white>100|[Admin]</white>). Vacío elimina el prefijo.
   perms-group-suffix: <yellow>Escribe <white>prioridad|sufijo</white> (p. ej. <white>100|★</white>). Vacío elimina el sufijo.
   perms-group-meta: <yellow>Escribe <white>clave=valor</white>. Un valor vacío elimina esa metadata.
