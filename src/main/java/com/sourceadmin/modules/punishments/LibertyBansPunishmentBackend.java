@@ -183,7 +183,8 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
 
     private String createCommand(Punishment draft) {
         String action = draft.type().name().toLowerCase(java.util.Locale.ROOT);
-        String command = configuredCommand(action, "libertybans:libertybans " + action)
+        String commandKey = draft.expiresAt() == null ? action : "temp" + action;
+        String command = configuredCommand(commandKey, "libertybans:libertybans " + action)
                 + " " + safeTarget(draft.name());
         if (draft.expiresAt() != null) {
             long millis = draft.expiresAt() - draft.createdAt();
