@@ -64,12 +64,29 @@ public final class ServerMenu extends Menu {
             } else {
                 item("maintenance", "server-maintenance", Placeholders.EMPTY.withRaw("state",
                                 plugin.languages().template(viewer, maintenance.enabled() ? "gui.state.on" : "gui.state.off")),
-                        23, "toggle", Permissions.SERVER_MAINTENANCE, click ->
-                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance",
-                                Placeholders.EMPTY, Permissions.SERVER_MAINTENANCE, p -> {
-                                    maintenance.startCountdown(p);
-                                    render();
-                                })));
+                        23, "toggle", Permissions.SERVER_MAINTENANCE, click -> {
+                            int configuredDelay = Math.max(0, Math.min(3600,
+                                    plugin.configuration().get("server.yml").getInt("maintenance.countdown-seconds", 30)));
+                            plugin.prompts().ask(viewer, "prompts.maintenance-delay",
+                                    Placeholders.of("default", String.valueOf(configuredDelay)), input -> {
+                                        final int delay;
+                                        try { delay = Integer.parseInt(input.trim()); }
+                                        catch (NumberFormatException ex) {
+                                            plugin.languages().send(viewer, "maintenance.countdown.invalid-delay");
+                                            return;
+                                        }
+                                        if (delay < 0 || delay > 3600) {
+                                            plugin.languages().send(viewer, "maintenance.countdown.invalid-delay");
+                                            return;
+                                        }
+                                        Placeholders delayInfo = Placeholders.of("seconds", String.valueOf(delay));
+                                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance",
+                                                delayInfo, Permissions.SERVER_MAINTENANCE, actor -> {
+                                                    maintenance.startCountdown(actor, delay);
+                                                    render();
+                                                }));
+                                    });
+                        });
             }
         }
         item("commands", "server-commands", none, 24, "navigate", Permissions.SERVER_COMMANDS,
