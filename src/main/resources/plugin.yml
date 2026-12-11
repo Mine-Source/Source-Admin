@@ -105,6 +105,12 @@ permissions:
       sourceadmin.world.view: true
       sourceadmin.world.manage: true
       sourceadmin.permissions.manage: true
+      sourceadmin.permissions.escalate: true
+      sourceadmin.permissions.groups.create: true
+      sourceadmin.permissions.groups.delete: true
+      sourceadmin.permissions.tracks.manage: true
+      sourceadmin.permissions.contexts.manage: true
+      sourceadmin.permissions.bulk: true
       sourceadmin.server.manage: true
       sourceadmin.server.operators: true
       sourceadmin.server.restart: true
@@ -389,6 +395,24 @@ permissions:
   sourceadmin.permissions.escalate:
     description: "Grant permissions you do not have"
     default: false
+  sourceadmin.permissions.escalate:
+    description: "Allow permission changes that can grant elevated access"
+    default: op
+  sourceadmin.permissions.groups.create:
+    description: "Create LuckPerms groups"
+    default: op
+  sourceadmin.permissions.groups.delete:
+    description: "Rename and delete LuckPerms groups"
+    default: op
+  sourceadmin.permissions.tracks.manage:
+    description: "Manage LuckPerms tracks and rank progression"
+    default: op
+  sourceadmin.permissions.contexts.manage:
+    description: "Assign contextual LuckPerms permissions"
+    default: op
+  sourceadmin.permissions.bulk:
+    description: "Run reviewed bulk permission operations"
+    default: op
   sourceadmin.server.manage:
     description: "Manage server settings"
     default: false
