@@ -50,6 +50,7 @@ public final class Permissions {
     public static final String PUNISH_KICK = "sourceadmin.punishments.kick";
     public static final String PUNISH_WARN = "sourceadmin.punishments.warn";
     public static final String PUNISH_HISTORY = "sourceadmin.punishments.history";
+    public static final String PUNISHMENTS_CONFIGURE = "sourceadmin.punishments.configure";
     public static final String PUNISH_EXEMPT = "sourceadmin.punishments.exempt";
     public static final String PUNISH_NOTIFY = "sourceadmin.punishments.notify";
     public static final String STAFF_MODE = "sourceadmin.staff.mode";
