@@ -53,6 +53,15 @@ menus:
   modules:
     title: "lang:gui.modules.title"
 
+  world-detail:
+    items:
+      gamerules:
+        slot: 13
+        permission: sourceadmin.world.manage
+
+  world-gamerules:
+    title: "lang:gui.world-gamerules.title"
+
   confirmation:
     rows: 3
     items:
