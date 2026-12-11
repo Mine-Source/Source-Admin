@@ -65,6 +65,26 @@ public final class SubjectMenu extends Menu {
             item("tracks", "perms-tracks", ph, 14, "navigate", perm,
                     click -> plugin.menus().open(viewer, new TrackMenu(plugin, viewer, this, subject)));
         }
+        if (subject.group()) {
+            item("weight", "perms-group-weight", ph, 15, "navigate", Permissions.PERMISSIONS_ESCALATE, click ->
+                    plugin.prompts().ask(viewer, "prompts.perms-group-weight", ph, text -> {
+                        final int weight;
+                        try { weight = Integer.parseInt(text.trim()); }
+                        catch (NumberFormatException ex) {
+                            plugin.languages().send(viewer, "perms.msg.invalid-group");
+                            return;
+                        }
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-group-weight",
+                                Placeholders.of("name", subject.name(), "weight", String.valueOf(weight)),
+                                Permissions.PERMISSIONS_ESCALATE, actor -> service.setGroupWeight(actor, subject.id(), weight, () -> { })));
+                    }));
+            item("display", "perms-group-display", ph, 16, "navigate", Permissions.PERMISSIONS_ESCALATE, click ->
+                    plugin.prompts().ask(viewer, "prompts.perms-group-display", ph, text ->
+                            plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-group-display",
+                                    Placeholders.of("name", subject.name(), "display", text.trim()),
+                                    Permissions.PERMISSIONS_ESCALATE,
+                                    actor -> service.setGroupDisplayName(actor, subject.id(), text, () -> { })))));
+        }
         back(31);
     }
 }
