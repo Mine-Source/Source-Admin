@@ -13,6 +13,7 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.settings.language` | Change own language |
 | `sourceadmin.settings.sounds` | Toggle own interface sounds |
 | `sourceadmin.modules.view` | View modules and integrations |
+| `sourceadmin.modules.manage` | Enable or disable eligible SourceAdmin modules from the GUI |
 | `sourceadmin.reload` | Reload configuration |
 | `sourceadmin.player.view` | View player profiles and the player menu |
 | `sourceadmin.player.teleport` | Teleport to players or a selected location |
@@ -63,6 +64,8 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.staff.notify` | Is staff: receives staff notifications |
 | `sourceadmin.report` | Create reports |
 | `sourceadmin.report.manage` | Manage reports |
+| `sourceadmin.moderation.cases.view` | View moderation case queues and investigation timelines |
+| `sourceadmin.moderation.cases.manage` | Create, assign, comment on and resolve moderation cases |
 | `sourceadmin.helpop` | Create HelpOP requests |
 | `sourceadmin.helpop.manage` | Manage HelpOP requests |
 | `sourceadmin.suggest` | Create and vote suggestions |
@@ -71,7 +74,12 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.world.manage` | Manage worlds |
 | `sourceadmin.permissions.manage` | Manage permissions through LuckPerms |
 | `sourceadmin.permissions.self` | Edit own permissions |
-| `sourceadmin.permissions.escalate` | Grant permissions you do not have |
+| `sourceadmin.permissions.escalate` | Grant permissions you do not have; required for high-impact group metadata changes |
+| `sourceadmin.permissions.groups.create` | Create LuckPerms groups |
+| `sourceadmin.permissions.groups.delete` | Rename or delete unreferenced LuckPerms groups |
+| `sourceadmin.permissions.tracks.manage` | Create/delete tracks, edit ordered group membership and promote/demote users |
+| `sourceadmin.permissions.contexts.manage` | Assign contextual LuckPerms nodes |
+| `sourceadmin.permissions.bulk` | Reserved for reviewed bulk permission operations (not exposed until implemented) |
 | `sourceadmin.server.manage` | Manage server settings |
 | `sourceadmin.server.operators` | Manage operators |
 | `sourceadmin.server.restart` | Restart and shut down the server |
