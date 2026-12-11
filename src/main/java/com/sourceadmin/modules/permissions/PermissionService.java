@@ -311,6 +311,70 @@ public final class PermissionService {
                 value.isEmpty() ? "(reset)" : value, bridge.setGroupDisplayName(name, value), afterwards);
     }
 
+    public void setGroupPrefix(CommandSender actor, String group, String prefix, int priority, Runnable afterwards) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_ESCALATE)) { if (afterwards != null) afterwards.run(); return; }
+        String value = prefix == null ? "" : prefix.trim();
+        if (!bridge.groupExists(group) || value.length() > 128 || priority < -1_000_000 || priority > 1_000_000) {
+            plugin.languages().send(actor, "perms.msg.invalid-group"); if (afterwards != null) afterwards.run(); return;
+        }
+        run(actor, new Subject(true, group, group), "group.prefix", value + " (priority " + priority + ")",
+                bridge.setGroupPrefix(group, value, priority), afterwards);
+    }
+
+    public void setGroupSuffix(CommandSender actor, String group, String suffix, int priority, Runnable afterwards) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_ESCALATE)) { if (afterwards != null) afterwards.run(); return; }
+        String value = suffix == null ? "" : suffix.trim();
+        if (!bridge.groupExists(group) || value.length() > 128 || priority < -1_000_000 || priority > 1_000_000) {
+            plugin.languages().send(actor, "perms.msg.invalid-group"); if (afterwards != null) afterwards.run(); return;
+        }
+        run(actor, new Subject(true, group, group), "group.suffix", value + " (priority " + priority + ")",
+                bridge.setGroupSuffix(group, value, priority), afterwards);
+    }
+
+    public void setGroupMeta(CommandSender actor, String group, String key, String value, Runnable afterwards) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_ESCALATE)) { if (afterwards != null) afterwards.run(); return; }
+        String cleanKey = key == null ? "" : key.trim();
+        String cleanValue = value == null ? "" : value.trim();
+        if (!bridge.groupExists(group) || !cleanKey.matches("[A-Za-z0-9_.-]{1,64}") || cleanValue.length() > 128) {
+            plugin.languages().send(actor, "perms.msg.invalid-group"); if (afterwards != null) afterwards.run(); return;
+        }
+        run(actor, new Subject(true, group, group), "group.meta", cleanKey + "=" + cleanValue,
+                bridge.setGroupMeta(group, cleanKey, cleanValue), afterwards);
+    }
+
+    public void createTrack(CommandSender actor, String name, Runnable afterwards) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_TRACKS_MANAGE)) { if (afterwards != null) afterwards.run(); return; }
+        String key = name == null ? "" : name.trim();
+        if (!key.matches("[A-Za-z0-9_.-]{1,64}") || bridge.tracks().stream().anyMatch(t -> t.equalsIgnoreCase(key))) {
+            plugin.languages().send(actor, "perms.msg.invalid-group"); if (afterwards != null) afterwards.run(); return;
+        }
+        run(actor, new Subject(true, key, key), "track.create", key, bridge.createTrack(key), afterwards);
+    }
+
+    public void deleteTrack(CommandSender actor, String name, Runnable afterwards) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_TRACKS_MANAGE)) { if (afterwards != null) afterwards.run(); return; }
+        String key = name == null ? "" : name.trim();
+        if (!bridge.tracks().stream().anyMatch(t -> t.equalsIgnoreCase(key))) {
+            plugin.languages().send(actor, "perms.msg.invalid-group"); if (afterwards != null) afterwards.run(); return;
+        }
+        run(actor, new Subject(true, key, key), "track.delete", key, bridge.deleteTrack(key), afterwards);
+    }
+
+    public void addGroupToTrack(CommandSender actor, String track, String group, int position, Runnable afterwards) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_TRACKS_MANAGE)) { if (afterwards != null) afterwards.run(); return; }
+        if (!bridge.groupExists(group) || !bridge.tracks().stream().anyMatch(t -> t.equalsIgnoreCase(track)) || position < 0) {
+            plugin.languages().send(actor, "perms.msg.invalid-group"); if (afterwards != null) afterwards.run(); return;
+        }
+        run(actor, new Subject(true, track, track), "track.group.add", group + " at " + position,
+                bridge.addGroupToTrack(track, group, position), afterwards);
+    }
+
+    public void removeGroupFromTrack(CommandSender actor, String track, String group, Runnable afterwards) {
+        if (!canManageGroups(actor, Permissions.PERMISSIONS_TRACKS_MANAGE)) { if (afterwards != null) afterwards.run(); return; }
+        run(actor, new Subject(true, track, track), "track.group.remove", group,
+                bridge.removeGroupFromTrack(track, group), afterwards);
+    }
+
     public void setTemporaryPermission(CommandSender actor, Subject subject, String node, boolean value,
             String duration, String context, Runnable afterwards) {
         if (!canEdit(actor, subject)) {
