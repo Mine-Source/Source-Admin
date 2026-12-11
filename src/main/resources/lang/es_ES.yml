@@ -859,8 +859,8 @@ icons:
   main-worlds:
     name: <aqua><bold>Mundos</bold>
     lore:
-    - <gray>Hora, clima, dificultad
-    - <gray>y PvP.
+    - <gray>Configura hora, clima, dificultad,
+    - <gray>PvP y reglas individualmente por mundo.
     - ''
     - <yellow>Clic para abrir
   main-server:
