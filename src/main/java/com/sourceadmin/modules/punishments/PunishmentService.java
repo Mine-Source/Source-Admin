@@ -50,6 +50,34 @@ public final class PunishmentService {
         return backend.capabilities();
     }
 
+    public boolean setCommandAlias(CommandSender actor, String action, String command) {
+        if (!plugin.permissions().require(actor, Permissions.PUNISHMENTS_CONFIGURE)) return false;
+        String provider = backend.providerId().toLowerCase(java.util.Locale.ROOT);
+        String key = action == null ? "" : action.trim().toLowerCase(java.util.Locale.ROOT);
+        String value = command == null ? "" : command.trim();
+        if (!List.of("ban", "tempban", "unban", "mute", "tempmute", "unmute", "kick", "warn").contains(key)) {
+            plugin.languages().send(actor, "punish.provider.command-invalid");
+            return false;
+        }
+        String pattern = provider.equals("libertybans")
+                ? "[A-Za-z0-9_:-]{1,64}(?:\\\\s+[A-Za-z0-9_:-]{1,64})?"
+                : "[A-Za-z0-9_:-]{1,64}";
+        if (!value.matches(pattern)) {
+            plugin.languages().send(actor, "punish.provider.command-invalid");
+            return false;
+        }
+        boolean saved = plugin.configuration().setAndSave("punishments.yml",
+                "provider-commands." + provider + "." + key, value);
+        if (!saved) {
+            plugin.languages().send(actor, "messages.internal-error");
+            return false;
+        }
+        plugin.audit().ifPresent(audit -> audit.log(actor, "punishment.provider.command.configure", null,
+                provider + "." + key + "=" + value));
+        plugin.languages().send(actor, "punish.provider.command-saved");
+        return true;
+    }
+
     public String commandSummary() {
         String path = "provider-commands." + backend.providerId();
         List<String> values = new java.util.ArrayList<>();
