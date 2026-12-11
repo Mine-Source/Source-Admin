@@ -887,6 +887,16 @@ icons:
     name: lang:icons.perms-search.name
     lore:
     - lang:icons.perms-search.lore
+  perms-group-weight:
+    material: ANVIL
+    name: lang:icons.perms-group-weight.name
+    lore:
+    - lang:icons.perms-group-weight.lore
+  perms-group-display:
+    material: NAME_TAG
+    name: lang:icons.perms-group-display.name
+    lore:
+    - lang:icons.perms-group-display.lore
   perms-group-create:
     material: EMERALD
     name: lang:icons.perms-group-create.name
