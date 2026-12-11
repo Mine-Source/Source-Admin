@@ -551,6 +551,8 @@ gui:
     - ''
     - '<yellow>Izquierdo: permitir · Derecho: denegar'
     - '<yellow>Shift-clic: sin definir'
+  diagnostics:
+    title: <dark_blue><bold>Diagnóstico del servidor
   perms-nodes:
     title: '<dark_blue><bold>Permisos: {name}</bold>'
     name-true: <green>{node}
