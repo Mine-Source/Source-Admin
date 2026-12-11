@@ -2059,6 +2059,11 @@ maintenance:
     <gray>El servidor está en mantenimiento.
 
     Vuelve más tarde.'
+  countdown:
+    broadcast: <yellow>El servidor entrará en mantenimiento en <white>{seconds}</white> segundo(s).
+    bossbar: <gold>Mantenimiento en {seconds}s
+    cancelled: <green>Cuenta regresiva de mantenimiento cancelada.
+    cancelled-broadcast: <yellow>Se canceló la activación del mantenimiento.
   msg:
     'on': <yellow>Mantenimiento activado. Se expulsó a los jugadores sin bypass.
     'off': <green>Mantenimiento desactivado.
