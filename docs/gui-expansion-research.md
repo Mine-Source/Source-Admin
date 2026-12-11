@@ -114,7 +114,7 @@ The branch now includes:
 
 The per-world selector and detail menu already present in the codebase provide world-specific time, weather, difficulty and PvP controls. Global server operations remain explicitly separate.
 
-Still required before production: a fresh successful CI run on the final head, integration tests against supported LuckPerms/provider versions, and Paper 1.21.11 staging validation. Group deletion/renaming is intentionally not exposed: safe implementation must account for offline user memberships and inheritance references, and a shallow in-memory check would risk orphaning permission assignments.
+Still required before production: a fresh successful CI run on the final head, integration tests against supported LuckPerms/provider versions, and Paper 1.21.11 staging validation. Group lifecycle actions are now exposed through a guarded API workflow. Renaming migrates known user, child-group and track references before deleting the old group; deletion is blocked while references remain.
 
 
 ## Safe LuckPerms group lifecycle controls
@@ -124,6 +124,6 @@ The GUI now exposes group rename and deletion behind the existing permission-esc
 - The bridge uses only the official LuckPerms API. It never reads or edits LuckPerms storage files or SQL tables.
 - Before either operation, it loads all groups and tracks, then checks persisted user and group inheritance-node references through LuckPerms `searchAll`, plus track membership.
 - The built-in `default` group is protected from rename and deletion.
-- Rename copies the source group's own nodes to a new group, persists the replacement, and only then deletes the old group. If deletion of the old group fails, it attempts to remove the replacement as rollback.
-- To prevent orphaned memberships or a partially migrated rank hierarchy, rename and deletion are deliberately refused while the group is referenced by a user, another group, or a track. This is an explicit safety boundary, not a claim of transactional migration across LuckPerms storage.
-- This means the GUI supports safe rename/delete for unused groups. Renaming an in-use group still requires a separate migration workflow with recoverable per-holder state; it is not silently attempted.
+- Rename creates a replacement and copies the source group's own nodes, then migrates all known user memberships (including stored primary-group selection), child-group inheritance nodes, and track positions through the official API. The old group is deleted only after every migration save succeeds.
+- If any migration step fails, the old group is retained, so no references point to a deleted group. LuckPerms does not expose a cross-holder transaction: a failed migration can leave both groups present with a partially migrated set of references. This is safer than deleting the source group and losing access; operators must inspect and reconcile both groups before retrying or deleting either.
+- Deletion remains restricted while the group is referenced by a user, another group, or a track. The built-in `default` group is always protected.
