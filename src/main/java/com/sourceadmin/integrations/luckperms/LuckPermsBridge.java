@@ -305,7 +305,8 @@ public final class LuckPermsBridge implements PermissionBridge {
     @Override
     public CompletableFuture<Boolean> groupHasReferences(String name) {
         if (name == null || name.isBlank()) return CompletableFuture.completedFuture(true);
-        return luckPerms.getTrackManager().loadAllTracks().thenCompose(ignored -> {
+        return luckPerms.getGroupManager().loadAllGroups().thenCompose(groupsLoaded ->
+                luckPerms.getTrackManager().loadAllTracks()).thenCompose(ignored -> {
             boolean usedByTrack = luckPerms.getTrackManager().getLoadedTracks().stream()
                     .anyMatch(track -> track.containsGroup(name));
             if (usedByTrack) return CompletableFuture.completedFuture(true);
