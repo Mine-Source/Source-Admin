@@ -62,7 +62,7 @@ public final class PunishmentService {
         String pattern = switch (provider) {
             case "litebans" -> "litebans:[A-Za-z0-9_-]{1,64}";
             case "advancedban" -> "[A-Za-z0-9_-]{1,64}";
-                        case "libertybans" -> "libertybans:[A-Za-z0-9_-]{1,64}(?:\\s+[A-Za-z0-9_-]{1,64})?";
+            case "libertybans" -> "libertybans:[A-Za-z0-9_-]{1,64}(?:\\s+[A-Za-z0-9_-]{1,64})?";
             default -> "(?!)";
         };
         if (!value.matches(pattern)) {
