@@ -7,6 +7,7 @@ categories:
   navigation: true
   feedback: true
   language: true
+  maintenance: true
 
 sounds:
   open:
@@ -39,3 +40,19 @@ sounds:
     volume: 0.8
     pitch: 1.3
     category: language
+
+  maintenance-countdown:
+    sound: block.note_block.pling
+    volume: 0.55
+    pitch: 0.8
+    category: maintenance
+  maintenance-start:
+    sound: block.anvil.land
+    volume: 0.55
+    pitch: 1.1
+    category: maintenance
+  maintenance-cancel:
+    sound: block.note_block.chime
+    volume: 0.65
+    pitch: 1.3
+    category: maintenance
