@@ -138,6 +138,12 @@ public final class LuckPermsBridge implements PermissionBridge {
             return CompletableFuture.completedFuture(false);
         return mutate(subject, holder -> {
             if (holder == null) return false;
+            for (PermissionNode existing : new ArrayList<>(holder.getNodes(NodeType.PERMISSION))) {
+                if (existing.getKey().equalsIgnoreCase(key)
+                        && existing.getContexts().contains(contextKey, contextValue)) {
+                    holder.data().remove(existing);
+                }
+            }
             var node = PermissionNode.builder(key).value(value).withContext(contextKey, contextValue).build();
             return holder.data().add(node).wasSuccessful();
         });
