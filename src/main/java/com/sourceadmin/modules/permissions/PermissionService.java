@@ -274,15 +274,8 @@ public final class PermissionService {
             if (afterwards != null) afterwards.run();
             return;
         }
-        bridge.groupHasReferences(oldName).whenComplete((used, error) -> plugin.sync(() -> {
-            if (error != null || !Boolean.FALSE.equals(used)) {
-                plugin.languages().send(actor, "perms.msg.group-in-use");
-                if (afterwards != null) afterwards.run();
-                return;
-            }
-            run(actor, new Subject(true, oldName, oldName), "group.rename", oldName + " -> " + replacement,
-                    bridge.renameGroup(oldName, replacement), afterwards);
-        }));
+        run(actor, new Subject(true, oldName, oldName), "group.rename", oldName + " -> " + replacement,
+                bridge.renameGroup(oldName, replacement), afterwards);
     }
 
     public void setGroupWeight(CommandSender actor, String name, int weight, Runnable afterwards) {
