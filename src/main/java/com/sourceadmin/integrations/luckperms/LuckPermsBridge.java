@@ -117,6 +117,17 @@ public final class LuckPermsBridge implements PermissionBridge {
     }
 
     @Override
+    public CompletableFuture<Boolean> setTemporaryPermission(Subject subject, String key, boolean value,
+            long expiryEpochSeconds, String contextKey, String contextValue) {
+        return mutate(subject, holder -> {
+            if (holder == null || expiryEpochSeconds <= java.time.Instant.now().getEpochSecond()) return false;
+            var builder = PermissionNode.builder(key).value(value).expiry(expiryEpochSeconds);
+            if (contextKey != null && !contextKey.isBlank()) builder.withContext(contextKey, contextValue);
+            return holder.data().add(builder.build()).wasSuccessful();
+        });
+    }
+
+    @Override
     public CompletableFuture<Boolean> removePermission(Subject subject, String key) {
         return mutate(subject, holder -> {
             if (holder == null) {
