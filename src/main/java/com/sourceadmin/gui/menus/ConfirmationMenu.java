@@ -28,7 +28,12 @@ public final class ConfirmationMenu extends Menu {
     private boolean requiresSecondConfirmation() {
         return switch (key) {
             case "kill", "clear", "restore", "entities", "restart", "shutdown",
-                    "punish", "unban", "unmute", "maintenance", "case-create", "case-resolve", "case-close" -> true;
+                    "punish", "unban", "unmute", "maintenance", "maintenance-cancel",
+                    "case-create", "case-resolve", "case-close",
+                    "perms-group-create", "perms-group-rename", "perms-group-delete",
+                    "perms-group-weight", "perms-group-display", "perms-group-prefix",
+                    "perms-group-suffix", "perms-group-meta", "perms-track-create",
+                    "perms-track-delete", "perms-track-group-add", "perms-track-group-remove" -> true;
             default -> false;
         };
     }
