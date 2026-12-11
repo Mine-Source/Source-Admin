@@ -71,6 +71,21 @@ gui:
     arm-lore:
     - <yellow>Esta acción tiene impacto alto.
     - <yellow>Haz clic otra vez para continuar.
+    case-create:
+      title: <dark_red><bold>¿Crear expediente?</bold>
+      description:
+        - '<gray>Reporte: <white>#{id}</white>'
+        - '<gray>Título: <white>{title}</white>'
+    case-resolve:
+      title: <dark_red><bold>¿Resolver expediente?</bold>
+      description:
+        - '<gray>Expediente: <white>#{id}</white>'
+        - '<gray>Objetivo: <white>{target}</white>'
+    case-close:
+      title: <dark_red><bold>¿Cerrar expediente?</bold>
+      description:
+        - '<gray>Expediente: <white>#{id}</white>'
+        - '<gray>Objetivo: <white>{target}</white>'
     perms-temp-add:
       title: <dark_red><bold>¿Asignar nodo temporal?</bold>
       description:
@@ -2339,20 +2354,3 @@ moderation:
       notes-title: <gold>Notas de investigación
       no-notes: <gray>Este expediente todavía no tiene notas.
       note-line: '<gray>{date} · <white>{author}</white>: {text}'
-gui:
-  confirm:
-    case-create:
-      title: <dark_red><bold>¿Crear expediente?</bold>
-      description:
-        - '<gray>Reporte: <white>#{id}</white>'
-        - '<gray>Título: <white>{title}</white>'
-    case-resolve:
-      title: <dark_red><bold>¿Resolver expediente?</bold>
-      description:
-        - '<gray>Expediente: <white>#{id}</white>'
-        - '<gray>Objetivo: <white>{target}</white>'
-    case-close:
-      title: <dark_red><bold>¿Cerrar expediente?</bold>
-      description:
-        - '<gray>Expediente: <white>#{id}</white>'
-        - '<gray>Objetivo: <white>{target}</white>'
