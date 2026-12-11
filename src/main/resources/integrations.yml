@@ -5,6 +5,8 @@ integrations:
     enabled: true
   LuckPerms:
     enabled: true
+  UltraPermissions:
+    enabled: true
   CoreProtect:
     enabled: true
   Vault:
