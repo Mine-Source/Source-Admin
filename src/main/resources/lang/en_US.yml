@@ -2481,7 +2481,7 @@ moderation:
       attachment-invalid: <red>Use a label and a valid HTTPS URL separated by |.
       attachment-added: <green>Screenshot or evidence link attached to the case.
       no-attachments: <yellow>This case has no attached screenshots.
-      attachments-title: <gold>Attached evidence: {count}
+      attachments-title: "<gold>Attached evidence: {count}"
     gui:
       queue-button: <gold>Moderation cases
       queue-lore: <gray>Investigation and follow-up cases.
