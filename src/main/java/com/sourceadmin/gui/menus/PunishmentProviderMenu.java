@@ -46,7 +46,8 @@ public final class PunishmentProviderMenu extends Menu {
                 "history", state(c.history()),
                 "revocation", state(c.revocationMetadata()),
                 "network", state(c.networkSynchronization()),
-                "enforcement", state(c.providerOwnsEnforcement()));
+                "enforcement", state(c.providerOwnsEnforcement()),
+                "commands", service.commandSummary());
         put(13, plugin.icons().simple(Material.BOOK,
                 plugin.languages().component(viewer, "gui.punish-provider.name", ph),
                 plugin.languages().components(viewer, "gui.punish-provider.lore", ph)), null);
