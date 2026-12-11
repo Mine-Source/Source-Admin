@@ -38,6 +38,9 @@ public interface PermissionBridge {
 
     CompletableFuture<Boolean> addParent(Subject subject, String group);
 
+    CompletableFuture<Boolean> addTemporaryParent(Subject subject, String group, long expiryEpochSeconds,
+            String contextKey, String contextValue);
+
     CompletableFuture<Boolean> removeParent(Subject subject, String group);
 
     boolean hasGlobalPermission(UUID user, String node);
