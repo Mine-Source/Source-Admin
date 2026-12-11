@@ -217,9 +217,6 @@ gui:
       description:
       - <gray>The active mute will be revoked.
     punish:
-  provider:
-    command-invalid: <red>Invalid action or command alias.
-    command-saved: <green>Provider command alias saved.
       title: <dark_red><bold>Confirm {type} on {player}?</bold>
       description:
       - '<gray>Reason: <white>{reason}</white>'
@@ -2090,6 +2087,9 @@ player:
     restored: <green>Inventory of <aqua>{player}</aqua> restored.
     already-restored: <red>That snapshot was already restored.
 punish:
+  provider:
+    command-invalid: <red>Invalid action or command alias.
+    command-saved: <green>Provider command alias saved.
   msg:
     self: <red>You cannot punish yourself.
     exempt: <red><aqua>{player}</aqua> cannot be punished.
