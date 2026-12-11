@@ -79,7 +79,7 @@ public final class SubjectMenu extends Menu {
                 }));
         item("contextual", "perms-context-add", ph, 21, "navigate", Permissions.PERMISSIONS_CONTEXTS_MANAGE,
                 click -> plugin.prompts().ask(viewer, "prompts.perms-context-add", ph, text -> {
-                    String[] parts = text.trim().split("\\\\s+", 3);
+                    String[] parts = text.trim().split("\\s+", 3);
                     if (parts.length != 3) {
                         plugin.languages().send(viewer, "perms.msg.invalid-context");
                         return;
@@ -95,7 +95,7 @@ public final class SubjectMenu extends Menu {
         if (!subject.group()) {
             item("temporary-rank", "perms-temp-parent", ph, 22, "navigate", Permissions.PERMISSIONS_MANAGE,
                     click -> plugin.prompts().ask(viewer, "prompts.perms-temp-parent", ph, text -> {
-                        String[] parts = text.trim().split("\\\\s+", 3);
+                        String[] parts = text.trim().split("\\s+", 3);
                         if (parts.length < 2) {
                             plugin.languages().send(viewer, "perms.msg.invalid-group");
                             return;
