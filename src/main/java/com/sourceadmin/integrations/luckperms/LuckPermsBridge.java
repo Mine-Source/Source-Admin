@@ -353,7 +353,7 @@ public final class LuckPermsBridge implements PermissionBridge {
             for (PrefixNode node : new ArrayList<>(group.getNodes(NodeType.PREFIX))) {
                 if (node.getContexts().isEmpty() && !node.hasExpiry()) group.data().remove(node);
             }
-            if (!clean.isEmpty()) group.data().add(PrefixNode.builder(priority, clean).build());
+            if (!clean.isEmpty()) group.data().add(PrefixNode.builder(clean, priority).build());
         }).thenApply(ignored -> true);
     }
 
@@ -366,7 +366,7 @@ public final class LuckPermsBridge implements PermissionBridge {
             for (SuffixNode node : new ArrayList<>(group.getNodes(NodeType.SUFFIX))) {
                 if (node.getContexts().isEmpty() && !node.hasExpiry()) group.data().remove(node);
             }
-            if (!clean.isEmpty()) group.data().add(SuffixNode.builder(priority, clean).build());
+            if (!clean.isEmpty()) group.data().add(SuffixNode.builder(clean, priority).build());
         }).thenApply(ignored -> true);
     }
 
