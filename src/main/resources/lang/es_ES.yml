@@ -2292,3 +2292,67 @@ diagnostics:
       - '<gray>Nodo: <white>{node}={value}</white>'
       - '<gray>Duración: <white>{duration}</white>'
       - '<gray>Contexto: <white>{context}</white>'
+
+
+prompts:
+  moderation-case-title: <yellow>Escribe un título para el expediente (1–100 caracteres).
+  moderation-case-note: <yellow>Escribe una nota interna de investigación (máximo 2000 caracteres).
+  moderation-case-resolution: <yellow>Describe la resolución o el motivo del cierre.
+moderation:
+  case:
+    msg:
+      done: <green>Operación del expediente completada.
+      failed: <red>No se pudo completar la operación del expediente.
+      invalid: <red>Datos inválidos para el expediente.
+      not-found: <red>El expediente ya no existe.
+      resolution-required: <red>Escribe una resolución antes de cerrar el expediente.
+    gui:
+      queue-button: <gold>Expedientes de moderación
+      queue-lore: <gray>Casos de investigación y seguimiento.
+      entry: '<aqua>#{id}</aqua> <white>{title}</white> · {target}'
+      entry-lore:
+        - '<gray>Estado: <white>{status}</white>'
+        - '<gray>Asignado: <white>{assigned}</white>'
+        - '<gray>Reportes vinculados: <white>{reports}</white>'
+        - '<gray>Actualizado: <white>{date}</white>'
+      detail-title: <dark_gray>Expediente #{id}
+      info: '<gold>Expediente #{id} · {target}'
+      info-lore:
+        - '<gray>Título: <white>{title}</white>'
+        - '<gray>Estado: <white>{status}</white>'
+        - '<gray>Asignado: <white>{assigned}</white>'
+        - '<gray>Creado por: <white>{created-by}</white>'
+        - '<gray>Reportes vinculados: <white>{reports}</white>'
+        - '<gray>Resolución: <white>{resolution}</white>'
+      create: <gold>Crear expediente
+      create-lore: <gray>Vincula este reporte a un expediente de investigación.
+      assign: <gold>Asignarme expediente
+      assign-lore: <gray>Tomar responsabilidad del caso.
+      note: <gold>Añadir nota interna
+      note-lore: <gray>Guardar información privada para el equipo.
+      resolve: <green>Resolver expediente
+      resolve-lore: <gray>Registrar la resolución del caso.
+      close: <red>Cerrar expediente
+      close-lore: <gray>Cerrar el expediente con una nota.
+      evidence: <gold>Reporte vinculado
+      evidence-lore: <gray>Abrir el reporte usado como evidencia.
+      notes-title: <gold>Notas de investigación
+      no-notes: <gray>Este expediente todavía no tiene notas.
+      note-line: '<gray>{date} · <white>{author}</white>: {text}'
+gui:
+  confirm:
+    case-create:
+      title: <dark_red><bold>¿Crear expediente?</bold>
+      description:
+        - '<gray>Reporte: <white>#{id}</white>'
+        - '<gray>Título: <white>{title}</white>'
+    case-resolve:
+      title: <dark_red><bold>¿Resolver expediente?</bold>
+      description:
+        - '<gray>Expediente: <white>#{id}</white>'
+        - '<gray>Objetivo: <white>{target}</white>'
+    case-close:
+      title: <dark_red><bold>¿Cerrar expediente?</bold>
+      description:
+        - '<gray>Expediente: <white>#{id}</white>'
+        - '<gray>Objetivo: <white>{target}</white>'
