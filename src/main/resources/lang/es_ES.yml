@@ -210,6 +210,7 @@ gui:
       title: <dark_red><bold>¿Cambiar el modo mantenimiento?</bold>
       description:
       - <gray>Los jugadores pueden ser expulsados o no entrar sin bypass.
+      - '<gray>Retraso: <white>{seconds}</white> segundo(s).'
     note-delete:
       title: <dark_red><bold>¿Eliminar nota de {player}?</bold>
       description:
@@ -2249,6 +2250,7 @@ maintenance:
 
     Vuelve más tarde.'
   countdown:
+    invalid-delay: <red>El retraso debe ser un número entre 0 y 3600 segundos.
     broadcast: <yellow>El servidor entrará en mantenimiento en <white>{seconds}</white> segundo(s).
     bossbar: <gold>Mantenimiento en {seconds}s
     cancelled: <green>Cuenta regresiva de mantenimiento cancelada.
@@ -2290,6 +2292,7 @@ prompts:
   perms-group-prefix: <yellow>Escribe <white>prioridad|prefijo</white> (p. ej. <white>100|[Admin]</white>). Vacío elimina el prefijo.
   perms-group-suffix: <yellow>Escribe <white>prioridad|sufijo</white> (p. ej. <white>100|★</white>). Vacío elimina el sufijo.
   perms-group-meta: <yellow>Escribe <white>clave=valor</white>. Un valor vacío elimina esa metadata.
+  maintenance-delay: <yellow>Escribe el retraso en segundos (0–3600). Configurado: <white>{default}</white>.
   announcement: <yellow>Escribe el anuncio que se enviará a todos.
   world-gamerule: '<yellow>Regla <white>{rule}</white> en <white>{world}</white>. Escribe <white>true/false</white> o un entero según el tipo. Escribe <white>default</white> para restaurar el valor predeterminado. Actual: <white>{value}</white>.'
   filter-player: <yellow>Escribe el nombre del jugador reportado para filtrar.
