@@ -177,7 +177,7 @@ public final class MigrationManager {
                             + "REFERENCES moderation_cases(id) ON DELETE CASCADE, author_uuid TEXT, "
                             + "author_name TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_case_comments_timeline ON moderation_case_comments(case_id, id DESC)"
-            ))
+            )),
             new Migration(9, "External screenshot and evidence links for moderation cases", List.of(
                     "CREATE TABLE moderation_case_attachments ("
                             + "id INTEGER PRIMARY KEY AUTOINCREMENT, case_id INTEGER NOT NULL "
