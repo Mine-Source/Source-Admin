@@ -114,6 +114,7 @@ public final class MaintenanceService {
         plugin.languages().send(actor, "maintenance.countdown.cancelled");
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             plugin.languages().send(player, "maintenance.countdown.cancelled-broadcast");
+            plugin.sounds().play(player, "maintenance-cancel");
         }
         plugin.audit().ifPresent(a -> a.log(actor, "server.maintenance.countdown-cancel", null, "cancelled"));
     }
