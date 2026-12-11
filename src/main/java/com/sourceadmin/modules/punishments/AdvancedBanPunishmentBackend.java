@@ -1,5 +1,6 @@
 package com.sourceadmin.modules.punishments;
 
+import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.utilities.AsyncKeyedSerialExecutor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -31,12 +32,12 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     private static final String COMMAND_MANAGER = "me.leoko.advancedban.manager.CommandManager";
     private static final String TYPE = "me.leoko.advancedban.utils.PunishmentType";
 
-    private final Plugin owner;
+    private final SourceAdmin owner;
     private final Plugin provider;
     private final ClassLoader loader;
     private final AsyncKeyedSerialExecutor<UUID> serial = new AsyncKeyedSerialExecutor<>();
 
-    public AdvancedBanPunishmentBackend(Plugin owner, Plugin provider) {
+    public AdvancedBanPunishmentBackend(SourceAdmin owner, Plugin provider) {
         this.owner = owner;
         this.provider = provider;
         if (provider == null || !provider.isEnabled() || !PunishmentProviderGuard.hasAdvancedBanApi(provider)) {
@@ -103,7 +104,8 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             String providerTargetName = string(current.get(0), "getName", targetName == null ? "" : targetName);
             if (providerTargetName.isBlank()) throw new IllegalStateException("AdvancedBan did not return a target name");
             CommandSender sender = resolveSender(null, revokedBy);
-            executeProviderCommand(sender, type == Punishment.Type.BAN ? "unban" : "unmute",
+            executeProviderCommand(sender, configuredCommand(type == Punishment.Type.BAN ? "unban" : "unmute",
+                    type == Punishment.Type.BAN ? "unban" : "unmute"),
                     new String[]{safeTarget(providerTargetName)});
             awaitCondition(() -> query(manager(), uuid, providerType, true).isEmpty(),
                     "AdvancedBan did not confirm the revocation; check its undo permission and provider state");
@@ -139,12 +141,20 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         return CompletableFuture.completedFuture(0); // AdvancedBan owns expiration.
     }
 
+    private String configuredCommand(String key, String fallback) {
+        String command = owner.configuration().get("punishments.yml")
+                .getString("provider-commands.advancedban." + key, fallback).trim();
+        if (!command.matches("[A-Za-z0-9_:-]{1,64}"))
+            throw new IllegalArgumentException("Invalid AdvancedBan command mapping: " + key);
+        return command;
+    }
+
     private void executeCreate(Punishment draft) {
         String command = switch (draft.type()) {
-            case BAN -> draft.expiresAt() == null ? "ban" : "tempban";
-            case MUTE -> draft.expiresAt() == null ? "mute" : "tempmute";
-            case KICK -> "kick";
-            case WARN -> "warn";
+            case BAN -> configuredCommand(draft.expiresAt() == null ? "ban" : "tempban", draft.expiresAt() == null ? "ban" : "tempban");
+            case MUTE -> configuredCommand(draft.expiresAt() == null ? "mute" : "tempmute", draft.expiresAt() == null ? "mute" : "tempmute");
+            case KICK -> configuredCommand("kick", "kick");
+            case WARN -> configuredCommand("warn", "warn");
         };
         List<String> args = new ArrayList<>();
         args.add(safeTarget(draft.name()));
