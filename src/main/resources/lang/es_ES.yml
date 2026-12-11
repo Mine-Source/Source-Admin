@@ -625,6 +625,25 @@ modules:
   placeholders:
     description: Expansión de PlaceholderAPI (requiere PlaceholderAPI).
 icons:
+  perms-temp-add:
+    name: <aqua><bold>Permiso temporal / contextual</bold>
+    lore:
+    - <gray>Asigna un nodo con vencimiento y contexto opcional.
+    - ''
+    - <yellow>Clic para configurar
+  perms-group-weight:
+    name: <aqua><bold>Configurar peso</bold>
+    lore:
+    - <gray>Define la prioridad del grupo.
+    - <gray>Un valor menor elimina el peso explícito.
+    - ''
+    - <yellow>Clic para cambiar
+  perms-group-display:
+    name: <aqua><bold>Nombre visible</bold>
+    lore:
+    - <gray>Configura o restablece el alias.
+    - ''
+    - <yellow>Clic para cambiar
   punish-provider:
     name: <aqua><bold>Proveedor de sanciones</bold>
     lore:
@@ -2145,6 +2164,9 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · objetivo {target} · {details}'
     exported: <green>Exportadas <white>{count}</white> fila(s) a <white>{file}</white>.
 prompts:
+  perms-temp: <yellow>Escribe <white>nodo true|false duración [clave=valor]</white>, p. ej. <white>essentials.fly true 7d world=survival</white>.
+  perms-group-weight: <yellow>Escribe un entero entre <white>-1000000</white> y <white>1000000</white> (negativo elimina el peso).
+  perms-group-display: <yellow>Escribe el nombre visible; vacío restablece el original.
   announcement: <yellow>Escribe el anuncio que se enviará a todos.
   filter-player: <yellow>Escribe el nombre del jugador reportado para filtrar.
   helpop-message: <yellow>Describe en qué necesitas ayuda.
@@ -2225,3 +2247,10 @@ diagnostics:
     checked: '<gray>Última comprobación: <white>{checked}'
     capabilities:
     - '<gray>Capacidades: <white>{capabilities}'
+    perms-temp-add:
+      title: <dark_red><bold>¿Asignar nodo temporal?</bold>
+      description:
+      - '<gray>Objetivo: <white>{subject}</white>'
+      - '<gray>Nodo: <white>{node}={value}</white>'
+      - '<gray>Duración: <white>{duration}</white>'
+      - '<gray>Contexto: <white>{context}</white>'
