@@ -112,12 +112,12 @@ public final class MaintenanceService {
 
     private void announceCountdown() {
         Placeholders placeholders = Placeholders.of("seconds", String.valueOf(countdownRemaining));
+        if (countdownBar != null) {
+            countdownBar.setTitle(plugin.languages().template(Bukkit.getConsoleSender(), "maintenance.countdown.bossbar")
+                    .replace("{seconds}", String.valueOf(countdownRemaining)));
+        }
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             plugin.languages().send(player, "maintenance.countdown.broadcast", placeholders);
-            if (countdownBar != null) {
-                countdownBar.setTitle(plugin.languages().template(player, "maintenance.countdown.bossbar")
-                        .replace("{seconds}", String.valueOf(countdownRemaining)));
-            }
         }
     }
 
