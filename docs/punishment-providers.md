@@ -60,9 +60,9 @@ SourceAdmin no importa clases de SourceChat, no registra permisos puente, no com
 
 ## Comandos configurables
 
-Los alias de ejecución están centralizados en `punishments.yml` bajo `provider-commands`. Hay una clave por acción y proveedor:
+Los alias de ejecución se pueden editar desde la GUI del proveedor (permiso `sourceadmin.punishments.configure`) y también desde `punishments.yml` bajo `provider-commands`. Hay una clave por acción y proveedor:
 - LiteBans: comandos namespaced separados para ban/tempban/unban/mute/tempmute/unmute/kick/warn.
 - AdvancedBan: acciones que recibe su CommandManager (ban/tempban/unban/mute/tempmute/unmute/kick/warn).
 - LibertyBans: ruta namespaced y subcomando para cada acción.
 
-Solo se permiten tokens de comando seguros; no se aceptan argumentos arbitrarios, separadores, placeholders ejecutables ni comandos concatenados. SourceAdmin sigue generando UUID/objetivo, duración, remitente y motivo mediante su adaptador. Cambiar un alias no altera el proveedor autoritativo ni evita sus permisos y exenciones. Si un proveedor cambia su sintaxis, actualiza el mapping correspondiente en `punishments.yml`.
+Solo se permiten tokens del proveedor correcto: LiteBans debe permanecer en el namespace `litebans:`, LibertyBans en `libertybans:`, y AdvancedBan usa identificadores de acción de su CommandManager. Se rechazan comandos arbitrarios, argumentos, separadores y placeholders ejecutables. SourceAdmin sigue generando UUID/objetivo, duración, remitente y motivo mediante su adaptador. Cambiar un alias no altera el proveedor autoritativo ni evita sus permisos y exenciones. Si un proveedor cambia su sintaxis, actualiza el mapping correspondiente en `punishments.yml`.
