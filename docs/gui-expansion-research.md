@@ -99,6 +99,7 @@ Do not mark the expanded GUI complete until:
 - Official LiteBans, AdvancedBan and LibertyBans JARs are tested independently; provider-specific capability matrices match actual behavior.
 - Maintenance countdown cancellation, restart, bypass, persistence failure and concurrent toggles are integration-tested.
 - Per-world actions are tested with at least two worlds and prove no unintended cross-world mutation.
+- Every registered game-rule type is exercised on Paper 1.21.11, including default restoration, invalid input, unavailable feature-gated rules and world isolation.
 - GUI interactions, translations, click cooldown, permission rechecks, and menu reopen behavior are covered by tests.
 - Build/test runs on Java 21 and a real Paper 1.21.11 staging server are green.
 
@@ -112,7 +113,7 @@ The branch now includes:
 - A punishment-provider information screen that displays only the active adapter's declared capabilities. Provider APIs remain responsible for enforcement; SourceAdmin does not issue guessed commands or touch provider databases.
 - Spanish and English strings and icon definitions for these controls.
 
-The per-world selector and detail menu already present in the codebase provide world-specific time, weather, difficulty and PvP controls. Global server operations remain explicitly separate.
+The per-world selector and detail menu provide world-specific time, weather, difficulty and PvP controls. The world detail menu now opens a paginated editor backed by Paper 1.21.11's `Registry.GAME_RULE`, listing every registered rule and editing Boolean/Integer values for that world only (including `playersSleepingPercentage`, with 0–100 validation). `default` restores that world's default value; changes use the typed `World#setGameRule` API and are audited. Global server operations remain explicitly separate.
 
 Still required before production: a fresh successful CI run on the final head, integration tests against supported LuckPerms/provider versions, and Paper 1.21.11 staging validation. Group lifecycle actions are now exposed through a guarded API workflow. Renaming migrates known user, child-group and track references before deleting the old group; deletion is blocked while references remain.
 
