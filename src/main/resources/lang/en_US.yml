@@ -71,6 +71,21 @@ gui:
     arm-lore:
     - <yellow>This is a high-impact action.
     - <yellow>Click once more to continue.
+    case-create:
+      title: <dark_red><bold>Create moderation case?</bold>
+      description:
+        - '<gray>Report: <white>#{id}</white>'
+        - '<gray>Title: <white>{title}</white>'
+    case-resolve:
+      title: <dark_red><bold>Resolve moderation case?</bold>
+      description:
+        - '<gray>Case: <white>#{id}</white>'
+        - '<gray>Target: <white>{target}</white>'
+    case-close:
+      title: <dark_red><bold>Close moderation case?</bold>
+      description:
+        - '<gray>Case: <white>#{id}</white>'
+        - '<gray>Target: <white>{target}</white>'
     perms-temp-add:
       title: <dark_red><bold>Assign temporary node?</bold>
       description:
@@ -2340,20 +2355,3 @@ moderation:
       notes-title: <gold>Investigation notes
       no-notes: <gray>This case has no notes yet.
       note-line: '<gray>{date} · <white>{author}</white>: {text}'
-gui:
-  confirm:
-    case-create:
-      title: <dark_red><bold>Create moderation case?</bold>
-      description:
-        - '<gray>Report: <white>#{id}</white>'
-        - '<gray>Title: <white>{title}</white>'
-    case-resolve:
-      title: <dark_red><bold>Resolve moderation case?</bold>
-      description:
-        - '<gray>Case: <white>#{id}</white>'
-        - '<gray>Target: <white>{target}</white>'
-    case-close:
-      title: <dark_red><bold>Close moderation case?</bold>
-      description:
-        - '<gray>Case: <white>#{id}</white>'
-        - '<gray>Target: <white>{target}</white>'
