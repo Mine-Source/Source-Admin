@@ -1367,7 +1367,6 @@ icons:
     - ''
     - <red>Asks confirmation
   punish-custom:
-  punish-provider-command: <yellow>Type <white>action command</white>, e.g. <white>ban litebans:ban</white>. For LibertyBans: <white>ban libertybans:libertybans ban</white>.
     name: <aqua><bold>Custom reason</bold>
     lore:
     - <gray>Type your own reason in chat.
@@ -2326,6 +2325,7 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · target {target} · {details}'
     exported: <green>Exported <white>{count}</white> row(s) to <white>{file}</white>.
 prompts:
+  punish-provider-command: <yellow>Type <white>action command</white>, e.g. <white>ban litebans:ban</white>. For LibertyBans: <white>ban libertybans:libertybans ban</white>.
   moderation-case-title: <yellow>Enter a case title (1–100 characters).
   moderation-case-attachment: <yellow>Enter <white>label|https://screenshot-link</white>. The server cannot capture a player's local screen.
   moderation-case-note: <yellow>Enter a private investigation note (maximum 2000 characters).
