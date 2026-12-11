@@ -1575,14 +1575,6 @@ icons:
     - '<gray>Default: <white>{default}</white>'
     - ''
     - <yellow>Click to edit
-  world-sleeping-percentage:
-    name: <aqua><bold>Players sleeping percentage</bold>
-    lore:
-    - '<gray>Current: <white>{value}%</white>'
-    - <gray>Percentage of online players required to sleep.
-    - <gray>0 allows skipping the night without sleepers.
-    - ''
-    - <yellow>Click to enter a value (0–100)
   world-limits:
     name: <aqua><bold>Spawn limits</bold>
     lore:
@@ -2143,7 +2135,6 @@ world:
     time: <green>Time of <aqua>{world}</aqua> set to <white>{value}</white>.
     weather: '<green>Weather of <aqua>{world}</aqua>: <white>{value}</white>.'
     pvp: '<green>PvP in <aqua>{world}</aqua>: <white>{value}</white>.'
-    sleeping-percentage: '<green>Night-skip sleep threshold in <aqua>{world}</aqua>: <white>{value}%</white>.'
     gamerule-invalid: <red>Invalid value. Use true/false or an integer according to the rule type.
     gamerule-unavailable: <red>This rule is unavailable for this world or current configuration.
     gamerule-set: '<green>Rule <white>{rule}</white> in <aqua>{world}</aqua> set to <white>{value}</white>.'
