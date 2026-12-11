@@ -14,6 +14,9 @@ import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.node.types.PermissionNode;
 import net.luckperms.api.node.types.WeightNode;
 import net.luckperms.api.node.types.DisplayNameNode;
+import net.luckperms.api.node.types.PrefixNode;
+import net.luckperms.api.node.types.SuffixNode;
+import net.luckperms.api.node.types.MetaNode;
 import net.luckperms.api.track.Track;
 
 import java.util.ArrayList;
@@ -302,6 +305,96 @@ public final class LuckPermsBridge implements PermissionBridge {
                 group.data().add(DisplayNameNode.builder(clean).build());
             }
         }).thenApply(ignored -> true);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setGroupPrefix(String name, String prefix, int priority) {
+        String clean = prefix == null ? "" : prefix.trim();
+        if (clean.length() > 128 || priority < -1_000_000 || priority > 1_000_000)
+            return CompletableFuture.completedFuture(false);
+        return luckPerms.getGroupManager().modifyGroup(name, group -> {
+            for (PrefixNode node : new ArrayList<>(group.getNodes(NodeType.PREFIX))) {
+                if (node.getContexts().isEmpty() && !node.hasExpiry()) group.data().remove(node);
+            }
+            if (!clean.isEmpty()) group.data().add(PrefixNode.builder(priority, clean).build());
+        }).thenApply(ignored -> true);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setGroupSuffix(String name, String suffix, int priority) {
+        String clean = suffix == null ? "" : suffix.trim();
+        if (clean.length() > 128 || priority < -1_000_000 || priority > 1_000_000)
+            return CompletableFuture.completedFuture(false);
+        return luckPerms.getGroupManager().modifyGroup(name, group -> {
+            for (SuffixNode node : new ArrayList<>(group.getNodes(NodeType.SUFFIX))) {
+                if (node.getContexts().isEmpty() && !node.hasExpiry()) group.data().remove(node);
+            }
+            if (!clean.isEmpty()) group.data().add(SuffixNode.builder(priority, clean).build());
+        }).thenApply(ignored -> true);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setGroupMeta(String name, String key, String value) {
+        String cleanKey = key == null ? "" : key.trim();
+        String cleanValue = value == null ? "" : value.trim();
+        if (!cleanKey.matches("[A-Za-z0-9_.-]{1,64}") || cleanValue.length() > 128)
+            return CompletableFuture.completedFuture(false);
+        return luckPerms.getGroupManager().modifyGroup(name, group -> {
+            for (MetaNode node : new ArrayList<>(group.getNodes(NodeType.META))) {
+                if (node.getMetaKey().equalsIgnoreCase(cleanKey) && node.getContexts().isEmpty() && !node.hasExpiry())
+                    group.data().remove(node);
+            }
+            if (!cleanValue.isEmpty()) group.data().add(MetaNode.builder(cleanKey, cleanValue).build());
+        }).thenApply(ignored -> true);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> createTrack(String name) {
+        if (name == null || !name.matches("[A-Za-z0-9_.-]{1,64}"))
+            return CompletableFuture.completedFuture(false);
+        return luckPerms.getTrackManager().loadTrack(name).thenCompose(existing -> existing.isPresent()
+                ? CompletableFuture.completedFuture(false)
+                : luckPerms.getTrackManager().createAndLoadTrack(name).thenApply(track -> track != null));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteTrack(String name) {
+        if (name == null || !name.matches("[A-Za-z0-9_.-]{1,64}"))
+            return CompletableFuture.completedFuture(false);
+        return luckPerms.getTrackManager().loadTrack(name).thenCompose(found -> found.isEmpty()
+                ? CompletableFuture.completedFuture(false)
+                : luckPerms.getTrackManager().deleteTrack(found.get()).thenApply(ignored -> true));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> addGroupToTrack(String trackName, String groupName, int position) {
+        if (trackName == null || groupName == null || position < 0)
+            return CompletableFuture.completedFuture(false);
+        return luckPerms.getGroupManager().loadGroup(groupName).thenCompose(group -> {
+            if (group.isEmpty()) return CompletableFuture.completedFuture(false);
+            return luckPerms.getTrackManager().loadTrack(trackName).thenCompose(track -> {
+                if (track.isEmpty()) return CompletableFuture.completedFuture(false);
+                var current = track.get().getGroups();
+                int bounded = Math.min(position, current.size());
+                if (track.get().containsGroup(groupName)) track.get().removeGroup(groupName);
+                var result = track.get().insertGroup(group.get(), Math.min(bounded, track.get().getGroups().size()));
+                if (!result.wasSuccessful()) return CompletableFuture.completedFuture(false);
+                return luckPerms.getTrackManager().saveTrack(track.get()).thenApply(ignored -> true);
+            });
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> removeGroupFromTrack(String trackName, String groupName) {
+        if (trackName == null || groupName == null)
+            return CompletableFuture.completedFuture(false);
+        return luckPerms.getTrackManager().loadTrack(trackName).thenCompose(found -> {
+            if (found.isEmpty() || !found.get().containsGroup(groupName))
+                return CompletableFuture.completedFuture(false);
+            var track = found.get();
+            if (!track.removeGroup(groupName).wasSuccessful()) return CompletableFuture.completedFuture(false);
+            return luckPerms.getTrackManager().saveTrack(track).thenApply(ignored -> true);
+        });
     }
 
     /**
