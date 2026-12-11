@@ -2173,7 +2173,7 @@ perms:
     escalation: <red>You cannot grant <white>{node}</white> because you do not have it yourself.
     invalid-context: <red>Invalid context. Use key=value without spaces.
     invalid-group: <red>Invalid, duplicate group name or invalid weight.
-    group-in-use: <red>Cannot change this group: it still has members, inheritance references or track membership.
+    group-in-use: '<red>Cannot change this group: it still has members, inheritance references or track membership.'
     invalid-node: <red>Invalid permission node.
     no-group: <red>The group <white>{group}</white> does not exist.
 logs:
