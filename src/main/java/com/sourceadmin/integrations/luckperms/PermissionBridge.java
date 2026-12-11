@@ -52,4 +52,10 @@ public interface PermissionBridge {
     CompletableFuture<Boolean> promote(UUID user, String track);
 
     CompletableFuture<Boolean> demote(UUID user, String track);
+
+    CompletableFuture<Boolean> createGroup(String name);
+
+    CompletableFuture<Boolean> setGroupWeight(String name, int weight);
+
+    CompletableFuture<Boolean> setGroupDisplayName(String name, String displayName);
 }
