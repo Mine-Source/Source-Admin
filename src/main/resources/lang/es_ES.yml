@@ -46,8 +46,6 @@ messages:
     regions: Gestiona las regiones de WorldGuard
     permissions: Gestiona permisos con LuckPerms
     logs: Consulta el registro de auditoría
-  modules:
-    changed: '<green>Módulo <aqua>{module}</aqua>: {state}<green>.'
   module-disabled: <red>Ese módulo está desactivado o no disponible.
   player-offline: <red>Ese jugador no está conectado.
   player-in-game: <red>Ese jugador está inscrito o participando en un minijuego; espera a que termine para modificar su estado o inventario.
@@ -592,6 +590,8 @@ gui:
     - ''
     - <yellow>Clic para votar
 modules:
+  msg:
+    changed: '<green>Módulo <aqua>{module}</aqua>: {state}<green>.'
   audit:
     description: Registra las acciones administrativas en la base de datos.
   player-tools:
