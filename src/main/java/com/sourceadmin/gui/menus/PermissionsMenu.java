@@ -23,7 +23,10 @@ public final class PermissionsMenu extends Menu {
     @Override
     protected void build() {
         if (!module("permissions")) {
-            back(22);
+            item("track-admin", "perms-tracks-admin", Placeholders.EMPTY, 16, "navigate",
+                Permissions.PERMISSIONS_TRACKS_MANAGE,
+                click -> plugin.menus().open(viewer, new TrackAdminMenu(plugin, viewer, this)));
+        back(22);
             return;
         }
         String perm = Permissions.PERMISSIONS_MANAGE;
