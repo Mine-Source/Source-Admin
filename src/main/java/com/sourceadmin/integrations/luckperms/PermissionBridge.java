@@ -31,6 +31,9 @@ public interface PermissionBridge {
     CompletableFuture<Boolean> setTemporaryPermission(Subject subject, String key, boolean value,
             long expiryEpochSeconds, String contextKey, String contextValue);
 
+    CompletableFuture<Boolean> setContextualPermission(Subject subject, String key, boolean value,
+            String contextKey, String contextValue);
+
     CompletableFuture<Boolean> removePermission(Subject subject, String key);
 
     CompletableFuture<Boolean> addParent(Subject subject, String group);
