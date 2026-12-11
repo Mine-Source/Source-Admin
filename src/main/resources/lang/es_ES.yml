@@ -2134,6 +2134,10 @@ profile:
 
 diagnostics:
   gui:
+    button: <gold>Diagnóstico del servidor
+    button-lore:
+      - <gray>Estado de la plataforma, memoria,
+      - <gray>base de datos, módulos e integraciones.
     platform: '<gray>Servidor: <white>{value}'
     java: '<gray>Java: <white>{value}'
     memory: '<gray>Memoria JVM: <white>{used}</white> / {max} MB'
