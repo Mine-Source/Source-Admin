@@ -44,7 +44,7 @@ messages:
     worlds: Gestiona los mundos del servidor
     server: Abre el control del servidor
     regions: Gestiona las regiones de WorldGuard
-    permissions: Gestiona permisos con LuckPerms
+    permissions: Gestiona permisos y proveedores compatibles
     logs: Consulta el registro de auditoría
   module-disabled: <red>Ese módulo está desactivado o no disponible.
   player-offline: <red>Ese jugador no está conectado.
