@@ -71,6 +71,14 @@ public final class MaintenanceService {
         return countdownRunning() ? countdownRemaining : 0;
     }
 
+    public void showCountdown(Player player) {
+        if (countdownRunning() && countdownBar != null) countdownBar.addPlayer(player);
+    }
+
+    public void stop() {
+        clearCountdown();
+    }
+
     /** Starts a configurable maintenance countdown; zero seconds means immediate activation. */
     public void startCountdown(CommandSender actor) {
         if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE) || enabled || countdownRunning()) return;
