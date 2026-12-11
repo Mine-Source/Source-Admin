@@ -81,6 +81,12 @@ gui:
       description:
         - '<gray>Case: <white>#{id}</white>'
         - '<gray>Target: <white>{target}</white>'
+    case-attachment:
+      title: <dark_red><bold>Attach evidence to this case?
+      description:
+        - '<gray>Case: <white>#{id}</white>'
+        - '<gray>Label: <white>{label}</white>'
+        - '<gray>URL: <white>{url}</white>'
     case-close:
       title: <dark_red><bold>Close moderation case?</bold>
       description:
@@ -2282,6 +2288,7 @@ logs:
     exported: <green>Exported <white>{count}</white> row(s) to <white>{file}</white>.
 prompts:
   moderation-case-title: <yellow>Enter a case title (1–100 characters).
+  moderation-case-attachment: <yellow>Enter <white>label|https://screenshot-link</white>. The server cannot capture a player's local screen.
   moderation-case-note: <yellow>Enter a private investigation note (maximum 2000 characters).
   moderation-case-resolution: <yellow>Describe the resolution or reason for closing.
   perms-temp: <yellow>Type <white>node true|false duration [key=value]</white>, e.g. <white>essentials.fly true 7d world=survival</white>.
@@ -2389,6 +2396,10 @@ moderation:
       invalid: <red>Invalid moderation case data.
       not-found: <red>This moderation case no longer exists.
       resolution-required: <red>Enter a resolution before closing the case.
+      attachment-invalid: <red>Use a label and a valid HTTPS URL separated by |.
+      attachment-added: <green>Screenshot or evidence link attached to the case.
+      no-attachments: <yellow>This case has no attached screenshots.
+      attachments-title: <gold>Attached evidence: {count}
     gui:
       queue-button: <gold>Moderation cases
       queue-lore: <gray>Investigation and follow-up cases.
@@ -2420,6 +2431,10 @@ moderation:
       close-lore: <gray>Close the case with a note.
       evidence: <gold>Linked report
       evidence-lore: <gray>Open the report attached as evidence.
+      attach: <gold>Attach screenshot
+      attach-lore: <gray>Link an externally hosted screenshot using HTTPS.
+      attachments: <gold>View attached screenshots
+      attachments-lore: <gray>Send private evidence links to staff chat.
       notes-title: <gold>Investigation notes
       no-notes: <gray>This case has no notes yet.
       note-line: '<gray>{date} · <white>{author}</white>: {text}'
