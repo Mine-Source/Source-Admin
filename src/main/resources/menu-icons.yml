@@ -1156,3 +1156,9 @@ icons:
     name: lang:icons.perms-temp-parent.name
     lore:
     - lang:icons.perms-temp-parent.lore
+
+  punish-provider-command:
+    material: COMMAND_BLOCK
+    name: lang:icons.punish-provider-command.name
+    lore:
+    - lang:icons.punish-provider-command.lore
