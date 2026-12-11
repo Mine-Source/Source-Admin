@@ -1144,3 +1144,9 @@ icons:
     name: lang:moderation.case.gui.attachments
     lore:
     - lang:moderation.case.gui.attachments-lore
+
+  perms-context-add:
+    material: COMPASS
+    name: lang:icons.perms-context-add.name
+    lore:
+    - lang:icons.perms-context-add.lore
