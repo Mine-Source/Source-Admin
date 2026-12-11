@@ -144,7 +144,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     private String configuredCommand(String key, String fallback) {
         String command = owner.configuration().get("punishments.yml")
                 .getString("provider-commands.advancedban." + key, fallback).trim();
-        if (!command.matches("[A-Za-z0-9_:-]{1,64}"))
+        if (!command.matches("[A-Za-z0-9_-]{1,64}"))
             throw new IllegalArgumentException("Invalid AdvancedBan command mapping: " + key);
         return command;
     }
