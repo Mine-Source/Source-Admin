@@ -472,6 +472,8 @@ gui:
     no-comments: <gray>No comments yet.
   world-detail:
     title: '<dark_blue><bold>World: {world}</bold>'
+  world-gamerules:
+    title: '<dark_blue><bold>World rules: {world}</bold>'
   world-limits:
     title: '<dark_blue><bold>Spawn limits: {world}</bold>'
     name: <aqua>{category}
@@ -1557,6 +1559,22 @@ icons:
     - '<gray>Current: <white>{pvp}</white>'
     - ''
     - <yellow>Click to toggle
+  world-gamerules:
+    name: <aqua><bold>World rules</bold>
+    lore:
+    - <gray>View and edit all registered
+    - <gray>rules for this world.
+    - ''
+    - <yellow>Click to open
+  world-gamerule:
+    name: <aqua><bold>{rule}</bold>
+    lore:
+    - '<gray>Key: <white>{key}</white>'
+    - '<gray>Type: <white>{type}</white>'
+    - '<gray>Current: <white>{value}</white>'
+    - '<gray>Default: <white>{default}</white>'
+    - ''
+    - <yellow>Click to edit
   world-sleeping-percentage:
     name: <aqua><bold>Players sleeping percentage</bold>
     lore:
@@ -2126,7 +2144,9 @@ world:
     weather: '<green>Weather of <aqua>{world}</aqua>: <white>{value}</white>.'
     pvp: '<green>PvP in <aqua>{world}</aqua>: <white>{value}</white>.'
     sleeping-percentage: '<green>Night-skip sleep threshold in <aqua>{world}</aqua>: <white>{value}%</white>.'
-    sleeping-percentage-invalid: <red>Enter a whole number between 0 and 100.
+    gamerule-invalid: <red>Invalid value. Use true/false or an integer according to the rule type.
+    gamerule-unavailable: <red>This rule is unavailable for this world or current configuration.
+    gamerule-set: '<green>Rule <white>{rule}</white> in <aqua>{world}</aqua> set to <white>{value}</white>.'
     spawn-limit: '<green>Spawn limit in <aqua>{world}</aqua>: <white>{value}</white> (until restart).'
 server:
   msg:
@@ -2197,7 +2217,7 @@ prompts:
   perms-group-display: <yellow>Type the display name; empty resets the original.
   perms-group-rename: <yellow>Type the new group identifier (letters, numbers, dot, dash or underscore).
   announcement: <yellow>Type the announcement to broadcast.
-  sleeping-percentage: '<yellow>Enter the percentage for <white>{world}</white> (0–100). Current: <white>{value}%</white>.'
+  world-gamerule: '<yellow>Rule <white>{rule}</white> in <white>{world}</white>. Enter <white>true/false</white> or an integer according to its type. Enter <white>default</white> to restore the default value. Current: <white>{value}</white>.'
   filter-player: <yellow>Type the name of the reported player to filter by.
   helpop-message: <yellow>Describe what you need help with.
   helpop-reply: <yellow>Type your reply.
