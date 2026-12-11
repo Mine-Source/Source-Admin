@@ -113,6 +113,21 @@ gui:
       description:
       - '<gray>New name: <white>{new-name}</white>'
       - <yellow>Members, parent references and tracks are migrated before the old group is removed.
+    perms-group-prefix:
+      title: <dark_red><bold>Change prefix for {name}?
+      description:
+        - '<gray>Prefix: <white>{prefix}</white>'
+        - '<gray>Priority: <white>{priority}</white>'
+    perms-group-suffix:
+      title: <dark_red><bold>Change suffix for {name}?
+      description:
+        - '<gray>Suffix: <white>{suffix}</white>'
+        - '<gray>Priority: <white>{priority}</white>'
+    perms-group-meta:
+      title: <dark_red><bold>Change metadata for {name}?
+      description:
+        - '<gray>Key: <white>{meta-key}</white>'
+        - '<gray>Value: <white>{meta-value}</white>'
     perms-group-delete:
       title: <dark_red><bold>Delete group {name}?</bold>
       description:
@@ -2225,6 +2240,9 @@ prompts:
   perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
   perms-group-display: <yellow>Type the display name; empty resets the original.
   perms-group-rename: <yellow>Type the new group identifier (letters, numbers, dot, dash or underscore).
+  perms-group-prefix: <yellow>Type <white>priority|prefix</white> (e.g. <white>100|[Admin]</white>). Empty removes the prefix.
+  perms-group-suffix: <yellow>Type <white>priority|suffix</white> (e.g. <white>100|★</white>). Empty removes the suffix.
+  perms-group-meta: <yellow>Type <white>key=value</white>. An empty value removes that metadata key.
   announcement: <yellow>Type the announcement to broadcast.
   world-gamerule: '<yellow>Rule <white>{rule}</white> in <white>{world}</white>. Enter <white>true/false</white> or an integer according to its type. Enter <white>default</white> to restore the default value. Current: <white>{value}</white>.'
   filter-player: <yellow>Type the name of the reported player to filter by.
