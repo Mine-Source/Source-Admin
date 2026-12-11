@@ -22,7 +22,8 @@ public final class PermissionsMenu extends Menu {
 
     @Override
     protected void build() {
-        if (plugin.getServer().getPluginManager().isPluginEnabled("UltraPermissions")) {
+        var ultraPermissions = plugin.integrations().find("UltraPermissions");
+        if (ultraPermissions != null && ultraPermissions.status() == com.sourceadmin.integrations.IntegrationManager.Status.DETECTED) {
             item("ultra-permissions", "perms-ultra", Placeholders.EMPTY, 16, "navigate",
                     Permissions.PERMISSIONS_MANAGE, click -> {
                         boolean dispatched = viewer.performCommand("uperms");
