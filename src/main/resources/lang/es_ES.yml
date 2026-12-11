@@ -113,6 +113,21 @@ gui:
       description:
       - '<gray>Nuevo nombre: <white>{new-name}</white>'
       - <yellow>Migra miembros, herencias y tracks antes de retirar el grupo anterior.
+    perms-group-prefix:
+      title: <dark_red><bold>¿Cambiar prefijo de {name}?
+      description:
+        - '<gray>Prefijo: <white>{prefix}</white>'
+        - '<gray>Prioridad: <white>{priority}</white>'
+    perms-group-suffix:
+      title: <dark_red><bold>¿Cambiar sufijo de {name}?
+      description:
+        - '<gray>Sufijo: <white>{suffix}</white>'
+        - '<gray>Prioridad: <white>{priority}</white>'
+    perms-group-meta:
+      title: <dark_red><bold>¿Cambiar metadata de {name}?
+      description:
+        - '<gray>Clave: <white>{meta-key}</white>'
+        - '<gray>Valor: <white>{meta-value}</white>'
     perms-group-delete:
       title: <dark_red><bold>¿Eliminar el grupo {name}?</bold>
       description:
@@ -2224,6 +2239,9 @@ prompts:
   perms-group-weight: <yellow>Escribe un entero entre <white>-1000000</white> y <white>1000000</white> (negativo elimina el peso).
   perms-group-display: <yellow>Escribe el nombre visible; vacío restablece el original.
   perms-group-rename: <yellow>Escribe el nuevo identificador del grupo (letras, números, punto, guion o guion bajo).
+  perms-group-prefix: <yellow>Escribe <white>prioridad|prefijo</white> (p. ej. <white>100|[Admin]</white>). Vacío elimina el prefijo.
+  perms-group-suffix: <yellow>Escribe <white>prioridad|sufijo</white> (p. ej. <white>100|★</white>). Vacío elimina el sufijo.
+  perms-group-meta: <yellow>Escribe <white>clave=valor</white>. Un valor vacío elimina esa metadata.
   announcement: <yellow>Escribe el anuncio que se enviará a todos.
   world-gamerule: '<yellow>Regla <white>{rule}</white> en <white>{world}</white>. Escribe <white>true/false</white> o un entero según el tipo. Escribe <white>default</white> para restaurar el valor predeterminado. Actual: <white>{value}</white>.'
   filter-player: <yellow>Escribe el nombre del jugador reportado para filtrar.
