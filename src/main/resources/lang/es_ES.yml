@@ -1574,14 +1574,6 @@ icons:
     - '<gray>Predeterminado: <white>{default}</white>'
     - ''
     - <yellow>Clic para editar
-  world-sleeping-percentage:
-    name: <aqua><bold>Porcentaje de jugadores durmiendo</bold>
-    lore:
-    - '<gray>Actual: <white>{value}%</white>'
-    - <gray>Porcentaje de jugadores conectados que deben dormir.
-    - <gray>0 permite saltar la noche sin exigir durmientes.
-    - ''
-    - <yellow>Clic para introducir un valor (0–100)
   world-limits:
     name: <aqua><bold>Límites de aparición</bold>
     lore:
@@ -2142,7 +2134,6 @@ world:
     time: <green>Hora de <aqua>{world}</aqua> establecida a <white>{value}</white>.
     weather: '<green>Clima de <aqua>{world}</aqua>: <white>{value}</white>.'
     pvp: '<green>PvP en <aqua>{world}</aqua>: <white>{value}</white>.'
-    sleeping-percentage: '<green>Porcentaje para saltar la noche en <aqua>{world}</aqua>: <white>{value}%</white>.'
     gamerule-invalid: <red>Valor no válido. Usa true/false o un número entero según el tipo de regla.
     gamerule-unavailable: <red>Esta regla no está disponible para el mundo o la configuración actual.
     gamerule-set: '<green>Regla <white>{rule}</white> de <aqua>{world}</aqua> establecida en <white>{value}</white>.'
