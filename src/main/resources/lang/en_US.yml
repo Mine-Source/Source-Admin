@@ -617,7 +617,7 @@ modules:
   suggestions:
     description: Suggestions with optional voting.
   world:
-    description: World information, time, weather and PvP settings.
+    description: World information, time, weather, PvP and per-world rules.
   server:
     description: Server control, maintenance, restarts and performance.
   regions:
@@ -1557,6 +1557,14 @@ icons:
     - '<gray>Current: <white>{pvp}</white>'
     - ''
     - <yellow>Click to toggle
+  world-sleeping-percentage:
+    name: <aqua><bold>Players sleeping percentage</bold>
+    lore:
+    - '<gray>Current: <white>{value}%</white>'
+    - <gray>Percentage of online players required to sleep.
+    - <gray>0 allows skipping the night without sleepers.
+    - ''
+    - <yellow>Click to enter a value (0–100)
   world-limits:
     name: <aqua><bold>Spawn limits</bold>
     lore:
@@ -2117,6 +2125,8 @@ world:
     time: <green>Time of <aqua>{world}</aqua> set to <white>{value}</white>.
     weather: '<green>Weather of <aqua>{world}</aqua>: <white>{value}</white>.'
     pvp: '<green>PvP in <aqua>{world}</aqua>: <white>{value}</white>.'
+    sleeping-percentage: '<green>Night-skip sleep threshold in <aqua>{world}</aqua>: <white>{value}%</white>.'
+    sleeping-percentage-invalid: <red>Enter a whole number between 0 and 100.
     spawn-limit: '<green>Spawn limit in <aqua>{world}</aqua>: <white>{value}</white> (until restart).'
 server:
   msg:
@@ -2187,6 +2197,7 @@ prompts:
   perms-group-display: <yellow>Type the display name; empty resets the original.
   perms-group-rename: <yellow>Type the new group identifier (letters, numbers, dot, dash or underscore).
   announcement: <yellow>Type the announcement to broadcast.
+  sleeping-percentage: '<yellow>Enter the percentage for <white>{world}</white> (0–100). Current: <white>{value}%</white>.'
   filter-player: <yellow>Type the name of the reported player to filter by.
   helpop-message: <yellow>Describe what you need help with.
   helpop-reply: <yellow>Type your reply.
