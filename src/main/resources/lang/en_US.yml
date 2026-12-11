@@ -128,6 +128,22 @@ gui:
       description:
         - '<gray>Key: <white>{meta-key}</white>'
         - '<gray>Value: <white>{meta-value}</white>'
+    perms-track-create:
+      title: <dark_red><bold>Create track {track}?
+      description:
+        - <gray>A new rank progression will be created.
+    perms-track-delete:
+      title: <dark_red><bold>Delete track {track}?
+      description:
+        - <red>The complete progression will be deleted.
+    perms-track-group-add:
+      title: <dark_red><bold>Add {group} to {track}?
+      description:
+        - '<gray>Position: <white>{position}</white>'
+    perms-track-group-remove:
+      title: <dark_red><bold>Remove {group} from {track}?
+      description:
+        - <yellow>The group will no longer be part of this progression.
     perms-group-delete:
       title: <dark_red><bold>Delete group {name}?</bold>
       description:
@@ -556,6 +572,18 @@ gui:
     lore:
     - '<yellow>Left click: promote'
     - '<red>Right click: demote'
+  perms-track-admin:
+    title: <dark_blue><bold>Manage tracks
+    entry: <aqua>{track}
+    entry-lore:
+      - <gray>Edit the ordered ranks in this track.
+      - <yellow>Click to manage
+  perms-track-detail:
+    title: '<dark_blue><bold>Track: {track}</bold>'
+    group: <aqua>{group}
+    group-lore:
+      - <gray>Position in the progression.
+      - <red>Click to remove from track
   perms-registered:
     title: '<dark_blue><bold>Nodes: {query}</bold>'
     name: <white>{node}
@@ -1818,6 +1846,22 @@ icons:
     - <gray>Promote or demote the user.
     - ''
     - <yellow>Click to open
+  perms-tracks-admin:
+    name: <aqua><bold>Manage tracks</bold>
+    lore:
+      - <gray>Create tracks and order groups.
+  perms-track-create:
+    name: <green><bold>Create track</bold>
+    lore:
+      - <gray>Create a rank progression.
+  perms-track-add-group:
+    name: <aqua><bold>Add group</bold>
+    lore:
+      - <gray>Add a group at a position.
+  perms-track-delete:
+    name: <red><bold>Delete track</bold>
+    lore:
+      - <gray>Delete this rank progression.
   perms-parent-add:
     name: <aqua><bold>Add parent group</bold>
     lore:
@@ -2240,6 +2284,8 @@ prompts:
   perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
   perms-group-display: <yellow>Type the display name; empty resets the original.
   perms-group-rename: <yellow>Type the new group identifier (letters, numbers, dot, dash or underscore).
+  perms-track-name: <yellow>Enter the new track name.
+  perms-track-add-group: <yellow>Enter <white>group</white> or <white>group|position</white> (position starts at 1).
   perms-group-prefix: <yellow>Type <white>priority|prefix</white> (e.g. <white>100|[Admin]</white>). Empty removes the prefix.
   perms-group-suffix: <yellow>Type <white>priority|suffix</white> (e.g. <white>100|★</white>). Empty removes the suffix.
   perms-group-meta: <yellow>Type <white>key=value</white>. An empty value removes that metadata key.
