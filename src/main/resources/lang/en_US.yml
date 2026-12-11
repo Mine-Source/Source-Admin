@@ -47,7 +47,7 @@ messages:
     permissions: Manages permissions with LuckPerms
     logs: Browses the audit log
   modules:
-    changed: <green>Module <aqua>{module}</aqua>: {state}<green>.
+    changed: '<green>Module <aqua>{module}</aqua>: {state}<green>.'
   module-disabled: <red>That module is disabled or unavailable.
   player-offline: <red>That player is not online.
   player-in-game: <red>That player is enrolled in or playing a minigame; wait until it ends before changing their state or inventory.
