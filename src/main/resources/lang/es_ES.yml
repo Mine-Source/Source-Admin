@@ -367,6 +367,8 @@ gui:
   performance:
     title: <dark_blue><bold>Rendimiento</bold>
   perms:
+    ultra:
+      command-unavailable: <red>No se pudo abrir la interfaz de UltraPermissions. Comprueba que el comando /uperms esté disponible y que tengas acceso SuperAdmin en ese plugin.
     title: <dark_blue><bold>Permisos</bold>
   punish-provider:
     title: '<dark_blue><bold>Proveedor: {provider}</bold>'
@@ -1833,6 +1835,13 @@ icons:
     - <gray>Escribe un nombre en el chat.
     - ''
     - <red>Pide confirmación
+  perms-ultra:
+    name: <aqua><bold>UltraPermissions</bold>
+    lore:
+    - <gray>Abre la interfaz administrativa nativa.
+    - <gray>La gestión y persistencia las controla UltraPermissions.
+    - ''
+    - <yellow>Clic para abrir
   perms-online:
     name: <aqua><bold>Jugadores conectados</bold>
     lore:
