@@ -55,6 +55,7 @@ public final class PunishmentService {
         String provider = backend.providerId().toLowerCase(java.util.Locale.ROOT);
         String key = action == null ? "" : action.trim().toLowerCase(java.util.Locale.ROOT);
         String value = command == null ? "" : command.trim();
+        boolean resetToDefault = value.equalsIgnoreCase("default");
         if (!List.of("ban", "tempban", "unban", "mute", "tempmute", "unmute", "kick", "warn").contains(key)) {
             plugin.languages().send(actor, "punish.provider.command-invalid");
             return false;
@@ -65,18 +66,18 @@ public final class PunishmentService {
             case "libertybans" -> "libertybans:[A-Za-z0-9_-]{1,64}(?:\\s+[A-Za-z0-9_-]{1,64})?";
             default -> "(?!)";
         };
-        if (!value.matches(pattern)) {
+        if (!resetToDefault && !value.matches(pattern)) {
             plugin.languages().send(actor, "punish.provider.command-invalid");
             return false;
         }
         boolean saved = plugin.configuration().setAndSave("punishments.yml",
-                "provider-commands." + provider + "." + key, value);
+                "provider-commands." + provider + "." + key, resetToDefault ? null : value);
         if (!saved) {
             plugin.languages().send(actor, "messages.internal-error");
             return false;
         }
         plugin.audit().ifPresent(audit -> audit.log(actor, "punishment.provider.command.configure", null,
-                provider + "." + key + "=" + value));
+                provider + "." + key + "=" + (resetToDefault ? "default" : value)));
         plugin.languages().send(actor, "punish.provider.command-saved");
         return true;
     }
