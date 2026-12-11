@@ -625,6 +625,25 @@ modules:
   placeholders:
     description: PlaceholderAPI expansion (needs PlaceholderAPI).
 icons:
+  perms-temp-add:
+    name: <aqua><bold>Temporary / contextual node</bold>
+    lore:
+    - <gray>Assign a node with expiry and optional context.
+    - ''
+    - <yellow>Click to configure
+  perms-group-weight:
+    name: <aqua><bold>Set weight</bold>
+    lore:
+    - <gray>Set the group's priority.
+    - <gray>A negative value clears explicit weight.
+    - ''
+    - <yellow>Click to change
+  perms-group-display:
+    name: <aqua><bold>Display name</bold>
+    lore:
+    - <gray>Set or reset the display alias.
+    - ''
+    - <yellow>Click to change
   punish-provider:
     name: <aqua><bold>Punishment provider</bold>
     lore:
@@ -2146,6 +2165,9 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · target {target} · {details}'
     exported: <green>Exported <white>{count}</white> row(s) to <white>{file}</white>.
 prompts:
+  perms-temp: <yellow>Type <white>node true|false duration [key=value]</white>, e.g. <white>essentials.fly true 7d world=survival</white>.
+  perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
+  perms-group-display: <yellow>Type the display name; empty resets the original.
   announcement: <yellow>Type the announcement to broadcast.
   filter-player: <yellow>Type the name of the reported player to filter by.
   helpop-message: <yellow>Describe what you need help with.
@@ -2226,3 +2248,10 @@ diagnostics:
     checked: '<gray>Last checked: <white>{checked}'
     capabilities:
     - '<gray>Capabilities: <white>{capabilities}'
+    perms-temp-add:
+      title: <dark_red><bold>Assign temporary node?</bold>
+      description:
+      - '<gray>Subject: <white>{subject}</white>'
+      - '<gray>Node: <white>{node}={value}</white>'
+      - '<gray>Duration: <white>{duration}</white>'
+      - '<gray>Context: <white>{context}</white>'
