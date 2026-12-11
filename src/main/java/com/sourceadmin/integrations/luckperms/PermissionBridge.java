@@ -62,6 +62,20 @@ public interface PermissionBridge {
 
     CompletableFuture<Boolean> setGroupDisplayName(String name, String displayName);
 
+    CompletableFuture<Boolean> setGroupPrefix(String name, String prefix, int priority);
+
+    CompletableFuture<Boolean> setGroupSuffix(String name, String suffix, int priority);
+
+    CompletableFuture<Boolean> setGroupMeta(String name, String key, String value);
+
+    CompletableFuture<Boolean> createTrack(String name);
+
+    CompletableFuture<Boolean> deleteTrack(String name);
+
+    CompletableFuture<Boolean> addGroupToTrack(String track, String group, int position);
+
+    CompletableFuture<Boolean> removeGroupFromTrack(String track, String group);
+
     CompletableFuture<Boolean> groupHasReferences(String name);
 
     CompletableFuture<Boolean> deleteGroup(String name);
