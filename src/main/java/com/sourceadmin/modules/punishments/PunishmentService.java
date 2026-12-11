@@ -59,9 +59,12 @@ public final class PunishmentService {
             plugin.languages().send(actor, "punish.provider.command-invalid");
             return false;
         }
-        String pattern = provider.equals("libertybans")
-                ? "[A-Za-z0-9_:-]{1,64}(?:\\\\s+[A-Za-z0-9_:-]{1,64})?"
-                : "[A-Za-z0-9_:-]{1,64}";
+        String pattern = switch (provider) {
+            case "litebans" -> "litebans:[A-Za-z0-9_-]{1,64}";
+            case "advancedban" -> "[A-Za-z0-9_-]{1,64}";
+            case "libertybans" -> "libertybans:[A-Za-z0-9_-]{1,64}(?:\\\\s+[A-Za-z0-9_-]{1,64})?";
+            default -> "(?!)";
+        };
         if (!value.matches(pattern)) {
             plugin.languages().send(actor, "punish.provider.command-invalid");
             return false;
