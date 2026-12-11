@@ -24,7 +24,7 @@ class PluginDescriptorTest {
             assertTrue(adminStart > 0 && adminEnd > adminStart, "Admin permission block must exist");
             String adminBlock = descriptor.substring(adminStart, adminEnd);
 
-            assertTrue(descriptor.contains("softdepend: [PlaceholderAPI, LuckPerms, CoreProtect, LiteBans, AdvancedBan, LibertyBans]"),
+            assertTrue(descriptor.contains("softdepend: [PlaceholderAPI, LuckPerms, CoreProtect, LiteBans, AdvancedBan, LibertyBans,"),
                     "Known punishment providers must load before SourceAdmin to preserve command ownership");
             assertFalse(adminBlock.contains("sourceadmin.muted: true"),
                     "The internal mute marker must never be granted by the admin wildcard");
