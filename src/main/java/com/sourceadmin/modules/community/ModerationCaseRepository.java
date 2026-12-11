@@ -91,6 +91,47 @@ public final class ModerationCaseRepository {
         });
     }
 
+    /** Links another report to an existing case only when both refer to the same target. */
+    public CompletableFuture<Boolean> linkReport(long caseId, long reportId, UUID actor, String actorName) {
+        return database.transaction(conn -> {
+            String caseTarget;
+            String reportTarget;
+            try (PreparedStatement ps = conn.prepareStatement("SELECT target_uuid FROM moderation_cases WHERE id = ?")) {
+                ps.setLong(1, caseId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) return false;
+                    caseTarget = rs.getString(1);
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement("SELECT target_uuid FROM reports WHERE id = ?")) {
+                ps.setLong(1, reportId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) return false;
+                    reportTarget = rs.getString(1);
+                }
+            }
+            if (!caseTarget.equals(reportTarget)) return false;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "INSERT OR IGNORE INTO moderation_case_reports(case_id, report_id, linked_at, linked_by_uuid, linked_by_name) VALUES(?, ?, ?, ?, ?)")) {
+                ps.setLong(1, caseId);
+                ps.setLong(2, reportId);
+                ps.setLong(3, System.currentTimeMillis());
+                if (actor == null) ps.setNull(4, Types.VARCHAR); else ps.setString(4, actor.toString());
+                ps.setString(5, actorName == null ? "Console" : actorName);
+                boolean linked = ps.executeUpdate() == 1;
+                if (linked) {
+                    try (PreparedStatement touch = conn.prepareStatement(
+                            "UPDATE moderation_cases SET updated_at = ? WHERE id = ?")) {
+                        touch.setLong(1, System.currentTimeMillis());
+                        touch.setLong(2, caseId);
+                        touch.executeUpdate();
+                    }
+                }
+                return linked;
+            }
+        });
+    }
+
     public CompletableFuture<List<Case>> search(Status status, int requestedLimit) {
         int limit = Math.max(1, Math.min(200, requestedLimit));
         return database.supply(conn -> {
