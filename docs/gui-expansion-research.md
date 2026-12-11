@@ -146,3 +146,6 @@ Sources:
 - PowerRanks release and discontinuation notice: https://www.spigotmc.org/resources/powerranks.64696/
 
 The Integration Hub deliberately distinguishes **detected** from **available**. A plugin is only AVAILABLE when SourceAdmin has an active adapter and positively verified capabilities; name/version detection alone never enables mutations.
+## Moderation evidence attachments
+
+The moderation case detail GUI can attach and list HTTPS screenshot/evidence links. Bukkit/Paper servers cannot read or capture a player's local desktop screenshot; therefore this workflow stores a user-supplied HTTPS URL and label, never pretends to upload a local file. The server does not fetch the URL. Links are shown only to staff with the moderation-case view permission, are persisted in SQLite, and are included in the case timeline via their attachment records.
