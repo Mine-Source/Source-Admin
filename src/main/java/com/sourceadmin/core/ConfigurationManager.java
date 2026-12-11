@@ -11,6 +11,10 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -90,6 +94,39 @@ public final class ConfigurationManager {
             throw new IllegalArgumentException("Unknown configuration file: " + name);
         }
         return cfg;
+    }
+
+    /** Persists one GUI-edited value atomically and publishes it to readers only after the file is saved. */
+    public synchronized boolean setAndSave(String name, String path, Object value) {
+        YamlConfiguration current = configs.get(name);
+        if (current == null || path == null || path.isBlank()) return false;
+        YamlConfiguration updated = new YamlConfiguration();
+        try {
+            updated.loadFromString(current.saveToString());
+            updated.setDefaults(current.getDefaults());
+            updated.set(path, value);
+            File target = new File(plugin.getDataFolder(), name);
+            Path temporary = target.toPath().resolveSibling(target.getName() + ".tmp");
+            Files.writeString(temporary, updated.saveToString(), StandardCharsets.UTF_8);
+            try {
+                Files.move(temporary, target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+            attachDefaults(name, updated);
+            Map<String, YamlConfiguration> next = new HashMap<>(configs);
+            next.put(name, updated);
+            configs = Map.copyOf(next);
+            return true;
+        } catch (IOException | InvalidConfigurationException ex) {
+            plugin.getLogger().log(Level.SEVERE, "Could not persist GUI configuration change in " + name, ex);
+            try { Files.deleteIfExists(targetTemp(name)); } catch (IOException ignored) { }
+            return false;
+        }
+    }
+
+    private Path targetTemp(String name) {
+        return new File(plugin.getDataFolder(), name).toPath().resolveSibling(name + ".tmp");
     }
 
     /** Child keys of a section, including keys that only exist in the bundled defaults. */
