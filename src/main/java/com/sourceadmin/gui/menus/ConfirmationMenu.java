@@ -29,7 +29,7 @@ public final class ConfirmationMenu extends Menu {
         return switch (key) {
             case "kill", "clear", "restore", "entities", "restart", "shutdown",
                     "punish", "unban", "unmute", "maintenance", "maintenance-cancel",
-                    "case-create", "case-resolve", "case-close",
+                    "case-create", "case-resolve", "case-close", "case-attachment",
                     "perms-group-create", "perms-group-rename", "perms-group-delete",
                     "perms-group-weight", "perms-group-display", "perms-group-prefix",
                     "perms-group-suffix", "perms-group-meta", "perms-track-create",
