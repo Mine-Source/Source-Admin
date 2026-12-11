@@ -46,6 +46,8 @@ messages:
     regions: Manages WorldGuard regions
     permissions: Manages permissions with LuckPerms
     logs: Browses the audit log
+  modules:
+    changed: <green>Module <aqua>{module}</aqua>: {state}<green>.
   module-disabled: <red>That module is disabled or unavailable.
   player-offline: <red>That player is not online.
   player-in-game: <red>That player is enrolled in or playing a minigame; wait until it ends before changing their state or inventory.
@@ -71,6 +73,11 @@ gui:
     arm-lore:
     - <yellow>This is a high-impact action.
     - <yellow>Click once more to continue.
+    module-toggle:
+      title: <dark_red><bold>Change module {module}?</bold>
+      description:
+      - '<gray>New state: <white>{state}</white>'
+      - <yellow>The change applies immediately.
     reload:
       title: <dark_red><bold>Reload SourceAdmin?</bold>
       description:
