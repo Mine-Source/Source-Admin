@@ -33,7 +33,7 @@ public final class ConfirmationMenu extends Menu {
                     "perms-group-create", "perms-group-rename", "perms-group-delete",
                     "perms-group-weight", "perms-group-display", "perms-group-prefix",
                     "perms-group-suffix", "perms-group-meta", "perms-context-add", "perms-temp-parent", "perms-track-create",
-                    "perms-track-delete", "perms-track-group-add", "perms-track-group-remove" -> true;
+                    "perms-track-delete", "perms-track-group-add", "perms-track-group-remove", "module-toggle" -> true;
             default -> false;
         };
     }
