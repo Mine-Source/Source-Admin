@@ -73,6 +73,11 @@ gui:
     arm-lore:
     - <yellow>This is a high-impact action.
     - <yellow>Click once more to continue.
+    perms-group-create:
+      title: <dark_red><bold>Create group {group}?</bold>
+      description:
+      - <gray>The group will be created in LuckPerms.
+      - <yellow>Requires permission escalation.
     module-toggle:
       title: <dark_red><bold>Change module {module}?</bold>
       description:
@@ -579,6 +584,13 @@ modules:
   placeholders:
     description: PlaceholderAPI expansion (needs PlaceholderAPI).
 icons:
+  perms-group-create:
+    name: <green><bold>Create group</bold>
+    lore:
+    - <gray>Create a new LuckPerms group.
+    - <gray>Use letters, numbers, dot, dash or underscore.
+    - ''
+    - <yellow>Click to create
   main-settings:
     name: <aqua><bold>Settings</bold>
     lore:
@@ -2079,6 +2091,7 @@ perms:
     self-group: <red>You cannot edit a group that contributes to your own permissions.
     context-readonly: <yellow>Contextual and temporary nodes are read-only here to prevent accidental global changes.
     escalation: <red>You cannot grant <white>{node}</white> because you do not have it yourself.
+    invalid-group: <red>Invalid, duplicate group name or invalid weight.
     invalid-node: <red>Invalid permission node.
     no-group: <red>The group <white>{group}</white> does not exist.
 logs:
