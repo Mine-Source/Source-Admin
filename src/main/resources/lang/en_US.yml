@@ -97,7 +97,7 @@ gui:
       title: <dark_red><bold>Rename group {name}?</bold>
       description:
       - '<gray>New name: <white>{new-name}</white>'
-      - <yellow>Only allowed when it has no members, parent references or tracks.
+      - <yellow>Members, parent references and tracks are migrated before the old group is removed.
     perms-group-delete:
       title: <dark_red><bold>Delete group {name}?</bold>
       description:
