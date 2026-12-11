@@ -1,5 +1,6 @@
 package com.sourceadmin.modules.punishments;
 
+import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.utilities.AsyncKeyedSerialExecutor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -29,12 +30,12 @@ import java.util.concurrent.TimeUnit;
  * duration and exemption checks remain authoritative.
  */
 public final class LibertyBansPunishmentBackend implements PunishmentBackend {
-    private final Plugin owner;
+    private final SourceAdmin owner;
     private final Plugin provider;
     private final LibertyBans api;
     private final AsyncKeyedSerialExecutor<UUID> serial = new AsyncKeyedSerialExecutor<>();
 
-    public LibertyBansPunishmentBackend(Plugin owner) {
+    public LibertyBansPunishmentBackend(SourceAdmin owner) {
         this.owner = owner;
         provider = Bukkit.getPluginManager().getPlugin("LibertyBans");
         if (provider == null || !provider.isEnabled() || !PunishmentProviderGuard.hasLibertyBansApi(provider)) {
@@ -89,7 +90,8 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
         }
         return serial.submit(uuid, () -> findEffective(uuid, type, now).thenCompose(existing -> {
             if (existing.isEmpty()) return CompletableFuture.completedFuture(false);
-            String command = "libertybans:libertybans " + (type == Punishment.Type.BAN ? "unban " : "unmute ")
+            String action = type == Punishment.Type.BAN ? "unban" : "unmute";
+            String command = configuredCommand(action, "libertybans:libertybans " + action) + " "
                     + safeTarget(targetName);
             return dispatch(null, revokedBy, command).thenCompose(ignored -> awaitRevoked(uuid, type));
         }));
@@ -171,8 +173,17 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
         });
     }
 
+    private String configuredCommand(String key, String fallback) {
+        String command = owner.configuration().get("punishments.yml")
+                .getString("provider-commands.libertybans." + key, fallback).trim();
+        if (!command.matches("[A-Za-z0-9_:-]{1,64}(?:\\\\s+[A-Za-z0-9_:-]{1,64})?"))
+            throw new IllegalArgumentException("Invalid LibertyBans command mapping: " + key);
+        return command;
+    }
+
     private String createCommand(Punishment draft) {
-        String command = "libertybans:libertybans " + draft.type().name().toLowerCase(java.util.Locale.ROOT)
+        String action = draft.type().name().toLowerCase(java.util.Locale.ROOT);
+        String command = configuredCommand(action, "libertybans:libertybans " + action)
                 + " " + safeTarget(draft.name());
         if (draft.expiresAt() != null) {
             long millis = draft.expiresAt() - draft.createdAt();
