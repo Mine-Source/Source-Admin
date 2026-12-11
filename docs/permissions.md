@@ -53,6 +53,7 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.punishments.kick` | Kick |
 | `sourceadmin.punishments.warn` | Warn |
 | `sourceadmin.punishments.history` | View punishment history |
+| `sourceadmin.punishments.configure` | Edit active provider command aliases from the GUI |
 | `sourceadmin.punishments.exempt` | Cannot be punished |
 | `sourceadmin.punishments.notify` | Receive punishment notifications |
 | `sourceadmin.staff.mode` | Use staff mode |
