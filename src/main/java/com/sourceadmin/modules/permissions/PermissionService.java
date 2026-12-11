@@ -375,6 +375,48 @@ public final class PermissionService {
                 bridge.removeGroupFromTrack(track, group), afterwards);
     }
 
+    public void addTemporaryParent(CommandSender actor, Subject subject, String group, String duration,
+            String context, Runnable afterwards) {
+        if (!canEdit(actor, subject)) { if (afterwards != null) afterwards.run(); return; }
+        String key = group == null ? "" : group.trim();
+        var millis = DurationParser.parse(duration);
+        if (subject.group() || !key.matches("[A-Za-z0-9_.-]{1,64}") || !bridge.groupExists(key) || millis.isEmpty()) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (!hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)
+                && !hasGlobal(actor, "group." + key.toLowerCase(Locale.ROOT))) {
+            plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "group." + key));
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        String contextKey = null;
+        String contextValue = null;
+        if (context != null && !context.isBlank()) {
+            if (!plugin.permissions().require(actor, Permissions.PERMISSIONS_CONTEXTS_MANAGE)
+                    || !hasGlobal(actor, Permissions.PERMISSIONS_CONTEXTS_MANAGE)
+                    || !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
+                plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "context." + context));
+                if (afterwards != null) afterwards.run();
+                return;
+            }
+            String[] pair = context.trim().split("=", 2);
+            if (pair.length != 2 || !pair[0].matches("[A-Za-z0-9_.-]{1,64}")
+                    || !pair[1].matches("[A-Za-z0-9_.:-]{1,128}")) {
+                plugin.languages().send(actor, "perms.msg.invalid-context");
+                if (afterwards != null) afterwards.run();
+                return;
+            }
+            contextKey = pair[0];
+            contextValue = pair[1];
+        }
+        long expiry = java.time.Instant.now().plusMillis(millis.get()).getEpochSecond();
+        run(actor, subject, "parent.temporary", "group=" + key + " until " + expiry
+                        + (contextKey == null ? "" : " context " + contextKey + "=" + contextValue),
+                bridge.addTemporaryParent(subject, key, expiry, contextKey, contextValue), afterwards);
+    }
+
     public void setContextualPermission(CommandSender actor, Subject subject, String node, boolean value,
             String context, Runnable afterwards) {
         if (!canEdit(actor, subject)) { if (afterwards != null) afterwards.run(); return; }
