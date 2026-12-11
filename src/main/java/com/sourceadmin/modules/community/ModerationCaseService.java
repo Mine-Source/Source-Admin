@@ -8,6 +8,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
+import java.net.URI;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
@@ -125,4 +128,56 @@ public final class ModerationCaseService {
             }
         }));
     }
+    /** Adds an HTTPS screenshot/evidence link. Bukkit servers cannot read a player's local screenshots. */
+    public void attachEvidence(CommandSender actor, long caseId, String label, String url, Runnable afterwards) {
+        if (!canManage(actor)) { if (afterwards != null) afterwards.run(); return; }
+        String cleanLabel = label == null ? "" : label.trim();
+        String cleanUrl = url == null ? "" : url.trim();
+        try {
+            URI uri = URI.create(cleanUrl);
+            if (cleanLabel.isBlank() || cleanLabel.length() > 80 || cleanUrl.length() > 2048
+                    || !"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+                    || uri.getHost().isBlank() || uri.getUserInfo() != null) {
+                throw new IllegalArgumentException("Invalid evidence URL");
+            }
+        } catch (IllegalArgumentException ex) {
+            plugin.languages().send(actor, "moderation.case.msg.attachment-invalid");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        repository.addAttachment(caseId, uuid(actor), actor.getName(), cleanLabel, cleanUrl)
+                .whenComplete((ignored, error) -> plugin.sync(() -> {
+                    if (error != null) {
+                        plugin.languages().send(actor, "messages.internal-error");
+                        return;
+                    }
+                    plugin.audit().ifPresent(audit -> audit.log(actor, "moderation.case.attachment",
+                            null, "case #" + caseId + "; label=" + cleanLabel));
+                    plugin.languages().send(actor, "moderation.case.msg.attachment-added");
+                    if (afterwards != null) afterwards.run();
+                }));
+    }
+
+    /** Lists evidence as clickable HTTPS links only to staff with case-view permission. */
+    public void showEvidence(CommandSender actor, long caseId) {
+        if (!canView(actor)) return;
+        repository.attachments(caseId, 50).whenComplete((items, error) -> plugin.sync(() -> {
+            if (error != null) {
+                plugin.languages().send(actor, "messages.internal-error");
+                return;
+            }
+            if (items.isEmpty()) {
+                plugin.languages().send(actor, "moderation.case.msg.no-attachments");
+                return;
+            }
+            plugin.languages().send(actor, "moderation.case.msg.attachments-title",
+                    Placeholders.of("count", String.valueOf(items.size())));
+            for (var item : items) {
+                Component link = Component.text("[" + item.label() + "]")
+                        .clickEvent(ClickEvent.openUrl(item.url()));
+                actor.sendMessage(link);
+            }
+        }));
+    }
+
 }
