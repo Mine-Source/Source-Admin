@@ -147,6 +147,11 @@ gui:
       description:
       - '<gray>Reason: <white>{reason}</white>'
       - '<gray>Duration: <white>{duration}</white>'
+    maintenance-cancel:
+      title: <dark_red><bold>Cancel maintenance activation?</bold>
+      description:
+      - '<gray><white>{seconds}</white> second(s) remain.'
+      - <yellow>The countdown will stop.
     maintenance:
       title: <dark_red><bold>Change maintenance mode?</bold>
       description:
