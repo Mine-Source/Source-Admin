@@ -2172,7 +2172,7 @@ perms:
     escalation: <red>No puedes conceder <white>{node}</white> porque tú no lo tienes.
     invalid-context: <red>Contexto inválido. Usa clave=valor sin espacios.
     invalid-group: <red>Nombre de grupo inválido, duplicado o peso no válido.
-    group-in-use: <red>No se puede cambiar el grupo: todavía tiene miembros, herencias o pertenece a un track.
+    group-in-use: '<red>No se puede cambiar el grupo: todavía tiene miembros, herencias o pertenece a un track.'
     invalid-node: <red>Nodo de permiso inválido.
     no-group: <red>El grupo <white>{group}</white> no existe.
 logs:
