@@ -176,7 +176,7 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
     private String configuredCommand(String key, String fallback) {
         String command = owner.configuration().get("punishments.yml")
                 .getString("provider-commands.libertybans." + key, fallback).trim();
-        if (!command.matches("[A-Za-z0-9_:-]{1,64}(?:\\\\s+[A-Za-z0-9_:-]{1,64})?"))
+        if (!command.matches("libertybans:[A-Za-z0-9_-]{1,64}(?:\\s+[A-Za-z0-9_-]{1,64})?"))
             throw new IllegalArgumentException("Invalid LibertyBans command mapping: " + key);
         return command;
     }
