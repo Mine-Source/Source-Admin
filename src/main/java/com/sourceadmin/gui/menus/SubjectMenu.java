@@ -61,6 +61,22 @@ public final class SubjectMenu extends Menu {
         item("registered", "perms-registered", ph, 13, "navigate", perm, click ->
                 plugin.prompts().ask(viewer, "prompts.perms-search", Placeholders.EMPTY, text ->
                         plugin.menus().open(viewer, new RegisteredNodesMenu(plugin, viewer, this, subject, text.toLowerCase(Locale.ROOT)))));
+        item("temporary", "perms-temp-add", ph, 17, "navigate", perm, click ->
+                plugin.prompts().ask(viewer, "prompts.perms-temp", ph, text -> {
+                    String[] parts = text.trim().split("\\s+", 4);
+                    if (parts.length < 3) {
+                        plugin.languages().send(viewer, "perms.msg.invalid-node");
+                        return;
+                    }
+                    String node = parts[0];
+                    boolean value = !parts[1].equalsIgnoreCase("false");
+                    String duration = parts[2];
+                    String context = parts.length == 4 ? parts[3] : "";
+                    plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-temp-add",
+                            Placeholders.of("node", node, "value", String.valueOf(value), "duration", duration,
+                                    "context", context.isBlank() ? "global" : context, "subject", subject.name()),
+                            perm, actor -> service.setTemporaryPermission(actor, subject, node, value, duration, context, () -> { })));
+                }));
         if (!subject.group()) {
             item("tracks", "perms-tracks", ph, 14, "navigate", perm,
                     click -> plugin.menus().open(viewer, new TrackMenu(plugin, viewer, this, subject)));
