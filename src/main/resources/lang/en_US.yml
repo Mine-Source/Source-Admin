@@ -92,6 +92,12 @@ gui:
       description:
         - '<gray>Case: <white>#{id}</white>'
         - '<gray>Target: <white>{target}</white>'
+    perms-context-add:
+      title: <dark_red><bold>Assign contextual permission?
+      description:
+        - '<gray>Subject: <white>{subject}</white>'
+        - '<gray>Node: <white>{node}={value}</white>'
+        - '<gray>Context: <white>{context}</white>'
     perms-temp-add:
       title: <dark_red><bold>Assign temporary node?</bold>
       description:
@@ -696,6 +702,11 @@ modules:
   placeholders:
     description: PlaceholderAPI expansion (needs PlaceholderAPI).
 icons:
+  perms-context-add:
+    name: <aqua><bold>Permanent contextual permission</bold>
+    lore:
+      - <gray>Assign a node limited by context.
+      - <gray>Example: world=survival.
   perms-temp-add:
     name: <aqua><bold>Temporary / contextual node</bold>
     lore:
@@ -2292,6 +2303,7 @@ prompts:
   moderation-case-note: <yellow>Enter a private investigation note (maximum 2000 characters).
   moderation-case-resolution: <yellow>Describe the resolution or reason for closing.
   perms-temp: <yellow>Type <white>node true|false duration [key=value]</white>, e.g. <white>essentials.fly true 7d world=survival</white>.
+  perms-context-add: <yellow>Type <white>node true|false key=value</white>, e.g. <white>essentials.fly true world=survival</white>.
   perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
   perms-group-display: <yellow>Type the display name; empty resets the original.
   perms-group-rename: <yellow>Type the new group identifier (letters, numbers, dot, dash or underscore).
