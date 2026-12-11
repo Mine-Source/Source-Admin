@@ -44,7 +44,7 @@ messages:
     worlds: Manages the server worlds
     server: Opens server control
     regions: Manages WorldGuard regions
-    permissions: Manages permissions with LuckPerms
+    permissions: Manages permissions and supported providers
     logs: Browses the audit log
   module-disabled: <red>That module is disabled or unavailable.
   player-offline: <red>That player is not online.
