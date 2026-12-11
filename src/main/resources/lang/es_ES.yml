@@ -2480,7 +2480,7 @@ moderation:
       attachment-invalid: <red>Usa una etiqueta y una URL HTTPS válida separadas por |.
       attachment-added: <green>Captura o evidencia vinculada al expediente.
       no-attachments: <yellow>Este expediente no tiene capturas adjuntas.
-      attachments-title: <gold>Evidencias adjuntas: {count}
+      attachments-title: "<gold>Evidencias adjuntas: {count}"
     gui:
       queue-button: <gold>Expedientes de moderación
       queue-lore: <gray>Casos de investigación y seguimiento.
