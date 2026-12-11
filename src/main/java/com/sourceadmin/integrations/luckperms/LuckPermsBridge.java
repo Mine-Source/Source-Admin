@@ -251,4 +251,39 @@ public final class LuckPermsBridge implements PermissionBridge {
         return luckPerms.getUserManager().modifyUser(user, u -> ok.set(track.demote(u, ImmutableContextSet.empty()).wasSuccessful()))
                 .thenApply(v -> ok.get());
     }
+
+    @Override
+    public CompletableFuture<Boolean> createGroup(String name) {
+        if (name == null || !name.matches("[A-Za-z0-9_.-]{1,64}") || groupExists(name)) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return luckPerms.getGroupManager().createAndLoadGroup(name).thenApply(group -> group != null);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setGroupWeight(String name, int weight) {
+        if (weight < -1_000_000 || weight > 1_000_000) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return luckPerms.getGroupManager().modifyGroup(name, group -> {
+            for (WeightNode existing : new ArrayList<>(group.getNodes(NodeType.WEIGHT))) {
+                if (existing.getContexts().isEmpty() && !existing.hasExpiry()) group.data().remove(existing);
+            }
+            if (weight >= 0) group.data().add(WeightNode.builder(weight).build());
+        }).thenApply(ignored -> true);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setGroupDisplayName(String name, String displayName) {
+        String clean = displayName == null ? "" : displayName.trim();
+        if (clean.length() > 64) return CompletableFuture.completedFuture(false);
+        return luckPerms.getGroupManager().modifyGroup(name, group -> {
+            for (DisplayNameNode existing : new ArrayList<>(group.getNodes(NodeType.DISPLAY_NAME))) {
+                if (existing.getContexts().isEmpty() && !existing.hasExpiry()) group.data().remove(existing);
+            }
+            if (!clean.isEmpty() && !clean.equalsIgnoreCase(name)) {
+                group.data().add(DisplayNameNode.builder(clean).build());
+            }
+        }).thenApply(ignored -> true);
+    }
 }
