@@ -472,6 +472,8 @@ gui:
     no-comments: <gray>Aún no hay comentarios.
   world-detail:
     title: '<dark_blue><bold>Mundo: {world}</bold>'
+  world-gamerules:
+    title: '<dark_blue><bold>Reglas del mundo: {world}</bold>'
   world-limits:
     title: '<dark_blue><bold>Límites de aparición: {world}</bold>'
     name: <aqua>{category}
@@ -1556,6 +1558,22 @@ icons:
     - '<gray>Actual: <white>{pvp}</white>'
     - ''
     - <yellow>Clic para alternar
+  world-gamerules:
+    name: <aqua><bold>Reglas del mundo</bold>
+    lore:
+    - <gray>Ver y modificar todas las reglas
+    - <gray>registradas para este mundo.
+    - ''
+    - <yellow>Clic para abrir
+  world-gamerule:
+    name: <aqua><bold>{rule}</bold>
+    lore:
+    - '<gray>Clave: <white>{key}</white>'
+    - '<gray>Tipo: <white>{type}</white>'
+    - '<gray>Actual: <white>{value}</white>'
+    - '<gray>Predeterminado: <white>{default}</white>'
+    - ''
+    - <yellow>Clic para editar
   world-sleeping-percentage:
     name: <aqua><bold>Porcentaje de jugadores durmiendo</bold>
     lore:
@@ -2125,7 +2143,9 @@ world:
     weather: '<green>Clima de <aqua>{world}</aqua>: <white>{value}</white>.'
     pvp: '<green>PvP en <aqua>{world}</aqua>: <white>{value}</white>.'
     sleeping-percentage: '<green>Porcentaje para saltar la noche en <aqua>{world}</aqua>: <white>{value}%</white>.'
-    sleeping-percentage-invalid: <red>Introduce un número entero entre 0 y 100.
+    gamerule-invalid: <red>Valor no válido. Usa true/false o un número entero según el tipo de regla.
+    gamerule-unavailable: <red>Esta regla no está disponible para el mundo o la configuración actual.
+    gamerule-set: '<green>Regla <white>{rule}</white> de <aqua>{world}</aqua> establecida en <white>{value}</white>.'
     spawn-limit: '<green>Límite de aparición en <aqua>{world}</aqua>: <white>{value}</white> (hasta reiniciar).'
 server:
   msg:
@@ -2196,7 +2216,7 @@ prompts:
   perms-group-display: <yellow>Escribe el nombre visible; vacío restablece el original.
   perms-group-rename: <yellow>Escribe el nuevo identificador del grupo (letras, números, punto, guion o guion bajo).
   announcement: <yellow>Escribe el anuncio que se enviará a todos.
-  sleeping-percentage: '<yellow>Escribe el porcentaje para <white>{world}</white> (0–100). Actual: <white>{value}%</white>.'
+  world-gamerule: '<yellow>Regla <white>{rule}</white> en <white>{world}</white>. Escribe <white>true/false</white> o un entero según el tipo. Escribe <white>default</white> para restaurar el valor predeterminado. Actual: <white>{value}</white>.'
   filter-player: <yellow>Escribe el nombre del jugador reportado para filtrar.
   helpop-message: <yellow>Describe en qué necesitas ayuda.
   helpop-reply: <yellow>Escribe tu respuesta.
