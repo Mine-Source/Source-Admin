@@ -49,6 +49,7 @@ permissions:
       sourceadmin.settings.language: true
       sourceadmin.settings.sounds: true
       sourceadmin.modules.view: true
+      sourceadmin.modules.manage: true
       sourceadmin.diagnostics.view: true
       sourceadmin.reload: true
       sourceadmin.player.view: true
@@ -113,7 +114,6 @@ permissions:
       sourceadmin.permissions.groups.delete: true
       sourceadmin.permissions.tracks.manage: true
       sourceadmin.permissions.contexts.manage: true
-      sourceadmin.permissions.bulk: true
       sourceadmin.server.manage: true
       sourceadmin.server.operators: true
       sourceadmin.server.restart: true
@@ -418,9 +418,6 @@ permissions:
     default: op
   sourceadmin.permissions.contexts.manage:
     description: "Assign contextual LuckPerms permissions"
-    default: op
-  sourceadmin.permissions.bulk:
-    description: "Run reviewed bulk permission operations"
     default: op
   sourceadmin.server.manage:
     description: "Manage server settings"
