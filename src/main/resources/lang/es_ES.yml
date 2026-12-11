@@ -118,7 +118,6 @@ gui:
         - '<gray>Duración: <white>{duration}</white>'
         - '<gray>Contexto: <white>{context}</white>'
     perms-context-add:
-  perms-temp-parent: <yellow>Escribe <white>grupo duración [clave=valor]</white>, p. ej. <white>vip 7d world=survival</white>.
       title: <dark_red><bold>¿Asignar permiso contextual?
       description:
         - '<gray>Objetivo: <white>{subject}</white>'
@@ -2363,6 +2362,7 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · objetivo {target} · {details}'
     exported: <green>Exportadas <white>{count}</white> fila(s) a <white>{file}</white>.
 prompts:
+  perms-temp-parent: <yellow>Escribe <white>grupo duración [clave=valor]</white>, p. ej. <white>vip 7d world=survival</white>.
   perms-user-prefix: <yellow>Escribe <white>prioridad|prefijo</white> (solo prefijo para prioridad 100; vacío para borrar).
   perms-user-suffix: <yellow>Escribe <white>prioridad|sufijo</white> (solo sufijo para prioridad 100; vacío para borrar).
   perms-user-meta: <yellow>Escribe <white>clave=valor</white> (valor vacío para borrar).
