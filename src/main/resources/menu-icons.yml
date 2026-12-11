@@ -752,6 +752,11 @@ icons:
     name: lang:icons.world-pvp.name
     lore:
     - lang:icons.world-pvp.lore
+  world-sleeping-percentage:
+    material: WHITE_BED
+    name: lang:icons.world-sleeping-percentage.name
+    lore:
+    - lang:icons.world-sleeping-percentage.lore
   time-day:
     material: YELLOW_CONCRETE
     name: lang:icons.time-day.name
