@@ -75,7 +75,7 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.world.manage` | Manage worlds |
 | `sourceadmin.permissions.manage` | Manage permissions through the active compatible permission provider |
 | `sourceadmin.permissions.self` | Edit own permissions |
-| `sourceadmin.permissions.escalate` | Grant permissions you do not have; required for high-impact group metadata changes |
+| `sourceadmin.permissions.escalate` | Grant permissions you do not have; required for high-impact group and user prefix/suffix/metadata changes |
 | `sourceadmin.permissions.groups.create` | Create groups in the LuckPerms adapter |
 | `sourceadmin.permissions.groups.delete` | Rename or delete unreferenced groups in the LuckPerms adapter |
 | `sourceadmin.permissions.tracks.manage` | Create/delete tracks, edit ordered group membership and promote/demote users |
