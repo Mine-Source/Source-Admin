@@ -53,7 +53,9 @@ class PluginDescriptorTest {
             assertFalse(descriptor.contains("sourceadmin.tools.spawn"));
             assertFalse(descriptor.contains("sourceadmin.tools.top"));
             assertFalse(descriptor.contains("sourceadmin.server.performance"));
-            assertFalse(descriptor.contains("sourceadmin.moderation."));
+            assertTrue(descriptor.contains("sourceadmin.moderation.cases.view:"));
+            assertTrue(descriptor.contains("sourceadmin.moderation.cases.manage:"));
+            assertFalse(descriptor.contains("sourceadmin.moderation.bypass"));
         }
     }
 }
