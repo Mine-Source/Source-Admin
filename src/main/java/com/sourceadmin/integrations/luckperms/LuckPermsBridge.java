@@ -311,7 +311,7 @@ public final class LuckPermsBridge implements PermissionBridge {
             boolean usedByTrack = luckPerms.getTrackManager().getLoadedTracks().stream()
                     .anyMatch(track -> track.containsGroup(name));
             if (usedByTrack) return CompletableFuture.completedFuture(true);
-            InheritanceNode matcher = InheritanceNode.builder(name).build();
+            var matcher = luckPerms.getNodeMatcherFactory().key(InheritanceNode.builder(name).build());
             return luckPerms.getUserManager().searchAll(matcher)
                     .thenCombine(luckPerms.getGroupManager().searchAll(matcher),
                             (users, groups) -> !users.isEmpty() || !groups.isEmpty());
@@ -356,7 +356,7 @@ public final class LuckPermsBridge implements PermissionBridge {
                     Group original = originalOptional.get();
                     return luckPerms.getGroupManager().loadGroup(newName).thenCompose(existing -> {
                         if (existing.isPresent()) return CompletableFuture.completedFuture(false);
-                        InheritanceNode matcher = InheritanceNode.builder(oldName).build();
+                        var matcher = luckPerms.getNodeMatcherFactory().key(InheritanceNode.builder(oldName).build());
                         return luckPerms.getUserManager().searchAll(matcher)
                                 .thenCombine(luckPerms.getGroupManager().searchAll(matcher),
                                         (users, groups) -> Map.entry(users, groups))
