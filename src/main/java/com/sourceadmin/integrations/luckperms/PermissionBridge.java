@@ -61,4 +61,10 @@ public interface PermissionBridge {
     CompletableFuture<Boolean> setGroupWeight(String name, int weight);
 
     CompletableFuture<Boolean> setGroupDisplayName(String name, String displayName);
+
+    CompletableFuture<Boolean> groupHasReferences(String name);
+
+    CompletableFuture<Boolean> deleteGroup(String name);
+
+    CompletableFuture<Boolean> renameGroup(String oldName, String newName);
 }
