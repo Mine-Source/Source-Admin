@@ -2311,11 +2311,6 @@ diagnostics:
       - '<gray>Duración: <white>{duration}</white>'
       - '<gray>Contexto: <white>{context}</white>'
 
-
-
- <yellow>Escribe un título para el expediente (1–100 caracteres).
-  moderation-case-note: <yellow>Escribe una nota interna de investigación (máximo 2000 caracteres).
-  moderation-case-resolution: <yellow>Describe la resolución o el motivo del cierre.
 moderation:
   case:
     msg:
@@ -2327,6 +2322,7 @@ moderation:
     gui:
       queue-button: <gold>Expedientes de moderación
       queue-lore: <gray>Casos de investigación y seguimiento.
+      queue-title: <dark_blue><bold>Expedientes de moderación
       entry: '<aqua>#{id}</aqua> <white>{title}</white> · {target}'
       entry-lore:
         - '<gray>Estado: <white>{status}</white>'
