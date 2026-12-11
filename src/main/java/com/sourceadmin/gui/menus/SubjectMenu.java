@@ -93,6 +93,24 @@ public final class SubjectMenu extends Menu {
                                     service.setContextualPermission(actor, subject, node, value, context, () -> { })));
                 }));
         if (!subject.group()) {
+            item("temporary-rank", "perms-temp-parent", ph, 22, "navigate", Permissions.PERMISSIONS_MANAGE,
+                    click -> plugin.prompts().ask(viewer, "prompts.perms-temp-parent", ph, text -> {
+                        String[] parts = text.trim().split("\\\\s+", 3);
+                        if (parts.length < 2) {
+                            plugin.languages().send(viewer, "perms.msg.invalid-group");
+                            return;
+                        }
+                        String group = parts[0];
+                        String duration = parts[1];
+                        String context = parts.length == 3 ? parts[2] : "";
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-temp-parent",
+                                Placeholders.of("subject", subject.name(), "group", group, "duration", duration,
+                                        "context", context.isBlank() ? "global" : context),
+                                Permissions.PERMISSIONS_MANAGE, actor -> service.addTemporaryParent(actor, subject,
+                                        group, duration, context, () -> { })));
+                    }));
+        }
+        if (!subject.group()) {
             item("tracks", "perms-tracks", ph, 14, "navigate", Permissions.PERMISSIONS_TRACKS_MANAGE,
                     click -> plugin.menus().open(viewer, new TrackMenu(plugin, viewer, this, subject)));
         }
