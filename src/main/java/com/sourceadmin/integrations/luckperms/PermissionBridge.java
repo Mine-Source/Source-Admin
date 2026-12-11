@@ -52,6 +52,8 @@ public interface PermissionBridge {
 
     List<String> tracks();
 
+    List<String> trackGroups(String track);
+
     CompletableFuture<Boolean> promote(UUID user, String track);
 
     CompletableFuture<Boolean> demote(UUID user, String track);
