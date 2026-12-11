@@ -33,8 +33,8 @@ public final class PermissionService {
 
     private boolean hasGlobal(CommandSender actor, String node) {
         if (actor instanceof Player player) {
-            // Bukkit's plugin.yml default-op grant is not represented in LuckPerms cached data.
-            if (player.isOp() && node.equals(Permissions.PERMISSIONS_MANAGE)) return true;
+            // Bukkit's default-op grants are not necessarily represented in LuckPerms cached data.
+            if (player.isOp() && player.hasPermission(node)) return true;
             return bridge.hasGlobalPermission(player.getUniqueId(), node);
         }
         return actor.hasPermission(node);
