@@ -101,3 +101,17 @@ Do not mark the expanded GUI complete until:
 - Per-world actions are tested with at least two worlds and prove no unintended cross-world mutation.
 - GUI interactions, translations, click cooldown, permission rechecks, and menu reopen behavior are covered by tests.
 - Build/test runs on Java 21 and a real Paper 1.21.11 staging server are green.
+
+
+## Implementation progress on `work/sourceadmin-gui-expansion`
+
+The branch now includes:
+- Interactive module enable/disable controls with confirmation, atomic `modules.yml` replacement, lifecycle application, audit, and rollback on startup failure.
+- A cancellable maintenance countdown with configurable delay (30 seconds by default; 0 is immediate), localized broadcast, BossBar, late-join handling, and module-stop cleanup. The existing persisted maintenance state and connection enforcement remain authoritative.
+- LuckPerms GUI group creation, weight and display-name controls, plus temporary permission assignments with optional context. Group metadata changes require the dedicated escalation permission and are audited.
+- A punishment-provider information screen that displays only the active adapter's declared capabilities. Provider APIs remain responsible for enforcement; SourceAdmin does not issue guessed commands or touch provider databases.
+- Spanish and English strings and icon definitions for these controls.
+
+The per-world selector and detail menu already present in the codebase provide world-specific time, weather, difficulty and PvP controls. Global server operations remain explicitly separate.
+
+Still required before production: a fresh successful CI run on the final head, integration tests against supported LuckPerms/provider versions, and Paper 1.21.11 staging validation. Group deletion/renaming is intentionally not exposed: safe implementation must account for offline user memberships and inheritance references, and a shallow in-memory check would risk orphaning permission assignments.
