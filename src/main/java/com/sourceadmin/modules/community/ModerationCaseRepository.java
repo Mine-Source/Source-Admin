@@ -19,6 +19,7 @@ public final class ModerationCaseRepository {
                        UUID assignedUuid, String assignedName, String createdByName,
                        long createdAt, long updatedAt, String resolution, int reportCount) {}
     public record Comment(long id, long caseId, String authorName, String text, long createdAt) {}
+    public record Attachment(long id, long caseId, String authorName, String label, String url, long createdAt) {}
 
     private static final String SELECT = """
             SELECT c.id, c.target_uuid, c.target_name, c.title, c.status, c.assigned_uuid,
@@ -233,4 +234,41 @@ public final class ModerationCaseRepository {
             return List.copyOf(result);
         });
     }
+    /** Stores a reference to externally hosted evidence; the server never attempts to fetch the URL. */
+    public CompletableFuture<Void> addAttachment(long caseId, UUID author, String authorName, String label, String url) {
+        return database.supply(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "INSERT INTO moderation_case_attachments(case_id, author_uuid, author_name, label, url, created_at) " +
+                            "SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS(SELECT 1 FROM moderation_cases WHERE id = ?)")) {
+                ps.setLong(1, caseId);
+                if (author == null) ps.setNull(2, Types.VARCHAR); else ps.setString(2, author.toString());
+                ps.setString(3, authorName == null ? "Console" : authorName);
+                ps.setString(4, label);
+                ps.setString(5, url);
+                ps.setLong(6, System.currentTimeMillis());
+                ps.setLong(7, caseId);
+                if (ps.executeUpdate() != 1) throw new IllegalArgumentException("Moderation case does not exist");
+            }
+            return null;
+        });
+    }
+
+    public CompletableFuture<List<Attachment>> attachments(long caseId, int requestedLimit) {
+        int limit = Math.max(1, Math.min(50, requestedLimit));
+        return database.supply(conn -> {
+            List<Attachment> result = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT id, case_id, author_name, label, url, created_at FROM moderation_case_attachments " +
+                            "WHERE case_id = ? ORDER BY id DESC LIMIT ?")) {
+                ps.setLong(1, caseId);
+                ps.setInt(2, limit);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) result.add(new Attachment(rs.getLong(1), rs.getLong(2), rs.getString(3),
+                            rs.getString(4), rs.getString(5), rs.getLong(6)));
+                }
+            }
+            return List.copyOf(result);
+        });
+    }
+
 }
