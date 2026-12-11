@@ -375,6 +375,29 @@ public final class PermissionService {
                 bridge.removeGroupFromTrack(track, group), afterwards);
     }
 
+    public void setContextualPermission(CommandSender actor, Subject subject, String node, boolean value,
+            String context, Runnable afterwards) {
+        if (!canEdit(actor, subject)) { if (afterwards != null) afterwards.run(); return; }
+        String key = node == null ? "" : node.trim();
+        String[] pair = context == null ? new String[0] : context.trim().split("=", 2);
+        if (!validNode(key) || pair.length != 2 || !pair[0].matches("[A-Za-z0-9_.-]{1,64}")
+                || !pair[1].matches("[A-Za-z0-9_.:-]{1,128}")) {
+            plugin.languages().send(actor, "perms.msg.invalid-context");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (!plugin.permissions().require(actor, Permissions.PERMISSIONS_CONTEXTS_MANAGE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_CONTEXTS_MANAGE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
+            plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "context." + context));
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (!canGrant(actor, key)) { if (afterwards != null) afterwards.run(); return; }
+        run(actor, subject, "set.contextual", key + "=" + value + " context " + pair[0] + "=" + pair[1],
+                bridge.setContextualPermission(subject, key, value, pair[0], pair[1]), afterwards);
+    }
+
     public void setTemporaryPermission(CommandSender actor, Subject subject, String node, boolean value,
             String duration, String context, Runnable afterwards) {
         if (!canEdit(actor, subject)) {
