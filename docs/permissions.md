@@ -73,13 +73,13 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.suggest.manage` | Manage suggestions |
 | `sourceadmin.world.view` | View worlds |
 | `sourceadmin.world.manage` | Manage worlds |
-| `sourceadmin.permissions.manage` | Manage permissions through LuckPerms |
+| `sourceadmin.permissions.manage` | Manage permissions through the active compatible permission provider |
 | `sourceadmin.permissions.self` | Edit own permissions |
 | `sourceadmin.permissions.escalate` | Grant permissions you do not have; required for high-impact group metadata changes |
-| `sourceadmin.permissions.groups.create` | Create LuckPerms groups |
-| `sourceadmin.permissions.groups.delete` | Rename or delete unreferenced LuckPerms groups |
+| `sourceadmin.permissions.groups.create` | Create groups in the LuckPerms adapter |
+| `sourceadmin.permissions.groups.delete` | Rename or delete unreferenced groups in the LuckPerms adapter |
 | `sourceadmin.permissions.tracks.manage` | Create/delete tracks, edit ordered group membership and promote/demote users |
-| `sourceadmin.permissions.contexts.manage` | Assign contextual LuckPerms nodes |
+| `sourceadmin.permissions.contexts.manage` | Assign contextual nodes in the LuckPerms adapter |
 | `sourceadmin.permissions.bulk` | Reserved for reviewed bulk permission operations (not exposed until implemented) |
 | `sourceadmin.server.manage` | Manage server settings |
 | `sourceadmin.server.operators` | Manage operators |
@@ -89,3 +89,12 @@ Permissions are checked when a menu opens **and** again on every click, confirma
 | `sourceadmin.maintenance.bypass` | Join during maintenance |
 | `sourceadmin.logs.view` | View audit logs |
 | `sourceadmin.logs.export` | Export audit logs |
+
+## Provider support
+
+- **LuckPerms:** SourceAdmin's full public-API adapter manages users and groups, permission nodes, temporary/contextual nodes, inheritance, group creation/rename/deletion with reference checks, group weights/display names, group and user prefixes/suffixes/metadata, and ordered tracks with promotion/demotion.
+- **UltraPermissions:** SourceAdmin detects the plugin and exposes a direct button to its native `/uperms` administration GUI. UltraPermissions remains responsible for SuperAdmin authorization, its data model and persistence. This is an intentional native-GUI handoff, not a claim that SourceAdmin writes its database or has a full API adapter. The plugin's documented command reference requires SuperAdmin access for administrative commands.
+- **Vault:** Used as a service abstraction when a provider registers Vault services. Vault is not a full group/rank administration API, so it is not treated as a replacement for the LuckPerms manager.
+- Legacy systems such as PermissionsEx and GroupManager are not advertised as actively supported write adapters.
+
+The SourceAdmin permission hub shows the LuckPerms manager when available and an UltraPermissions native-GUI entry when UltraPermissions is installed. If the latter refuses access, grant the operator SuperAdmin inside UltraPermissions using its own documented setup procedure.
