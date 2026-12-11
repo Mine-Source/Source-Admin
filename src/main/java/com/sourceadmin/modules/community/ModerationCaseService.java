@@ -2,6 +2,7 @@ package com.sourceadmin.modules.community;
 
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.core.Permissions;
+import com.sourceadmin.utilities.Placeholders;
 import com.sourceadmin.modules.community.ModerationCaseRepository.Case;
 import com.sourceadmin.modules.community.ModerationCaseRepository.Status;
 import org.bukkit.command.CommandSender;
