@@ -214,4 +214,54 @@ public final class PermissionService {
         run(actor, user, up ? "track.promote" : "track.demote", key,
                 up ? bridge.promote(user.uuid(), key) : bridge.demote(user.uuid(), key), afterwards);
     }
+
+    private boolean canManageGroups(CommandSender actor) {
+        return plugin.permissions().require(actor, Permissions.PERMISSIONS_MANAGE)
+                && plugin.permissions().require(actor, Permissions.PERMISSIONS_ESCALATE)
+                && hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE);
+    }
+
+    public void createGroup(CommandSender actor, String name, Runnable afterwards) {
+        String key = name == null ? "" : name.trim();
+        if (!canManageGroups(actor)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (!key.matches("[A-Za-z0-9_.-]{1,64}") || bridge.groupExists(key)) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        Subject subject = new Subject(true, key, key);
+        run(actor, subject, "group.create", key, bridge.createGroup(key), afterwards);
+    }
+
+    public void setGroupWeight(CommandSender actor, String name, int weight, Runnable afterwards) {
+        if (!canManageGroups(actor)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (!bridge.groupExists(name) || weight < -1_000_000 || weight > 1_000_000) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        run(actor, new Subject(true, name, name), "group.weight", String.valueOf(weight),
+                bridge.setGroupWeight(name, weight), afterwards);
+    }
+
+    public void setGroupDisplayName(CommandSender actor, String name, String displayName, Runnable afterwards) {
+        if (!canManageGroups(actor)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        String value = displayName == null ? "" : displayName.trim();
+        if (!bridge.groupExists(name) || value.length() > 64) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        run(actor, new Subject(true, name, name), "group.display-name",
+                value.isEmpty() ? "(reset)" : value, bridge.setGroupDisplayName(name, value), afterwards);
+    }
 }
