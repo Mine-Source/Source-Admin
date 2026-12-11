@@ -48,4 +48,15 @@ public final class GroupBrowserMenu extends PaginatedMenu<GroupInfo> {
     protected void onEntryClick(GroupInfo group, MenuClick click) {
         plugin.menus().open(viewer, new SubjectMenu(plugin, viewer, this, new Subject(true, group.name(), group.name())));
     }
+
+    @Override
+    protected void decorate() {
+        putIcon(46, "perms-group-create", Placeholders.EMPTY, Permissions.PERMISSIONS_MANAGE, "navigate", click ->
+                plugin.prompts().ask(viewer, "prompts.perms-group", Placeholders.EMPTY, name ->
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-group-create",
+                                Placeholders.of("group", name.trim()), Permissions.PERMISSIONS_MANAGE,
+                                actor -> plugin.service(PermissionService.class).ifPresent(service ->
+                                        service.createGroup(actor, name, () -> plugin.menus().open(viewer,
+                                                new GroupBrowserMenu(plugin, viewer, parent))))))));
+    }
 }
