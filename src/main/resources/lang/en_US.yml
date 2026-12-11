@@ -2218,6 +2218,9 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · target {target} · {details}'
     exported: <green>Exported <white>{count}</white> row(s) to <white>{file}</white>.
 prompts:
+  moderation-case-title: <yellow>Enter a case title (1–100 characters).
+  moderation-case-note: <yellow>Enter a private investigation note (maximum 2000 characters).
+  moderation-case-resolution: <yellow>Describe the resolution or reason for closing.
   perms-temp: <yellow>Type <white>node true|false duration [key=value]</white>, e.g. <white>essentials.fly true 7d world=survival</white>.
   perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
   perms-group-display: <yellow>Type the display name; empty resets the original.
@@ -2310,8 +2313,8 @@ diagnostics:
       - '<gray>Context: <white>{context}</white>'
 
 
-prompts:
-  moderation-case-title: <yellow>Enter a case title (1–100 characters).
+
+ <yellow>Enter a case title (1–100 characters).
   moderation-case-note: <yellow>Enter a private investigation note (maximum 2000 characters).
   moderation-case-resolution: <yellow>Describe the resolution or reason for closing.
 moderation:
