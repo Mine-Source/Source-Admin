@@ -78,7 +78,7 @@ public final class SubjectMenu extends Menu {
                             perm, actor -> service.setTemporaryPermission(actor, subject, node, value, duration, context, () -> { })));
                 }));
         if (!subject.group()) {
-            item("tracks", "perms-tracks", ph, 14, "navigate", perm,
+            item("tracks", "perms-tracks", ph, 14, "navigate", Permissions.PERMISSIONS_TRACKS_MANAGE,
                     click -> plugin.menus().open(viewer, new TrackMenu(plugin, viewer, this, subject)));
         }
         if (subject.group()) {
@@ -104,12 +104,12 @@ public final class SubjectMenu extends Menu {
                     plugin.prompts().ask(viewer, "prompts.perms-group-rename", ph, newName ->
                             plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-group-rename",
                                     Placeholders.of("name", subject.name(), "new-name", newName.trim()),
-                                    Permissions.PERMISSIONS_ESCALATE,
+                                    Permissions.PERMISSIONS_GROUP_DELETE,
                                     actor -> service.renameGroup(actor, subject.id(), newName, () ->
                                             plugin.menus().open(viewer, new GroupBrowserMenu(plugin, viewer, parent)))))));
             item("delete", "perms-group-delete", ph, 26, "navigate", Permissions.PERMISSIONS_ESCALATE, click ->
                     plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "perms-group-delete",
-                            Placeholders.of("name", subject.name()), Permissions.PERMISSIONS_ESCALATE,
+                            Placeholders.of("name", subject.name()), Permissions.PERMISSIONS_GROUP_DELETE,
                             actor -> service.deleteGroup(actor, subject.id(), () ->
                                     plugin.menus().open(viewer, new GroupBrowserMenu(plugin, viewer, parent))))));
         }
