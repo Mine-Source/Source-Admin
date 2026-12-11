@@ -126,6 +126,9 @@ public final class MaintenanceService {
         }
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             plugin.languages().send(player, "maintenance.countdown.broadcast", placeholders);
+            if (countdownRemaining <= 5 || countdownRemaining == 10 || countdownRemaining % 30 == 0) {
+                plugin.sounds().play(player, "maintenance-countdown");
+            }
         }
     }
 
@@ -167,6 +170,9 @@ public final class MaintenanceService {
         // Publish the new state only after its durable write succeeds (Poka-Yoke).
         enabled = next;
         if (next) {
+            for (Player player : plugin.getServer().getOnlinePlayers()) {
+                plugin.sounds().play(player, "maintenance-start");
+            }
             enforceOnlinePlayers();
         }
         plugin.languages().send(actor, next ? "maintenance.msg.on" : "maintenance.msg.off");
