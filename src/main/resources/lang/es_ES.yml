@@ -73,7 +73,14 @@ gui:
     arm-lore:
     - <yellow>Esta acción tiene impacto alto.
     - <yellow>Haz clic otra vez para continuar.
-    perms-group-weight:
+    perms-temp-add:
+    name: <aqua><bold>Permiso temporal / contextual</bold>
+    lore:
+    - <gray>Asigna un nodo con vencimiento y contexto opcional.
+    - ''
+    - <yellow>Clic para configurar
+  perms-temp: <yellow>Escribe <white>nodo true|false duración [clave=valor]</white>, p. ej. <white>essentials.fly true 7d world=survival</white>.
+  perms-group-weight:
     name: <aqua><bold>Configurar peso</bold>
     lore:
     - <gray>Define la prioridad del grupo.
@@ -2128,6 +2135,7 @@ perms:
     self-group: <red>No puedes editar un grupo que forma parte de tus propios permisos.
     context-readonly: <yellow>Los permisos contextuales y temporales son de solo lectura aquí para evitar cambios globales accidentales.
     escalation: <red>No puedes conceder <white>{node}</white> porque tú no lo tienes.
+    invalid-context: <red>Contexto inválido. Usa clave=valor sin espacios.
     invalid-group: <red>Nombre de grupo inválido, duplicado o peso no válido.
     invalid-node: <red>Nodo de permiso inválido.
     no-group: <red>El grupo <white>{group}</white> no existe.
