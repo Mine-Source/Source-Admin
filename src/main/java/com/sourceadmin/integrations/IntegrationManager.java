@@ -135,6 +135,52 @@ public final class IntegrationManager {
                         "LuckPerms public API unavailable or incompatible");
             }
         }
+        if (name.equalsIgnoreCase("Vault")) {
+            try {
+                ClassLoader loader = target.getClass().getClassLoader();
+                List<String> capabilities = new ArrayList<>();
+                var services = Bukkit.getServicesManager();
+                for (String typeName : List.of(
+                        "net.milkbowl.vault.economy.Economy",
+                        "net.milkbowl.vault.permission.Permission",
+                        "net.milkbowl.vault.chat.Chat")) {
+                    Class<?> serviceType = Class.forName(typeName, false, loader);
+                    Object registration = services.getClass()
+                            .getMethod("getRegistration", Class.class).invoke(services, serviceType);
+                    if (registration != null) {
+                        String simple = serviceType.getSimpleName().toLowerCase(Locale.ROOT);
+                        capabilities.add("vault-" + simple);
+                    }
+                }
+                if (capabilities.isEmpty()) {
+                    return unavailable(name, Status.DETECTED, version,
+                            "Vault API detected; no Economy, Permission or Chat service is registered");
+                }
+                return available(name, version, "Vault ServicesManager registrations", capabilities,
+                        "sourceadmin:vault-services-api");
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
+                return unavailable(name, Status.INCOMPATIBLE, version,
+                        "Vault public API or service registry unavailable");
+            }
+        }
+        if (name.equalsIgnoreCase("WorldGuard")) {
+            try {
+                ClassLoader loader = target.getClass().getClassLoader();
+                Class<?> worldGuardType = Class.forName("com.sk89q.worldguard.WorldGuard", true, loader);
+                Object worldGuard = worldGuardType.getMethod("getInstance").invoke(null);
+                Object platform = worldGuardType.getMethod("getPlatform").invoke(worldGuard);
+                Object regions = platform.getClass().getMethod("getRegionContainer").invoke(platform);
+                if (regions == null) {
+                    return unavailable(name, Status.INCOMPATIBLE, version,
+                            "WorldGuard region container is unavailable");
+                }
+                return available(name, version, "WorldGuard public region API",
+                        List.of("region-container", "region-query"), "sourceadmin:worldguard-region-api");
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
+                return unavailable(name, Status.INCOMPATIBLE, version,
+                        "WorldGuard public region API unavailable or incompatible");
+            }
+        }
         if (name.equalsIgnoreCase("PlaceholderAPI")) {
             return available(name, version, "Placeholder expansion API",
                     List.of("placeholder-expansion"), "sourceadmin:placeholderapi-expansion");
