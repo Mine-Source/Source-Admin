@@ -128,3 +128,21 @@ The GUI now exposes group rename and deletion behind the existing permission-esc
 - Rename creates a replacement and copies the source group's own nodes, then migrates all known user memberships (including stored primary-group selection), child-group inheritance nodes, and track positions through the official API. The old group is deleted only after every migration save succeeds.
 - If any migration step fails, the old group is retained, so no references point to a deleted group. LuckPerms does not expose a cross-holder transaction: a failed migration can leave both groups present with a partially migrated set of references. This is safer than deleting the source group and losing access; operators must inspect and reconcile both groups before retrying or deleting either.
 - Deletion remains restricted while the group is referenced by a user, another group, or a track. The built-in `default` group is always protected.
+
+## Permission provider market update (December 2026)
+
+- **LuckPerms 5.5.x** remains the primary adapter for Paper. Its official public API explicitly exposes users, groups, tracks, node types, contexts, expiry, prefixes, suffixes, metadata, and async persistence. SourceAdmin now exposes group creation, guarded rename/delete, weight/display name, prefix/suffix/metadata, ordered track membership, promotion/demotion, contextual/temporary permission nodes, and audit events through that API. It never edits provider storage directly.
+- **UltraPermissions 5.6.8** advertises Paper 1.21.11 compatibility and GUI-first management, temporary ranks/permissions, scoping, and network synchronization. Its official update history says its API was reworked, but the currently published developer/API contract does not provide enough stable, versioned detail to safely implement every read/write operation from SourceAdmin. It is detected in the Integration Hub as a candidate, not advertised as an active adapter. Do not shell out to /upc commands or manipulate its storage as a substitute for a public API bridge.
+- **PowerRanks** is not a target adapter: its listing is old and the project announcement says development was discontinued. **PermissionsEx** and **GroupManager** are legacy migration sources, not new supported providers. A server running one of these should migrate to LuckPerms rather than have SourceAdmin write its files.
+- **Vault** is an abstraction for registered economy/permission/chat services, not a complete rank-management API. SourceAdmin reports the individual Vault services detected; it does not treat Vault alone as a provider capable of group CRUD, contexts, tracks, or expiry.
+
+Sources:
+- LuckPerms official API usage: https://github.com/LuckPerms/wiki/blob/master/pages/Developer-API-Usage.md
+- LuckPerms API 5.5 TrackManager: https://javadoc.io/static/net.luckperms/api/5.5/net/luckperms/api/track/TrackManager.html
+- LuckPerms API 5.5 Track: https://javadoc.io/static/net.luckperms/api/5.5/net/luckperms/api/track/Track.html
+- UltraPermissions official feature overview: https://ultrapermissions.com/
+- UltraPermissions release history (5.6.8 / Paper 1.21.11): https://ultrapermissions.com/updates
+- UltraPermissions documented commands and scopes: https://ultrapermissions.com/wiki/overview/commands
+- PowerRanks release and discontinuation notice: https://www.spigotmc.org/resources/powerranks.64696/
+
+The Integration Hub deliberately distinguishes **detected** from **available**. A plugin is only AVAILABLE when SourceAdmin has an active adapter and positively verified capabilities; name/version detection alone never enables mutations.
