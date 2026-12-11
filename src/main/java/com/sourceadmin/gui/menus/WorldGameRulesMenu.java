@@ -29,8 +29,7 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
 
     @Override
     protected net.kyori.adventure.text.Component title() {
-        return plugin.languages().component(viewer, "gui.world-gamerules.title",
-                Placeholders.of("world", world.getName()));
+        return plugin.layout().title(viewer, menuId, Placeholders.of("world", world.getName()));
     }
 
     @Override
