@@ -98,7 +98,7 @@ public final class MaintenanceService {
             if (countdownRemaining <= 1) {
                 CommandSender initiator = countdownActor;
                 clearCountdown();
-                if (!enabled) toggle(initiator == null ? Bukkit.getConsoleSender() : initiator);
+                if (!enabled) toggleAfterAuthorizedCountdown(initiator == null ? Bukkit.getConsoleSender() : initiator);
                 return;
             }
             countdownRemaining--;
@@ -144,10 +144,16 @@ public final class MaintenanceService {
     }
 
     public void toggle(CommandSender actor) {
-        if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE)) {
-            return;
-        }
+        if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE)) return;
+        toggleState(actor);
+    }
 
+    /** The countdown was authorized when started; it must still complete if its initiator disconnects. */
+    private void toggleAfterAuthorizedCountdown(CommandSender actor) {
+        toggleState(actor);
+    }
+
+    private void toggleState(CommandSender actor) {
         boolean next = !enabled;
         try {
             persist(next);
