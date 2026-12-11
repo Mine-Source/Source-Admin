@@ -69,3 +69,9 @@ menus:
         slot: 11
       cancel:
         slot: 15
+
+  moderation-cases:
+    title: "lang:moderation.case.gui.queue-title"
+  moderation-case-detail:
+    title: "lang:moderation.case.gui.detail-title"
+    rows: 4
