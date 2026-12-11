@@ -217,6 +217,9 @@ gui:
       description:
       - <gray>Se revocará el mute activo.
     punish:
+  provider:
+    command-invalid: <red>Acción o alias de comando no válido.
+    command-saved: <green>Alias del proveedor guardado.
       title: <dark_red><bold>¿Confirmar {type} a {player}?</bold>
       description:
       - '<gray>Motivo: <white>{reason}</white>'
@@ -226,6 +229,11 @@ gui:
       description:
       - '<gray>Quedan <white>{seconds}</white> segundo(s).'
       - <yellow>Se detendrá la cuenta regresiva.
+    punish-command-config:
+      title: <dark_red><bold>¿Cambiar comando de {provider}?
+      description:
+        - '<gray>Acción: <white>{action}</white>'
+        - '<gray>Comando: <white>{command}</white>'
     maintenance:
       title: <dark_red><bold>¿Cambiar el modo mantenimiento?</bold>
       description:
@@ -754,6 +762,11 @@ icons:
     - <gray>No permite eliminar default.
     - ''
     - <red>Clic para eliminar
+  punish-provider-command:
+    name: <aqua><bold>Configurar comandos del proveedor</bold>
+    lore:
+      - <gray>Modifica los alias de ejecución.
+      - <gray>Se aplica al proveedor activo.
   punish-provider:
     name: <aqua><bold>Proveedor de sanciones</bold>
     lore:
@@ -1356,6 +1369,7 @@ icons:
     - ''
     - <red>Pide confirmación
   punish-custom:
+  punish-provider-command: <yellow>Escribe <white>acción comando</white>, p. ej. <white>ban litebans:ban</white>. Para LibertyBans: <white>ban libertybans:libertybans ban</white>.
     name: <aqua><bold>Motivo personalizado</bold>
     lore:
     - <gray>Escribe tu propio motivo en el chat.
