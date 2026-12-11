@@ -93,6 +93,16 @@ gui:
       description:
       - '<gray>Nuevo nombre: <white>{display}</white>'
       - <yellow>Un texto vacío restablece el nombre original.
+    perms-group-rename:
+      title: <dark_red><bold>¿Renombrar el grupo {name}?</bold>
+      description:
+      - '<gray>Nuevo nombre: <white>{new-name}</white>'
+      - <yellow>Solo se permite si no tiene miembros, herencias ni tracks.
+    perms-group-delete:
+      title: <dark_red><bold>¿Eliminar el grupo {name}?</bold>
+      description:
+      - <red>El grupo se eliminará permanentemente.
+      - <yellow>Solo se permite si no tiene miembros, herencias ni tracks.
     module-toggle:
       title: <dark_red><bold>¿Cambiar el módulo {module}?</bold>
       description:
@@ -636,6 +646,20 @@ icons:
     - <gray>Configura o restablece el alias.
     - ''
     - <yellow>Clic para cambiar
+  perms-group-rename:
+    name: <gold><bold>Renombrar grupo</bold>
+    lore:
+    - <gray>Cambia el identificador del grupo.
+    - <gray>Solo si no tiene referencias.
+    - ''
+    - <yellow>Clic para renombrar
+  perms-group-delete:
+    name: <red><bold>Eliminar grupo</bold>
+    lore:
+    - <gray>Elimina un grupo sin referencias.
+    - <gray>No permite eliminar default.
+    - ''
+    - <red>Clic para eliminar
   punish-provider:
     name: <aqua><bold>Proveedor de sanciones</bold>
     lore:
@@ -2148,6 +2172,7 @@ perms:
     escalation: <red>No puedes conceder <white>{node}</white> porque tú no lo tienes.
     invalid-context: <red>Contexto inválido. Usa clave=valor sin espacios.
     invalid-group: <red>Nombre de grupo inválido, duplicado o peso no válido.
+    group-in-use: <red>No se puede cambiar el grupo: todavía tiene miembros, herencias o pertenece a un track.
     invalid-node: <red>Nodo de permiso inválido.
     no-group: <red>El grupo <white>{group}</white> no existe.
 logs:
@@ -2159,6 +2184,7 @@ prompts:
   perms-temp: <yellow>Escribe <white>nodo true|false duración [clave=valor]</white>, p. ej. <white>essentials.fly true 7d world=survival</white>.
   perms-group-weight: <yellow>Escribe un entero entre <white>-1000000</white> y <white>1000000</white> (negativo elimina el peso).
   perms-group-display: <yellow>Escribe el nombre visible; vacío restablece el original.
+  perms-group-rename: <yellow>Escribe el nuevo identificador del grupo (letras, números, punto, guion o guion bajo).
   announcement: <yellow>Escribe el anuncio que se enviará a todos.
   filter-player: <yellow>Escribe el nombre del jugador reportado para filtrar.
   helpop-message: <yellow>Describe en qué necesitas ayuda.
