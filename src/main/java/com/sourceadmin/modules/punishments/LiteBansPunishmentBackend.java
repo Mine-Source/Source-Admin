@@ -237,7 +237,7 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
     private String configuredCommand(String key, String fallback) {
         String command = owner.configuration().get("punishments.yml")
                 .getString("provider-commands.litebans." + key, fallback).trim();
-        if (!command.matches("[A-Za-z0-9_:-]{1,64}"))
+        if (!command.matches("litebans:[A-Za-z0-9_-]{1,64}"))
             throw new IllegalArgumentException("Invalid LiteBans command mapping: " + key);
         return command;
     }
