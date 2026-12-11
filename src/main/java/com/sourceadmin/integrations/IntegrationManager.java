@@ -137,7 +137,7 @@ public final class IntegrationManager {
         }
         if (name.equalsIgnoreCase("UltraPermissions")) {
             return unavailable(name, Status.DETECTED, version,
-                    "Paper-compatible release detected; SourceAdmin adapter is not enabled because the current public API contract is not sufficiently documented for safe mutations");
+                    "Native /uperms GUI handoff is available from SourceAdmin; permission data and mutations remain owned by UltraPermissions");
         }
         if (name.equalsIgnoreCase("Vault")) {
             try {
