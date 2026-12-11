@@ -860,8 +860,8 @@ icons:
   main-worlds:
     name: <aqua><bold>Worlds</bold>
     lore:
-    - <gray>Time, weather, difficulty
-    - <gray>and PvP settings.
+    - <gray>Configure time, weather, difficulty,
+    - <gray>PvP and game rules per world.
     - ''
     - <yellow>Click to open
   main-server:
