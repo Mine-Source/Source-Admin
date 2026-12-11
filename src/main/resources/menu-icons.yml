@@ -1162,3 +1162,9 @@ icons:
     name: lang:icons.punish-provider-command.name
     lore:
     - lang:icons.punish-provider-command.lore
+
+  perms-ultra:
+    material: ENCHANTED_BOOK
+    name: lang:icons.perms-ultra.name
+    lore:
+    - lang:icons.perms-ultra.lore
