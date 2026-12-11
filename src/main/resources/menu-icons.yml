@@ -1168,3 +1168,19 @@ icons:
     name: lang:icons.perms-ultra.name
     lore:
     - lang:icons.perms-ultra.lore
+
+  perms-user-prefix:
+    material: NAME_TAG
+    name: lang:icons.perms-user-prefix.name
+    lore:
+    - lang:icons.perms-user-prefix.lore
+  perms-user-suffix:
+    material: NAME_TAG
+    name: lang:icons.perms-user-suffix.name
+    lore:
+    - lang:icons.perms-user-suffix.lore
+  perms-user-meta:
+    material: BOOK
+    name: lang:icons.perms-user-meta.name
+    lore:
+    - lang:icons.perms-user-meta.lore
