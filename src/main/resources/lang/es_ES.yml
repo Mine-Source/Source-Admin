@@ -1366,7 +1366,6 @@ icons:
     - ''
     - <red>Pide confirmación
   punish-custom:
-  punish-provider-command: <yellow>Escribe <white>acción comando</white>, p. ej. <white>ban litebans:ban</white>. Para LibertyBans: <white>ban libertybans:libertybans ban</white>.
     name: <aqua><bold>Motivo personalizado</bold>
     lore:
     - <gray>Escribe tu propio motivo en el chat.
@@ -2325,6 +2324,7 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · objetivo {target} · {details}'
     exported: <green>Exportadas <white>{count}</white> fila(s) a <white>{file}</white>.
 prompts:
+  punish-provider-command: <yellow>Escribe <white>acción comando</white>, p. ej. <white>ban litebans:ban</white>. Para LibertyBans: <white>ban libertybans:libertybans ban</white>.
   moderation-case-title: <yellow>Escribe un título para el expediente (1–100 caracteres).
   moderation-case-attachment: <yellow>Escribe <white>etiqueta|https://enlace-a-la-captura</white>. El servidor no puede capturar la pantalla local del jugador.
   moderation-case-note: <yellow>Escribe una nota interna de investigación (máximo 2000 caracteres).
