@@ -64,7 +64,7 @@ public final class ModuleManager {
      * fails, the old persisted setting is restored; unavailable modules cannot be enabled.
      */
     public boolean setEnabled(CommandSender actor, String id, boolean enabled) {
-        if (!plugin.permissions().require(actor, Permissions.MODULES_VIEW)) return false;
+        if (!plugin.permissions().require(actor, Permissions.MODULES_MANAGE)) return false;
         Entry entry = modules.get(id);
         if (entry == null || (enabled && !entry.module.available())) return false;
         if (entry.active == enabled) return true;
