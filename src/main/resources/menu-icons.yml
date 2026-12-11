@@ -447,6 +447,11 @@ icons:
     name: lang:icons.tool-my-eq.name
     lore:
     - lang:icons.tool-my-eq.lore
+  punish-provider:
+    material: BOOK
+    name: lang:icons.punish-provider.name
+    lore:
+    - lang:icons.punish-provider.lore
   punish-ban:
     material: BARRIER
     name: lang:icons.punish-ban.name
