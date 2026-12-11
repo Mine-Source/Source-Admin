@@ -73,6 +73,11 @@ gui:
     arm-lore:
     - <yellow>Esta acción tiene impacto alto.
     - <yellow>Haz clic otra vez para continuar.
+    perms-group-create:
+      title: <dark_red><bold>¿Crear el grupo {group}?</bold>
+      description:
+      - <gray>Se creará directamente en LuckPerms.
+      - <yellow>Requiere permisos de escalación.
     module-toggle:
       title: <dark_red><bold>¿Cambiar el módulo {module}?</bold>
       description:
@@ -579,6 +584,13 @@ modules:
   placeholders:
     description: Expansión de PlaceholderAPI (requiere PlaceholderAPI).
 icons:
+  perms-group-create:
+    name: <green><bold>Crear grupo</bold>
+    lore:
+    - <gray>Crea un nuevo grupo de LuckPerms.
+    - <gray>Usa letras, números, punto, guion o guion bajo.
+    - ''
+    - <yellow>Clic para crear
   main-settings:
     name: <aqua><bold>Ajustes</bold>
     lore:
@@ -2078,6 +2090,7 @@ perms:
     self-group: <red>No puedes editar un grupo que forma parte de tus propios permisos.
     context-readonly: <yellow>Los permisos contextuales y temporales son de solo lectura aquí para evitar cambios globales accidentales.
     escalation: <red>No puedes conceder <white>{node}</white> porque tú no lo tienes.
+    invalid-group: <red>Nombre de grupo inválido, duplicado o peso no válido.
     invalid-node: <red>Nodo de permiso inválido.
     no-group: <red>El grupo <white>{group}</white> no existe.
 logs:
