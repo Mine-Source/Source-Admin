@@ -147,6 +147,11 @@ gui:
       description:
       - '<gray>Motivo: <white>{reason}</white>'
       - '<gray>Duración: <white>{duration}</white>'
+    maintenance-cancel:
+      title: <dark_red><bold>¿Cancelar mantenimiento?</bold>
+      description:
+      - '<gray>Quedan <white>{seconds}</white> segundo(s).'
+      - <yellow>Se detendrá la cuenta regresiva.
     maintenance:
       title: <dark_red><bold>¿Cambiar el modo mantenimiento?</bold>
       description:
