@@ -251,6 +251,12 @@ public final class LuckPermsBridge implements PermissionBridge {
     }
 
     @Override
+    public List<String> trackGroups(String trackName) {
+        Track track = luckPerms.getTrackManager().getTrack(trackName);
+        return track == null ? List.of() : List.copyOf(track.getGroups());
+    }
+
+    @Override
     public CompletableFuture<Boolean> promote(UUID user, String trackName) {
         Track track = luckPerms.getTrackManager().getTrack(trackName);
         if (track == null) {
