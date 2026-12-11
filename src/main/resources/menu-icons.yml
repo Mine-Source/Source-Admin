@@ -1112,3 +1112,24 @@ icons:
     name: lang:icons.perms-group-meta.name
     lore:
     - lang:icons.perms-group-meta.lore
+
+  perms-tracks-admin:
+    material: RAIL
+    name: lang:icons.perms-tracks-admin.name
+    lore:
+    - lang:icons.perms-tracks-admin.lore
+  perms-track-create:
+    material: EMERALD
+    name: lang:icons.perms-track-create.name
+    lore:
+    - lang:icons.perms-track-create.lore
+  perms-track-add-group:
+    material: NAME_TAG
+    name: lang:icons.perms-track-add-group.name
+    lore:
+    - lang:icons.perms-track-add-group.lore
+  perms-track-delete:
+    material: BARRIER
+    name: lang:icons.perms-track-delete.name
+    lore:
+    - lang:icons.perms-track-delete.lore
