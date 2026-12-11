@@ -100,6 +100,8 @@ permissions:
       sourceadmin.staff.list: true
       sourceadmin.staff.notify: true
       sourceadmin.report.manage: true
+      sourceadmin.moderation.cases.view: true
+      sourceadmin.moderation.cases.manage: true
       sourceadmin.helpop.manage: true
       sourceadmin.suggest.manage: true
       sourceadmin.world.view: true
@@ -368,6 +370,12 @@ permissions:
   sourceadmin.report.manage:
     description: "Manage reports"
     default: false
+  sourceadmin.moderation.cases.view:
+    description: "View moderation case queues and timelines"
+    default: false
+  sourceadmin.moderation.cases.manage:
+    description: "Create, assign, comment on and resolve moderation cases"
+    default: op
   sourceadmin.helpop:
     description: "Create HelpOP requests"
     default: true
