@@ -342,6 +342,55 @@ public final class PermissionService {
                 bridge.setGroupMeta(group, cleanKey, cleanValue), afterwards);
     }
 
+    public void setSubjectPrefix(CommandSender actor, Subject subject, String prefix, int priority, Runnable afterwards) {
+        if (!canEdit(actor, subject) || !plugin.permissions().require(actor, Permissions.PERMISSIONS_ESCALATE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        String value = prefix == null ? "" : prefix.trim();
+        if (value.length() > 128 || priority < -1_000_000 || priority > 1_000_000) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        run(actor, subject, "subject.prefix", value + " (priority " + priority + ")",
+                bridge.setSubjectPrefix(subject, value, priority), afterwards);
+    }
+
+    public void setSubjectSuffix(CommandSender actor, Subject subject, String suffix, int priority, Runnable afterwards) {
+        if (!canEdit(actor, subject) || !plugin.permissions().require(actor, Permissions.PERMISSIONS_ESCALATE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        String value = suffix == null ? "" : suffix.trim();
+        if (value.length() > 128 || priority < -1_000_000 || priority > 1_000_000) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        run(actor, subject, "subject.suffix", value + " (priority " + priority + ")",
+                bridge.setSubjectSuffix(subject, value, priority), afterwards);
+    }
+
+    public void setSubjectMeta(CommandSender actor, Subject subject, String key, String value, Runnable afterwards) {
+        if (!canEdit(actor, subject) || !plugin.permissions().require(actor, Permissions.PERMISSIONS_ESCALATE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        String cleanKey = key == null ? "" : key.trim();
+        String cleanValue = value == null ? "" : value.trim();
+        if (!cleanKey.matches("[A-Za-z0-9_.-]{1,64}") || cleanValue.length() > 128) {
+            plugin.languages().send(actor, "perms.msg.invalid-group");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        run(actor, subject, "subject.meta", cleanKey + "=" + cleanValue,
+                bridge.setSubjectMeta(subject, cleanKey, cleanValue), afterwards);
+    }
+
     public void createTrack(CommandSender actor, String name, Runnable afterwards) {
         if (!canManageGroups(actor, Permissions.PERMISSIONS_TRACKS_MANAGE)) { if (afterwards != null) afterwards.run(); return; }
         String key = name == null ? "" : name.trim();
