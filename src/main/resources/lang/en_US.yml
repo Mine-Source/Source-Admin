@@ -73,11 +73,34 @@ gui:
     arm-lore:
     - <yellow>This is a high-impact action.
     - <yellow>Click once more to continue.
-    perms-group-create:
+    perms-group-weight:
+    name: <aqua><bold>Set weight</bold>
+    lore:
+    - <gray>Set the group's priority.
+    - <gray>A negative value clears explicit weight.
+    - ''
+    - <yellow>Click to change
+  perms-group-display:
+    name: <aqua><bold>Display name</bold>
+    lore:
+    - <gray>Set or reset the display alias.
+    - ''
+    - <yellow>Click to change
+  perms-group-create:
       title: <dark_red><bold>Create group {group}?</bold>
       description:
       - <gray>The group will be created in LuckPerms.
       - <yellow>Requires permission escalation.
+    perms-group-weight:
+      title: <dark_red><bold>Change weight for {name}?</bold>
+      description:
+      - '<gray>New weight: <white>{weight}</white>'
+      - <yellow>A negative value clears explicit weight.
+    perms-group-display:
+      title: <dark_red><bold>Change display name for {name}?</bold>
+      description:
+      - '<gray>New name: <white>{display}</white>'
+      - <yellow>An empty value resets the original name.
     module-toggle:
       title: <dark_red><bold>Change module {module}?</bold>
       description:
@@ -2114,6 +2137,8 @@ prompts:
   note-add: <yellow>Type the note.
   note-edit: '<yellow>Type the new text. Current: <gray>{text}'
   perms-add: <yellow>Type <white>[node] [true|false]</white>.
+  perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
+  perms-group-display: <yellow>Type the display name; empty resets the original.
   perms-group: <yellow>Type the group name.
   perms-search: <yellow>Type part of a permission node to search registered nodes.
   player-name: <yellow>Type the player's name.
