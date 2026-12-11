@@ -132,6 +132,18 @@ public final class LuckPermsBridge implements PermissionBridge {
     }
 
     @Override
+    public CompletableFuture<Boolean> setContextualPermission(Subject subject, String key, boolean value,
+            String contextKey, String contextValue) {
+        if (contextKey == null || contextKey.isBlank() || contextValue == null || contextValue.isBlank())
+            return CompletableFuture.completedFuture(false);
+        return mutate(subject, holder -> {
+            if (holder == null) return false;
+            var node = PermissionNode.builder(key).value(value).withContext(contextKey, contextValue).build();
+            return holder.data().add(node).wasSuccessful();
+        });
+    }
+
+    @Override
     public CompletableFuture<Boolean> removePermission(Subject subject, String key) {
         return mutate(subject, holder -> {
             if (holder == null) {
