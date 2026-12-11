@@ -50,6 +50,16 @@ public final class PunishmentService {
         return backend.capabilities();
     }
 
+    public String commandSummary() {
+        String path = "provider-commands." + backend.providerId();
+        List<String> values = new java.util.ArrayList<>();
+        for (String action : List.of("ban", "tempban", "unban", "mute", "tempmute", "unmute", "kick", "warn")) {
+            String command = cfg().getString(path + "." + action);
+            if (command != null && !command.isBlank()) values.add(action + "=" + command);
+        }
+        return values.isEmpty() ? "provider defaults" : String.join(" · ", values);
+    }
+
     private static String permissionFor(Type type) {
         return switch (type) {
             case BAN -> Permissions.PUNISH_BAN;
