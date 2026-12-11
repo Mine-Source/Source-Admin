@@ -109,7 +109,6 @@ permissions:
       sourceadmin.world.view: true
       sourceadmin.world.manage: true
       sourceadmin.permissions.manage: true
-      sourceadmin.permissions.escalate: true
       sourceadmin.permissions.groups.create: true
       sourceadmin.permissions.groups.delete: true
       sourceadmin.permissions.tracks.manage: true
