@@ -101,8 +101,7 @@ public final class HelpopService {
                     Placeholders.of("id", String.valueOf(ticketId), "player", player.getName(), "message", text,
                             "priority", safePriority.name()));
             plugin.audit().ifPresent(a -> a.log(player, "helpop.create", player.getUniqueId(), "#" + ticketId + " " + safePriority));
-            plugin.discord().send("helpop", "New HelpOP #" + ticketId + " from **" + player.getName()
-                    + "** (" + safePriority.name() + "): " + text);
+            plugin.discord().send("helpop", "New HelpOP #" + ticketId + " opened. Review the request in the in-game HelpOP center.");
         }));
     }
 
@@ -171,7 +170,7 @@ public final class HelpopService {
                 }
                 plugin.languages().send(sender, "helpop.msg.replied", ph);
                 plugin.audit().ifPresent(a -> a.log(sender, "helpop.reply", ticket.playerUuid(), "#" + ticketId));
-                plugin.discord().send("helpop", "HelpOP #" + ticketId + " reply by **" + sender.getName() + "**: " + text);
+                plugin.discord().send("helpop", "HelpOP #" + ticketId + " received a reply. Read it in the in-game HelpOP center.");
                 afterwards.run();
             }));
         }));
@@ -207,8 +206,7 @@ public final class HelpopService {
             } else {
                 plugin.languages().send(actor, "helpop.msg.status", Placeholders.of("id", String.valueOf(id), "status", status.name()));
                 plugin.audit().ifPresent(a -> a.log(actor, "helpop.status", ticket.get().playerUuid(), "#" + id + " " + status));
-                plugin.discord().send("helpop", "HelpOP #" + id + " marked **" + status.name()
-                        + "** by **" + actor.getName() + "**.");
+                plugin.discord().send("helpop", "HelpOP #" + id + " status changed to " + status.name() + ".");
                 Player owner = plugin.getServer().getPlayer(ticket.get().playerUuid());
                 if (owner != null && (status == Status.RESOLVED || status == Status.CLOSED)) {
                     plugin.languages().send(owner, "helpop.notify.status", Placeholders.of("id", String.valueOf(id), "status", status.name()));
