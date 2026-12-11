@@ -5,7 +5,6 @@ import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.Difficulty;
 import org.bukkit.World;
-import org.bukkit.GameRules;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -85,22 +84,6 @@ public final class WorldService {
             }
         }
         done(actor, world, "weather", weather.name());
-    }
-
-    /** Sets the per-world sleep threshold using the typed Bukkit API. Valid values are 0..100. */
-    public void setPlayersSleepingPercentage(CommandSender actor, World world, int percentage) {
-        if (!allowed(actor)) {
-            return;
-        }
-        if (percentage < 0 || percentage > 100) {
-            plugin.languages().send(actor, "world.msg.sleeping-percentage-invalid");
-            return;
-        }
-        if (!world.setGameRule(GameRules.PLAYERS_SLEEPING_PERCENTAGE, percentage)) {
-            plugin.languages().send(actor, "world.msg.sleeping-percentage-invalid");
-            return;
-        }
-        done(actor, world, "sleeping-percentage", String.valueOf(percentage));
     }
 
     /** Applies any registered Paper game rule to one world, using its declared value type. */
