@@ -87,6 +87,22 @@ public final class WorldService {
         done(actor, world, "weather", weather.name());
     }
 
+    /** Sets the per-world sleep threshold using the typed Bukkit API. Valid values are 0..100. */
+    public void setPlayersSleepingPercentage(CommandSender actor, World world, int percentage) {
+        if (!allowed(actor)) {
+            return;
+        }
+        if (percentage < 0 || percentage > 100) {
+            plugin.languages().send(actor, "world.msg.sleeping-percentage-invalid");
+            return;
+        }
+        if (!world.setGameRule(GameRules.PLAYERS_SLEEPING_PERCENTAGE, percentage)) {
+            plugin.languages().send(actor, "world.msg.sleeping-percentage-invalid");
+            return;
+        }
+        done(actor, world, "sleeping-percentage", String.valueOf(percentage));
+    }
+
     public void togglePvp(CommandSender actor, World world) {
         if (!allowed(actor)) {
             return;
