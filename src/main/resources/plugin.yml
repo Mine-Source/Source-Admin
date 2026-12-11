@@ -405,9 +405,6 @@ permissions:
     description: "Edit own permissions"
     default: false
   sourceadmin.permissions.escalate:
-    description: "Grant permissions you do not have"
-    default: false
-  sourceadmin.permissions.escalate:
     description: "Allow permission changes that can grant elevated access"
     default: op
   sourceadmin.permissions.groups.create:
