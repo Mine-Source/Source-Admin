@@ -93,6 +93,16 @@ gui:
       description:
       - '<gray>New name: <white>{display}</white>'
       - <yellow>An empty value resets the original name.
+    perms-group-rename:
+      title: <dark_red><bold>Rename group {name}?</bold>
+      description:
+      - '<gray>New name: <white>{new-name}</white>'
+      - <yellow>Only allowed when it has no members, parent references or tracks.
+    perms-group-delete:
+      title: <dark_red><bold>Delete group {name}?</bold>
+      description:
+      - <red>The group will be permanently deleted.
+      - <yellow>Only allowed when it has no members, parent references or tracks.
     module-toggle:
       title: <dark_red><bold>Change module {module}?</bold>
       description:
@@ -636,6 +646,20 @@ icons:
     - <gray>Set or reset the display alias.
     - ''
     - <yellow>Click to change
+  perms-group-rename:
+    name: <gold><bold>Rename group</bold>
+    lore:
+    - <gray>Change the group's identifier.
+    - <gray>Only when it has no references.
+    - ''
+    - <yellow>Click to rename
+  perms-group-delete:
+    name: <red><bold>Delete group</bold>
+    lore:
+    - <gray>Delete a group without references.
+    - <gray>The default group is protected.
+    - ''
+    - <red>Click to delete
   punish-provider:
     name: <aqua><bold>Punishment provider</bold>
     lore:
@@ -2149,6 +2173,7 @@ perms:
     escalation: <red>You cannot grant <white>{node}</white> because you do not have it yourself.
     invalid-context: <red>Invalid context. Use key=value without spaces.
     invalid-group: <red>Invalid, duplicate group name or invalid weight.
+    group-in-use: <red>Cannot change this group: it still has members, inheritance references or track membership.
     invalid-node: <red>Invalid permission node.
     no-group: <red>The group <white>{group}</white> does not exist.
 logs:
@@ -2160,6 +2185,7 @@ prompts:
   perms-temp: <yellow>Type <white>node true|false duration [key=value]</white>, e.g. <white>essentials.fly true 7d world=survival</white>.
   perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
   perms-group-display: <yellow>Type the display name; empty resets the original.
+  perms-group-rename: <yellow>Type the new group identifier (letters, numbers, dot, dash or underscore).
   announcement: <yellow>Type the announcement to broadcast.
   filter-player: <yellow>Type the name of the reported player to filter by.
   helpop-message: <yellow>Describe what you need help with.
