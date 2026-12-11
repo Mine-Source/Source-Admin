@@ -2367,7 +2367,7 @@ prompts:
   perms-user-prefix: <yellow>Type <white>priority|prefix</white> (prefix alone uses priority 100; empty clears it).
   perms-user-suffix: <yellow>Type <white>priority|suffix</white> (suffix alone uses priority 100; empty clears it).
   perms-user-meta: <yellow>Type <white>key=value</white> (empty value removes it).
-  punish-provider-command: <yellow>Type <white>action command</white> (use <white>default</white> to restore), e.g. <white>ban litebans:ban</white>. For LibertyBans: <white>ban libertybans:libertybans ban</white>.
+  punish-provider-command: "<yellow>Type <white>action command</white> (use <white>default</white> to restore), e.g. <white>ban litebans:ban</white>. For LibertyBans: <white>ban libertybans:libertybans ban</white>."
   moderation-case-title: <yellow>Enter a case title (1–100 characters).
   moderation-case-attachment: <yellow>Enter <white>label|https://screenshot-link</white>. The server cannot capture a player's local screen.
   moderation-case-note: <yellow>Enter a private investigation note (maximum 2000 characters).
