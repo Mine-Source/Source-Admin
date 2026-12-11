@@ -47,7 +47,7 @@ messages:
     permissions: Gestiona permisos con LuckPerms
     logs: Consulta el registro de auditoría
   modules:
-    changed: <green>Módulo <aqua>{module}</aqua>: {state}<green>.
+    changed: '<green>Módulo <aqua>{module}</aqua>: {state}<green>.'
   module-disabled: <red>Ese módulo está desactivado o no disponible.
   player-offline: <red>Ese jugador no está conectado.
   player-in-game: <red>Ese jugador está inscrito o participando en un minijuego; espera a que termine para modificar su estado o inventario.
