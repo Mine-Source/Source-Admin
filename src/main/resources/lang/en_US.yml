@@ -2382,7 +2382,7 @@ prompts:
   perms-group-prefix: <yellow>Type <white>priority|prefix</white> (e.g. <white>100|[Admin]</white>). Empty removes the prefix.
   perms-group-suffix: <yellow>Type <white>priority|suffix</white> (e.g. <white>100|★</white>). Empty removes the suffix.
   perms-group-meta: <yellow>Type <white>key=value</white>. An empty value removes that metadata key.
-  maintenance-delay: <yellow>Enter the delay in seconds (0–3600). Configured default: <white>{default}</white>.
+  maintenance-delay: "<yellow>Enter the delay in seconds (0–3600). Configured default: <white>{default}</white>."
   announcement: <yellow>Type the announcement to broadcast.
   world-gamerule: '<yellow>Rule <white>{rule}</white> in <white>{world}</white>. Enter <white>true/false</white> or an integer according to its type. Enter <white>default</white> to restore the default value. Current: <white>{value}</white>.'
   filter-player: <yellow>Type the name of the reported player to filter by.
