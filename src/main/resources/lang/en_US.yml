@@ -289,6 +289,17 @@ gui:
     title: <dark_blue><bold>Performance</bold>
   perms:
     title: <dark_blue><bold>Permissions</bold>
+  punish-provider:
+    title: <dark_blue><bold>Provider: {provider}</bold>
+    name: <gold>Verified capabilities
+    lore:
+    - '<gray>UUID punishments: <white>{uuid}</white>'
+    - '<gray>IP punishments: <white>{ip}</white>'
+    - '<gray>Alt detection: <white>{alts}</white>'
+    - '<gray>History: <white>{history}</white>'
+    - '<gray>Revocation metadata: <white>{revocation}</white>'
+    - '<gray>Network synchronization: <white>{network}</white>'
+    - '<gray>Provider enforcement: <white>{enforcement}</white>'
   perms-groups:
     title: <dark_blue><bold>LuckPerms groups</bold>
     name: <aqua>{group} <dark_gray>({display})
@@ -607,6 +618,10 @@ modules:
   placeholders:
     description: PlaceholderAPI expansion (needs PlaceholderAPI).
 icons:
+  punish-provider:
+    name: <aqua><bold>Punishment provider</bold>
+    lore:
+    - <gray>View the active provider and its capabilities.
   perms-group-create:
     name: <green><bold>Create group</bold>
     lore:
