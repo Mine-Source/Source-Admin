@@ -1055,3 +1055,44 @@ icons:
     name: lang:icons.integration-incompatible.name
     lore:
     - lang:icons.integration-incompatible.lore
+
+  moderation-cases:
+    material: WRITABLE_BOOK
+    name: lang:moderation.case.gui.queue-button
+    lore:
+    - lang:moderation.case.gui.queue-lore
+  moderation-case-create:
+    material: BOOK
+    name: lang:moderation.case.gui.create
+    lore:
+    - lang:moderation.case.gui.create-lore
+  moderation-case-info:
+    material: BOOK
+    name: lang:moderation.case.gui.info
+    lore:
+    - lang:moderation.case.gui.info-lore
+  moderation-case-assign:
+    material: PLAYER_HEAD
+    name: lang:moderation.case.gui.assign
+    lore:
+    - lang:moderation.case.gui.assign-lore
+  moderation-case-note:
+    material: WRITABLE_BOOK
+    name: lang:moderation.case.gui.note
+    lore:
+    - lang:moderation.case.gui.note-lore
+  moderation-case-resolve:
+    material: LIME_DYE
+    name: lang:moderation.case.gui.resolve
+    lore:
+    - lang:moderation.case.gui.resolve-lore
+  moderation-case-close:
+    material: BARRIER
+    name: lang:moderation.case.gui.close
+    lore:
+    - lang:moderation.case.gui.close-lore
+  moderation-case-evidence:
+    material: PAPER
+    name: lang:moderation.case.gui.evidence
+    lore:
+    - lang:moderation.case.gui.evidence-lore
