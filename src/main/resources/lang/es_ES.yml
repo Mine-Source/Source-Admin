@@ -2381,7 +2381,7 @@ prompts:
   perms-group-prefix: <yellow>Escribe <white>prioridad|prefijo</white> (p. ej. <white>100|[Admin]</white>). Vacío elimina el prefijo.
   perms-group-suffix: <yellow>Escribe <white>prioridad|sufijo</white> (p. ej. <white>100|★</white>). Vacío elimina el sufijo.
   perms-group-meta: <yellow>Escribe <white>clave=valor</white>. Un valor vacío elimina esa metadata.
-  maintenance-delay: <yellow>Escribe el retraso en segundos (0–3600). Configurado: <white>{default}</white>.
+  maintenance-delay: "<yellow>Escribe el retraso en segundos (0–3600). Configurado: <white>{default}</white>."
   announcement: <yellow>Escribe el anuncio que se enviará a todos.
   world-gamerule: '<yellow>Regla <white>{rule}</white> en <white>{world}</white>. Escribe <white>true/false</white> o un entero según el tipo. Escribe <white>default</white> para restaurar el valor predeterminado. Actual: <white>{value}</white>.'
   filter-player: <yellow>Escribe el nombre del jugador reportado para filtrar.
