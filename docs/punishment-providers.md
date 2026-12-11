@@ -57,3 +57,12 @@ El adaptador LiteBans conserva su API pública y comandos namespaced. Solo se re
 ## Independencia de SourceChat
 
 SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte almacenamiento y no necesita que esté instalado.
+
+## Comandos configurables
+
+Los alias de ejecución están centralizados en `punishments.yml` bajo `provider-commands`. Hay una clave por acción y proveedor:
+- LiteBans: comandos namespaced separados para ban/tempban/unban/mute/tempmute/unmute/kick/warn.
+- AdvancedBan: acciones que recibe su CommandManager (ban/tempban/unban/mute/tempmute/unmute/kick/warn).
+- LibertyBans: ruta namespaced y subcomando para cada acción.
+
+Solo se permiten tokens de comando seguros; no se aceptan argumentos arbitrarios, separadores, placeholders ejecutables ni comandos concatenados. SourceAdmin sigue generando UUID/objetivo, duración, remitente y motivo mediante su adaptador. Cambiar un alias no altera el proveedor autoritativo ni evita sus permisos y exenciones. Si un proveedor cambia su sintaxis, actualiza el mapping correspondiente en `punishments.yml`.
