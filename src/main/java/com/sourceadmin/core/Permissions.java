@@ -70,6 +70,11 @@ public final class Permissions {
     public static final String PERMISSIONS_MANAGE = "sourceadmin.permissions.manage";
     public static final String PERMISSIONS_SELF = "sourceadmin.permissions.self";
     public static final String PERMISSIONS_ESCALATE = "sourceadmin.permissions.escalate";
+    public static final String PERMISSIONS_GROUP_CREATE = "sourceadmin.permissions.groups.create";
+    public static final String PERMISSIONS_GROUP_DELETE = "sourceadmin.permissions.groups.delete";
+    public static final String PERMISSIONS_TRACKS_MANAGE = "sourceadmin.permissions.tracks.manage";
+    public static final String PERMISSIONS_CONTEXTS_MANAGE = "sourceadmin.permissions.contexts.manage";
+    public static final String PERMISSIONS_BULK = "sourceadmin.permissions.bulk";
     public static final String SERVER_MANAGE = "sourceadmin.server.manage";
     public static final String SERVER_OPERATORS = "sourceadmin.server.operators";
     public static final String SERVER_RESTART = "sourceadmin.server.restart";
