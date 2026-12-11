@@ -297,4 +297,70 @@ public final class LuckPermsBridge implements PermissionBridge {
             }
         }).thenApply(ignored -> true);
     }
+
+    /**
+     * Checks every reference source exposed by LuckPerms before a group can be renamed or deleted.
+     * Searches persisted user/group node maps and loads all tracks before checking track membership.
+     */
+    @Override
+    public CompletableFuture<Boolean> groupHasReferences(String name) {
+        if (name == null || name.isBlank()) return CompletableFuture.completedFuture(true);
+        return luckPerms.getTrackManager().loadAllTracks().thenCompose(ignored -> {
+            boolean usedByTrack = luckPerms.getTrackManager().getLoadedTracks().stream()
+                    .anyMatch(track -> track.containsGroup(name));
+            if (usedByTrack) return CompletableFuture.completedFuture(true);
+            InheritanceNode matcher = InheritanceNode.builder(name).build();
+            return luckPerms.getUserManager().searchAll(matcher)
+                    .thenCombine(luckPerms.getGroupManager().searchAll(matcher),
+                            (users, groups) -> !users.isEmpty() || !groups.isEmpty());
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteGroup(String name) {
+        if (name == null || !name.matches("[A-Za-z0-9_.-]{1,64}")
+                || name.equalsIgnoreCase("default")) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return luckPerms.getGroupManager().loadGroup(name).thenCompose(optional -> {
+            if (optional.isEmpty()) return CompletableFuture.completedFuture(false);
+            Group group = optional.get();
+            return groupHasReferences(name).thenCompose(used -> used
+                    ? CompletableFuture.completedFuture(false)
+                    : luckPerms.getGroupManager().deleteGroup(group).thenApply(ignored -> true));
+        });
+    }
+
+    /**
+     * LuckPerms has no atomic rename operation. To avoid orphaning memberships, this GUI only
+     * renames unreferenced groups: copy all own nodes, persist the replacement, then delete old.
+     * If the old group cannot be deleted, the replacement is rolled back best-effort.
+     */
+    @Override
+    public CompletableFuture<Boolean> renameGroup(String oldName, String newName) {
+        if (oldName == null || newName == null
+                || !oldName.matches("[A-Za-z0-9_.-]{1,64}")
+                || !newName.matches("[A-Za-z0-9_.-]{1,64}")
+                || oldName.equalsIgnoreCase("default")
+                || oldName.equalsIgnoreCase(newName)
+                || groupExists(newName)) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return luckPerms.getGroupManager().loadGroup(oldName).thenCompose(optional -> {
+            if (optional.isEmpty()) return CompletableFuture.completedFuture(false);
+            Group original = optional.get();
+            return groupHasReferences(oldName).thenCompose(used -> {
+                if (used) return CompletableFuture.completedFuture(false);
+                return luckPerms.getGroupManager().createAndLoadGroup(newName).thenCompose(replacement -> {
+                    original.getNodes().forEach(node -> replacement.data().add(node));
+                    return luckPerms.getGroupManager().saveGroup(replacement).thenCompose(ignored ->
+                            luckPerms.getGroupManager().deleteGroup(original).thenApply(deleted -> true)
+                                    .exceptionallyCompose(error ->
+                                            luckPerms.getGroupManager().deleteGroup(replacement)
+                                                    .handle((rolledBack, rollbackError) -> false)));
+                });
+            });
+        });
+    }
+
 }
