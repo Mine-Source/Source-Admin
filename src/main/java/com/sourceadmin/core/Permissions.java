@@ -61,6 +61,8 @@ public final class Permissions {
     public static final String STAFF_NOTIFY = "sourceadmin.staff.notify";
     public static final String REPORT = "sourceadmin.report";
     public static final String REPORT_MANAGE = "sourceadmin.report.manage";
+    public static final String MODERATION_CASES_VIEW = "sourceadmin.moderation.cases.view";
+    public static final String MODERATION_CASES_MANAGE = "sourceadmin.moderation.cases.manage";
     public static final String HELPOP = "sourceadmin.helpop";
     public static final String HELPOP_MANAGE = "sourceadmin.helpop.manage";
     public static final String SUGGEST = "sourceadmin.suggest";
