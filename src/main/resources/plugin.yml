@@ -42,7 +42,7 @@ commands:
 
 permissions:
   sourceadmin.admin:
-    description: Grants every SourceAdmin administrative permission
+    description: Grants SourceAdmin administration except separately controlled self-edit and privilege-escalation permissions
     default: op
     children:
       sourceadmin.menu: true
