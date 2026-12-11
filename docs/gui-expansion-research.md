@@ -149,3 +149,11 @@ The Integration Hub deliberately distinguishes **detected** from **available**. 
 ## Moderation evidence attachments
 
 The moderation case detail GUI can attach and list HTTPS screenshot/evidence links. Bukkit/Paper servers cannot read or capture a player's local desktop screenshot; therefore this workflow stores a user-supplied HTTPS URL and label, never pretends to upload a local file. The server does not fetch the URL. Links are shown only to staff with the moderation-case view permission, are persisted in SQLite, and are included in the case timeline via their attachment records.
+## Additional implementation work on the current GUI branch
+
+- ServerMenu no longer exposes the all-world time/weather/difficulty/PvP/game-rule shortcuts. It opens the world selector; all these controls are scoped to the selected world in WorldDetailMenu.
+- Diagnostics now has an explicit configured title and bundled es_ES/en_US button/title translations.
+- Maintenance activation accepts a per-operation delay from the GUI (0–3600 seconds, configured default shown), with validation, double confirmation, BossBar/chat countdown and configurable sound cues for countdown/start/cancel.
+- The LuckPerms GUI now also exposes group prefix, suffix, metadata key/value, permanent contextual permission nodes, temporary rank inheritance, and a dedicated track administration browser for create/delete and ordered group membership. All mutations use the LuckPerms public API, granular permissions, confirmation and audit.
+- The punishment configuration now exposes per-provider command aliases under punishments.yml/provider-commands. Namespaced command tokens are validated; the active provider GUI displays the resolved aliases. Provider APIs and permission checks remain authoritative.
+- Moderation cases can store HTTPS screenshot/evidence links with labels and show them as clickable links to authorized staff. This is a URL-reference workflow: Paper cannot capture a player's local screen or upload a file from the client without a client-side component.
