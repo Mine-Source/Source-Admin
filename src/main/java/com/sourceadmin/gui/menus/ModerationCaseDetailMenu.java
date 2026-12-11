@@ -78,6 +78,21 @@ public final class ModerationCaseDetailMenu extends Menu {
                                 Permissions.MODERATION_CASES_MANAGE, actor ->
                                         plugin.service(ModerationCaseService.class).ifPresent(service ->
                                                 service.resolve(actor, moderationCase.id(), Status.RESOLVED, text, this::reopen))))));
+        item("attach", "moderation-case-attach", ph, 14, "navigate", Permissions.MODERATION_CASES_MANAGE,
+                click -> plugin.prompts().ask(viewer, "prompts.moderation-case-attachment", ph, input -> {
+                    String[] parts = input.split("\\|", 2);
+                    if (parts.length != 2) {
+                        plugin.languages().send(viewer, "moderation.case.msg.attachment-invalid");
+                        return;
+                    }
+                    String label = parts[0].trim();
+                    String url = parts[1].trim();
+                    plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "case-attachment",
+                            Placeholders.of("id", String.valueOf(moderationCase.id()), "label", label, "url", url),
+                            Permissions.MODERATION_CASES_MANAGE, actor ->
+                                    plugin.service(ModerationCaseService.class).ifPresent(service ->
+                                            service.attachEvidence(actor, moderationCase.id(), label, url, this::reopen))));
+                }));
         item("close", "moderation-case-close", ph, 13, "navigate", Permissions.MODERATION_CASES_MANAGE,
                 click -> plugin.prompts().ask(viewer, "prompts.moderation-case-resolution", ph, text ->
                         plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "case-close", ph,
@@ -92,6 +107,11 @@ public final class ModerationCaseDetailMenu extends Menu {
         if (noteLines.isEmpty()) noteLines = List.of(plugin.languages().component(viewer, "moderation.case.gui.no-notes"));
         put(15, plugin.icons().simple(Material.WRITABLE_BOOK,
                 plugin.languages().component(viewer, "moderation.case.gui.notes-title"), noteLines), null);
+
+        item("attachments", "moderation-case-attachments", Placeholders.of("id", String.valueOf(moderationCase.id())),
+                20, "navigate", Permissions.MODERATION_CASES_VIEW,
+                click -> plugin.service(ModerationCaseService.class).ifPresent(service ->
+                        service.showEvidence(viewer, moderationCase.id())));
 
         if (!reportIds.isEmpty()) {
             item("evidence", "moderation-case-evidence", Placeholders.of("count", String.valueOf(reportIds.size())),
