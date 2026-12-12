@@ -128,7 +128,6 @@ public final class LuckPermsBridgeProbe extends JavaPlugin {
             check(bridge.deleteGroup("sa_ci_child").get(10, TimeUnit.SECONDS), "delete unreferenced child group");
             check(bridge.deleteGroup("sa_ci_parent").get(10, TimeUnit.SECONDS), "delete unreferenced parent group");
             check(bridge.deleteTrack("sa_ci_track").get(10, TimeUnit.SECONDS), "delete track");
-            lp.getUserManager().deleteUser(userId).get(10, TimeUnit.SECONDS);
 
             getLogger().info("LP_BRIDGE_PROBE_OK: groups, inheritance, cycle guard, global/contextual/temporary nodes, tracks, promotion/demotion, metadata, reference protection and cleanup");
         } catch (Throwable error) {
