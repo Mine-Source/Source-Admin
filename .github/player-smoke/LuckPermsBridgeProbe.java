@@ -65,6 +65,19 @@ public final class LuckPermsBridgeProbe extends JavaPlugin {
             check(contextualPreserved, "contextual permission must survive global-node removal");
             check(permanentRemoved, "permanent global permission must be removed");
 
+            check(bridge.setPermission(user, "sourceadmin.admin", true).get(10, TimeUnit.SECONDS),
+                    "grant base admin permission");
+            check(bridge.hasGlobalPermission(userId, "sourceadmin.admin"),
+                    "global admin permission should be visible");
+            check(!bridge.hasGlobalPermission(userId, "sourceadmin.permissions.escalate"),
+                    "base admin must not imply privilege escalation");
+            check(!bridge.hasGlobalPermission(userId, "sourceadmin.permissions.self"),
+                    "base admin must not imply self permission editing");
+            check(bridge.setContextualPermission(user, "sourceadmin.permissions.escalate", true,
+                    "world", "world").get(10, TimeUnit.SECONDS), "write contextual escalation permission");
+            check(!bridge.hasGlobalPermission(userId, "sourceadmin.permissions.escalate"),
+                    "world-context escalation must not satisfy the global escalation guard");
+
             check(bridge.addParent(user, "sa_ci_parent").get(10, TimeUnit.SECONDS),
                     "add permanent user inheritance");
             check(bridge.addTemporaryParent(user, "sa_ci_parent", expiry, null, null)
