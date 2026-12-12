@@ -14,7 +14,7 @@ Esta lista es la puerta de aceptación manual antes de producción. CI demuestra
 
 - [ ] Probar en Paper **1.21.11** y Java **21**, con copia completa del servidor y de `plugins/SourceAdmin/`.
 - [ ] Confirmar que una instalación nueva crea archivos YAML, SQLite y copias de seguridad sin errores.
-- [ ] Confirmar que las migraciones llegan a schema version **7** y son idempotentes.
+- [ ] Confirmar que las migraciones llegan a schema version **9** y son idempotentes.
 - [ ] Confirmar que los registros antiguos de sanciones se conservan en `legacy_punishments` y que no queda una tabla activa `punishments` ni un backend nativo de sanciones.
 - [ ] Reiniciar dos veces y comprobar que no se duplican registros ni backups fuera de la política de retención.
 - [ ] Verificar que SQLite y las tareas asíncronas no bloquean el hilo principal.
