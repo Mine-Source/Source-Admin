@@ -25,6 +25,19 @@ public final class ProviderBackendProbe extends JavaPlugin {
             sender.sendMessage("Run this probe from the online StaffProbe player.");
             return true;
         }
+        SourceAdmin sourceAdmin = (SourceAdmin) Bukkit.getPluginManager().getPlugin("SourceAdmin");
+        if (sourceAdmin != null && "AdvancedBan".equals(sourceAdmin.activePunishmentProvider())) {
+            // AdvancedBan 2.3.0 checks these nodes itself; explicitly model a configured staff role
+            // instead of assuming Bukkit OP grants permission nodes that AdvancedBan does not register.
+            for (String permission : new String[]{"ab.ban.perma", "ab.ban.temp", "ab.ban.undo",
+                    "ab.mute.perma", "ab.mute.temp", "ab.mute.undo", "ab.warn.perma"}) {
+                actor.addAttachment(this, permission, true);
+                if (!actor.hasPermission(permission)) {
+                    throw new IllegalStateException("Could not grant CI staff permission: " + permission);
+                }
+            }
+            actor.sendMessage("ADVANCEDBAN_STAFF_PERMISSIONS_OK");
+        }
         new Thread(() -> runProbe(actor.getUniqueId(), actor.getName()), "sourceadmin-provider-probe").start();
         sender.sendMessage("Starting SourceAdmin provider integration probe...");
         return true;
