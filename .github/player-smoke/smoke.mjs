@@ -142,12 +142,41 @@ async function runProviderProbe() {
   }
 }
 
+async function runSoak() {
+  const bots = await Promise.all(["StaffProbe", "SoakUserA", "SoakUserB", "SoakUserC"].map(connect));
+  const [staff, userA, userB, userC] = bots;
+  try {
+    const started = Date.now();
+    const duration = Number(process.env.SOAK_DURATION_MS || 900000);
+    let cycle = 0;
+    while (Date.now() - started < duration) {
+      cycle++;
+      userA.chat("/helpop SourceAdmin soak cycle " + cycle);
+      userB.chat("/suggest SourceAdmin soak cycle " + cycle);
+      staff.chat("/report SoakUserA SourceAdmin soak cycle " + cycle);
+      if (cycle % 4 === 0) {
+        staff.chat("/admin");
+        await sleep(250);
+        if (staff.currentWindow) staff.closeWindow(staff.currentWindow);
+      }
+      await sleep(30000);
+    }
+    console.log("PAPER_SOAK_PLAYERS_OK: " + bots.length + " concurrent clients, " + cycle + " write cycles");
+  } finally {
+    for (const bot of bots) {
+      try { bot.quit(); } catch {}
+    }
+  }
+}
+
 if (phase === "--prepare") {
   await prepareCrashRecovery();
 } else if (phase === "--recover") {
   await verifyStandaloneAdministration();
 } else if (phase === "--provider") {
   await runProviderProbe();
+} else if (phase === "--soak") {
+  await runSoak();
 } else {
-  throw new Error("Usage: node smoke.mjs --prepare|--recover|--provider");
+  throw new Error("Usage: node smoke.mjs --prepare|--recover|--provider|--soak");
 }
