@@ -505,15 +505,10 @@ jobs:
             download_url: ''
             acceptance_key: litebans-version
     steps:
-      - name: Explain optional LiteBans test setup
-        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY == ''
-        run: echo "LiteBans 2.19.0 integration is skipped until the private asset repository variable and read-only token are configured. See docs/litebans-ci-setup.md."
       - name: Checkout SourceAdmin
-        if: matrix.provider != 'LiteBans'
         uses: actions/checkout@v5
 
       - name: Set up Java 21
-        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
         uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -521,18 +516,15 @@ jobs:
           cache: maven
 
       - name: Set up Node.js 24
-        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
         uses: actions/setup-node@v5
         with:
           node-version: 24
 
       - name: Install Mineflayer player clients
-        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
         working-directory: .github/player-smoke
         run: npm install --no-audit --no-fund
 
       - name: Build SourceAdmin and compile provider probe
-        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
         run: |
           set -Eeuo pipefail
           mvn -B -ntp clean verify
@@ -565,7 +557,7 @@ jobs:
           sha256sum smoke/plugins/LiteBans.jar | tee smoke/LiteBans.jar.sha256
 
       - name: Compile LiteBans adapter against the exact licensed 2.19.0 API
-        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY != ''
+        if: matrix.provider == 'LiteBans'
         run: |
           set -Eeuo pipefail
           MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
@@ -573,7 +565,6 @@ jobs:
           javac -cp "target/SourceAdmin-1.1.0-rc.1.jar:smoke/plugins/LiteBans.jar:${MAVEN_CLASSPATH}" -d probe/litebans-abi src/main/java/com/sourceadmin/modules/punishments/LiteBansPunishmentBackend.java
 
       - name: Prepare exact provider acceptance and enable punishment module
-        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
         env:
           ACCEPTANCE_KEY: ${{ matrix.acceptance_key }}
           ACCEPTED_VERSION: ${{ matrix.version }}
@@ -594,7 +585,6 @@ jobs:
           PY
 
       - name: Start Paper and exercise the official provider adapter with player senders
-        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
         env:
           PROVIDER: ${{ matrix.provider }}
           PROVIDER_VERSION: ${{ matrix.version }}
