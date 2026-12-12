@@ -32,3 +32,16 @@ If the repository variable is absent, the LiteBans matrix entry is skipped; Adva
 - Provider activation only after the exact configured version is accepted.
 
 These are ephemeral CI data only. They do not touch a production LiteBans database.
+
+## Completed real-provider validation
+
+A one-time real integration run completed successfully on 2026-12-12:
+
+- LiteBans: `2.19.0`
+- Paper: `1.21.11`, build `132`
+- Licensed JAR SHA-256: `c8e310f6b41e6ec7f95192ffbd9b55008ab64cbb76310d60db576f745424053c`
+- Result: `REAL_PROVIDER_BACKEND_OK: LiteBans 2.19.0`
+
+The probe exercised permanent and temporary bans, duplicate rejection, ban revocation, permanent and temporary mutes, unmute, warnings, history, counts, and player-sender operation. The run is available at https://github.com/Mine-Source/Source-Admin/actions/runs/48942852599.
+
+The temporary public copy of the licensed JAR was removed from the current `main` tree after validation. Future repeatable LiteBans CI runs must use the private asset-repository setup above.
