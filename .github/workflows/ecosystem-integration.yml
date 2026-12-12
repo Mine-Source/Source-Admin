@@ -384,10 +384,10 @@ jobs:
           jcmd "${SERVER_PID}" GC.heap_info | tee heap-before.txt
           (while kill -0 "${SERVER_PID}" 2>/dev/null; do printf 'tps\n' >&3; sleep 60; done) &
           TPS_PID=$!
-          node ../.github/player-smoke/smoke.mjs --soak
+          node ../.github/player-smoke/smoke.mjs --soak | tee soak-client.log
           kill "${TPS_PID}" 2>/dev/null || true
           jcmd "${SERVER_PID}" GC.heap_info | tee heap-after.txt
-          grep -q 'PAPER_SOAK_PLAYERS_OK' server.log
+          grep -q 'PAPER_SOAK_PLAYERS_OK' soak-client.log
           if grep -E 'Error occurred while enabling SourceAdmin|NoClassDefFoundError|database is locked|Exception in thread' server.log; then
             exit 1
           fi
@@ -410,6 +410,7 @@ jobs:
           name: SourceAdmin-Paper-15m-Soak
           path: |
             smoke/server.log
+            smoke/soak-client.log
             smoke/heap-before.txt
             smoke/heap-after.txt
           if-no-files-found: ignore
