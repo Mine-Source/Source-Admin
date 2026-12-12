@@ -324,13 +324,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
 
     private Punishment convert(Object entry, boolean active, UUID fallbackUuid) {
         String providerUuid = String.valueOf(invoke(entry, "getUuid"));
-        UUID uuid;
-        try {
-            uuid = UUID.fromString(providerUuid);
-        } catch (IllegalArgumentException offlineModeName) {
-            // In AdvancedBan offline mode the provider's UUID column is the lower-case name.
-            uuid = fallbackUuid;
-        }
+        UUID uuid = parseProviderUuid(providerUuid, fallbackUuid);
         Punishment.Type type = mapType(enumName(invoke(entry, "getType")));
         long end = number(entry, "getEnd");
         Long expires = end <= 0L ? null : end;
@@ -340,6 +334,24 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
                 string(entry, "getOperator", "Console"), number(entry, "getStart"),
                 expires, active && (expires == null || expires > System.currentTimeMillis()),
                 null, null, null);
+    }
+
+    private static UUID parseProviderUuid(String value, UUID fallback) {
+        if (value != null) {
+            String normalized = value.replace("-", "");
+            if (normalized.matches("(?i)[0-9a-f]{32}")) {
+                normalized = normalized.replaceFirst(
+                        "(?i)([0-9a-f]{8})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{12})",
+                        "$1-$2-$3-$4-$5");
+                try {
+                    return UUID.fromString(normalized);
+                } catch (IllegalArgumentException ignored) {
+                    // Fall through to the caller's known UUID.
+                }
+            }
+        }
+        // Offline-mode AdvancedBan stores the lower-case player name in this field.
+        return fallback;
     }
 
     private static String basicType(Punishment.Type type) {
