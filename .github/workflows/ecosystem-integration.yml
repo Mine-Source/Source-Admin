@@ -415,13 +415,13 @@ jobs:
           rss = [int(line.strip()) for line in Path("rss-samples-kb.txt").read_text().splitlines()
                  if line.strip().isdigit()]
           heap_text = Path("heap-samples.txt").read_text(errors="replace")
-          heap_used_kb = [int(value) for value in re.findall(r"\\bused\\s+(\\d+)K", heap_text)]
+          heap_used_kb = [int(value) for value in re.findall(r"\bused\s+(\d+)K", heap_text)]
           performance = Path("performance-samples.log").read_text(errors="replace")
           assert len(rss) >= 5, f"Expected periodic RSS samples, got {len(rss)}"
           assert len(heap_used_kb) >= 5, f"Expected periodic JVM heap samples, got {len(heap_used_kb)}"
           assert max(rss) < 3 * 1024 * 1024, f"Paper RSS exceeded 3 GiB: {max(rss)} KiB"
           assert max(heap_used_kb) < 1_800_000, f"Paper heap use exceeded 1.8 GiB: {max(heap_used_kb)} KiB"
-          cycles = re.search(r"4 concurrent clients, (\\d+) write cycles", Path("soak-client.log").read_text())
+          cycles = re.search(r"4 concurrent clients, (\d+) write cycles", Path("soak-client.log").read_text())
           assert cycles and int(cycles.group(1)) >= 25, "15-minute soak completed too few write cycles"
           print("PAPER_SOAK_METRICS_OK", {
               "rss_samples": len(rss), "rss_peak_mib": round(max(rss) / 1024, 1),
