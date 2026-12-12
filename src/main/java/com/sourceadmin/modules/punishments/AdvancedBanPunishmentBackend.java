@@ -128,7 +128,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
                     .sorted((a, b) -> Long.compare(number(b, "getStart"), number(a, "getStart")))
                     .limit(bounded)
                     .forEach(entry -> result.add(convert(entry,
-                            activeIds.contains(((Number) invoke(entry, "getId")).intValue()))));
+                            activeIds.contains(((Number) invoke(entry, "getId")).intValue()), uuid)));
             return List.copyOf(result);
         });
     }
