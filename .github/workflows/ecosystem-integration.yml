@@ -504,6 +504,7 @@ jobs:
           test -n "${ASSET_TOKEN}" || { echo "Set Actions secret LITEBANS_ASSET_TOKEN to a read-only token for the private asset repository."; exit 1; }
           ASSET_REF="${ASSET_REF:-main}"
           ASSET_PATH="${ASSET_PATH:-LiteBans.jar}"
+          mkdir -p smoke/plugins
           curl -fL --retry 3 --retry-delay 2 \
             -H "Authorization: Bearer ${ASSET_TOKEN}" \
             -H "Accept: application/vnd.github.raw" \
