@@ -157,7 +157,8 @@ public final class LuckPermsBridge implements PermissionBridge {
             }
             boolean removed = false;
             for (PermissionNode existing : new ArrayList<>(holder.getNodes(NodeType.PERMISSION))) {
-                if (existing.getKey().equalsIgnoreCase(key) && existing.getContexts().isEmpty()) {
+                if (existing.getKey().equalsIgnoreCase(key) && existing.getContexts().isEmpty()
+                        && !existing.hasExpiry()) {
                     removed |= holder.data().remove(existing).wasSuccessful();
                 }
             }
@@ -192,7 +193,8 @@ public final class LuckPermsBridge implements PermissionBridge {
             }
             boolean removed = false;
             for (InheritanceNode existing : new ArrayList<>(holder.getNodes(NodeType.INHERITANCE))) {
-                if (existing.getGroupName().equalsIgnoreCase(group) && existing.getContexts().isEmpty()) {
+                if (existing.getGroupName().equalsIgnoreCase(group) && existing.getContexts().isEmpty()
+                        && !existing.hasExpiry()) {
                     removed |= holder.data().remove(existing).wasSuccessful();
                 }
             }
