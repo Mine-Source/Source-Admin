@@ -21,7 +21,9 @@ SourceAdmin's LiteBans integration is compile-only and does not bundle or redist
 
 Once `LITEBANS_ASSET_REPOSITORY` is set, the `LiteBans 2.19.0` matrix entry is enabled. The workflow downloads the JAR into the ephemeral runner, verifies its exact SHA-256 and plugin version, then starts it alongside Paper and SourceAdmin. The JAR is not uploaded as an Actions artifact or copied into SourceAdmin's build.
 
-If the repository variable is absent, the LiteBans matrix entry is skipped; AdvancedBan and LibertyBans tests continue normally.
+If the repository variable is absent, the LiteBans matrix entry is skipped; AdvancedBan and LibertyBans tests continue normally. GitHub Actions reads repository variables and secrets when a workflow run starts; adding or correcting them does not change a run that is already in progress. After setup, start a **new** workflow run (for example, push a commit to a `work/sourceadmin-*` branch or use `workflow_dispatch`).
+
+For a repeatable real-provider run, verify the variable is a **Repository variable** (not an environment-only variable) and the token is a **Repository secret** named exactly `LITEBANS_ASSET_TOKEN`. Do not paste the token into logs, workflow files, commits, or chat. The download step validates the JAR checksum and plugin version before compiling or starting Paper.
 
 ## What the LiteBans probe exercises
 
