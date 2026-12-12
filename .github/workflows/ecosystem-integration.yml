@@ -21,9 +21,6 @@ jobs:
     env:
       PAPER_VERSION: "1.21.11"
     steps:
-      - name: Explain optional LiteBans test setup
-        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY == ''
-        run: echo "LiteBans 2.19.0 integration is skipped until the private asset repository variable and read-only token are configured. See docs/litebans-ci-setup.md."
       - name: Checkout SourceAdmin
         uses: actions/checkout@v5
 
@@ -446,6 +443,9 @@ jobs:
             download_url: ''
             acceptance_key: litebans-version
     steps:
+      - name: Explain optional LiteBans test setup
+        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY == ''
+        run: echo "LiteBans 2.19.0 integration is skipped until the private asset repository variable and read-only token are configured. See docs/litebans-ci-setup.md."
       - name: Checkout SourceAdmin
         if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
         uses: actions/checkout@v5
