@@ -1,6 +1,9 @@
 name: SourceAdmin standalone integration
 
 on:
+  push:
+    branches:
+      - 'work/sourceadmin-*'
   pull_request:
     branches:
       - main
