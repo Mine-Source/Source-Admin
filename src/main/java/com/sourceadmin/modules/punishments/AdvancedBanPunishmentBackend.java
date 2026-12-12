@@ -304,7 +304,9 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         }
         if (name == null || name.isBlank()) name = fallbackName;
         if (name == null || name.isBlank()) {
-            throw new IllegalStateException("AdvancedBan requires a known player name to resolve its UUID identity");
+            // In online mode the canonical UUID is sufficient even when Bukkit has no cached name.
+            // Offline-mode AdvancedBan needs a name key; without one there is no safe lookup.
+            return new ProviderIdentity(uuid.toString(), uuid.toString().replace("-", ""));
         }
 
         Object uuidManager = invokeStatic(UUID_MANAGER, "get", new Class<?>[0]);
