@@ -2,7 +2,8 @@ import mineflayer from "mineflayer";
 
 const phase = process.argv[2];
 const host = "127.0.0.1";
-const port = 25565;
+const port = Number(process.env.SMOKE_PORT || 25565);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("SMOKE_PORT must be a valid TCP port");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function waitUntil(predicate, description, timeoutMs = 12000) {
