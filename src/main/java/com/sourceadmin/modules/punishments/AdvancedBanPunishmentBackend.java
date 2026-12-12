@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit;
 public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     private static final String MANAGER = "me.leoko.advancedban.manager.PunishmentManager";
     private static final String COMMAND_MANAGER = "me.leoko.advancedban.manager.CommandManager";
+    private static final String UUID_MANAGER = "me.leoko.advancedban.manager.UUIDManager";
     private static final String TYPE = "me.leoko.advancedban.utils.PunishmentType";
 
     private final SourceAdmin owner;
@@ -84,7 +85,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         return async(() -> {
             List<?> current = query(manager(), uuid, enumValue(type == Punishment.Type.BAN ? "BAN" : "MUTE"), true);
             for (Object entry : current) {
-                Punishment found = convert(entry, true);
+                Punishment found = convert(entry, true, uuid);
                 if (found.effective(now)) return Optional.of(found);
             }
             return Optional.empty();
@@ -99,7 +100,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         return serial.submit(uuid, () -> async(() -> {
             Object manager = manager();
             Object providerType = enumValue(type == Punishment.Type.BAN ? "BAN" : "MUTE");
-            List<?> current = query(manager, uuid, providerType, true);
+            List<?> current = query(manager, uuid, targetName, providerType, true);
             if (current.isEmpty()) return false;
             String providerTargetName = string(current.get(0), "getName", targetName == null ? "" : targetName);
             if (providerTargetName.isBlank()) throw new IllegalStateException("AdvancedBan did not return a target name");
@@ -107,7 +108,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             executeProviderCommand(sender, configuredCommand(type == Punishment.Type.BAN ? "unban" : "unmute",
                     type == Punishment.Type.BAN ? "unban" : "unmute"),
                     new String[]{safeTarget(providerTargetName)});
-            awaitCondition(() -> query(manager(), uuid, providerType, true).isEmpty(),
+            awaitCondition(() -> query(manager(), uuid, targetName, providerType, true).isEmpty(),
                     "AdvancedBan did not confirm the revocation; check its undo permission and provider state");
             return true;
         }));
@@ -118,8 +119,8 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         int bounded = Math.max(1, Math.min(limit, 200));
         return async(() -> {
             Object manager = manager();
-            List<?> active = query(manager, uuid, null, true);
-            List<?> all = queryAll(manager, uuid, null);
+            List<?> active = query(manager, uuid, null, null, true);
+            List<?> all = queryAll(manager, uuid, null, null);
             Set<Integer> activeIds = new HashSet<>();
             for (Object entry : active) activeIds.add(((Number) invoke(entry, "getId")).intValue());
             List<Punishment> result = new ArrayList<>();
@@ -134,7 +135,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
 
     @Override
     public CompletableFuture<Integer> count(UUID uuid, Punishment.Type type) {
-        return async(() -> queryAll(manager(), uuid, enumValue(basicType(type))).size());
+        return async(() -> queryAll(manager(), uuid, null, enumValue(basicType(type))).size());
     }
 
     @Override public CompletableFuture<Integer> expireDue(long now) {
@@ -197,7 +198,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     }
 
     private Set<HistoryFingerprint> historyFingerprints(Punishment draft) {
-        List<?> history = queryAll(manager(), draft.uuid(), enumValue(basicType(draft.type())));
+        List<?> history = queryAll(manager(), draft.uuid(), draft.name(), enumValue(basicType(draft.type())));
         Set<HistoryFingerprint> fingerprints = new HashSet<>();
         for (Object entry : history) fingerprints.add(fingerprint(entry));
         return fingerprints;
@@ -243,12 +244,12 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     }
 
     private Optional<Punishment> newestHistoryEntry(Punishment draft, Set<HistoryFingerprint> before) {
-        List<?> history = queryAll(manager(), draft.uuid(), enumValue(basicType(draft.type())));
+        List<?> history = queryAll(manager(), draft.uuid(), draft.name(), enumValue(basicType(draft.type())));
         String expectedReason = safeReason(draft.reason()).replace("'", "");
         return history.stream()
                 .filter(entry -> !before.contains(fingerprint(entry)))
                 .filter(entry -> mapType(enumName(invoke(entry, "getType"))) == draft.type())
-                .map(entry -> convert(entry, false))
+                .map(entry -> convert(entry, false, draft.uuid()))
                 .filter(entry -> entry.createdAt() >= draft.createdAt() - 10_000L)
                 .filter(entry -> entry.name().equalsIgnoreCase(draft.name()))
                 .filter(entry -> entry.reason().equals(expectedReason))
@@ -256,12 +257,16 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
                 .max((a, b) -> Long.compare(a.createdAt(), b.createdAt()));
     }
 
-    private List<?> query(Object manager, UUID uuid, Object type, boolean current) {
-        // AdvancedBan's getPunishments(uuid, type, current) reads its in-memory cache when
-        // the player is cached. A ban can immediately disconnect that player and invalidate
-        // the cache, so use its public load() API to obtain a fresh DB-backed InterimData snapshot.
+    private List<?> query(Object manager, UUID uuid, String fallbackName, Object type, boolean current) {
+        // AdvancedBan stores names rather than UUIDs when its UUID fetcher is disabled
+        // (the documented offline-mode configuration). Resolve the provider's own identity
+        // before using load(name, uuid, ip), otherwise offline-mode records are invisible.
+        ProviderIdentity identity = providerIdentity(uuid, fallbackName);
+        // Use load() for a fresh DB-backed snapshot; getPunishments() may read a stale cache
+        // after a ban disconnects its target.
         Object data = invoke(manager, "load",
-                new Class<?>[]{String.class, String.class, String.class}, uuid.toString(), uuid.toString(), null);
+                new Class<?>[]{String.class, String.class, String.class},
+                identity.name(), identity.providerUuid(), null);
         if (data == null) return List.of();
         Object result = invoke(data, current ? "getPunishments" : "getHistory");
         if (!(result instanceof java.util.Collection<?> entries)) {
@@ -278,10 +283,35 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         return List.copyOf(filtered);
     }
 
-    private List<?> queryAll(Object manager, UUID uuid, Object type) {
-        List<Object> combined = new ArrayList<>(query(manager, uuid, type, true));
-        combined.addAll(query(manager, uuid, type, false));
+    private List<?> queryAll(Object manager, UUID uuid, String fallbackName, Object type) {
+        List<Object> combined = new ArrayList<>(query(manager, uuid, fallbackName, type, true));
+        combined.addAll(query(manager, uuid, fallbackName, type, false));
         return List.copyOf(combined);
+    }
+
+    private ProviderIdentity providerIdentity(UUID uuid, String fallbackName) {
+        String name;
+        try {
+            Future<String> result = owner.getServer().getScheduler().callSyncMethod(owner, () -> {
+                Player online = Bukkit.getPlayer(uuid);
+                if (online != null) return online.getName();
+                String offlineName = Bukkit.getOfflinePlayer(uuid).getName();
+                return offlineName == null || offlineName.isBlank() ? fallbackName : offlineName;
+            });
+            name = result.get(5, TimeUnit.SECONDS);
+        } catch (Exception ex) {
+            throw new CompletionException("Could not resolve the target name for AdvancedBan", ex);
+        }
+        if (name == null || name.isBlank()) name = fallbackName;
+        if (name == null || name.isBlank()) {
+            throw new IllegalStateException("AdvancedBan requires a known player name to resolve its UUID identity");
+        }
+
+        Object uuidManager = invokeStatic(UUID_MANAGER, "get", new Class<?>[0]);
+        Object resolved = invoke(uuidManager, "getUUID", new Class<?>[]{String.class}, name);
+        String providerUuid = resolved == null ? "" : String.valueOf(resolved).trim();
+        if (providerUuid.isBlank()) providerUuid = uuid.toString().replace("-", "");
+        return new ProviderIdentity(name, providerUuid);
     }
 
     private Object manager() { return invokeStatic(MANAGER, "get", new Class<?>[0]); }
@@ -292,8 +322,15 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         return value;
     }
 
-    private Punishment convert(Object entry, boolean active) {
-        UUID uuid = UUID.fromString(String.valueOf(invoke(entry, "getUuid")));
+    private Punishment convert(Object entry, boolean active, UUID fallbackUuid) {
+        String providerUuid = String.valueOf(invoke(entry, "getUuid"));
+        UUID uuid;
+        try {
+            uuid = UUID.fromString(providerUuid);
+        } catch (IllegalArgumentException offlineModeName) {
+            // In AdvancedBan offline mode the provider's UUID column is the lower-case name.
+            uuid = fallbackUuid;
+        }
         Punishment.Type type = mapType(enumName(invoke(entry, "getType")));
         long end = number(entry, "getEnd");
         Long expires = end <= 0L ? null : end;
@@ -421,6 +458,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         });
     }
 
+    private record ProviderIdentity(String name, String providerUuid) {}
     private record HistoryFingerprint(int id, long start, String type, String name, String operator, String reason) {}
 
     private static <T> CompletableFuture<T> failed(Throwable error) {
