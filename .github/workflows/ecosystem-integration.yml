@@ -250,6 +250,8 @@ jobs:
           echo "Installed official LuckPerms release ${LP_VERSION}" | tee smoke/LUCKPERMS-VERSION.txt
 
       - name: Start Paper with real LuckPerms and run SourceAdmin bridge scenarios
+        env:
+          SMOKE_PORT: "25566"
         run: |
           set -Eeuo pipefail
           USER_AGENT="Mine-Source-SourceAdmin-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
@@ -342,6 +344,7 @@ jobs:
       - name: Start Paper and run 15-minute multi-player soak
         env:
           SOAK_DURATION_MS: 900000
+          SMOKE_PORT: "25568"
         run: |
           set -Eeuo pipefail
           USER_AGENT="Mine-Source-SourceAdmin-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
@@ -498,6 +501,7 @@ jobs:
         env:
           PROVIDER: ${{ matrix.provider }}
           PROVIDER_VERSION: ${{ matrix.version }}
+          SMOKE_PORT: "25567"
         run: |
           set -Eeuo pipefail
           USER_AGENT="Mine-Source-SourceAdmin-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
