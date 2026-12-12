@@ -274,8 +274,8 @@ jobs:
           EOF
           cd smoke
           mkfifo console.pipe
-          exec 3>console.pipe
-          java -Xms512M -Xmx1G -jar paper.jar --nogui <console.pipe >server.log 2>&1 &
+          exec 3<>console.pipe
+          java -Xms512M -Xmx1G -jar paper.jar --nogui <&3 >server.log 2>&1 &
           SERVER_PID=$!
           cleanup() {
             printf 'stop\n' >&3 || true
