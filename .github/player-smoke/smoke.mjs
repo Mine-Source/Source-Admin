@@ -126,10 +126,28 @@ async function verifyStandaloneAdministration() {
   }
 }
 
+async function runProviderProbe() {
+  const staff = await connect("StaffProbe");
+  const target = await connect("TargetProbe");
+  const messages = [];
+  staff.on("messagestr", (message) => messages.push(message));
+  try {
+    staff.chat("/providerprobe");
+    await waitUntil(() => messages.some((message) => message.includes("PROVIDER_BACKEND_PROBE_OK")),
+      "official punishment provider backend integration probe", 90000);
+    console.log("PROVIDER_PLAYER_SMOKE_OK: online staff and target clients remained connected through provider test");
+  } finally {
+    try { staff.quit(); } catch {}
+    try { target.quit(); } catch {}
+  }
+}
+
 if (phase === "--prepare") {
   await prepareCrashRecovery();
 } else if (phase === "--recover") {
   await verifyStandaloneAdministration();
+} else if (phase === "--provider") {
+  await runProviderProbe();
 } else {
-  throw new Error("Usage: node smoke.mjs --prepare|--recover");
+  throw new Error("Usage: node smoke.mjs --prepare|--recover|--provider");
 }
