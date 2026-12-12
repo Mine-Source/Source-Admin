@@ -118,6 +118,10 @@ public final class LuckPermsBridgeProbe extends JavaPlugin {
             }).get(10, TimeUnit.SECONDS);
             check(bridge.removeParent(new PermissionBridge.Subject(true, "sa_ci_child", "sa_ci_child"),
                     "sa_ci_parent").get(10, TimeUnit.SECONDS), "remove child-group reference");
+            check(bridge.removeGroupFromTrack("sa_ci_track", "sa_ci_child").get(10, TimeUnit.SECONDS),
+                    "remove child group from track");
+            check(bridge.removeGroupFromTrack("sa_ci_track", "sa_ci_parent").get(10, TimeUnit.SECONDS),
+                    "remove parent group from track");
             check(bridge.deleteGroup("sa_ci_child").get(10, TimeUnit.SECONDS), "delete unreferenced child group");
             check(bridge.deleteGroup("sa_ci_parent").get(10, TimeUnit.SECONDS), "delete unreferenced parent group");
             check(bridge.deleteTrack("sa_ci_track").get(10, TimeUnit.SECONDS), "delete track");
