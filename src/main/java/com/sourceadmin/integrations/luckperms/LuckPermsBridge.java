@@ -223,6 +223,11 @@ public final class LuckPermsBridge implements PermissionBridge {
         // permissions) match. World/server-scoped grants must never satisfy this guard.
         QueryOptions globalOnly = QueryOptions.builder(QueryMode.CONTEXTUAL)
                 .context(ImmutableContextSet.builder()
+                        // Contextual nodes are subset-matched by LuckPerms. A synthetic
+                        // marker alone does not exclude world/server-scoped grants, so
+                        // deliberately conflict with those context keys as well.
+                        .add("world", "__sourceadmin_global__")
+                        .add("server", "__sourceadmin_global__")
                         .add("sourceadmin-global-guard", "true")
                         .build())
                 .build();
