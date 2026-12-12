@@ -514,6 +514,14 @@ jobs:
           unzip -p smoke/plugins/LiteBans.jar plugin.yml | grep -Fqx 'version: 2.19.0'
           sha256sum smoke/plugins/LiteBans.jar | tee smoke/LiteBans.jar.sha256
 
+      - name: Compile LiteBans adapter against the exact licensed 2.19.0 API
+        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY != ''
+        run: |
+          set -Eeuo pipefail
+          MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
+          mkdir -p probe/litebans-abi
+          javac -cp "target/SourceAdmin-1.1.0-rc.1.jar:smoke/plugins/LiteBans.jar:${MAVEN_CLASSPATH}" -d probe/litebans-abi src/main/java/com/sourceadmin/modules/punishments/LiteBansPunishmentBackend.java
+
       - name: Prepare exact provider acceptance and enable punishment module
         if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
         env:
