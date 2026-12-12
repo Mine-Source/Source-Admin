@@ -127,6 +127,23 @@ public final class LuckPermsBridgeProbe extends JavaPlugin {
             check(!bridge.deleteGroup("sa_ci_parent").get(10, TimeUnit.SECONDS),
                     "refuse deleting referenced group");
 
+            check(bridge.createGroup("sa_ci_rename_old").get(10, TimeUnit.SECONDS),
+                    "create group for rename migration");
+            check(bridge.addParent(user, "sa_ci_rename_old").get(10, TimeUnit.SECONDS),
+                    "reference old group from a user");
+            check(bridge.createTrack("sa_ci_rename_track").get(10, TimeUnit.SECONDS),
+                    "create rename migration track");
+            check(bridge.addGroupToTrack("sa_ci_rename_track", "sa_ci_rename_old", 0)
+                    .get(10, TimeUnit.SECONDS), "reference old group from a track");
+            check(bridge.renameGroup("sa_ci_rename_old", "sa_ci_rename_new").get(20, TimeUnit.SECONDS),
+                    "rename group through public API");
+            check(!bridge.groupExists("sa_ci_rename_old") && bridge.groupExists("sa_ci_rename_new"),
+                    "renamed group identity");
+            check(bridge.parents(user).get(10, TimeUnit.SECONDS).contains("sa_ci_rename_new"),
+                    "rename migration must update user inheritance");
+            check(bridge.trackGroups("sa_ci_rename_track").contains("sa_ci_rename_new"),
+                    "rename migration must preserve track membership");
+
             // Cleanup temporary test data through LuckPerms' own API.
             lp.getUserManager().modifyUser(userId, u -> {
                 u.data().clear();
@@ -141,8 +158,14 @@ public final class LuckPermsBridgeProbe extends JavaPlugin {
             check(bridge.deleteGroup("sa_ci_child").get(10, TimeUnit.SECONDS), "delete unreferenced child group");
             check(bridge.deleteGroup("sa_ci_parent").get(10, TimeUnit.SECONDS), "delete unreferenced parent group");
             check(bridge.deleteTrack("sa_ci_track").get(10, TimeUnit.SECONDS), "delete track");
+            check(bridge.removeGroupFromTrack("sa_ci_rename_track", "sa_ci_rename_new").get(10, TimeUnit.SECONDS),
+                    "remove renamed group from track");
+            check(bridge.deleteGroup("sa_ci_rename_new").get(10, TimeUnit.SECONDS),
+                    "delete renamed group after references are removed");
+            check(bridge.deleteTrack("sa_ci_rename_track").get(10, TimeUnit.SECONDS),
+                    "delete rename migration track");
 
-            getLogger().info("LP_BRIDGE_PROBE_OK: groups, inheritance, cycle guard, global/contextual/temporary nodes, tracks, promotion/demotion, metadata, reference protection and cleanup");
+            getLogger().info("LP_BRIDGE_PROBE_OK: groups, inheritance, cycle guard, global/contextual/temporary nodes, tracks, promotion/demotion, metadata, reference protection, group rename migration and cleanup");
         } catch (Throwable error) {
             getLogger().severe("LP_BRIDGE_PROBE_FAILED: " + error);
             error.printStackTrace();
