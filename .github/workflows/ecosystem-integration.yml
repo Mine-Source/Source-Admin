@@ -385,7 +385,7 @@ jobs:
           pathlib.Path("smoke/plugins/SourceAdmin/modules.yml").write_text(updated)
           punishments = pathlib.Path("src/main/resources/punishments.yml").read_text()
           key = re.escape(os.environ["ACCEPTANCE_KEY"])
-          updated, count = re.subn(rf"(^  {key}: )\\"\\"", rf'\\g<1>"{os.environ["ACCEPTED_VERSION"]}"', punishments, count=1, flags=re.M)
+          updated, count = re.subn(rf'(^  {key}: )""', rf'\\g<1>"{os.environ["ACCEPTED_VERSION"]}"', punishments, count=1, flags=re.M)
           assert count == 1, "Could not set exact provider acceptance version"
           pathlib.Path("smoke/plugins/SourceAdmin/punishments.yml").write_text(updated)
           PY
