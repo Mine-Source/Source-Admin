@@ -3,6 +3,7 @@ package com.minesource.sourceadminprobe;
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.modules.punishments.AdvancedBanPunishmentBackend;
 import com.sourceadmin.modules.punishments.LibertyBansPunishmentBackend;
+import com.sourceadmin.modules.punishments.LiteBansPunishmentBackend;
 import com.sourceadmin.modules.punishments.Punishment;
 import com.sourceadmin.modules.punishments.PunishmentBackend;
 import org.bukkit.Bukkit;
@@ -16,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-/** CI-only test driver for official AdvancedBan/LibertyBans releases on Paper. */
+/** CI-only test driver for real punishment provider releases on Paper. */
 public final class ProviderBackendProbe extends JavaPlugin {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -42,16 +43,19 @@ public final class ProviderBackendProbe extends JavaPlugin {
             PunishmentBackend backend = switch (selected) {
                 case "AdvancedBan" -> new AdvancedBanPunishmentBackend(owner, provider);
                 case "LibertyBans" -> new LibertyBansPunishmentBackend(owner);
+                case "LiteBans" -> new LiteBansPunishmentBackend(owner);
                 default -> throw new IllegalStateException("Unexpected provider in matrix: " + selected);
             };
 
             UUID targetUuid = Bukkit.getOfflinePlayer("TargetProbe").getUniqueId();
+            // Exercise mute/warn while TargetProbe is still connected; bans intentionally kick it.
+            verifyMute(backend, targetUuid, actorUuid, actorName, "CI mute");
+            verifyTemporaryMute(backend, targetUuid, actorUuid, actorName, "CI temporary mute");
+            verifyWarn(backend, targetUuid, actorUuid, actorName, "CI warning");
             long now = System.currentTimeMillis();
             verifyBan(backend, targetUuid, actorUuid, actorName, now, null, "CI permanent ban");
             verifyBan(backend, targetUuid, actorUuid, actorName, System.currentTimeMillis(),
                     System.currentTimeMillis() + 120_000L, "CI temporary ban");
-            verifyMute(backend, targetUuid, actorUuid, actorName, "CI mute");
-            verifyWarn(backend, targetUuid, actorUuid, actorName, "CI warning");
 
             getLogger().info("PROVIDER_BACKEND_PROBE_OK: " + selected
                     + " permanent/temp ban, unban, mute/unmute, warning, history and counts");
@@ -72,6 +76,8 @@ public final class ProviderBackendProbe extends JavaPlugin {
                 actor, actorName, createdAt, expiresAt, true, null, null, null);
         Optional<Punishment> created = backend.createExclusive(draft, createdAt).get(20, TimeUnit.SECONDS);
         check(created.isPresent(), reason + " was not accepted");
+        check(backend.createExclusive(draft, createdAt + 1L).get(20, TimeUnit.SECONDS).isEmpty(),
+                reason + " duplicate was not rejected");
         check(backend.findEffective(target, Punishment.Type.BAN, System.currentTimeMillis())
                 .get(10, TimeUnit.SECONDS).isPresent(), reason + " not visible as active");
         check(backend.history(target, 100).get(10, TimeUnit.SECONDS).stream()
@@ -99,6 +105,22 @@ public final class ProviderBackendProbe extends JavaPlugin {
                 .get(10, TimeUnit.SECONDS).isEmpty(), "mute remains active after unmute");
     }
 
+    private void verifyTemporaryMute(PunishmentBackend backend, UUID target, UUID actor, String actorName,
+                                     String reason) throws Exception {
+        long now = System.currentTimeMillis();
+        Punishment draft = new Punishment(0L, target, "TargetProbe", Punishment.Type.MUTE, reason,
+                actor, actorName, now, now + 120_000L, true, null, null, null);
+        Optional<Punishment> created = backend.createExclusive(draft, now).get(20, TimeUnit.SECONDS);
+        check(created.isPresent(), "temporary mute was not accepted");
+        Punishment active = backend.findEffective(target, Punishment.Type.MUTE, System.currentTimeMillis())
+                .get(10, TimeUnit.SECONDS).orElseThrow(() -> new IllegalStateException("temporary mute not active"));
+        check(active.expiresAt() != null, "temporary mute lost its expiry");
+        check(backend.revoke(target, "TargetProbe", Punishment.Type.MUTE, actorName,
+                "CI temporary unmute", System.currentTimeMillis()).get(20, TimeUnit.SECONDS),
+                "temporary mute could not be revoked");
+        check(backend.findEffective(target, Punishment.Type.MUTE, System.currentTimeMillis())
+                .get(10, TimeUnit.SECONDS).isEmpty(), "temporary mute remains active after unmute");
+    }
     private void verifyWarn(PunishmentBackend backend, UUID target, UUID actor, String actorName,
                             String reason) throws Exception {
         long now = System.currentTimeMillis();

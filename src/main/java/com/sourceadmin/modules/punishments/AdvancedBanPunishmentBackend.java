@@ -118,8 +118,8 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
         int bounded = Math.max(1, Math.min(limit, 200));
         return async(() -> {
             Object manager = manager();
-            List<?> all = query(manager, uuid, null, false);
             List<?> active = query(manager, uuid, null, true);
+            List<?> all = queryAll(manager, uuid, null);
             Set<Integer> activeIds = new HashSet<>();
             for (Object entry : active) activeIds.add(((Number) invoke(entry, "getId")).intValue());
             List<Punishment> result = new ArrayList<>();
@@ -134,7 +134,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
 
     @Override
     public CompletableFuture<Integer> count(UUID uuid, Punishment.Type type) {
-        return async(() -> query(manager(), uuid, enumValue(basicType(type)), false).size());
+        return async(() -> queryAll(manager(), uuid, enumValue(basicType(type))).size());
     }
 
     @Override public CompletableFuture<Integer> expireDue(long now) {
@@ -197,7 +197,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     }
 
     private Set<HistoryFingerprint> historyFingerprints(Punishment draft) {
-        List<?> history = query(manager(), draft.uuid(), enumValue(basicType(draft.type())), false);
+        List<?> history = queryAll(manager(), draft.uuid(), enumValue(basicType(draft.type())));
         Set<HistoryFingerprint> fingerprints = new HashSet<>();
         for (Object entry : history) fingerprints.add(fingerprint(entry));
         return fingerprints;
@@ -243,7 +243,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     }
 
     private Optional<Punishment> newestHistoryEntry(Punishment draft, Set<HistoryFingerprint> before) {
-        List<?> history = query(manager(), draft.uuid(), enumValue(basicType(draft.type())), false);
+        List<?> history = queryAll(manager(), draft.uuid(), enumValue(basicType(draft.type())));
         String expectedReason = safeReason(draft.reason()).replace("'", "");
         return history.stream()
                 .filter(entry -> !before.contains(fingerprint(entry)))
@@ -257,12 +257,31 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     }
 
     private List<?> query(Object manager, UUID uuid, Object type, boolean current) {
-        Object result = invoke(manager, "getPunishments",
-                new Class<?>[]{String.class, load(TYPE), boolean.class}, uuid.toString(), type, current);
-        if (!(result instanceof List<?> list)) {
-            throw new IllegalStateException("AdvancedBan returned an unexpected collection");
+        // AdvancedBan's getPunishments(uuid, type, current) reads its in-memory cache when
+        // the player is cached. A ban can immediately disconnect that player and invalidate
+        // the cache, so use its public load() API to obtain a fresh DB-backed InterimData snapshot.
+        Object data = invoke(manager, "load",
+                new Class<?>[]{String.class, String.class, String.class}, uuid.toString(), uuid.toString(), null);
+        if (data == null) return List.of();
+        Object result = invoke(data, current ? "getPunishments" : "getHistory");
+        if (!(result instanceof java.util.Collection<?> entries)) {
+            throw new IllegalStateException("AdvancedBan returned an unexpected InterimData collection");
         }
-        return list;
+        List<Object> filtered = new ArrayList<>();
+        for (Object entry : entries) {
+            if (type != null) {
+                Object basicType = invoke(invoke(entry, "getType"), "getBasic");
+                if (!type.equals(basicType)) continue;
+            }
+            filtered.add(entry);
+        }
+        return List.copyOf(filtered);
+    }
+
+    private List<?> queryAll(Object manager, UUID uuid, Object type) {
+        List<Object> combined = new ArrayList<>(query(manager, uuid, type, true));
+        combined.addAll(query(manager, uuid, type, false));
+        return List.copyOf(combined);
     }
 
     private Object manager() { return invokeStatic(MANAGER, "get", new Class<?>[0]); }

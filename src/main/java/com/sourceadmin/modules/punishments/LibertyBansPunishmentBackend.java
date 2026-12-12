@@ -141,6 +141,8 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
                     List<Punishment> entries = history(draft.uuid(), 200).join();
                     Optional<Punishment> created = entries.stream()
                             .filter(entry -> !before.contains(entry.id()))
+                            .filter(entry -> entry.uuid().equals(draft.uuid()))
+                            .filter(entry -> entry.type() == draft.type())
                             .filter(entry -> entry.createdAt() >= draft.createdAt() - 10_000L)
                             .filter(entry -> java.util.Objects.equals(entry.actorUuid(), draft.actorUuid()))
                             .max((a, b) -> Long.compare(a.createdAt(), b.createdAt()));

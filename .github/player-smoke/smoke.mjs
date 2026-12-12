@@ -146,6 +146,11 @@ async function runProviderProbe() {
 async function runSoak() {
   const bots = await Promise.all(["StaffProbe", "SoakUserA", "SoakUserB", "SoakUserC"].map(connect));
   const [staff, userA, userB, userC] = bots;
+  const unexpectedDisconnects = [];
+  for (const bot of bots) {
+    bot.on("end", () => unexpectedDisconnects.push(bot.username));
+    bot.on("kicked", (reason) => unexpectedDisconnects.push(bot.username + " kicked: " + String(reason)));
+  }
   try {
     const started = Date.now();
     const duration = Number(process.env.SOAK_DURATION_MS || 900000);
@@ -161,6 +166,9 @@ async function runSoak() {
         if (staff.currentWindow) staff.closeWindow(staff.currentWindow);
       }
       await sleep(30000);
+      if (unexpectedDisconnects.length) {
+        throw new Error("Soak clients disconnected unexpectedly: " + unexpectedDisconnects.join(", "));
+      }
     }
     console.log("PAPER_SOAK_PLAYERS_OK: " + bots.length + " concurrent clients, " + cycle + " write cycles");
   } finally {
