@@ -2,7 +2,9 @@ name: SourceAdmin standalone integration
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - 'preproduction/**'
   workflow_dispatch:
 
 permissions:
