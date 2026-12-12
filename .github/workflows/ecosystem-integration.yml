@@ -504,7 +504,10 @@ jobs:
             "https://api.github.com/repos/${ASSET_REPOSITORY}/contents/${ASSET_PATH}?ref=${ASSET_REF}" \
             -o "smoke/plugins/LiteBans.jar"
           echo "c8e310f6b41e6ec7f95192ffbd9b55008ab64cbb76310d60db576f745424053c  smoke/plugins/LiteBans.jar" | sha256sum --check -
-          unzip -p smoke/plugins/LiteBans.jar plugin.yml | grep -Eq '^version: 2\.19\.0
+          unzip -p smoke/plugins/LiteBans.jar plugin.yml | grep -Fqx 'version: 2.19.0'
+          sha256sum smoke/plugins/LiteBans.jar | tee smoke/LiteBans.jar.sha256
+
+      - name: Prepare exact provider acceptance and enable punishment module
         env:
           ACCEPTANCE_KEY: ${{ matrix.acceptance_key }}
           ACCEPTED_VERSION: ${{ matrix.version }}
