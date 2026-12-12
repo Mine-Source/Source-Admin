@@ -1,8 +1,13 @@
 name: SourceAdmin standalone integration
 
 on:
+  push:
+    branches:
+      - 'work/sourceadmin-*'
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - 'preproduction/**'
   workflow_dispatch:
 
 permissions:
@@ -205,6 +210,463 @@ jobs:
             docs/preproduction-checklist.md
           if-no-files-found: error
           retention-days: 30
+
+  luckperms-real:
+    name: Real LuckPerms API integration on Paper 1.21.11
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout SourceAdmin
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Build SourceAdmin and compile the real-API probe
+        run: |
+          set -Eeuo pipefail
+          mvn -B -ntp clean verify
+          mkdir -p probe/classes
+          MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
+          javac -cp "target/SourceAdmin-1.1.0-rc.1.jar:${MAVEN_CLASSPATH}" -d probe/classes .github/player-smoke/LuckPermsBridgeProbe.java
+          cp .github/player-smoke/luckperms-probe.yml probe/classes/plugin.yml
+          jar --create --file probe/SourceAdminLuckPermsProbe.jar -C probe/classes .
+
+      - name: Download pinned official LuckPerms Bukkit release
+        run: |
+          set -Eeuo pipefail
+          API='https://api.modrinth.com/v2/project/luckperms/version'
+          VERSIONS="$(curl -fsSL -G "${API}" \
+            --data-urlencode 'loaders=["paper"]' \
+            --data-urlencode 'game_versions=["1.21.11"]')"
+          LP_FILE="$(jq -r 'first(.[] | select(.version_type == "release" and (.version_number | test("5\\.5\\.95")))) | .files[] | select(.primary == true) | .url // empty' <<< "${VERSIONS}")"
+          LP_SHA512="$(jq -r 'first(.[] | select(.version_type == "release" and (.version_number | test("5\\.5\\.95")))) | .files[] | select(.primary == true) | .hashes.sha512 // empty' <<< "${VERSIONS}")"
+          LP_VERSION="$(jq -r 'first(.[] | select(.version_type == "release" and (.version_number | test("5\\.5\\.95")))) | .version_number // empty' <<< "${VERSIONS}")"
+          test -n "${LP_FILE}" && test -n "${LP_SHA512}" && test -n "${LP_VERSION}"
+          mkdir -p smoke/plugins
+          curl -fL --retry 3 "${LP_FILE}" -o smoke/plugins/LuckPerms.jar
+          echo "${LP_SHA512}  smoke/plugins/LuckPerms.jar" | sha512sum --check -
+          echo "Installed official LuckPerms release ${LP_VERSION}" | tee smoke/LUCKPERMS-VERSION.txt
+
+      - name: Start Paper with real LuckPerms and run SourceAdmin bridge scenarios
+        env:
+          SMOKE_PORT: "25566"
+        run: |
+          set -Eeuo pipefail
+          USER_AGENT="Mine-Source-SourceAdmin-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
+          BUILDS_JSON="$(curl -fsSL -H "User-Agent: ${USER_AGENT}" "https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds")"
+          BUILD_ID="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .id // empty' <<< "${BUILDS_JSON}")"
+          PAPER_URL="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".url // empty' <<< "${BUILDS_JSON}")"
+          PAPER_SHA256="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".checksums.sha256 // empty' <<< "${BUILDS_JSON}")"
+          test -n "${BUILD_ID}" && test -n "${PAPER_URL}" && test -n "${PAPER_SHA256}"
+          curl -fL --retry 3 -H "User-Agent: ${USER_AGENT}" "${PAPER_URL}" -o smoke/paper.jar
+          echo "${PAPER_SHA256}  smoke/paper.jar" | sha256sum --check -
+          cp target/SourceAdmin-1.1.0-rc.1.jar smoke/plugins/
+          cp probe/SourceAdminLuckPermsProbe.jar smoke/plugins/
+          printf 'eula=true\n' > smoke/eula.txt
+          cat > smoke/server.properties <<'EOF'
+          online-mode=false
+          server-port=25566
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          spawn-protection=0
+          enable-rcon=false
+          EOF
+          cd smoke
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          java -Xms512M -Xmx1G -jar paper.jar --nogui <&3 >server.log 2>&1 &
+          SERVER_PID=$!
+          cleanup() {
+            printf 'stop\n' >&3 || true
+            wait "${SERVER_PID}" || true
+          }
+          trap cleanup EXIT
+          for _ in $(seq 1 180); do
+            if grep -q 'Done (' server.log; then break; fi
+            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server.log; exit 1; fi
+            sleep 2
+          done
+          grep -q 'Enabling LuckPerms v5.5.95' server.log
+          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
+          for _ in $(seq 1 180); do
+            if grep -q 'LP_BRIDGE_PROBE_OK' server.log; then break; fi
+            if grep -q 'LP_BRIDGE_PROBE_FAILED' server.log; then cat server.log; exit 1; fi
+            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server.log; exit 1; fi
+            sleep 2
+          done
+          grep -q 'LP_BRIDGE_PROBE_OK' server.log
+          if grep -E 'NoClassDefFoundError|Exception in thread|Error occurred while enabling (SourceAdmin|SourceAdminLuckPermsProbe)' server.log; then
+            exit 1
+          fi
+          echo "REAL_LUCKPERMS_BRIDGE_OK on Paper 1.21.11 build ${BUILD_ID}"
+
+      - name: Upload LuckPerms integration logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: SourceAdmin-LuckPerms-Integration-Logs
+          path: |
+            smoke/server.log
+            smoke/LUCKPERMS-VERSION.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+  paper-soak:
+    name: 15-minute Paper multi-player persistence and stability soak
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout SourceAdmin
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install Mineflayer clients
+        working-directory: .github/player-smoke
+        run: npm install --no-audit --no-fund
+
+      - name: Build SourceAdmin
+        run: mvn -B -ntp clean verify
+
+      - name: Start Paper and run 15-minute multi-player soak
+        env:
+          SOAK_DURATION_MS: 900000
+          SMOKE_PORT: "25568"
+        run: |
+          set -Eeuo pipefail
+          USER_AGENT="Mine-Source-SourceAdmin-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
+          BUILDS_JSON="$(curl -fsSL -H "User-Agent: ${USER_AGENT}" "https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds")"
+          BUILD_ID="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .id // empty' <<< "${BUILDS_JSON}")"
+          PAPER_URL="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".url // empty' <<< "${BUILDS_JSON}")"
+          PAPER_SHA256="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".checksums.sha256 // empty' <<< "${BUILDS_JSON}")"
+          test -n "${BUILD_ID}" && test -n "${PAPER_URL}" && test -n "${PAPER_SHA256}"
+          mkdir -p smoke/plugins
+          curl -fL --retry 3 -H "User-Agent: ${USER_AGENT}" "${PAPER_URL}" -o smoke/paper.jar
+          echo "${PAPER_SHA256}  smoke/paper.jar" | sha256sum --check -
+          cp target/SourceAdmin-1.1.0-rc.1.jar smoke/plugins/
+          printf 'eula=true\n' > smoke/eula.txt
+          cat > smoke/server.properties <<'EOF'
+          online-mode=false
+          server-port=25568
+          max-players=8
+          view-distance=4
+          simulation-distance=4
+          spawn-protection=0
+          enable-rcon=false
+          EOF
+          cd smoke
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          java -Xms512M -Xmx2G -jar paper.jar --nogui <&3 >server.log 2>&1 &
+          SERVER_PID=$!
+          cleanup() {
+            printf 'stop\n' >&3 || true
+            wait "${SERVER_PID}" || true
+          }
+          trap cleanup EXIT
+          for _ in $(seq 1 180); do
+            if grep -q 'Done (' server.log; then break; fi
+            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server.log; exit 1; fi
+            sleep 2
+          done
+          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
+          printf 'op StaffProbe\n' >&3
+          jcmd "${SERVER_PID}" GC.heap_info | tee heap-before.txt
+          : > heap-samples.txt
+          : > rss-samples-kb.txt
+          jcmd "${SERVER_PID}" GC.heap_info >> heap-samples.txt 2>&1
+          ps -o rss= -p "${SERVER_PID}" >> rss-samples-kb.txt
+          (while kill -0 "${SERVER_PID}" 2>/dev/null; do
+            printf 'tps\nspark tps\nmspt\n' >&3
+            jcmd "${SERVER_PID}" GC.heap_info >> heap-samples.txt 2>&1 || true
+            ps -o rss= -p "${SERVER_PID}" >> rss-samples-kb.txt 2>/dev/null || true
+            sleep 60
+          done) &
+          METRICS_PID=$!
+          SMOKE_PORT=25568 node ../.github/player-smoke/smoke.mjs --soak | tee soak-client.log
+          kill "${METRICS_PID}" 2>/dev/null || true
+          wait "${METRICS_PID}" 2>/dev/null || true
+          jcmd "${SERVER_PID}" GC.heap_info | tee heap-after.txt
+          jcmd "${SERVER_PID}" GC.heap_info >> heap-samples.txt 2>&1
+          ps -o rss= -p "${SERVER_PID}" >> rss-samples-kb.txt
+          grep -q 'PAPER_SOAK_PLAYERS_OK' soak-client.log
+          grep -Ei 'TPS from last|MSPT|tick times|tick time' server.log > performance-samples.log || true
+          grep -q 'TPS from last' performance-samples.log
+          grep -Eiq 'MSPT|tick times|tick time' performance-samples.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          rss = [int(line.strip()) for line in Path("rss-samples-kb.txt").read_text().splitlines()
+                 if line.strip().isdigit()]
+          heap_text = Path("heap-samples.txt").read_text(errors="replace")
+          heap_used_kb = [int(value) for value in re.findall(r"\bused\s+(\d+)K", heap_text)]
+          performance = Path("performance-samples.log").read_text(errors="replace")
+          assert len(rss) >= 5, f"Expected periodic RSS samples, got {len(rss)}"
+          assert len(heap_used_kb) >= 5, f"Expected periodic JVM heap samples, got {len(heap_used_kb)}"
+          assert max(rss) < 3 * 1024 * 1024, f"Paper RSS exceeded 3 GiB: {max(rss)} KiB"
+          assert max(heap_used_kb) < 1_800_000, f"Paper heap use exceeded 1.8 GiB: {max(heap_used_kb)} KiB"
+          cycles = re.search(r"4 concurrent clients, (\d+) write cycles", Path("soak-client.log").read_text())
+          assert cycles and int(cycles.group(1)) >= 25, "15-minute soak completed too few write cycles"
+          print("PAPER_SOAK_METRICS_OK", {
+              "rss_samples": len(rss), "rss_peak_mib": round(max(rss) / 1024, 1),
+              "heap_samples": len(heap_used_kb), "heap_peak_mib": round(max(heap_used_kb) / 1024, 1),
+              "tps_samples": performance.count("TPS from last"),
+              "mspt_samples": len(re.findall(r"MSPT|tick times|tick time", performance, re.I)),
+              "write_cycles": int(cycles.group(1)),
+          })
+          PY
+          if grep -E 'Error occurred while enabling SourceAdmin|NoClassDefFoundError|database is locked|Exception in thread' server.log; then
+            exit 1
+          fi
+          # Restart Paper with the same SourceAdmin SQLite file to prove persisted rows survive a clean shutdown.
+          printf 'stop\n' >&3
+          wait "${SERVER_PID}"
+          exec 3>&-
+          rm -f console.pipe
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          java -Xms512M -Xmx2G -jar paper.jar --nogui <&3 >server-restart.log 2>&1 &
+          SERVER_PID=$!
+          for _ in $(seq 1 180); do
+            if grep -q 'Done (' server-restart.log; then break; fi
+            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server-restart.log; exit 1; fi
+            sleep 2
+          done
+          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server-restart.log
+          if grep -E 'Error occurred while enabling SourceAdmin|NoClassDefFoundError|database is locked|Exception in thread' server-restart.log; then
+            exit 1
+          fi
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
+          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          expected = {"helpop_tickets", "reports", "suggestions"}
+          assert expected <= tables, f"Missing expected persistence tables: {expected - tables}"
+          counts = {name: db.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0] for name in expected}
+          assert all(value > 0 for value in counts.values()), f"Soak did not persist all community workflows: {counts}"
+          print("PAPER_SOAK_DATABASE_OK", counts)
+          PY
+          echo "PAPER_SOAK_OK: Paper 1.21.11 build ${BUILD_ID}, 15 minutes, 4 concurrent players, TPS/MSPT and heap/RSS samples, clean restart persistence verified"
+
+      - name: Upload soak logs and JVM snapshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: SourceAdmin-Paper-15m-Soak
+          path: |
+            smoke/server.log
+            smoke/server-restart.log
+            smoke/soak-client.log
+            smoke/heap-before.txt
+            smoke/heap-after.txt
+            smoke/heap-samples.txt
+            smoke/rss-samples-kb.txt
+            smoke/performance-samples.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  punishment-provider-real:
+    name: Real ${{ matrix.provider }} ${{ matrix.version }} integration on Paper
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - provider: AdvancedBan
+            version: 2.3.0
+            plugin_jar: AdvancedBan.jar
+            download_url: https://github.com/DevLeoko/AdvancedBan/releases/download/v2.3.0/AdvancedBan-Bundle-2.3.0-RELEASE.jar
+            acceptance_key: advancedban-version
+          - provider: LibertyBans
+            version: 1.1.4
+            plugin_jar: LibertyBans.jar
+            download_url: https://github.com/A248/LibertyBans/releases/download/1.1.4/LibertyBans_Release-1.1.4.jar
+            acceptance_key: libertybans-version
+          - provider: LiteBans
+            version: 2.19.0
+            plugin_jar: LiteBans.jar
+            download_url: ''
+            acceptance_key: litebans-version
+    steps:
+      - name: Checkout SourceAdmin
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install Mineflayer player clients
+        working-directory: .github/player-smoke
+        run: npm install --no-audit --no-fund
+
+      - name: Build SourceAdmin and compile provider probe
+        run: |
+          set -Eeuo pipefail
+          mvn -B -ntp clean verify
+          mkdir -p probe/classes
+          MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
+          javac -cp "target/SourceAdmin-1.1.0-rc.1.jar:${MAVEN_CLASSPATH}" -d probe/classes .github/player-smoke/ProviderBackendProbe.java
+          sed "s/__PROVIDER__/${{ matrix.provider }}/g" .github/player-smoke/provider-probe.yml > probe/classes/plugin.yml
+          jar --create --file probe/SourceAdminProviderProbe.jar -C probe/classes .
+
+      - name: Download pinned official provider release
+        if: matrix.provider != 'LiteBans'
+        env:
+          PROVIDER_URL: ${{ matrix.download_url }}
+          PROVIDER_JAR: ${{ matrix.plugin_jar }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p smoke/plugins
+          curl -fL --retry 3 --retry-delay 2 "${PROVIDER_URL}" -o "smoke/plugins/${PROVIDER_JAR}"
+          sha256sum "smoke/plugins/${PROVIDER_JAR}" | tee "smoke/${PROVIDER_JAR}.sha256"
+
+      - name: Explain optional LiteBans test setup
+        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY == ''
+        run: echo "LiteBans real integration is skipped until the private asset repository and read-only token are configured. See docs/litebans-ci-setup.md."
+
+      - name: Download the licensed LiteBans JAR from a private repository
+        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY != ''
+        env:
+          ASSET_REPOSITORY: ${{ vars.LITEBANS_ASSET_REPOSITORY }}
+          ASSET_REF: ${{ vars.LITEBANS_ASSET_REF }}
+          ASSET_PATH: ${{ vars.LITEBANS_ASSET_PATH }}
+          ASSET_TOKEN: ${{ secrets.LITEBANS_ASSET_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          test -n "${ASSET_REPOSITORY}" || { echo "Set Actions variable LITEBANS_ASSET_REPOSITORY to your private asset repository (owner/name)."; exit 1; }
+          test -n "${ASSET_TOKEN}" || { echo "Set Actions secret LITEBANS_ASSET_TOKEN to a read-only token for the private asset repository."; exit 1; }
+          ASSET_REF="${ASSET_REF:-main}"
+          ASSET_PATH="${ASSET_PATH:-LiteBans.jar}"
+          mkdir -p smoke/plugins
+          curl -fL --retry 3 --retry-delay 2 \
+            -H "Authorization: Bearer ${ASSET_TOKEN}" \
+            -H "Accept: application/vnd.github.raw" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${ASSET_REPOSITORY}/contents/${ASSET_PATH}?ref=${ASSET_REF}" \
+            -o "smoke/plugins/LiteBans.jar"
+          echo "c8e310f6b41e6ec7f95192ffbd9b55008ab64cbb76310d60db576f745424053c  smoke/plugins/LiteBans.jar" | sha256sum --check -
+          unzip -p smoke/plugins/LiteBans.jar plugin.yml | grep -Fqx 'version: 2.19.0'
+          sha256sum smoke/plugins/LiteBans.jar | tee smoke/LiteBans.jar.sha256
+
+      - name: Compile LiteBans adapter against the exact licensed 2.19.0 API
+        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY != ''
+        run: |
+          set -Eeuo pipefail
+          MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
+          mkdir -p probe/litebans-abi
+          javac -cp "target/SourceAdmin-1.1.0-rc.1.jar:smoke/plugins/LiteBans.jar:${MAVEN_CLASSPATH}" -d probe/litebans-abi src/main/java/com/sourceadmin/modules/punishments/LiteBansPunishmentBackend.java
+
+      - name: Prepare exact provider acceptance and enable punishment module
+        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
+        env:
+          ACCEPTANCE_KEY: ${{ matrix.acceptance_key }}
+          ACCEPTED_VERSION: ${{ matrix.version }}
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          import os, pathlib, re
+          modules = pathlib.Path("src/main/resources/modules.yml").read_text()
+          updated, count = re.subn(r"(  punishments:\n    enabled: )false", r"\g<1>true", modules, count=1)
+          assert count == 1, "Could not enable punishments module in CI fixture"
+          pathlib.Path("smoke/plugins/SourceAdmin").mkdir(parents=True, exist_ok=True)
+          pathlib.Path("smoke/plugins/SourceAdmin/modules.yml").write_text(updated)
+          punishments = pathlib.Path("src/main/resources/punishments.yml").read_text()
+          key = re.escape(os.environ["ACCEPTANCE_KEY"])
+          updated, count = re.subn(rf'(^  {key}: )""', rf'\g<1>"{os.environ["ACCEPTED_VERSION"]}"', punishments, count=1, flags=re.M)
+          assert count == 1, "Could not set exact provider acceptance version"
+          pathlib.Path("smoke/plugins/SourceAdmin/punishments.yml").write_text(updated)
+          PY
+
+      - name: Start Paper and exercise the official provider adapter with player senders
+        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
+        env:
+          PROVIDER: ${{ matrix.provider }}
+          PROVIDER_VERSION: ${{ matrix.version }}
+          SMOKE_PORT: "25567"
+        run: |
+          set -Eeuo pipefail
+          USER_AGENT="Mine-Source-SourceAdmin-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
+          BUILDS_JSON="$(curl -fsSL -H "User-Agent: ${USER_AGENT}" "https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds")"
+          BUILD_ID="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .id // empty' <<< "${BUILDS_JSON}")"
+          PAPER_URL="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".url // empty' <<< "${BUILDS_JSON}")"
+          PAPER_SHA256="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".checksums.sha256 // empty' <<< "${BUILDS_JSON}")"
+          test -n "${BUILD_ID}" && test -n "${PAPER_URL}" && test -n "${PAPER_SHA256}"
+          curl -fL --retry 3 -H "User-Agent: ${USER_AGENT}" "${PAPER_URL}" -o smoke/paper.jar
+          echo "${PAPER_SHA256}  smoke/paper.jar" | sha256sum --check -
+          cp target/SourceAdmin-1.1.0-rc.1.jar smoke/plugins/
+          cp probe/SourceAdminProviderProbe.jar smoke/plugins/
+          printf 'eula=true\n' > smoke/eula.txt
+          cat > smoke/server.properties <<'EOF'
+          online-mode=false
+          server-port=25567
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          spawn-protection=0
+          enable-rcon=false
+          EOF
+          cd smoke
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          java -Xms512M -Xmx1G -jar paper.jar --nogui <&3 >server.log 2>&1 &
+          SERVER_PID=$!
+          cleanup() {
+            printf 'stop\n' >&3 || true
+            wait "${SERVER_PID}" || true
+          }
+          trap cleanup EXIT
+          for _ in $(seq 1 180); do
+            if grep -q 'Done (' server.log; then break; fi
+            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server.log; exit 1; fi
+            sleep 2
+          done
+          grep -q "Enabling ${PROVIDER} v${PROVIDER_VERSION}" server.log
+          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
+          grep -q "${PROVIDER} adapter enabled after exact version acceptance" server.log
+          printf 'op StaffProbe\n' >&3
+          sleep 2
+          SMOKE_PORT=25567 node ../.github/player-smoke/smoke.mjs --provider
+          grep -q "PROVIDER_BACKEND_PROBE_OK: ${PROVIDER}" server.log
+          if grep -E 'NoClassDefFoundError|Error occurred while enabling SourceAdmin|PROVIDER_BACKEND_PROBE_FAILED' server.log; then
+            exit 1
+          fi
+          echo "REAL_PROVIDER_BACKEND_OK: ${PROVIDER} ${PROVIDER_VERSION} on Paper build ${BUILD_ID}"
+
+      - name: Upload provider integration logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: SourceAdmin-${{ matrix.provider }}-Integration-Logs
+          path: |
+            smoke/server.log
+            smoke/*.sha256
+          if-no-files-found: ignore
+          retention-days: 14
 
   ecosystem-build:
     name: Build ${{ matrix.plugin }} on Java 21

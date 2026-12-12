@@ -113,8 +113,7 @@ public final class ReportService {
                     Placeholders.of("id", String.valueOf(id), "player", reporter.getName(),
                             "target", target.getName(), "reason", draft.reason()));
             plugin.audit().ifPresent(a -> a.log(reporter, "report.create", target.getUniqueId(), "#" + id + " " + draft.reason()));
-            plugin.discord().send("reports", "New report #" + id + ": **" + reporter.getName() + "** reported **"
-                    + target.getName() + "**. Reason: " + draft.reason());
+            plugin.discord().send("reports", "New report #" + id + " submitted. Review details in the in-game Report Center.");
         }));
     }
 
@@ -156,9 +155,8 @@ public final class ReportService {
                     plugin.languages().send(actor, "report.msg.status", Placeholders.of("id", String.valueOf(id),
                             "status", status.name()));
                     plugin.audit().ifPresent(a -> a.log(actor, "report.status", r.targetUuid(), "#" + id + " " + status.name()));
-                    plugin.discord().send("reports", "Report #" + id + " marked **" + status.name()
-                            + "** by **" + actor.getName() + "**. Target: " + r.targetName()
-                            + (note == null ? "" : ". Resolution: " + note));
+                    plugin.discord().send("reports", "Report #" + id + " status changed to " + status.name()
+                            + ". Review details in the in-game Report Center.");
                     if (status == Status.RESOLVED || status == Status.REJECTED || status == Status.DUPLICATE) {
                         notifyReporter(r);
                     }

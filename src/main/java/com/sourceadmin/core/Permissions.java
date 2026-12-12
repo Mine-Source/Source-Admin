@@ -8,6 +8,7 @@ public final class Permissions {
     public static final String SETTINGS_LANGUAGE = "sourceadmin.settings.language";
     public static final String SETTINGS_SOUNDS = "sourceadmin.settings.sounds";
     public static final String MODULES_VIEW = "sourceadmin.modules.view";
+    public static final String MODULES_MANAGE = "sourceadmin.modules.manage";
     public static final String DIAGNOSTICS_VIEW = "sourceadmin.diagnostics.view";
     public static final String RELOAD = "sourceadmin.reload";
     public static final String PLAYER_VIEW = "sourceadmin.player.view";
@@ -49,6 +50,7 @@ public final class Permissions {
     public static final String PUNISH_KICK = "sourceadmin.punishments.kick";
     public static final String PUNISH_WARN = "sourceadmin.punishments.warn";
     public static final String PUNISH_HISTORY = "sourceadmin.punishments.history";
+    public static final String PUNISHMENTS_CONFIGURE = "sourceadmin.punishments.configure";
     public static final String PUNISH_EXEMPT = "sourceadmin.punishments.exempt";
     public static final String PUNISH_NOTIFY = "sourceadmin.punishments.notify";
     public static final String STAFF_MODE = "sourceadmin.staff.mode";
@@ -60,6 +62,8 @@ public final class Permissions {
     public static final String STAFF_NOTIFY = "sourceadmin.staff.notify";
     public static final String REPORT = "sourceadmin.report";
     public static final String REPORT_MANAGE = "sourceadmin.report.manage";
+    public static final String MODERATION_CASES_VIEW = "sourceadmin.moderation.cases.view";
+    public static final String MODERATION_CASES_MANAGE = "sourceadmin.moderation.cases.manage";
     public static final String HELPOP = "sourceadmin.helpop";
     public static final String HELPOP_MANAGE = "sourceadmin.helpop.manage";
     public static final String SUGGEST = "sourceadmin.suggest";
@@ -69,6 +73,10 @@ public final class Permissions {
     public static final String PERMISSIONS_MANAGE = "sourceadmin.permissions.manage";
     public static final String PERMISSIONS_SELF = "sourceadmin.permissions.self";
     public static final String PERMISSIONS_ESCALATE = "sourceadmin.permissions.escalate";
+    public static final String PERMISSIONS_GROUP_CREATE = "sourceadmin.permissions.groups.create";
+    public static final String PERMISSIONS_GROUP_DELETE = "sourceadmin.permissions.groups.delete";
+    public static final String PERMISSIONS_TRACKS_MANAGE = "sourceadmin.permissions.tracks.manage";
+    public static final String PERMISSIONS_CONTEXTS_MANAGE = "sourceadmin.permissions.contexts.manage";
     public static final String SERVER_MANAGE = "sourceadmin.server.manage";
     public static final String SERVER_OPERATORS = "sourceadmin.server.operators";
     public static final String SERVER_RESTART = "sourceadmin.server.restart";

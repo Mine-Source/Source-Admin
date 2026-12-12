@@ -44,7 +44,7 @@ messages:
     worlds: Manages the server worlds
     server: Opens server control
     regions: Manages WorldGuard regions
-    permissions: Manages permissions with LuckPerms
+    permissions: Manages permissions and supported providers
     logs: Browses the audit log
   module-disabled: <red>That module is disabled or unavailable.
   player-offline: <red>That player is not online.
@@ -67,10 +67,130 @@ gui:
   modules:
     title: <dark_blue><bold>Modules and integrations</bold>
   confirm:
+    perms-user-prefix:
+      title: <dark_red><bold>Change player prefix?
+      description:
+        - '<gray>Player: <white>{name}</white>'
+        - '<gray>Prefix: <white>{prefix}</white>'
+        - '<gray>Priority: <white>{priority}</white>'
+    perms-user-suffix:
+      title: <dark_red><bold>Change player suffix?
+      description:
+        - '<gray>Player: <white>{name}</white>'
+        - '<gray>Suffix: <white>{suffix}</white>'
+        - '<gray>Priority: <white>{priority}</white>'
+    perms-user-meta:
+      title: <dark_red><bold>Change player metadata?
+      description:
+        - '<gray>Player: <white>{name}</white>'
+        - '<gray>Key: <white>{meta-key}</white>'
+        - '<gray>Value: <white>{meta-value}</white>'
     arm-name: <gold><bold>Confirm again to execute
     arm-lore:
     - <yellow>This is a high-impact action.
     - <yellow>Click once more to continue.
+    case-create:
+      title: <dark_red><bold>Create moderation case?</bold>
+      description:
+        - '<gray>Report: <white>#{id}</white>'
+        - '<gray>Title: <white>{title}</white>'
+    case-resolve:
+      title: <dark_red><bold>Resolve moderation case?</bold>
+      description:
+        - '<gray>Case: <white>#{id}</white>'
+        - '<gray>Target: <white>{target}</white>'
+    case-attachment:
+      title: <dark_red><bold>Attach evidence to this case?
+      description:
+        - '<gray>Case: <white>#{id}</white>'
+        - '<gray>Label: <white>{label}</white>'
+        - '<gray>URL: <white>{url}</white>'
+    case-close:
+      title: <dark_red><bold>Close moderation case?</bold>
+      description:
+        - '<gray>Case: <white>#{id}</white>'
+        - '<gray>Target: <white>{target}</white>'
+    perms-temp-parent:
+      title: <dark_red><bold>Assign temporary rank?
+      description:
+        - '<gray>Player: <white>{subject}</white>'
+        - '<gray>Group: <white>{group}</white>'
+        - '<gray>Duration: <white>{duration}</white>'
+        - '<gray>Context: <white>{context}</white>'
+    perms-context-add:
+      title: <dark_red><bold>Assign contextual permission?
+      description:
+        - '<gray>Subject: <white>{subject}</white>'
+        - '<gray>Node: <white>{node}={value}</white>'
+        - '<gray>Context: <white>{context}</white>'
+    perms-temp-add:
+      title: <dark_red><bold>Assign temporary node?</bold>
+      description:
+      - '<gray>Subject: <white>{subject}</white>'
+      - '<gray>Node: <white>{node}={value}</white>'
+      - '<gray>Duration: <white>{duration}</white>'
+      - '<gray>Context: <white>{context}</white>'
+    perms-group-create:
+      title: <dark_red><bold>Create group {group}?</bold>
+      description:
+      - <gray>The group will be created in LuckPerms.
+      - <yellow>Requires permission escalation.
+    perms-group-weight:
+      title: <dark_red><bold>Change weight for {name}?</bold>
+      description:
+      - '<gray>New weight: <white>{weight}</white>'
+      - <yellow>A negative value clears explicit weight.
+    perms-group-display:
+      title: <dark_red><bold>Change display name for {name}?</bold>
+      description:
+      - '<gray>New name: <white>{display}</white>'
+      - <yellow>An empty value resets the original name.
+    perms-group-rename:
+      title: <dark_red><bold>Rename group {name}?</bold>
+      description:
+      - '<gray>New name: <white>{new-name}</white>'
+      - <yellow>Members, parent references and tracks are migrated before the old group is removed.
+    perms-group-prefix:
+      title: <dark_red><bold>Change prefix for {name}?
+      description:
+        - '<gray>Prefix: <white>{prefix}</white>'
+        - '<gray>Priority: <white>{priority}</white>'
+    perms-group-suffix:
+      title: <dark_red><bold>Change suffix for {name}?
+      description:
+        - '<gray>Suffix: <white>{suffix}</white>'
+        - '<gray>Priority: <white>{priority}</white>'
+    perms-group-meta:
+      title: <dark_red><bold>Change metadata for {name}?
+      description:
+        - '<gray>Key: <white>{meta-key}</white>'
+        - '<gray>Value: <white>{meta-value}</white>'
+    perms-track-create:
+      title: <dark_red><bold>Create track {track}?
+      description:
+        - <gray>A new rank progression will be created.
+    perms-track-delete:
+      title: <dark_red><bold>Delete track {track}?
+      description:
+        - <red>The complete progression will be deleted.
+    perms-track-group-add:
+      title: <dark_red><bold>Add {group} to {track}?
+      description:
+        - '<gray>Position: <white>{position}</white>'
+    perms-track-group-remove:
+      title: <dark_red><bold>Remove {group} from {track}?
+      description:
+        - <yellow>The group will no longer be part of this progression.
+    perms-group-delete:
+      title: <dark_red><bold>Delete group {name}?</bold>
+      description:
+      - <red>The group will be permanently deleted.
+      - <yellow>Only allowed when it has no members, parent references or tracks.
+    module-toggle:
+      title: <dark_red><bold>Change module {module}?</bold>
+      description:
+      - '<gray>New state: <white>{state}</white>'
+      - <yellow>The change applies immediately.
     reload:
       title: <dark_red><bold>Reload SourceAdmin?</bold>
       description:
@@ -118,10 +238,21 @@ gui:
       description:
       - '<gray>Reason: <white>{reason}</white>'
       - '<gray>Duration: <white>{duration}</white>'
+    maintenance-cancel:
+      title: <dark_red><bold>Cancel maintenance activation?</bold>
+      description:
+      - '<gray><white>{seconds}</white> second(s) remain.'
+      - <yellow>The countdown will stop.
+    punish-command-config:
+      title: <dark_red><bold>Change {provider} command?
+      description:
+        - '<gray>Action: <white>{action}</white>'
+        - '<gray>Command: <white>{command}</white>'
     maintenance:
       title: <dark_red><bold>Change maintenance mode?</bold>
       description:
       - <gray>Players may be kicked or blocked from joining without bypass.
+      - '<gray>Delay: <white>{seconds}</white> second(s).'
     note-delete:
       title: <dark_red><bold>Delete note of {player}?</bold>
       description:
@@ -253,7 +384,21 @@ gui:
   performance:
     title: <dark_blue><bold>Performance</bold>
   perms:
+    ultra:
+      command-unavailable: <red>Could not open UltraPermissions. Check that /uperms is available and that you have SuperAdmin access in that plugin.
     title: <dark_blue><bold>Permissions</bold>
+  punish-provider:
+    title: '<dark_blue><bold>Provider: {provider}</bold>'
+    name: <gold>Verified capabilities
+    lore:
+    - '<gray>UUID punishments: <white>{uuid}</white>'
+    - '<gray>IP punishments: <white>{ip}</white>'
+    - '<gray>Alt detection: <white>{alts}</white>'
+    - '<gray>History: <white>{history}</white>'
+    - '<gray>Revocation metadata: <white>{revocation}</white>'
+    - '<gray>Network synchronization: <white>{network}</white>'
+    - '<gray>Provider enforcement: <white>{enforcement}</white>'
+    - '<gray>Configured commands: <white>{commands}</white>'
   perms-groups:
     title: <dark_blue><bold>LuckPerms groups</bold>
     name: <aqua>{group} <dark_gray>({display})
@@ -419,6 +564,8 @@ gui:
     no-comments: <gray>No comments yet.
   world-detail:
     title: '<dark_blue><bold>World: {world}</bold>'
+  world-gamerules:
+    title: '<dark_blue><bold>World rules: {world}</bold>'
   world-limits:
     title: '<dark_blue><bold>Spawn limits: {world}</bold>'
     name: <aqua>{category}
@@ -450,6 +597,8 @@ gui:
     - ''
     - '<yellow>Left: allow · Right: deny'
     - '<yellow>Shift-click: unset'
+  diagnostics:
+    title: <dark_blue><bold>Server diagnostics
   perms-nodes:
     title: '<dark_blue><bold>Permissions: {name}</bold>'
     name-true: <green>{node}
@@ -471,6 +620,18 @@ gui:
     lore:
     - '<yellow>Left click: promote'
     - '<red>Right click: demote'
+  perms-track-admin:
+    title: <dark_blue><bold>Manage tracks
+    entry: <aqua>{track}
+    entry-lore:
+      - <gray>Edit the ordered ranks in this track.
+      - <yellow>Click to manage
+  perms-track-detail:
+    title: '<dark_blue><bold>Track: {track}</bold>'
+    group: <aqua>{group}
+    group-lore:
+      - <gray>Position in the progression.
+      - <red>Click to remove from track
   perms-registered:
     title: '<dark_blue><bold>Nodes: {query}</bold>'
     name: <white>{node}
@@ -547,6 +708,8 @@ gui:
     - ''
     - <yellow>Click to vote
 modules:
+  msg:
+    changed: '<green>Module <aqua>{module}</aqua>: {state}<green>.'
   audit:
     description: Records administrative actions in the database.
   player-tools:
@@ -562,7 +725,7 @@ modules:
   suggestions:
     description: Suggestions with optional voting.
   world:
-    description: World information, time, weather and PvP settings.
+    description: World information, time, weather, PvP and per-world rules.
   server:
     description: Server control, maintenance, restarts and performance.
   regions:
@@ -572,6 +735,77 @@ modules:
   placeholders:
     description: PlaceholderAPI expansion (needs PlaceholderAPI).
 icons:
+  perms-user-prefix:
+    name: <aqua><bold>Player prefix</bold>
+    lore:
+    - <gray>Set the prefix and its priority.
+  perms-user-suffix:
+    name: <aqua><bold>Player suffix</bold>
+    lore:
+    - <gray>Set the suffix and its priority.
+  perms-user-meta:
+    name: <aqua><bold>Player metadata</bold>
+    lore:
+    - <gray>Set or remove a metadata key.
+  perms-temp-parent:
+    name: <aqua><bold>Temporary rank</bold>
+    lore:
+      - <gray>Assign a group with an expiry.
+      - <gray>Optional context supported.
+  perms-context-add:
+    name: <aqua><bold>Permanent contextual permission</bold>
+    lore:
+      - <gray>Assign a node limited by context.
+      - <gray>Example: world=survival.
+  perms-temp-add:
+    name: <aqua><bold>Temporary / contextual node</bold>
+    lore:
+    - <gray>Assign a node with expiry and optional context.
+    - ''
+    - <yellow>Click to configure
+  perms-group-weight:
+    name: <aqua><bold>Set weight</bold>
+    lore:
+    - <gray>Set the group's priority.
+    - <gray>A negative value clears explicit weight.
+    - ''
+    - <yellow>Click to change
+  perms-group-display:
+    name: <aqua><bold>Display name</bold>
+    lore:
+    - <gray>Set or reset the display alias.
+    - ''
+    - <yellow>Click to change
+  perms-group-rename:
+    name: <gold><bold>Rename group</bold>
+    lore:
+    - <gray>Change the group's identifier.
+    - <gray>Only when it has no references.
+    - ''
+    - <yellow>Click to rename
+  perms-group-delete:
+    name: <red><bold>Delete group</bold>
+    lore:
+    - <gray>Delete a group without references.
+    - <gray>The default group is protected.
+    - ''
+    - <red>Click to delete
+  punish-provider-command:
+    name: <aqua><bold>Configure provider commands</bold>
+    lore:
+      - <gray>Edit command aliases used for execution.
+      - <gray>Applies to the active provider.
+  punish-provider:
+    name: <aqua><bold>Punishment provider</bold>
+    lore:
+    - <gray>View the active provider and its capabilities.
+  perms-group-create:
+    name: <green><bold>Create group</bold>
+    lore:
+    - <gray>Create a new LuckPerms group.
+    - <gray>Use letters, numbers, dot, dash or underscore.
+    - ''
+    - <yellow>Click to create
   main-settings:
     name: <aqua><bold>Settings</bold>
     lore:
@@ -744,8 +978,8 @@ icons:
   main-worlds:
     name: <aqua><bold>Worlds</bold>
     lore:
-    - <gray>Time, weather, difficulty
-    - <gray>and PvP settings.
+    - <gray>Configure time, weather, difficulty,
+    - <gray>PvP and game rules per world.
     - ''
     - <yellow>Click to open
   main-server:
@@ -1458,6 +1692,22 @@ icons:
     - '<gray>Current: <white>{pvp}</white>'
     - ''
     - <yellow>Click to toggle
+  world-gamerules:
+    name: <aqua><bold>World rules</bold>
+    lore:
+    - <gray>View and edit all registered
+    - <gray>rules for this world.
+    - ''
+    - <yellow>Click to open
+  world-gamerule:
+    name: <aqua><bold>{rule}</bold>
+    lore:
+    - '<gray>Key: <white>{key}</white>'
+    - '<gray>Type: <white>{type}</white>'
+    - '<gray>Current: <white>{value}</white>'
+    - '<gray>Default: <white>{default}</white>'
+    - ''
+    - <yellow>Click to edit
   world-limits:
     name: <aqua><bold>Spawn limits</bold>
     lore:
@@ -1615,6 +1865,13 @@ icons:
     - <gray>Type a name in chat.
     - ''
     - <red>Asks confirmation
+  perms-ultra:
+    name: <aqua><bold>UltraPermissions</bold>
+    lore:
+    - <gray>Opens its native administration interface.
+    - <gray>UltraPermissions owns management and persistence.
+    - ''
+    - <yellow>Click to open
   perms-online:
     name: <aqua><bold>Online players</bold>
     lore:
@@ -1671,6 +1928,22 @@ icons:
     - <gray>Promote or demote the user.
     - ''
     - <yellow>Click to open
+  perms-tracks-admin:
+    name: <aqua><bold>Manage tracks</bold>
+    lore:
+      - <gray>Create tracks and order groups.
+  perms-track-create:
+    name: <green><bold>Create track</bold>
+    lore:
+      - <gray>Create a rank progression.
+  perms-track-add-group:
+    name: <aqua><bold>Add group</bold>
+    lore:
+      - <gray>Add a group at a position.
+  perms-track-delete:
+    name: <red><bold>Delete track</bold>
+    lore:
+      - <gray>Delete this rank progression.
   perms-parent-add:
     name: <aqua><bold>Add parent group</bold>
     lore:
@@ -1851,6 +2124,9 @@ player:
     restored: <green>Inventory of <aqua>{player}</aqua> restored.
     already-restored: <red>That snapshot was already restored.
 punish:
+  provider:
+    command-invalid: <red>Invalid action or command alias.
+    command-saved: <green>Provider command alias saved.
   msg:
     self: <red>You cannot punish yourself.
     exempt: <red><aqua>{player}</aqua> cannot be punished.
@@ -2018,6 +2294,9 @@ world:
     time: <green>Time of <aqua>{world}</aqua> set to <white>{value}</white>.
     weather: '<green>Weather of <aqua>{world}</aqua>: <white>{value}</white>.'
     pvp: '<green>PvP in <aqua>{world}</aqua>: <white>{value}</white>.'
+    gamerule-invalid: <red>Invalid value. Use true/false or an integer according to the rule type.
+    gamerule-unavailable: <red>This rule is unavailable for this world or current configuration.
+    gamerule-set: '<green>Rule <white>{rule}</white> in <aqua>{world}</aqua> set to <white>{value}</white>.'
     spawn-limit: '<green>Spawn limit in <aqua>{world}</aqua>: <white>{value}</white> (until restart).'
 server:
   msg:
@@ -2053,6 +2332,12 @@ maintenance:
     <gray>The server is under maintenance.
 
     Please come back later.'
+  countdown:
+    invalid-delay: <red>Delay must be a number between 0 and 3600 seconds.
+    broadcast: <yellow>The server will enter maintenance in <white>{seconds}</white> second(s).
+    bossbar: <gold>Maintenance in {seconds}s
+    cancelled: <green>Maintenance countdown cancelled.
+    cancelled-broadcast: <yellow>Maintenance activation was cancelled.
   msg:
     'on': <yellow>Maintenance enabled. Players without bypass were removed.
     'off': <green>Maintenance disabled.
@@ -2067,6 +2352,9 @@ perms:
     self-group: <red>You cannot edit a group that contributes to your own permissions.
     context-readonly: <yellow>Contextual and temporary nodes are read-only here to prevent accidental global changes.
     escalation: <red>You cannot grant <white>{node}</white> because you do not have it yourself.
+    invalid-context: <red>Invalid context. Use key=value without spaces.
+    invalid-group: <red>Invalid, duplicate group name or invalid weight.
+    group-in-use: '<red>Cannot change this group: it still has members, inheritance references or track membership.'
     invalid-node: <red>Invalid permission node.
     no-group: <red>The group <white>{group}</white> does not exist.
 logs:
@@ -2075,7 +2363,28 @@ logs:
     detail: '<dark_gray>[<aqua>Log #{id}</aqua>]</dark_gray> <gray>{date} · actor <white>{actor}</white> ({actor-uuid}) · <white>{action}</white> · target {target} · {details}'
     exported: <green>Exported <white>{count}</white> row(s) to <white>{file}</white>.
 prompts:
+  perms-temp-parent: <yellow>Type <white>group duration [key=value]</white>, e.g. <white>vip 7d world=survival</white>.
+  perms-user-prefix: <yellow>Type <white>priority|prefix</white> (prefix alone uses priority 100; empty clears it).
+  perms-user-suffix: <yellow>Type <white>priority|suffix</white> (suffix alone uses priority 100; empty clears it).
+  perms-user-meta: <yellow>Type <white>key=value</white> (empty value removes it).
+  punish-provider-command: "<yellow>Type <white>action command</white> (use <white>default</white> to restore), e.g. <white>ban litebans:ban</white>. For LibertyBans: <white>ban libertybans:libertybans ban</white>."
+  moderation-case-title: <yellow>Enter a case title (1–100 characters).
+  moderation-case-attachment: <yellow>Enter <white>label|https://screenshot-link</white>. The server cannot capture a player's local screen.
+  moderation-case-note: <yellow>Enter a private investigation note (maximum 2000 characters).
+  moderation-case-resolution: <yellow>Describe the resolution or reason for closing.
+  perms-temp: <yellow>Type <white>node true|false duration [key=value]</white>, e.g. <white>essentials.fly true 7d world=survival</white>.
+  perms-context-add: <yellow>Type <white>node true|false key=value</white>, e.g. <white>essentials.fly true world=survival</white>.
+  perms-group-weight: <yellow>Type an integer between <white>-1000000</white> and <white>1000000</white> (negative clears the weight).
+  perms-group-display: <yellow>Type the display name; empty resets the original.
+  perms-group-rename: <yellow>Type the new group identifier (letters, numbers, dot, dash or underscore).
+  perms-track-name: <yellow>Enter the new track name.
+  perms-track-add-group: <yellow>Enter <white>group</white> or <white>group|position</white> (position starts at 1).
+  perms-group-prefix: <yellow>Type <white>priority|prefix</white> (e.g. <white>100|[Admin]</white>). Empty removes the prefix.
+  perms-group-suffix: <yellow>Type <white>priority|suffix</white> (e.g. <white>100|★</white>). Empty removes the suffix.
+  perms-group-meta: <yellow>Type <white>key=value</white>. An empty value removes that metadata key.
+  maintenance-delay: "<yellow>Enter the delay in seconds (0–3600). Configured default: <white>{default}</white>."
   announcement: <yellow>Type the announcement to broadcast.
+  world-gamerule: '<yellow>Rule <white>{rule}</white> in <white>{world}</white>. Enter <white>true/false</white> or an integer according to its type. Enter <white>default</white> to restore the default value. Current: <white>{value}</white>.'
   filter-player: <yellow>Type the name of the reported player to filter by.
   helpop-message: <yellow>Describe what you need help with.
   helpop-reply: <yellow>Type your reply.
@@ -2135,6 +2444,10 @@ profile:
 
 diagnostics:
   gui:
+    button: <gold>Server diagnostics
+    button-lore:
+      - <gray>Platform, memory, database,
+      - <gray>modules and integrations status.
     platform: '<gray>Server: <white>{value}'
     java: '<gray>Java: <white>{value}'
     memory: '<gray>JVM memory: <white>{used}</white> / {max} MB'
@@ -2149,3 +2462,61 @@ diagnostics:
     checked: '<gray>Last checked: <white>{checked}'
     capabilities:
     - '<gray>Capabilities: <white>{capabilities}'
+    perms-temp-add:
+      title: <dark_red><bold>Assign temporary node?</bold>
+      description:
+      - '<gray>Subject: <white>{subject}</white>'
+      - '<gray>Node: <white>{node}={value}</white>'
+      - '<gray>Duration: <white>{duration}</white>'
+      - '<gray>Context: <white>{context}</white>'
+
+moderation:
+  case:
+    msg:
+      done: <green>Moderation case operation completed.
+      failed: <red>The moderation case operation could not be completed.
+      invalid: <red>Invalid moderation case data.
+      not-found: <red>This moderation case no longer exists.
+      resolution-required: <red>Enter a resolution before closing the case.
+      attachment-invalid: <red>Use a label and a valid HTTPS URL separated by |.
+      attachment-added: <green>Screenshot or evidence link attached to the case.
+      no-attachments: <yellow>This case has no attached screenshots.
+      attachments-title: "<gold>Attached evidence: {count}"
+    gui:
+      queue-button: <gold>Moderation cases
+      queue-lore: <gray>Investigation and follow-up cases.
+      queue-title: <dark_blue><bold>Moderation cases
+      entry: '<aqua>#{id}</aqua> <white>{title}</white> · {target}'
+      entry-lore:
+        - '<gray>Status: <white>{status}</white>'
+        - '<gray>Assigned: <white>{assigned}</white>'
+        - '<gray>Linked reports: <white>{reports}</white>'
+        - '<gray>Updated: <white>{date}</white>'
+      detail-title: <dark_gray>Case #{id}
+      info: '<gold>Case #{id} · {target}'
+      info-lore:
+        - '<gray>Title: <white>{title}</white>'
+        - '<gray>Status: <white>{status}</white>'
+        - '<gray>Assigned: <white>{assigned}</white>'
+        - '<gray>Created by: <white>{created-by}</white>'
+        - '<gray>Linked reports: <white>{reports}</white>'
+        - '<gray>Resolution: <white>{resolution}</white>'
+      create: <gold>Create case
+      create-lore: <gray>Link this report to an investigation case.
+      assign: <gold>Assign case to me
+      assign-lore: <gray>Take responsibility for this case.
+      note: <gold>Add private note
+      note-lore: <gray>Save internal information for the staff team.
+      resolve: <green>Resolve case
+      resolve-lore: <gray>Record the case resolution.
+      close: <red>Close case
+      close-lore: <gray>Close the case with a note.
+      evidence: <gold>Linked report
+      evidence-lore: <gray>Open the report attached as evidence.
+      attach: <gold>Attach screenshot
+      attach-lore: <gray>Link an externally hosted screenshot using HTTPS.
+      attachments: <gold>View attached screenshots
+      attachments-lore: <gray>Send private evidence links to staff chat.
+      notes-title: <gold>Investigation notes
+      no-notes: <gray>This case has no notes yet.
+      note-line: '<gray>{date} · <white>{author}</white>: {text}'

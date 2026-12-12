@@ -22,6 +22,16 @@ public final class PermissionsMenu extends Menu {
 
     @Override
     protected void build() {
+        var ultraPermissions = plugin.integrations().find("UltraPermissions");
+        if (ultraPermissions != null && ultraPermissions.status() == com.sourceadmin.integrations.IntegrationManager.Status.DETECTED) {
+            item("ultra-permissions", "perms-ultra", Placeholders.EMPTY, 16, "navigate",
+                    Permissions.PERMISSIONS_MANAGE, click -> {
+                        boolean dispatched = viewer.performCommand("uperms");
+                        if (!dispatched) {
+                            plugin.languages().send(viewer, "perms.ultra.command-unavailable");
+                        }
+                    });
+        }
         if (!module("permissions")) {
             back(22);
             return;

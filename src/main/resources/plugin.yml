@@ -4,7 +4,7 @@ version: '${project.version}'
 api-version: '1.21'
 authors: [SourceAdmin]
 description: Advanced administration and staff management plugin
-softdepend: [PlaceholderAPI, LuckPerms, CoreProtect, LiteBans, AdvancedBan, LibertyBans]
+softdepend: [PlaceholderAPI, LuckPerms, CoreProtect, LiteBans, AdvancedBan, LibertyBans, UltraPermissions, Vault, WorldGuard]
 libraries:
   - org.xerial:sqlite-jdbc:${sqlite.version}
 
@@ -42,13 +42,14 @@ commands:
 
 permissions:
   sourceadmin.admin:
-    description: Grants every SourceAdmin administrative permission
+    description: Grants SourceAdmin administration except separately controlled self-edit and privilege-escalation permissions
     default: op
     children:
       sourceadmin.menu: true
       sourceadmin.settings.language: true
       sourceadmin.settings.sounds: true
       sourceadmin.modules.view: true
+      sourceadmin.modules.manage: true
       sourceadmin.diagnostics.view: true
       sourceadmin.reload: true
       sourceadmin.player.view: true
@@ -90,6 +91,7 @@ permissions:
       sourceadmin.punishments.kick: true
       sourceadmin.punishments.warn: true
       sourceadmin.punishments.history: true
+      sourceadmin.punishments.configure: true
       sourceadmin.punishments.exempt: true
       sourceadmin.punishments.notify: true
       sourceadmin.staff.mode: true
@@ -100,11 +102,17 @@ permissions:
       sourceadmin.staff.list: true
       sourceadmin.staff.notify: true
       sourceadmin.report.manage: true
+      sourceadmin.moderation.cases.view: true
+      sourceadmin.moderation.cases.manage: true
       sourceadmin.helpop.manage: true
       sourceadmin.suggest.manage: true
       sourceadmin.world.view: true
       sourceadmin.world.manage: true
       sourceadmin.permissions.manage: true
+      sourceadmin.permissions.groups.create: true
+      sourceadmin.permissions.groups.delete: true
+      sourceadmin.permissions.tracks.manage: true
+      sourceadmin.permissions.contexts.manage: true
       sourceadmin.server.manage: true
       sourceadmin.server.operators: true
       sourceadmin.server.restart: true
@@ -203,6 +211,9 @@ permissions:
   sourceadmin.modules.view:
     description: "View modules and integrations"
     default: false
+  sourceadmin.modules.manage:
+    description: "Enable or disable SourceAdmin modules from the GUI"
+    default: op
   sourceadmin.diagnostics.view:
     description: "View server and integration diagnostics"
     default: false
@@ -326,6 +337,9 @@ permissions:
   sourceadmin.punishments.history:
     description: "View punishment history"
     default: false
+  sourceadmin.punishments.configure:
+    description: "Edit provider-specific punishment command aliases"
+    default: op
   sourceadmin.punishments.exempt:
     description: "Cannot be punished"
     default: false
@@ -359,6 +373,12 @@ permissions:
   sourceadmin.report.manage:
     description: "Manage reports"
     default: false
+  sourceadmin.moderation.cases.view:
+    description: "View moderation case queues and timelines"
+    default: false
+  sourceadmin.moderation.cases.manage:
+    description: "Create, assign, comment on and resolve moderation cases"
+    default: op
   sourceadmin.helpop:
     description: "Create HelpOP requests"
     default: true
@@ -384,8 +404,20 @@ permissions:
     description: "Edit own permissions"
     default: false
   sourceadmin.permissions.escalate:
-    description: "Grant permissions you do not have"
-    default: false
+    description: "Allow permission changes that can grant elevated access"
+    default: op
+  sourceadmin.permissions.groups.create:
+    description: "Create LuckPerms groups"
+    default: op
+  sourceadmin.permissions.groups.delete:
+    description: "Rename and delete LuckPerms groups"
+    default: op
+  sourceadmin.permissions.tracks.manage:
+    description: "Manage LuckPerms tracks and rank progression"
+    default: op
+  sourceadmin.permissions.contexts.manage:
+    description: "Assign contextual LuckPerms permissions"
+    default: op
   sourceadmin.server.manage:
     description: "Manage server settings"
     default: false

@@ -1,0 +1,5 @@
+name: SourceAdminLuckPermsProbe
+version: 1.0.0
+main: com.minesource.sourceadminprobe.LuckPermsBridgeProbe
+api-version: '1.21'
+depend: [LuckPerms, SourceAdmin]

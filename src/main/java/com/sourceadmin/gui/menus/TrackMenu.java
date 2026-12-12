@@ -49,7 +49,7 @@ public final class TrackMenu extends PaginatedMenu<String> {
 
     @Override
     protected String entryPermission() {
-        return Permissions.PERMISSIONS_MANAGE;
+        return Permissions.PERMISSIONS_TRACKS_MANAGE;
     }
 
     @Override
@@ -57,7 +57,7 @@ public final class TrackMenu extends PaginatedMenu<String> {
         boolean up = !click.type().isRightClick();
         plugin.service(PermissionService.class).ifPresent(service ->
                 plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, up ? "perms-promote" : "perms-demote",
-                        Placeholders.of("track", track, "subject", subject.name()), Permissions.PERMISSIONS_MANAGE,
+                        Placeholders.of("track", track, "subject", subject.name()), Permissions.PERMISSIONS_TRACKS_MANAGE,
                         p -> service.promote(p, subject, track, up, () -> { }))));
     }
 }

@@ -154,7 +154,9 @@ public final class StaffService {
         }
         plugin.languages().send(actor, on ? "staff.msg.frozen" : "staff.msg.unfrozen",
                 Placeholders.of("player", target.getName()));
-        plugin.languages().send(target, on ? "staff.msg.you-frozen" : "staff.msg.you-unfrozen");
+        if (!actor.equals(target)) {
+            plugin.languages().send(target, on ? "staff.msg.you-frozen" : "staff.msg.you-unfrozen");
+        }
         plugin.audit().ifPresent(a -> a.log(actor, "staff.freeze", target.getUniqueId(), String.valueOf(on)));
     }
 
@@ -187,8 +189,9 @@ public final class StaffService {
                 player.sendMessage(line);
             }
         }
+        // Staff chat is restricted to staff-permission holders and the trusted server console.
+        // Never forward private staff conversations to an external webhook.
         plugin.getServer().getConsoleSender().sendMessage(line);
-        plugin.discord().send("staff-chat", "[Staff] " + sender.getName() + ": " + message);
     }
 
     // ------------------------------------------------------------------ staff mode
@@ -199,6 +202,11 @@ public final class StaffService {
 
     public boolean isRecovering(UUID uuid) {
         return recovering.contains(uuid);
+    }
+
+    /** Locks gameplay while a staff-mode snapshot is being saved or restored. */
+    public boolean isTransitioning(UUID uuid) {
+        return entering.contains(uuid) || recovering.contains(uuid);
     }
 
     public boolean isTool(ItemStack item) {

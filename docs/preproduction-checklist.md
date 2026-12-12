@@ -14,7 +14,7 @@ Esta lista es la puerta de aceptación manual antes de producción. CI demuestra
 
 - [ ] Probar en Paper **1.21.11** y Java **21**, con copia completa del servidor y de `plugins/SourceAdmin/`.
 - [ ] Confirmar que una instalación nueva crea archivos YAML, SQLite y copias de seguridad sin errores.
-- [ ] Confirmar que las migraciones llegan a schema version **7** y son idempotentes.
+- [ ] Confirmar que las migraciones llegan a schema version **9** y son idempotentes.
 - [ ] Confirmar que los registros antiguos de sanciones se conservan en `legacy_punishments` y que no queda una tabla activa `punishments` ni un backend nativo de sanciones.
 - [ ] Reiniciar dos veces y comprobar que no se duplican registros ni backups fuera de la política de retención.
 - [ ] Verificar que SQLite y las tareas asíncronas no bloquean el hilo principal.
@@ -127,3 +127,18 @@ Folia, dashboard web, bot de Discord y adaptadores universales de sanciones no f
 - [ ] Con SourceGames instalado, mientras un jugador esté inscrito o en una partida, SourceAdmin bloquea cambios de estado/inventario que el snapshot del juego restauraría.
 - [ ] Al salir de la inscripción o terminar/restaurar la partida, el marcador se retira y SourceAdmin vuelve a permitir las acciones.
 - [ ] Reportes, notas, sanciones y consultas de historial siguen disponibles durante la partida.
+
+
+## Evidencia automatizada CI — 12 de diciembre de 2026
+
+La ejecución de integración de la rama `work/sourceadmin-notification-routing-final` (Paper 1.21.11 build 132, Java 21) terminó correctamente:
+
+- `mvn clean verify`: 66 pruebas, 0 fallos, 0 errores, 0 omitidas.
+- Smoke independiente de Paper: correcto; SourceAdmin funcionó sin SourceChat ni proveedor de sanciones. Clientes de prueba verificaron GUI, recuperación de Staff Mode, reportes, HelpOP, sugerencias, chat privado y persistencia SQLite tras reinicio.
+- LuckPerms 5.5.95: probe de API real aprobado.
+- AdvancedBan 2.3.0: integración real aprobada con jugadores staff/objetivo conectados.
+- LibertyBans 1.1.4: integración real aprobada con jugadores staff/objetivo conectados.
+- Soak automatizado de 15 minutos: cuatro clientes, 30 ciclos de escritura, 32 muestras TPS, 16 MSPT, 18 RSS y 54 heap. Pico RSS 1287.7 MiB y heap usado 582.3 MiB. Tras reinicio: 5 sugerencias, 1 reporte y 3 tickets HelpOP conservados.
+- LiteBans 2.19.0: **pendiente**. El job real se omitió porque faltan `LITEBANS_ASSET_REPOSITORY` y el secreto `LITEBANS_ASSET_TOKEN`. El test stub de API ausente no cuenta como integración real.
+
+Esta evidencia automatizada no marca como completadas las verificaciones manuales que siguen en las secciones anteriores. No se ha validado una configuración de producción exacta ni una prueba de varias horas/días.

@@ -1,8 +1,16 @@
 package com.sourceadmin.core;
 
 import com.sourceadmin.SourceAdmin;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -13,24 +21,18 @@ import java.util.logging.Level;
 /** Registers modules and enables/disables them according to modules.yml. Main thread only. */
 public final class ModuleManager {
 
-    public record ModuleInfo(String id, boolean active, boolean available) {
-    }
+    public record ModuleInfo(String id, boolean active, boolean available) { }
 
     private static final class Entry {
         private final AdminModule module;
         private boolean active;
-
-        private Entry(AdminModule module) {
-            this.module = module;
-        }
+        private Entry(AdminModule module) { this.module = module; }
     }
 
     private final SourceAdmin plugin;
     private final Map<String, Entry> modules = new LinkedHashMap<>();
 
-    public ModuleManager(SourceAdmin plugin) {
-        this.plugin = plugin;
-    }
+    public ModuleManager(SourceAdmin plugin) { this.plugin = plugin; }
 
     public void register(AdminModule module) {
         java.util.Objects.requireNonNull(module, "module");
@@ -38,9 +40,7 @@ public final class ModuleManager {
         if (id == null || !id.matches("[a-z][a-z0-9_-]{0,31}")) {
             throw new IllegalArgumentException("Invalid module id: " + id);
         }
-        if (modules.containsKey(id)) {
-            throw new IllegalStateException("Duplicate module id: " + id);
-        }
+        if (modules.containsKey(id)) throw new IllegalStateException("Duplicate module id: " + id);
         modules.put(id, new Entry(module));
     }
 
@@ -50,16 +50,78 @@ public final class ModuleManager {
         for (Entry entry : modules.values()) {
             boolean wanted = cfg.getBoolean("modules." + entry.module.id() + ".enabled", true);
             if (wanted && !entry.module.available()) {
-                if (entry.active) {
-                    stop(entry);
-                }
+                if (entry.active) stop(entry);
                 continue;
             }
-            if (wanted && !entry.active) {
-                start(entry);
-            } else if (!wanted && entry.active) {
-                stop(entry);
+            if (wanted && !entry.active) start(entry);
+            else if (!wanted && entry.active) stop(entry);
+        }
+    }
+
+    /**
+     * Changes a module live from the administration GUI. The configuration is written to a
+     * sibling temporary file and atomically replaced before lifecycle callbacks run. If startup
+     * fails, the old persisted setting is restored; unavailable modules cannot be enabled.
+     */
+    public boolean setEnabled(CommandSender actor, String id, boolean enabled) {
+        if (!plugin.permissions().require(actor, Permissions.MODULES_MANAGE)) return false;
+        Entry entry = modules.get(id);
+        if (entry == null || (enabled && !entry.module.available())) return false;
+        if (entry.active == enabled) return true;
+
+        FileConfiguration cfg = plugin.configuration().get("modules.yml");
+        String path = "modules." + id + ".enabled";
+        boolean previous = cfg.getBoolean(path, true);
+        cfg.set(path, enabled);
+        try {
+            persistModules(cfg);
+        } catch (IOException ex) {
+            cfg.set(path, previous);
+            plugin.getLogger().log(Level.SEVERE, "Could not persist modules.yml; module '" + id + "' was not changed.", ex);
+            plugin.languages().send(actor, "messages.internal-error");
+            return false;
+        }
+
+        if (enabled) start(entry); else stop(entry);
+        boolean applied = entry.active == enabled;
+        if (!applied) {
+            cfg.set(path, previous);
+            try {
+                persistModules(cfg);
+                if (previous) start(entry); else stop(entry);
+            } catch (IOException ex) {
+                plugin.getLogger().log(Level.SEVERE,
+                        "Could not roll back modules.yml after lifecycle failure for '" + id + "'.", ex);
             }
+            plugin.languages().send(actor, "messages.internal-error");
+            return false;
+        }
+
+        plugin.audit().ifPresent(a -> a.log(actor, "modules.toggle", null, id + "=" + enabled));
+        plugin.languages().send(actor, "modules.msg.changed",
+                com.sourceadmin.utilities.Placeholders.of("module", id,
+                        "state", plugin.languages().template(actor instanceof org.bukkit.entity.Player p ? p : null,
+                                enabled ? "gui.state.on" : "gui.state.off")));
+        return true;
+    }
+
+    private void persistModules(FileConfiguration cfg) throws IOException {
+        File targetFile = new File(plugin.getDataFolder(), "modules.yml");
+        Path target = targetFile.toPath().toAbsolutePath();
+        Path parent = target.getParent();
+        if (parent != null) Files.createDirectories(parent);
+        Path temporary = Files.createTempFile(parent, "modules-", ".yml.tmp");
+        boolean moved = false;
+        try {
+            cfg.save(temporary.toFile());
+            try {
+                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ex) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+            moved = true;
+        } finally {
+            if (!moved) Files.deleteIfExists(temporary);
         }
     }
 
@@ -87,11 +149,7 @@ public final class ModuleManager {
     public void disableAll() {
         List<Entry> reversed = new ArrayList<>(modules.values());
         Collections.reverse(reversed);
-        for (Entry entry : reversed) {
-            if (entry.active) {
-                stop(entry);
-            }
-        }
+        for (Entry entry : reversed) if (entry.active) stop(entry);
     }
 
     public boolean isActive(String id) {

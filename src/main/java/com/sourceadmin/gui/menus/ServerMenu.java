@@ -6,13 +6,12 @@ import com.sourceadmin.gui.Menu;
 import com.sourceadmin.modules.server.MaintenanceService;
 import com.sourceadmin.modules.server.ServerService;
 import com.sourceadmin.modules.server.ShutdownService;
-import com.sourceadmin.modules.world.WorldService.Weather;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.entity.Player;
 
 import java.util.function.Consumer;
 
-/** Server control hub. Settings apply to every overworld-type world. */
+/** Server control hub. World settings are managed individually from the world selector. */
 public final class ServerMenu extends Menu {
 
     public ServerMenu(SourceAdmin plugin, Player viewer, Menu parent) {
@@ -39,16 +38,9 @@ public final class ServerMenu extends Menu {
         }
         Placeholders none = Placeholders.EMPTY;
         String manage = Permissions.SERVER_MANAGE;
-        item("time-day", "time-day", none, 10, "navigate", manage, act(s -> s.setTimeAll(viewer, 1000L, "day")));
-        item("time-night", "time-night", none, 11, "navigate", manage, act(s -> s.setTimeAll(viewer, 13000L, "night")));
-        item("weather-clear", "weather-clear", none, 12, "navigate", manage, act(s -> s.setWeatherAll(viewer, Weather.CLEAR)));
-        item("weather-rain", "weather-rain", none, 13, "navigate", manage, act(s -> s.setWeatherAll(viewer, Weather.RAIN)));
-        item("weather-thunder", "weather-thunder", none, 14, "navigate", manage, act(s -> s.setWeatherAll(viewer, Weather.THUNDER)));
-        item("difficulty", "server-difficulty", none, 15, "navigate", manage, act(s -> s.cycleDifficultyAll(viewer)));
-        item("pvp", "server-pvp", none, 16, "toggle", manage, act(s -> s.togglePvpAll(viewer)));
+        item("worlds", "main-worlds", none, 10, "navigate", Permissions.WORLD_VIEW,
+                click -> plugin.menus().open(viewer, new WorldMenu(plugin, viewer, this)));
 
-        item("gamerules", "server-gamerules", none, 19, "navigate", manage,
-                click -> plugin.menus().open(viewer, new GameRulesMenu(plugin, viewer, this)));
         item("whitelist", "server-whitelist", none, 20, "navigate", manage,
                 click -> plugin.menus().open(viewer, new WhitelistMenu(plugin, viewer, this)));
         item("operators", "server-operators", none, 21, "navigate", Permissions.SERVER_OPERATORS,
@@ -59,14 +51,43 @@ public final class ServerMenu extends Menu {
 
         MaintenanceService maintenance = plugin.service(MaintenanceService.class).orElse(null);
         if (maintenance != null) {
-            item("maintenance", "server-maintenance", Placeholders.EMPTY.withRaw("state",
-                            plugin.languages().template(viewer, maintenance.enabled() ? "gui.state.on" : "gui.state.off")),
-                    23, "toggle", Permissions.SERVER_MAINTENANCE, click ->
-                    plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance",
-                            Placeholders.EMPTY, Permissions.SERVER_MAINTENANCE, p -> {
-                                maintenance.toggle(p);
-                                render();
-                            })));
+            if (maintenance.countdownRunning()) {
+                item("cancel-countdown", "server-cancel", Placeholders.of("seconds",
+                                String.valueOf(maintenance.countdownRemaining())),
+                        23, "toggle", Permissions.SERVER_MAINTENANCE, click ->
+                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance-cancel",
+                                Placeholders.of("seconds", String.valueOf(maintenance.countdownRemaining())),
+                                Permissions.SERVER_MAINTENANCE, p -> {
+                                    maintenance.cancelCountdown(p);
+                                    render();
+                                })));
+            } else {
+                item("maintenance", "server-maintenance", Placeholders.EMPTY.withRaw("state",
+                                plugin.languages().template(viewer, maintenance.enabled() ? "gui.state.on" : "gui.state.off")),
+                        23, "toggle", Permissions.SERVER_MAINTENANCE, click -> {
+                            int configuredDelay = Math.max(0, Math.min(3600,
+                                    plugin.configuration().get("server.yml").getInt("maintenance.countdown-seconds", 30)));
+                            plugin.prompts().ask(viewer, "prompts.maintenance-delay",
+                                    Placeholders.of("default", String.valueOf(configuredDelay)), input -> {
+                                        final int delay;
+                                        try { delay = Integer.parseInt(input.trim()); }
+                                        catch (NumberFormatException ex) {
+                                            plugin.languages().send(viewer, "maintenance.countdown.invalid-delay");
+                                            return;
+                                        }
+                                        if (delay < 0 || delay > 3600) {
+                                            plugin.languages().send(viewer, "maintenance.countdown.invalid-delay");
+                                            return;
+                                        }
+                                        Placeholders delayInfo = Placeholders.of("seconds", String.valueOf(delay));
+                                        plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance",
+                                                delayInfo, Permissions.SERVER_MAINTENANCE, actor -> {
+                                                    maintenance.startCountdown(actor, delay);
+                                                    render();
+                                                }));
+                                    });
+                        });
+            }
         }
         item("commands", "server-commands", none, 24, "navigate", Permissions.SERVER_COMMANDS,
                 click -> plugin.menus().open(viewer, new CommandCenterMenu(plugin, viewer, this)));

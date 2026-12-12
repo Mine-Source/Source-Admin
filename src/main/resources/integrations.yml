@@ -5,7 +5,13 @@ integrations:
     enabled: true
   LuckPerms:
     enabled: true
+  UltraPermissions:
+    enabled: true
   CoreProtect:
+    enabled: true
+  Vault:
+    enabled: true
+  WorldGuard:
     enabled: true
   LiteBans:
     enabled: true

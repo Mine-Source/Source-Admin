@@ -70,6 +70,13 @@ public final class ProfileMenu extends Menu {
                     plugin.languages().components(viewer, "coreprotect.gui.button-lore", Placeholders.EMPTY));
             put(22, history, new MenuButton(click -> CoreProtectHistoryMenu.open(plugin, viewer, this, target), Permissions.COREPROTECT_LOOKUP, "navigate"));
         }
+        if (plugin.permissions().has(viewer, Permissions.MODERATION_CASES_VIEW)) {
+            put(24, plugin.icons().simple(Material.WRITABLE_BOOK,
+                    plugin.languages().component(viewer, "moderation.case.gui.queue-button"),
+                    plugin.languages().components(viewer, "moderation.case.gui.queue-lore", Placeholders.EMPTY)),
+                    new MenuButton(click -> ModerationCasesMenu.open(plugin, viewer, this),
+                            Permissions.MODERATION_CASES_VIEW, "navigate"));
+        }
         back(31);
     }
 }

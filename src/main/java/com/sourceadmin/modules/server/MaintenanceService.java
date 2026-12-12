@@ -3,7 +3,12 @@ package com.sourceadmin.modules.server;
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
+import org.bukkit.Bukkit;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
 import org.bukkit.command.CommandSender;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -26,6 +31,10 @@ public final class MaintenanceService {
     private final SourceAdmin plugin;
     private final File stateFile;
     private volatile boolean enabled;
+    private BukkitTask countdownTask;
+    private BossBar countdownBar;
+    private int countdownRemaining;
+    private CommandSender countdownActor;
 
     public MaintenanceService(SourceAdmin plugin) {
         this.plugin = plugin;
@@ -54,11 +63,110 @@ public final class MaintenanceService {
         return enabled;
     }
 
-    public void toggle(CommandSender actor) {
-        if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE)) {
+    public boolean countdownRunning() {
+        return countdownTask != null;
+    }
+
+    public int countdownRemaining() {
+        return countdownRunning() ? countdownRemaining : 0;
+    }
+
+    public void showCountdown(Player player) {
+        if (countdownRunning() && countdownBar != null) countdownBar.addPlayer(player);
+    }
+
+    public void stop() {
+        clearCountdown();
+    }
+
+    /** Starts a configurable maintenance countdown; zero seconds means immediate activation. */
+    public void startCountdown(CommandSender actor) {
+        int configured = Math.max(0, Math.min(3600,
+                plugin.configuration().get("server.yml").getInt("maintenance.countdown-seconds", 30)));
+        startCountdown(actor, configured);
+    }
+
+    /** Starts a GUI-selected delay; 0 activates immediately and values above one hour are rejected. */
+    public void startCountdown(CommandSender actor, int seconds) {
+        if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE) || enabled || countdownRunning()) return;
+        if (seconds < 0 || seconds > 3600) {
+            plugin.languages().send(actor, "maintenance.countdown.invalid-delay");
             return;
         }
+        if (seconds == 0) {
+            toggle(actor);
+            return;
+        }
+        countdownActor = actor;
+        countdownRemaining = seconds;
+        countdownBar = Bukkit.createBossBar("", BarColor.YELLOW, BarStyle.SOLID);
+        countdownBar.setVisible(true);
+        for (Player player : plugin.getServer().getOnlinePlayers()) countdownBar.addPlayer(player);
+        announceCountdown();
+        countdownTask = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+            if (countdownRemaining <= 1) {
+                CommandSender initiator = countdownActor;
+                clearCountdown();
+                if (!enabled) toggleAfterAuthorizedCountdown(initiator == null ? Bukkit.getConsoleSender() : initiator);
+                return;
+            }
+            countdownRemaining--;
+            if (countdownBar != null) countdownBar.setProgress(Math.max(0.0, Math.min(1.0,
+                    (double) countdownRemaining / Math.max(1, seconds))));
+            if (countdownRemaining <= 10 || countdownRemaining % 10 == 0) announceCountdown();
+        }, 20L, 20L);
+    }
 
+    public void cancelCountdown(CommandSender actor) {
+        if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE) || !countdownRunning()) return;
+        clearCountdown();
+        plugin.languages().send(actor, "maintenance.countdown.cancelled");
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            plugin.languages().send(player, "maintenance.countdown.cancelled-broadcast");
+            plugin.sounds().play(player, "maintenance-cancel");
+        }
+        plugin.audit().ifPresent(a -> a.log(actor, "server.maintenance.countdown-cancel", null, "cancelled"));
+    }
+
+    private void announceCountdown() {
+        Placeholders placeholders = Placeholders.of("seconds", String.valueOf(countdownRemaining));
+        if (countdownBar != null) {
+            countdownBar.setTitle(plugin.languages().template(Bukkit.getConsoleSender(), "maintenance.countdown.bossbar")
+                    .replace("{seconds}", String.valueOf(countdownRemaining)));
+        }
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            plugin.languages().send(player, "maintenance.countdown.broadcast", placeholders);
+            if (countdownRemaining <= 5 || countdownRemaining == 10 || countdownRemaining % 30 == 0) {
+                plugin.sounds().play(player, "maintenance-countdown");
+            }
+        }
+    }
+
+    private void clearCountdown() {
+        if (countdownTask != null) {
+            countdownTask.cancel();
+            countdownTask = null;
+        }
+        if (countdownBar != null) {
+            countdownBar.removeAll();
+            countdownBar.setVisible(false);
+            countdownBar = null;
+        }
+        countdownRemaining = 0;
+        countdownActor = null;
+    }
+
+    public void toggle(CommandSender actor) {
+        if (!plugin.permissions().require(actor, Permissions.SERVER_MAINTENANCE)) return;
+        toggleState(actor);
+    }
+
+    /** The countdown was authorized when started; it must still complete if its initiator disconnects. */
+    private void toggleAfterAuthorizedCountdown(CommandSender actor) {
+        toggleState(actor);
+    }
+
+    private void toggleState(CommandSender actor) {
         boolean next = !enabled;
         try {
             persist(next);
@@ -72,6 +180,9 @@ public final class MaintenanceService {
         // Publish the new state only after its durable write succeeds (Poka-Yoke).
         enabled = next;
         if (next) {
+            for (Player player : plugin.getServer().getOnlinePlayers()) {
+                plugin.sounds().play(player, "maintenance-start");
+            }
             enforceOnlinePlayers();
         }
         plugin.languages().send(actor, next ? "maintenance.msg.on" : "maintenance.msg.off");

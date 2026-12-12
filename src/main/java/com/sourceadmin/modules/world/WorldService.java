@@ -4,8 +4,8 @@ import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.Difficulty;
-import org.bukkit.World;
 import org.bukkit.GameRules;
+import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -85,6 +85,74 @@ public final class WorldService {
             }
         }
         done(actor, world, "weather", weather.name());
+    }
+
+    /** Applies any registered Paper game rule to one world, using its declared value type. */
+    public void setGameRule(CommandSender actor, World world, org.bukkit.GameRule<?> rule, String input) {
+        if (!allowed(actor)) {
+            return;
+        }
+        if (rule == null || input == null) {
+            plugin.languages().send(actor, "world.msg.gamerule-invalid");
+            return;
+        }
+        String value = input.trim();
+        boolean reset = value.equalsIgnoreCase("default");
+        boolean applied;
+        Object effectiveValue;
+        try {
+            if (rule.getType() == Boolean.class) {
+                @SuppressWarnings("unchecked")
+                org.bukkit.GameRule<Boolean> typed = (org.bukkit.GameRule<Boolean>) rule;
+                Boolean parsed = reset ? world.getGameRuleDefault(typed) : parseBoolean(value);
+                if (parsed == null) {
+                    plugin.languages().send(actor, "world.msg.gamerule-invalid");
+                    return;
+                }
+                applied = world.setGameRule(typed, parsed);
+                effectiveValue = parsed;
+            } else if (rule.getType() == Integer.class) {
+                @SuppressWarnings("unchecked")
+                org.bukkit.GameRule<Integer> typed = (org.bukkit.GameRule<Integer>) rule;
+                Integer parsed = reset ? world.getGameRuleDefault(typed) : Integer.valueOf(value);
+                if (parsed == null
+                        || (rule.getKey().asString().equals("minecraft:players_sleeping_percentage")
+                        && (parsed < 0 || parsed > 100))) {
+                    plugin.languages().send(actor, "world.msg.gamerule-invalid");
+                    return;
+                }
+                applied = world.setGameRule(typed, parsed);
+                effectiveValue = parsed;
+            } else {
+                plugin.languages().send(actor, "world.msg.gamerule-invalid");
+                return;
+            }
+        } catch (NumberFormatException ex) {
+            plugin.languages().send(actor, "world.msg.gamerule-invalid");
+            return;
+        }
+        if (!applied) {
+            plugin.languages().send(actor, "world.msg.gamerule-unavailable");
+            return;
+        }
+        String key = rule.getKey().asString();
+        String details = key + "=" + effectiveValue;
+        plugin.languages().send(actor, "world.msg.gamerule-set",
+                Placeholders.of("world", world.getName(), "rule", key, "value", String.valueOf(effectiveValue)));
+        if (actor instanceof Player player) {
+            plugin.sounds().play(player, "success");
+        }
+        plugin.audit().ifPresent(a -> a.log(actor, "world.gamerule", null, details + " @ " + world.getName()));
+    }
+
+    private Boolean parseBoolean(String value) {
+        if (value.equalsIgnoreCase("true")) {
+            return true;
+        }
+        if (value.equalsIgnoreCase("false")) {
+            return false;
+        }
+        return null;
     }
 
     public void togglePvp(CommandSender actor, World world) {

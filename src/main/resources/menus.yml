@@ -53,6 +53,18 @@ menus:
   modules:
     title: "lang:gui.modules.title"
 
+  diagnostics:
+    title: "lang:gui.diagnostics.title"
+
+  world-detail:
+    items:
+      gamerules:
+        slot: 13
+        permission: sourceadmin.world.manage
+
+  world-gamerules:
+    title: "lang:gui.world-gamerules.title"
+
   confirmation:
     rows: 3
     items:
@@ -60,3 +72,9 @@ menus:
         slot: 11
       cancel:
         slot: 15
+
+  moderation-cases:
+    title: "lang:moderation.case.gui.queue-title"
+  moderation-case-detail:
+    title: "lang:moderation.case.gui.detail-title"
+    rows: 4

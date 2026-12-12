@@ -2,7 +2,8 @@ import mineflayer from "mineflayer";
 
 const phase = process.argv[2];
 const host = "127.0.0.1";
-const port = 25565;
+const port = Number(process.env.SMOKE_PORT || 25565);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("SMOKE_PORT must be a valid TCP port");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function waitUntil(predicate, description, timeoutMs = 12000) {
@@ -126,10 +127,65 @@ async function verifyStandaloneAdministration() {
   }
 }
 
+async function runProviderProbe() {
+  const staff = await connect("StaffProbe");
+  const target = await connect("TargetProbe");
+  const messages = [];
+  staff.on("messagestr", (message) => messages.push(message));
+  try {
+    staff.chat("/providerprobe");
+    await waitUntil(() => messages.some((message) => message.includes("PROVIDER_BACKEND_PROBE_OK")),
+      "official punishment provider backend integration probe", 90000);
+    console.log("PROVIDER_PLAYER_SMOKE_OK: online staff and target clients remained connected through provider test");
+  } finally {
+    try { staff.quit(); } catch {}
+    try { target.quit(); } catch {}
+  }
+}
+
+async function runSoak() {
+  const bots = await Promise.all(["StaffProbe", "SoakUserA", "SoakUserB", "SoakUserC"].map(connect));
+  const [staff, userA, userB, userC] = bots;
+  const unexpectedDisconnects = [];
+  for (const bot of bots) {
+    bot.on("end", () => unexpectedDisconnects.push(bot.username));
+    bot.on("kicked", (reason) => unexpectedDisconnects.push(bot.username + " kicked: " + String(reason)));
+  }
+  try {
+    const started = Date.now();
+    const duration = Number(process.env.SOAK_DURATION_MS || 900000);
+    let cycle = 0;
+    while (Date.now() - started < duration) {
+      cycle++;
+      userA.chat("/helpop SourceAdmin soak cycle " + cycle);
+      userB.chat("/suggest SourceAdmin soak cycle " + cycle);
+      staff.chat("/report SoakUserA SourceAdmin soak cycle " + cycle);
+      if (cycle % 4 === 0) {
+        staff.chat("/admin");
+        await sleep(250);
+        if (staff.currentWindow) staff.closeWindow(staff.currentWindow);
+      }
+      await sleep(30000);
+      if (unexpectedDisconnects.length) {
+        throw new Error("Soak clients disconnected unexpectedly: " + unexpectedDisconnects.join(", "));
+      }
+    }
+    console.log("PAPER_SOAK_PLAYERS_OK: " + bots.length + " concurrent clients, " + cycle + " write cycles");
+  } finally {
+    for (const bot of bots) {
+      try { bot.quit(); } catch {}
+    }
+  }
+}
+
 if (phase === "--prepare") {
   await prepareCrashRecovery();
 } else if (phase === "--recover") {
   await verifyStandaloneAdministration();
+} else if (phase === "--provider") {
+  await runProviderProbe();
+} else if (phase === "--soak") {
+  await runSoak();
 } else {
-  throw new Error("Usage: node smoke.mjs --prepare|--recover");
+  throw new Error("Usage: node smoke.mjs --prepare|--recover|--provider|--soak");
 }

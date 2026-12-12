@@ -50,6 +50,48 @@ public final class PunishmentService {
         return backend.capabilities();
     }
 
+    public boolean setCommandAlias(CommandSender actor, String action, String command) {
+        if (!plugin.permissions().require(actor, Permissions.PUNISHMENTS_CONFIGURE)) return false;
+        String provider = backend.providerId().toLowerCase(java.util.Locale.ROOT);
+        String key = action == null ? "" : action.trim().toLowerCase(java.util.Locale.ROOT);
+        String value = command == null ? "" : command.trim();
+        boolean resetToDefault = value.equalsIgnoreCase("default");
+        if (!List.of("ban", "tempban", "unban", "mute", "tempmute", "unmute", "kick", "warn").contains(key)) {
+            plugin.languages().send(actor, "punish.provider.command-invalid");
+            return false;
+        }
+        String pattern = switch (provider) {
+            case "litebans" -> "litebans:[A-Za-z0-9_-]{1,64}";
+            case "advancedban" -> "[A-Za-z0-9_-]{1,64}";
+            case "libertybans" -> "libertybans:[A-Za-z0-9_-]{1,64}(?:\\s+[A-Za-z0-9_-]{1,64})?";
+            default -> "(?!)";
+        };
+        if (!resetToDefault && !value.matches(pattern)) {
+            plugin.languages().send(actor, "punish.provider.command-invalid");
+            return false;
+        }
+        boolean saved = plugin.configuration().setAndSave("punishments.yml",
+                "provider-commands." + provider + "." + key, resetToDefault ? null : value);
+        if (!saved) {
+            plugin.languages().send(actor, "messages.internal-error");
+            return false;
+        }
+        plugin.audit().ifPresent(audit -> audit.log(actor, "punishment.provider.command.configure", null,
+                provider + "." + key + "=" + (resetToDefault ? "default" : value)));
+        plugin.languages().send(actor, "punish.provider.command-saved");
+        return true;
+    }
+
+    public String commandSummary() {
+        String path = "provider-commands." + backend.providerId();
+        List<String> values = new java.util.ArrayList<>();
+        for (String action : List.of("ban", "tempban", "unban", "mute", "tempmute", "unmute", "kick", "warn")) {
+            String command = cfg().getString(path + "." + action);
+            if (command != null && !command.isBlank()) values.add(action + "=" + command);
+        }
+        return values.isEmpty() ? "provider defaults" : String.join(" · ", values);
+    }
+
     private static String permissionFor(Type type) {
         return switch (type) {
             case BAN -> Permissions.PUNISH_BAN;
@@ -179,9 +221,8 @@ public final class PunishmentService {
         plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + type, punishment.uuid(),
                 "#" + punishment.id() + " " + punishment.reason()
                         + (punishment.temporary() ? " until " + DateUtil.format(punishment.expiresAt()) : "")));
-        plugin.discord().send("punishments", "Punishment " + punishment.type() + " requested for **"
-                + target.name() + "** by **" + actor.getName() + "**. Reason: " + punishment.reason()
-                + (punishment.temporary() ? " | Expires: " + DateUtil.format(punishment.expiresAt()) : " | Permanent"));
+        plugin.discord().send("punishments", "Punishment event #" + punishment.id() + " recorded (" + punishment.type()
+                + "). Player identity and reason are available only in the permission-gated in-game history.");
         backend.count(punishment.uuid(), punishment.type()).thenAccept(count -> {
             if (count > 1) {
                 plugin.sync(() -> plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY, null,
@@ -206,7 +247,9 @@ public final class PunishmentService {
             return;
         }
         String cleaned = cleanReason(reason);
-        backend.revoke(target.uuid(), target.name(), type, actor.getName(), cleaned, System.currentTimeMillis())
+        backend.revoke(target.uuid(), target.name(), type,
+                actor instanceof org.bukkit.entity.Player player ? player.getUniqueId() : null,
+                actor.getName(), cleaned, System.currentTimeMillis())
                 .whenComplete((changed, error) -> plugin.sync(() -> {
                     if (error != null) {
                         plugin.getLogger().log(java.util.logging.Level.WARNING,
@@ -228,9 +271,8 @@ public final class PunishmentService {
                             actor instanceof Player player ? player.getUniqueId() : null,
                             "punish.notify." + action, placeholders);
                     plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + action, target.uuid(), cleaned));
-                    plugin.discord().send("punishments", "Punishment " + action.toUpperCase(java.util.Locale.ROOT)
-                            + " requested for **" + target.name() + "** by **" + actor.getName()
-                            + "**. Reason: " + cleaned);
+                    plugin.discord().send("punishments", "Punishment event recorded: " + action.toUpperCase(java.util.Locale.ROOT)
+                            + ". Player identity and reason are available only in the permission-gated in-game history.");
                 }));
     }
 }
