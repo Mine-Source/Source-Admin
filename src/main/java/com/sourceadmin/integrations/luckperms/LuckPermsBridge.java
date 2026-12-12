@@ -217,8 +217,14 @@ public final class LuckPermsBridge implements PermissionBridge {
     @Override
     public boolean hasGlobalPermission(UUID uuid, String node) {
         User user = luckPerms.getUserManager().getUser(uuid);
+        // nonContextual() deliberately ignores the server/world context and can therefore
+        // consider contextual nodes. Privilege-escalation guards must evaluate only nodes
+        // valid without any context, otherwise a world-scoped grant could become global.
+        QueryOptions globalOnly = QueryOptions.builder()
+                .context(ImmutableContextSet.empty())
+                .build();
         return user != null && user.getCachedData()
-                .getPermissionData(QueryOptions.nonContextual()).checkPermission(node).asBoolean();
+                .getPermissionData(globalOnly).checkPermission(node).asBoolean();
     }
 
     @Override
