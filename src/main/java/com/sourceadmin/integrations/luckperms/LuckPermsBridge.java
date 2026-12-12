@@ -9,6 +9,7 @@ import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.Node;
 import net.luckperms.api.query.QueryOptions;
+import net.luckperms.api.query.QueryMode;
 import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.node.types.PermissionNode;
@@ -220,7 +221,7 @@ public final class LuckPermsBridge implements PermissionBridge {
         // nonContextual() deliberately ignores the server/world context and can therefore
         // consider contextual nodes. Privilege-escalation guards must evaluate only nodes
         // valid without any context, otherwise a world-scoped grant could become global.
-        QueryOptions globalOnly = QueryOptions.builder()
+        QueryOptions globalOnly = QueryOptions.builder(QueryMode.CONTEXTUAL)
                 .context(ImmutableContextSet.empty())
                 .build();
         return user != null && user.getCachedData()
