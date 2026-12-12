@@ -25,8 +25,7 @@ public final class ProviderBackendProbe extends JavaPlugin {
             sender.sendMessage("Run this probe from the online StaffProbe player.");
             return true;
         }
-        SourceAdmin sourceAdmin = (SourceAdmin) Bukkit.getPluginManager().getPlugin("SourceAdmin");
-        if (sourceAdmin != null && "AdvancedBan".equals(sourceAdmin.activePunishmentProvider())) {
+        if (Bukkit.getPluginManager().isPluginEnabled("AdvancedBan")) {
             // AdvancedBan 2.3.0 checks these nodes itself; explicitly model a configured staff role
             // instead of assuming Bukkit OP grants permission nodes that AdvancedBan does not register.
             for (String permission : new String[]{"ab.ban.perma", "ab.ban.temp", "ab.ban.undo",
