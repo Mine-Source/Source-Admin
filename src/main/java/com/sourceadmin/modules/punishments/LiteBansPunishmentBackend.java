@@ -168,11 +168,12 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                         Timestamp revokedTimestamp = rs.getTimestamp("revoked_at",
                                 Calendar.getInstance(TimeZone.getTimeZone("UTC")));
                         Long revokedAt = revocationTimestamp(revokedBy, revokedByUuid, revokedTimestamp);
-                        result.add(new Punishment(rs.getLong("id"), uuid,
-                                playerName,
-                                Punishment.Type.valueOf(rs.getString("type")), rs.getString("reason"),
-                                parseUuid(actorUuid), rs.getString("actor_name"), rs.getLong("created_at"),
-                                expiresAt, historyActive(rs.getBoolean("provider_active"), expiresAt, now),
+                        Punishment.Type entryType = Punishment.Type.valueOf(rs.getString("type"));
+                        boolean active = entryType != Punishment.Type.KICK
+                                && historyActive(rs.getBoolean("provider_active"), expiresAt, now);
+                        result.add(new Punishment(rs.getLong("id"), uuid, playerName, entryType,
+                                rs.getString("reason"), parseUuid(actorUuid), rs.getString("actor_name"),
+                                rs.getLong("created_at"), expiresAt, active,
                                 revokedAt, revokedBy, rs.getString("revoke_reason")));
                     }
                 }
