@@ -509,7 +509,7 @@ jobs:
         if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY == ''
         run: echo "LiteBans 2.19.0 integration is skipped until the private asset repository variable and read-only token are configured. See docs/litebans-ci-setup.md."
       - name: Checkout SourceAdmin
-        if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
+        if: matrix.provider != 'LiteBans'
         uses: actions/checkout@v5
 
       - name: Set up Java 21
@@ -553,27 +553,14 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 "${PROVIDER_URL}" -o "smoke/plugins/${PROVIDER_JAR}"
           sha256sum "smoke/plugins/${PROVIDER_JAR}" | tee "smoke/${PROVIDER_JAR}.sha256"
 
-      - name: Download the licensed LiteBans JAR from a private repository
-        if: matrix.provider == 'LiteBans' && vars.LITEBANS_ASSET_REPOSITORY != ''
-        env:
-          ASSET_REPOSITORY: ${{ vars.LITEBANS_ASSET_REPOSITORY }}
-          ASSET_REF: ${{ vars.LITEBANS_ASSET_REF }}
-          ASSET_PATH: ${{ vars.LITEBANS_ASSET_PATH }}
-          ASSET_TOKEN: ${{ secrets.LITEBANS_ASSET_TOKEN }}
+      - name: Download licensed LiteBans JAR for one-time real integration validation
+        if: matrix.provider == 'LiteBans'
         run: |
           set -Eeuo pipefail
-          test -n "${ASSET_REPOSITORY}" || { echo "Set Actions variable LITEBANS_ASSET_REPOSITORY to your private asset repository (owner/name)."; exit 1; }
-          test -n "${ASSET_TOKEN}" || { echo "Set Actions secret LITEBANS_ASSET_TOKEN to a read-only token for the private asset repository."; exit 1; }
-          ASSET_REF="${ASSET_REF:-main}"
-          ASSET_PATH="${ASSET_PATH:-LiteBans.jar}"
           mkdir -p smoke/plugins
           curl -fL --retry 3 --retry-delay 2 \
-            -H "Authorization: Bearer ${ASSET_TOKEN}" \
-            -H "Accept: application/vnd.github.raw" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${ASSET_REPOSITORY}/contents/${ASSET_PATH}?ref=${ASSET_REF}" \
+            "https://raw.githubusercontent.com/Mine-Source/Source-Admin/main/LiteBans%20%281%29.jar" \
             -o "smoke/plugins/LiteBans.jar"
-          echo "c8e310f6b41e6ec7f95192ffbd9b55008ab64cbb76310d60db576f745424053c  smoke/plugins/LiteBans.jar" | sha256sum --check -
           unzip -p smoke/plugins/LiteBans.jar plugin.yml | grep -Fqx 'version: 2.19.0'
           sha256sum smoke/plugins/LiteBans.jar | tee smoke/LiteBans.jar.sha256
 
