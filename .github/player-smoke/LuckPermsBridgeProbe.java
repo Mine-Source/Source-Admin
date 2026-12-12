@@ -79,6 +79,9 @@ public final class LuckPermsBridgeProbe extends JavaPlugin {
                     .noneMatch(node -> node.getGroupName().equalsIgnoreCase("sa_ci_parent")
                             && !node.hasExpiry() && node.getContexts().isEmpty()),
                     "permanent inheritance must be removed");
+            lp.getUserManager().modifyUser(userId, u -> u.getNodes(NodeType.INHERITANCE).stream()
+                    .filter(node -> node.getGroupName().equalsIgnoreCase("sa_ci_parent") && node.hasExpiry())
+                    .toList().forEach(u.data()::remove)).get(10, TimeUnit.SECONDS);
 
             check(bridge.createTrack("sa_ci_track").get(10, TimeUnit.SECONDS), "create track");
             check(bridge.addGroupToTrack("sa_ci_track", "sa_ci_parent", 0).get(10, TimeUnit.SECONDS),
