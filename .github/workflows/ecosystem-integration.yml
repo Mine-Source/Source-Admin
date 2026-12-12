@@ -388,12 +388,49 @@ jobs:
           grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
           printf 'op StaffProbe\n' >&3
           jcmd "${SERVER_PID}" GC.heap_info | tee heap-before.txt
-          (while kill -0 "${SERVER_PID}" 2>/dev/null; do printf 'tps\n' >&3; sleep 60; done) &
-          TPS_PID=$!
+          : > heap-samples.txt
+          : > rss-samples-kb.txt
+          jcmd "${SERVER_PID}" GC.heap_info >> heap-samples.txt 2>&1
+          ps -o rss= -p "${SERVER_PID}" >> rss-samples-kb.txt
+          (while kill -0 "${SERVER_PID}" 2>/dev/null; do
+            printf 'tps\nspark tps\nmspt\n' >&3
+            jcmd "${SERVER_PID}" GC.heap_info >> heap-samples.txt 2>&1 || true
+            ps -o rss= -p "${SERVER_PID}" >> rss-samples-kb.txt 2>/dev/null || true
+            sleep 60
+          done) &
+          METRICS_PID=$!
           SMOKE_PORT=25568 node ../.github/player-smoke/smoke.mjs --soak | tee soak-client.log
-          kill "${TPS_PID}" 2>/dev/null || true
+          kill "${METRICS_PID}" 2>/dev/null || true
+          wait "${METRICS_PID}" 2>/dev/null || true
           jcmd "${SERVER_PID}" GC.heap_info | tee heap-after.txt
+          jcmd "${SERVER_PID}" GC.heap_info >> heap-samples.txt 2>&1
+          ps -o rss= -p "${SERVER_PID}" >> rss-samples-kb.txt
           grep -q 'PAPER_SOAK_PLAYERS_OK' soak-client.log
+          grep -Ei 'TPS from last|MSPT|tick times|tick time' server.log > performance-samples.log || true
+          grep -q 'TPS from last' performance-samples.log
+          grep -Eiq 'MSPT|tick times|tick time' performance-samples.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          rss = [int(line.strip()) for line in Path("rss-samples-kb.txt").read_text().splitlines()
+                 if line.strip().isdigit()]
+          heap_text = Path("heap-samples.txt").read_text(errors="replace")
+          heap_used_kb = [int(value) for value in re.findall(r"\\bused\\s+(\\d+)K", heap_text)]
+          performance = Path("performance-samples.log").read_text(errors="replace")
+          assert len(rss) >= 5, f"Expected periodic RSS samples, got {len(rss)}"
+          assert len(heap_used_kb) >= 5, f"Expected periodic JVM heap samples, got {len(heap_used_kb)}"
+          assert max(rss) < 3 * 1024 * 1024, f"Paper RSS exceeded 3 GiB: {max(rss)} KiB"
+          assert max(heap_used_kb) < 1_800_000, f"Paper heap use exceeded 1.8 GiB: {max(heap_used_kb)} KiB"
+          cycles = re.search(r"4 concurrent clients, (\\d+) write cycles", Path("soak-client.log").read_text())
+          assert cycles and int(cycles.group(1)) >= 25, "15-minute soak completed too few write cycles"
+          print("PAPER_SOAK_METRICS_OK", {
+              "rss_samples": len(rss), "rss_peak_mib": round(max(rss) / 1024, 1),
+              "heap_samples": len(heap_used_kb), "heap_peak_mib": round(max(heap_used_kb) / 1024, 1),
+              "tps_samples": performance.count("TPS from last"),
+              "mspt_samples": len(re.findall(r"MSPT|tick times|tick time", performance, re.I)),
+              "write_cycles": int(cycles.group(1)),
+          })
+          PY
           if grep -E 'Error occurred while enabling SourceAdmin|NoClassDefFoundError|database is locked|Exception in thread' server.log; then
             exit 1
           fi
@@ -425,7 +462,7 @@ jobs:
           assert all(value > 0 for value in counts.values()), f"Soak did not persist all community workflows: {counts}"
           print("PAPER_SOAK_DATABASE_OK", counts)
           PY
-          echo "PAPER_SOAK_OK: Paper 1.21.11 build ${BUILD_ID}, 15 minutes, 4 concurrent players, clean restart persistence verified"
+          echo "PAPER_SOAK_OK: Paper 1.21.11 build ${BUILD_ID}, 15 minutes, 4 concurrent players, TPS/MSPT and heap/RSS samples, clean restart persistence verified"
 
       - name: Upload soak logs and JVM snapshots
         if: always()
@@ -438,6 +475,9 @@ jobs:
             smoke/soak-client.log
             smoke/heap-before.txt
             smoke/heap-after.txt
+            smoke/heap-samples.txt
+            smoke/rss-samples-kb.txt
+            smoke/performance-samples.log
           if-no-files-found: ignore
           retention-days: 14
 

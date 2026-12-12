@@ -93,7 +93,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
     }
 
     @Override
-    public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type, String revokedBy, String reason, long now) {
+    public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type, UUID revokedByUuid, String revokedBy, String reason, long now) {
         if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("Only BAN and MUTE can be revoked"));
         }
@@ -104,7 +104,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             if (current.isEmpty()) return false;
             String providerTargetName = string(current.get(0), "getName", targetName == null ? "" : targetName);
             if (providerTargetName.isBlank()) throw new IllegalStateException("AdvancedBan did not return a target name");
-            CommandSender sender = resolveSender(null, revokedBy);
+            CommandSender sender = resolveSender(revokedByUuid, revokedBy);
             executeProviderCommand(sender, configuredCommand(type == Punishment.Type.BAN ? "unban" : "unmute",
                     type == Punishment.Type.BAN ? "unban" : "unmute"),
                     new String[]{safeTarget(providerTargetName)});

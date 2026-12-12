@@ -22,7 +22,7 @@ public interface PunishmentBackend {
 
     CompletableFuture<Optional<Punishment>> findEffective(UUID uuid, Type type, long now);
 
-    CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Type type, String revokedBy, String reason, long now);
+    CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Type type, UUID revokedByUuid, String revokedBy, String reason, long now);
 
     CompletableFuture<List<Punishment>> history(UUID uuid, int limit);
 

@@ -83,11 +83,19 @@ public final class ProviderBackendProbe extends JavaPlugin {
         check(backend.history(target, 100).get(10, TimeUnit.SECONDS).stream()
                 .anyMatch(p -> p.type() == Punishment.Type.BAN && p.reason().equals(reason)),
                 reason + " missing from provider history");
-        check(backend.revoke(target, "TargetProbe", Punishment.Type.BAN, actorName,
+        check(backend.revoke(target, "TargetProbe", Punishment.Type.BAN, actor, actorName,
                 "CI revoke", System.currentTimeMillis()).get(20, TimeUnit.SECONDS),
                 reason + " could not be revoked");
         check(backend.findEffective(target, Punishment.Type.BAN, System.currentTimeMillis())
                 .get(10, TimeUnit.SECONDS).isEmpty(), reason + " remains active after unban");
+        if ("litebans".equals(backend.providerId())) {
+            Punishment revoked = backend.history(target, 100).get(10, TimeUnit.SECONDS).stream()
+                    .filter(p -> p.type() == Punishment.Type.BAN && p.reason().equals(reason))
+                    .findFirst().orElseThrow(() -> new IllegalStateException(reason + " missing after revocation"));
+            check(revoked.revokedAt() != null, reason + " has no LiteBans revocation timestamp");
+            check(actorName.equalsIgnoreCase(revoked.revokedBy()), reason + " has incorrect LiteBans revoker");
+            check("CI revoke".equals(revoked.revokeReason()), reason + " has incorrect LiteBans removal reason");
+        }
     }
 
     private void verifyMute(PunishmentBackend backend, UUID target, UUID actor, String actorName,
@@ -99,7 +107,7 @@ public final class ProviderBackendProbe extends JavaPlugin {
         check(created.isPresent(), "mute was not accepted");
         check(backend.findEffective(target, Punishment.Type.MUTE, System.currentTimeMillis())
                 .get(10, TimeUnit.SECONDS).isPresent(), "mute not visible as active");
-        check(backend.revoke(target, "TargetProbe", Punishment.Type.MUTE, actorName,
+        check(backend.revoke(target, "TargetProbe", Punishment.Type.MUTE, actor, actorName,
                 "CI unmute", System.currentTimeMillis()).get(20, TimeUnit.SECONDS), "mute could not be revoked");
         check(backend.findEffective(target, Punishment.Type.MUTE, System.currentTimeMillis())
                 .get(10, TimeUnit.SECONDS).isEmpty(), "mute remains active after unmute");
@@ -115,7 +123,7 @@ public final class ProviderBackendProbe extends JavaPlugin {
         Punishment active = backend.findEffective(target, Punishment.Type.MUTE, System.currentTimeMillis())
                 .get(10, TimeUnit.SECONDS).orElseThrow(() -> new IllegalStateException("temporary mute not active"));
         check(active.expiresAt() != null, "temporary mute lost its expiry");
-        check(backend.revoke(target, "TargetProbe", Punishment.Type.MUTE, actorName,
+        check(backend.revoke(target, "TargetProbe", Punishment.Type.MUTE, actor, actorName,
                 "CI temporary unmute", System.currentTimeMillis()).get(20, TimeUnit.SECONDS),
                 "temporary mute could not be revoked");
         check(backend.findEffective(target, Punishment.Type.MUTE, System.currentTimeMillis())

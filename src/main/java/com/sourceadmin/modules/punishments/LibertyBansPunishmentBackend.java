@@ -84,7 +84,7 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
 
     @Override
     public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type,
-                                             String revokedBy, String reason, long now) {
+                                             UUID revokedByUuid, String revokedBy, String reason, long now) {
         if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("Only BAN and MUTE can be revoked"));
         }
@@ -93,7 +93,7 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
             String action = type == Punishment.Type.BAN ? "unban" : "unmute";
             String command = configuredCommand(action, "libertybans:libertybans " + action) + " "
                     + safeTarget(targetName);
-            return dispatch(null, revokedBy, command).thenCompose(ignored -> awaitRevoked(uuid, type));
+            return dispatch(revokedByUuid, revokedBy, command).thenCompose(ignored -> awaitRevoked(uuid, type));
         }));
     }
 

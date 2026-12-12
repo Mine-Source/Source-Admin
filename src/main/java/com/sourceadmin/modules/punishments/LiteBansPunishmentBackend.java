@@ -105,7 +105,7 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
     }
 
     @Override
-    public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type, String revokedBy, String reason, long now) {
+    public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type, UUID revokedByUuid, String revokedBy, String reason, long now) {
         if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("Only BAN and MUTE can be revoked"));
         }
@@ -115,7 +115,9 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
             }
             String command = configuredCommand(type == Punishment.Type.BAN ? "unban" : "unmute",
                     type == Punishment.Type.BAN ? "litebans:unban" : "litebans:unmute") + " ";
-            return dispatch(command + uuid + " --sender=" + safeToken(revokedBy) + " " + safeReason(reason))
+            String sender = "--sender=" + safeToken(revokedBy);
+            if (revokedByUuid != null) sender += " --sender-uuid=" + revokedByUuid;
+            return dispatch(command + uuid + " " + sender + " " + safeReason(reason))
                     .thenCompose(ok -> {
                         if (!ok) {
                             return failed(new IllegalStateException("LiteBans rejected revoke command"));
@@ -145,8 +147,7 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                     FROM {warnings} WHERE uuid = ?
                     UNION ALL
                     SELECT id, uuid, reason, banned_by_uuid, banned_by_name, time, until,
-                           CAST(NULL AS TIMESTAMP), CAST(NULL AS VARCHAR(128)),
-                           CAST(NULL AS VARCHAR(36)), CAST(NULL AS VARCHAR(2048)), active, 'KICK'
+                           NULL, NULL, NULL, NULL, active, 'KICK'
                     FROM {kicks} WHERE uuid = ?
                     ORDER BY created_at DESC LIMIT ?
                     """;
