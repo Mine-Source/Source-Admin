@@ -6,6 +6,10 @@ import com.sourceadmin.database.repository.AuditRepository;
 import com.sourceadmin.gui.Menu;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.entity.Player;
+import org.bukkit.Material;
+import com.sourceadmin.gui.MenuButton;
+import net.kyori.adventure.text.Component;
+import java.util.List;
 
 /** Main menu. Each entry appears only if its module is active and the viewer has its permission. */
 public final class MainMenu extends Menu {
@@ -66,6 +70,13 @@ public final class MainMenu extends Menu {
         }
         item("settings", "main-settings", none, 38, "navigate", Permissions.MENU, click -> open(new SettingsMenu(plugin, viewer, this)));
         item("modules", "main-modules", none, 40, "navigate", Permissions.MODULES_VIEW, click -> open(new ModulesMenu(plugin, viewer, this)));
+        if (plugin.permissions().has(viewer, Permissions.DIAGNOSTICS_VIEW)) {
+            put(24, plugin.icons().simple(Material.COMPARATOR,
+                    plugin.languages().component(viewer, "diagnostics.gui.button"),
+                    plugin.languages().components(viewer, "diagnostics.gui.button-lore", Placeholders.EMPTY)),
+                    new MenuButton(click -> DiagnosticsMenu.open(plugin, viewer, this),
+                            Permissions.DIAGNOSTICS_VIEW, "navigate"));
+        }
         item("close", "main-close", none, 42, "navigate", click -> viewer.closeInventory());
     }
 }

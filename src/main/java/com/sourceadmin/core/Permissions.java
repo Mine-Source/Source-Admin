@@ -8,6 +8,7 @@ public final class Permissions {
     public static final String SETTINGS_LANGUAGE = "sourceadmin.settings.language";
     public static final String SETTINGS_SOUNDS = "sourceadmin.settings.sounds";
     public static final String MODULES_VIEW = "sourceadmin.modules.view";
+    public static final String DIAGNOSTICS_VIEW = "sourceadmin.diagnostics.view";
     public static final String RELOAD = "sourceadmin.reload";
     public static final String PLAYER_VIEW = "sourceadmin.player.view";
     public static final String PLAYER_TELEPORT = "sourceadmin.player.teleport";
@@ -31,6 +32,7 @@ public final class Permissions {
     public static final String PLAYER_ATTACK = "sourceadmin.player.attackdamage";
     public static final String PLAYER_SNAPSHOTS = "sourceadmin.player.snapshots";
     public static final String PLAYER_NOTES = "sourceadmin.player.notes";
+    public static final String COREPROTECT_LOOKUP = "sourceadmin.coreprotect.lookup";
     public static final String TOOLS_ANVIL = "sourceadmin.tools.anvil";
     public static final String TOOLS_ENCHANTING = "sourceadmin.tools.enchanting";
     public static final String TOOLS_WORKBENCH = "sourceadmin.tools.workbench";

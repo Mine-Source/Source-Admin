@@ -5,3 +5,11 @@ integrations:
     enabled: true
   LuckPerms:
     enabled: true
+  CoreProtect:
+    enabled: true
+  LiteBans:
+    enabled: true
+  AdvancedBan:
+    enabled: true
+  LibertyBans:
+    enabled: true

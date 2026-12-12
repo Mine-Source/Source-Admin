@@ -21,5 +21,6 @@ public final class PlayerToolsModule extends BaseModule {
         PlayerToolsService tools = provide(PlayerToolsService.class, new PlayerToolsService(plugin, snapshots));
         provide(NoteService.class, new NoteService(plugin, new NoteRepository(plugin.database())));
         listen(new PlayerListeners(plugin, tools));
+        listen(new ActiveGameInventoryGuard(plugin));
     }
 }

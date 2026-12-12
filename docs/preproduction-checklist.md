@@ -1,106 +1,129 @@
-# SourceAdmin — pre-production validation
+# SourceAdmin — checklist de preproducción
 
-This checklist is the required gate before installing SourceAdmin on a live server. A successful CI build proves compilation and automated tests; it does not replace testing on the exact Paper build and plugin combination used by the server.
+Esta lista es la puerta de aceptación manual antes de producción. CI demuestra compilación y flujos automatizados; no sustituye las pruebas en una copia del servidor real.
 
-## Test environment
+## Alcance e independencia
 
-- Paper **1.21.11**, Java **21**.
-- Use a copy of the server and a copy of its data directory. Do not test first on the production world.
-- Keep a full server backup and a separate copy of `plugins/SourceAdmin/`.
-- Install the same Source plugins planned for production, especially SourceChat, SourceWarp and SourceCore.
-- LuckPerms and PlaceholderAPI are optional. Test both with and without them if the deployment may omit either.
+- [ ] Instalar SourceAdmin solo, sin SourceCore, SourceChat ni otros plugins Source; confirmar que arranca y sus funciones administrativas funcionan.
+- [ ] Confirmar que SourceAdmin no registra ni reemplaza `/ban`, `/tempban`, `/unban`, `/mute`, `/tempmute`, `/unmute`, `/kick` ni `/warn`.
+- [ ] Instalar SourceChat por separado y confirmar que no es necesario para iniciar, configurar ni utilizar SourceAdmin.
+- [ ] Confirmar que no se requieren BungeeCord, Velocity, proxy, servicios externos ni almacenamiento compartido.
+- [ ] Verificar que la ausencia o fallo de LuckPerms, PlaceholderAPI, Discord webhook o un proveedor de sanciones no deshabilita módulos administrativos ajenos.
 
-## Obtain the build
+## Entorno y almacenamiento
 
-1. Open the repository's **Actions** tab.
-2. Select the latest successful **Build** run for the commit being tested.
-3. Download its `SourceAdmin-<commit>` artifact.
-4. Do not use artifacts from cancelled or failed runs.
-5. For a tagged release, the release workflow independently runs `mvn clean verify` and checks the tag against `pom.xml`.
+- [ ] Probar en Paper **1.21.11** y Java **21**, con copia completa del servidor y de `plugins/SourceAdmin/`.
+- [ ] Confirmar que una instalación nueva crea archivos YAML, SQLite y copias de seguridad sin errores.
+- [ ] Confirmar que las migraciones llegan a schema version **7** y son idempotentes.
+- [ ] Confirmar que los registros antiguos de sanciones se conservan en `legacy_punishments` y que no queda una tabla activa `punishments` ni un backend nativo de sanciones.
+- [ ] Reiniciar dos veces y comprobar que no se duplican registros ni backups fuera de la política de retención.
+- [ ] Verificar que SQLite y las tareas asíncronas no bloquean el hilo principal.
+- [ ] Confirmar que los módulos pueden activarse/desactivarse individualmente y que reload no duplica listeners, tareas o registros de servicio.
 
-## Validation checklist
+## Permisos y límites
 
-### Startup, storage and modules
+- [ ] Un operador con `sourceadmin.admin` puede utilizar herramientas administrativas ordinarias, pero no recibe `sourceadmin.permissions.escalate` ni `sourceadmin.permissions.self`.
+- [ ] Probar permisos separados de inspección y edición de inventario/ender chest.
+- [ ] Confirmar que el módulo de permisos queda no disponible sin LuckPerms y que el resto del plugin continúa funcionando.
+- [ ] Confirmar que SourceAdmin no ofrece economía, warps/homes/RTP/spawn, chat público, cosméticos, minijuegos, protección general ni profiling avanzado pertenecientes a otros productos Source.
 
-- [ ] Fresh install creates the SQLite database, default YAML files and backups without console errors.
-- [ ] Existing database from schema version 3 upgrades to version 4 and retains player, punishment, report and staff data.
-- [ ] Restart the server twice; migrations remain idempotent and no duplicate rows appear.
-- [ ] Check `/admin modules`: core modules start; LuckPerms and PlaceholderAPI modules report unavailable cleanly when dependencies are absent.
-- [ ] Confirm the `world` module is disabled by default.
-- [ ] Reload configuration and modules repeatedly; no duplicate listeners, tasks or service registrations remain.
+## Staff y recuperación
 
-### Permissions and privilege boundaries
+- [ ] Entrar y salir de Staff Mode con inventario lleno, armadura, offhand, modo de juego, vuelo y ubicación no predeterminados.
+- [ ] Confirmar restauración exacta de inventario, cuatro ranuras de armadura, offhand y estado original.
+- [ ] Desconectar durante Staff Mode y comprobar recuperación segura al volver.
+- [ ] Detener Paper abruptamente durante Staff Mode; confirmar que la recuperación ocurre antes de permitir movimiento, interacción o uso de inventario.
+- [ ] Probar una fila de recuperación legacy y una fila con blobs separados de armadura/ranuras extra.
+- [ ] Simular un fallo de almacenamiento durante entrada/salida/recuperación; no sobrescribir ni borrar una fila de recuperación no resuelta.
+- [ ] Confirmar que el jugador permanece bloqueado o es desconectado de forma segura si no se puede garantizar la recuperación.
+- [ ] Probar snapshots: escritura antes de limpiar, respaldo del inventario actual antes de restaurar, consumo único y rechazo de datos corruptos o UUID incorrectos.
 
-- [ ] An operator with `sourceadmin.admin` can use ordinary administration but does **not** receive `sourceadmin.permissions.escalate` or `sourceadmin.permissions.self`.
-- [ ] Permission assignment rejects wildcard nodes and `sourceadmin.*` without the explicit escalation permission.
-- [ ] Test player/group editing, self-edit denial, group membership restrictions and track promotion with LuckPerms installed.
-- [ ] Without LuckPerms, the permission module is unavailable and other SourceAdmin modules continue working.
+## Administración y comunidad
 
-### Staff mode and recovery
+- [ ] Probar perfil de jugador, herramientas, invsee/endersee, notas y permisos read-only/edit.
+- [ ] Probar vanish, freeze, Staff Mode, staff chat y lista de staff con permisos distintos.
+- [ ] Enviar reportes, asignarlos, añadir notas, resolverlos y notificar al reportante.
+- [ ] Crear HelpOP, reclamar, responder y cerrar; comprobar que las respuestas privadas llegan solo a los participantes.
+- [ ] Crear sugerencias, votar, comentar, cambiar estado y notificar al autor.
+- [ ] Verificar cooldowns, límites de texto, duplicados, persistencia y permisos.
+- [ ] Probar mantenimiento persistente a través de reinicios; jugadores sin bypass deben ser rechazados y el staff autorizado debe poder entrar.
+- [ ] Probar whitelist, gestión de operadores, anuncios, centro de comandos y apagado/reinicio con el supervisor real del servidor.
+- [ ] Buscar/exportar auditoría por actor, objetivo, acción y fecha; verificar neutralización de fórmulas en CSV.
 
-- [ ] Enter and exit staff mode with a non-empty inventory, armor, offhand, a non-default game mode, flight permission, active flight and a non-default location.
-- [ ] Verify every original item and state is restored exactly once.
-- [ ] Enter staff mode and disconnect; reconnect and verify automatic recovery.
-- [ ] Enter staff mode and stop the test server abruptly; restart and verify recovery before the player can move, interact, open inventories or run commands.
-- [ ] Repeat while the player was already vanished; the original vanish state must be preserved.
-- [ ] Simulate a storage failure during entry/exit/recovery. The plugin must not overwrite an unresolved recovery row; affected players must be disconnected safely rather than allowed to continue with an uncertain inventory.
-- [ ] Toggle staff mode and reload/disable the module while players are online; no staff tools or recovery rows are left behind.
+## Integración opcional de sanciones
 
-### Inventory snapshots and player tools
+SourceAdmin no posee sanciones. El proveedor especializado conserva comandos, enforcement, persistencia, expiración e historial.
 
-- [ ] Clear a player's inventory; verify a durable snapshot is created before anything is removed.
-- [ ] Make the snapshot database write fail; verify the clear operation is aborted.
-- [ ] Restore a snapshot; verify the current inventory is backed up first and the selected snapshot can only be consumed once.
-- [ ] Double-click restore, try restoring to a different player and test a corrupt snapshot row; no snapshot should be silently consumed or applied to the wrong UUID.
-- [ ] Test invsee/endersee read-only and edit permissions separately.
-- [ ] Verify entity removal excludes named mobs, villagers, tamed animals, entities with passengers, item frames, armor stands, dropped items and other non-mob entities.
-- [ ] Test mob spawn limits and entity-radius caps.
+- [ ] Sin proveedor instalado: confirmar que SourceAdmin arranca normalmente, no registra el módulo de sanciones y mantiene disponibles todos los demás módulos.
+- [ ] LiteBans: confirmar la versión exacta instalada y la API pública; dejar `provider-acceptance.litebans-version` vacío hasta completar pruebas en staging, y luego copiar literalmente la versión aceptada. Una actualización de LiteBans invalida la aceptación anterior. El módulo también debe activarse explícitamente en `modules.yml`.
+- [ ] En staging, probar la GUI de LiteBans para ban/tempban/mute/tempmute/unban/unmute/kick/warn, historial, recuentos, UUID y motivos.
+- [ ] Confirmar que LiteBans conserva autoridad completa, que sus comandos globales no son reemplazados y que SourceAdmin no escribe directamente en sus tablas.
+- [ ] Simular API ausente/incompatible o error de proveedor; la integración debe permanecer indisponible sin cambiar a un backend nativo ni afectar otros módulos.
+- [ ] AdvancedBan **2.3.0**: aceptar versión exacta en punishments.yml y probar ban/tempban, mute/tempmute, unban/unmute, kick, warn, permisos, exenciones, historial y persistencia tras reinicio.
+- [ ] LibertyBans **1.1.4**: aceptar versión exacta en punishments.yml y probar ban/tempban, mute/tempmute, unban/unmute, kick, warn, permisos, exenciones, historial y persistencia tras reinicio.
+- [ ] LiteBans: aceptar la versión exacta en punishments.yml y probar todas las acciones e historial.
+- [ ] Confirmar que solo un proveedor conocido está activo; con dos o más, la interfaz de sanciones debe permanecer desactivada.
+- [ ] Confirmar que la auditoría SourceAdmin conserva operador y motivo, sin inventar metadatos de revocación que los proveedores no exponen.
+- [ ] Simular API ausente, versión no aceptada y error del proveedor: la integración debe fallar cerrada sin fallback nativo ni afectar otros módulos.
+- [ ] No habilitar ningún adaptador en producción hasta validar el proveedor exacto en staging.
 
-### Punishments and player lookup
+## Integraciones, GUI e idiomas
 
-- [ ] Test permanent and temporary bans, unban, permanent and temporary mute, unmute, kick, warn and history.
-- [ ] Test valid combined durations and malformed/overflowing durations; invalid input must not turn into a permanent punishment.
-- [ ] Test mute against normal chat and namespaced chat commands used by SourceChat; add any custom public-chat command aliases to `punishments.yml`.
-- [ ] Confirm staff chat and private support/report commands behave according to the server's moderation policy.
-- [ ] Test expiry after restart and revoke of active punishments.
-- [ ] Simulate an unavailable/corrupt punishment database during login; login verification must fail closed rather than bypass an active ban.
+- [ ] Discord está desactivado por defecto; validar HTTPS-only, host permitido, límites, mention-safe, asincronía y ausencia de secretos en logs.
+- [ ] Confirmar que ninguna URL/webhook se registra en logs.
+- [ ] Probar todas las opciones visibles de las GUI con permisos concedidos y retirados; no debe haber botones inertes.
+- [ ] Probar español e inglés, sonidos, confirmaciones, autocompletado y mensajes de error.
+- [ ] Probar PlaceholderAPI con y sin el plugin instalado.
+- [ ] Confirmar que SourceAdmin funciona igual con SourceChat presente o ausente.
 
-### Reports, HelpOP and suggestions
 
-- [ ] Submit a report, claim it, add staff notes, change status and notify the reporter.
-- [ ] Submit HelpOP requests, claim/reply/close them, and verify private replies reach only the intended participants.
-- [ ] Submit suggestions, vote, comment, change status and verify author notifications after reconnect.
-- [ ] Verify cooldowns, duplicate prevention, text limits and permission checks.
+## Centro de integraciones e inteligencia
 
-### Server administration and audit
+- [ ] Confirmar que el Integration Hub distingue correctamente disponible, detectado sin adaptador, desactivado, ausente e incompatible.
+- [ ] Verificar que las capacidades mostradas corresponden al adaptador real; un plugin detectado sin adaptador nunca debe aparecer como integrado.
+- [ ] Probar LuckPerms con usuarios, grupos, herencias, tracks, nodos globales, contextuales y temporales.
+- [ ] Intentar editar un grupo que contribuya a los permisos del propio administrador; debe bloquearse salvo permiso explícito de escalado.
+- [ ] Confirmar que editar o eliminar nodos globales no elimina nodos contextuales ni temporales.
+- [ ] Confirmar que la GUI marca como solo lectura los nodos contextuales/temporales y no permite alternarlos ni eliminarlos desde la vista global.
+- [ ] Confirmar que la lista de herencias solo expone vínculos globales permanentes para modificación; herencias contextuales/temporales deben conservarse.
+- [ ] Probar que la autorización para conceder nodos se evalúa en contexto global y no depende de un permiso temporal de mundo.
+- [ ] No anunciar compatibilidad con otro plugin de permisos hasta tener un adaptador real, operaciones/capacidades declaradas y pruebas con su API pública.
+- [ ] CoreProtect 25.0 / API v13: instalar el JAR oficial, validar detección reflectiva de la API, historial de bloques, entidades, contenedores y objetos.
+- [ ] Arrancar SourceAdmin sin CoreProtect instalado y confirmar que no hay NoClassDefFoundError ni carga de clases opcionales.
+- [ ] Probar la consulta CoreProtect por UUID con cambios de nombre; el historial debe reunir los nombres históricos devueltos por CoreProtect.
+- [ ] Confirmar que todas las consultas CoreProtect se ejecutan fuera del hilo principal, están limitadas a 30 días y máximo 100 entradas mostradas.
+- [ ] Confirmar que SourceAdmin no consulta ni modifica directamente la base de datos de CoreProtect y no muestra chat/comandos registrados.
+- [ ] Confirmar que CoreProtect no ofrece rollback/restore desde SourceAdmin en esta versión; no debe aparecer ninguna acción destructiva no implementada.
+- [ ] En el perfil del jugador, abrir historial de sanciones, reportes, notas y actividad CoreProtect; verificar UUID, objetivo y permisos.
+- [ ] Desde un expediente de reporte, abrir la actividad CoreProtect del jugador correcto; confirmar que comentarios, asignación, estado y ubicación siguen intactos.
+- [ ] Abrir Diagnóstico y verificar versión de Paper, Java, memoria, threads, SQLite, módulos, integraciones y capacidades.
+- [ ] Simular API ausente, desactivada o incompatible; el módulo afectado debe quedar indisponible y el resto de SourceAdmin debe continuar funcionando.
 
-- [ ] Test whitelist, operator management, maintenance mode, announcements, configured command center and world time/weather/difficulty/PvP controls.
-- [ ] Test shutdown countdown and restart with the actual panel/process supervisor. Paper's restart API may stop the server if no restart script is configured.
-- [ ] Search audit entries by actor, target, action and date.
-- [ ] Export CSV and verify spreadsheet formula-like text is neutralized.
-- [ ] Verify audit and database backup files are created, retained and readable.
+## Poka-Yoke y operaciones críticas
 
-### GUI, language and integrations
+- [ ] Reinicio, apagado, sanción, revocación, kill, clear, restore, eliminación de entidades y mantenimiento deben requerir dos confirmaciones.
+- [ ] Retirar el permiso del operador entre la primera y segunda confirmación; la acción debe rechazarse.
+- [ ] Confirmar que la acción crítica se ejecuta una sola vez aunque el usuario haga doble clic o repita el evento.
+- [ ] Confirmar que las operaciones sencillas no reciben confirmaciones innecesarias.
+- [ ] Intentar limpiar inventario cuando el snapshot falla; el inventario original debe permanecer intacto.
+- [ ] Intentar restaurar un snapshot inválido o ya consumido; la operación debe rechazarse sin sobrescribir el estado actual.
+- [ ] Verificar que mantenimiento y acciones de servidor dejan auditoría con actor, operación y resultado.
 
-- [ ] Click every visible menu item with the correct permission and with the permission removed; no visible item should be inert.
-- [ ] Test Spanish and English messages, menu names, sounds, confirmations and chat prompts.
-- [ ] Test PlaceholderAPI expansion with PAPI installed and clean absence without it.
-- [ ] Test LuckPerms group, permission and track operations with the exact LuckPerms version used by the server.
+## Criterio de salida
 
-### Ecosystem separation
+- [ ] Build Java 21 / Maven verify y suite consolidada completadas.
+- [ ] Smoke standalone Paper 1.21.11 completado sin SourceChat ni proveedor de sanciones.
+- [ ] Smoke separado de selección fail-closed con proveedor de sanciones sin API completado.
+- [ ] Hash SHA-256 del JAR del plugin verificado.
+- [ ] Backup, permisos reales, migración y recuperación aceptados en staging.
+- [ ] Prueba prolongada y carga representativa completadas antes de declarar producción.
 
-- [ ] SourceChat remains the owner of chat formatting, public channels and filters. SourceAdmin only enforces administrative punishments/mutes and its separate staff-only channel; verify staff messages never enter the public chat pipeline.
-- [ ] SourceWarp remains the owner of warps, homes, RTP and spawn. SourceAdmin has no spawn teleport or spawn editor.
-- [ ] SourceCore remains the owner of Essentials, Protection and Performance. SourceAdmin has no region protection, spawn limits or performance profiler.
-- [ ] SourceEconomy, SourceCosmetic and SourceGames retain their own domains; SourceAdmin must not add economy/Vault, pets/cosmetics or minigames.
+Folia, dashboard web, bot de Discord y adaptadores universales de sanciones no forman parte de esta versión.
 
-## Acceptance criteria
 
-Do not promote the build to production until all applicable checks pass on the real server stack, no data-loss issue is found, no unresolved permission escalation exists, and the console is free of unexpected exceptions. Record the Paper build, Java version, plugin versions and test results with the tested commit SHA.
+## Integración opcional con SourceGames
 
-## Known scope limits
-
-- SQLite only; no MySQL/MariaDB backend.
-- Offline player inventories are not edited.
-- No region protection, spawn management, performance profiling, chat filtering, economy, warps/homes/RTP, cosmetics/pets or minigames.
-- Restart depends on the server's configured restart script or external process supervisor.
+- [ ] Sin SourceGames instalado, SourceAdmin inicia y todas sus funciones nativas siguen disponibles.
+- [ ] Con SourceGames instalado, mientras un jugador esté inscrito o en una partida, SourceAdmin bloquea cambios de estado/inventario que el snapshot del juego restauraría.
+- [ ] Al salir de la inscripción o terminar/restaurar la partida, el marcador se retira y SourceAdmin vuelve a permitir las acciones.
+- [ ] Reportes, notas, sanciones y consultas de historial siguen disponibles durante la partida.

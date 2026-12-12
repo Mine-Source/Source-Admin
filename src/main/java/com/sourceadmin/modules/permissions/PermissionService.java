@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 /**
  * Guards every LuckPerms change: permission check, no self-editing, no privilege escalation (you can only grant
@@ -29,24 +30,46 @@ public final class PermissionService {
         return bridge;
     }
 
+    private boolean hasGlobal(CommandSender actor, String node) {
+        if (actor instanceof Player player) {
+            // Bukkit's plugin.yml default-op grant is not represented in LuckPerms cached data.
+            if (player.isOp() && node.equals(Permissions.PERMISSIONS_MANAGE)) return true;
+            return bridge.hasGlobalPermission(player.getUniqueId(), node);
+        }
+        return actor.hasPermission(node);
+    }
+
     private boolean canEdit(CommandSender actor, Subject subject) {
-        if (!plugin.permissions().require(actor, Permissions.PERMISSIONS_MANAGE)) {
+        if (!plugin.permissions().require(actor, Permissions.PERMISSIONS_MANAGE)
+                || !hasGlobal(actor, Permissions.PERMISSIONS_MANAGE)) {
+            plugin.languages().send(actor, "perms.msg.escalation",
+                    Placeholders.of("node", Permissions.PERMISSIONS_MANAGE));
             return false;
         }
         if (!subject.group() && actor instanceof Player player && player.getUniqueId().equals(subject.uuid())
-                && !player.hasPermission(Permissions.PERMISSIONS_SELF)) {
+                && !hasGlobal(actor, Permissions.PERMISSIONS_SELF)) {
             plugin.languages().send(actor, "perms.msg.self");
+            return false;
+        }
+        if (subject.group() && actor instanceof Player player
+                && !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)
+                && bridge.isUserInGroup(player.getUniqueId(), subject.id())) {
+            plugin.languages().send(actor, "perms.msg.self-group");
             return false;
         }
         return true;
     }
 
     private boolean canGrant(CommandSender actor, String node) {
-        if (actor.hasPermission(Permissions.PERMISSIONS_ESCALATE)) {
+        if (hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
             return true;
         }
         String lower = node.toLowerCase(Locale.ROOT);
-        if (lower.contains("*") || lower.startsWith("sourceadmin.") || !actor.hasPermission(lower)) {
+        boolean heldGlobally = hasGlobal(actor, lower);
+        if (!heldGlobally && actor instanceof Player player && player.isOp()) {
+            heldGlobally = player.hasPermission(lower);
+        }
+        if (lower.contains("*") || lower.startsWith("sourceadmin.") || !heldGlobally) {
             plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", node));
             return false;
         }
@@ -67,25 +90,33 @@ public final class PermissionService {
                 plugin.sounds().play(player, "success");
             }
         }
-        afterwards.run();
+        if (afterwards != null) afterwards.run();
     }
 
     private void run(CommandSender actor, Subject subject, String action, String detail,
                      CompletableFuture<Boolean> operation, Runnable afterwards) {
-        operation.whenComplete((ok, error) -> plugin.sync(() -> report(actor, subject, action, detail,
-                error == null && Boolean.TRUE.equals(ok), afterwards)));
+        try {
+            operation.whenComplete((ok, error) -> plugin.sync(() -> report(actor, subject, action, detail,
+                    error == null && Boolean.TRUE.equals(ok), afterwards)));
+        } catch (RuntimeException ex) {
+            plugin.getLogger().log(Level.WARNING, "Permission operation could not be scheduled: " + action, ex);
+            plugin.sync(() -> report(actor, subject, action, detail, false, afterwards));
+        }
     }
 
     public void setPermission(CommandSender actor, Subject subject, String node, boolean value, Runnable afterwards) {
         if (!canEdit(actor, subject)) {
+            if (afterwards != null) afterwards.run();
             return;
         }
-        String key = node.trim();
+        String key = node == null ? "" : node.trim();
         if (!validNode(key)) {
             plugin.languages().send(actor, "perms.msg.invalid-node");
+            if (afterwards != null) afterwards.run();
             return;
         }
         if (!canGrant(actor, key)) {
+            if (afterwards != null) afterwards.run();
             return;
         }
         run(actor, subject, "set", key + "=" + value, bridge.setPermission(subject, key, value), afterwards);
@@ -93,14 +124,17 @@ public final class PermissionService {
 
     public void removePermission(CommandSender actor, Subject subject, String node, Runnable afterwards) {
         if (!canEdit(actor, subject)) {
+            if (afterwards != null) afterwards.run();
             return;
         }
         String key = node == null ? "" : node.trim();
         if (!validNode(key)) {
             plugin.languages().send(actor, "perms.msg.invalid-node");
+            if (afterwards != null) afterwards.run();
             return;
         }
         if (!canGrant(actor, key)) {
+            if (afterwards != null) afterwards.run();
             return;
         }
         run(actor, subject, "remove", key, bridge.removePermission(subject, key), afterwards);
@@ -108,48 +142,76 @@ public final class PermissionService {
 
     public void addParent(CommandSender actor, Subject subject, String group, Runnable afterwards) {
         if (!canEdit(actor, subject)) {
+            if (afterwards != null) afterwards.run();
             return;
         }
-        if (!bridge.groupExists(group)) {
-            plugin.languages().send(actor, "perms.msg.no-group", Placeholders.of("group", group));
-            return;
-        }
-        if (!actor.hasPermission(Permissions.PERMISSIONS_ESCALATE) && !actor.hasPermission("group." + group.toLowerCase(Locale.ROOT))) {
-            plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "group." + group));
-            return;
-        }
-        if (subject.group() && subject.id().equalsIgnoreCase(group)) {
+        String key = group == null ? "" : group.trim();
+        if (!key.matches("[A-Za-z0-9_.-]{1,64}")) {
             plugin.languages().send(actor, "perms.msg.invalid-node");
+            if (afterwards != null) afterwards.run();
             return;
         }
-        run(actor, subject, "parent.add", group, bridge.addParent(subject, group), afterwards);
+        if (!bridge.groupExists(key)) {
+            plugin.languages().send(actor, "perms.msg.no-group", Placeholders.of("group", key));
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (!hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)
+                && !hasGlobal(actor, "group." + key.toLowerCase(Locale.ROOT))) {
+            plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "group." + key));
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        if (subject.group() && bridge.wouldCreateGroupCycle(subject.id(), key)) {
+            plugin.languages().send(actor, "perms.msg.invalid-node");
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        run(actor, subject, "parent.add", key, bridge.addParent(subject, key), afterwards);
     }
 
     public void removeParent(CommandSender actor, Subject subject, String group, Runnable afterwards) {
         if (!canEdit(actor, subject)) {
+            if (afterwards != null) afterwards.run();
             return;
         }
-        if (!bridge.groupExists(group)) {
-            plugin.languages().send(actor, "perms.msg.no-group", Placeholders.of("group", group));
+        String key = group == null ? "" : group.trim();
+        if (!key.matches("[A-Za-z0-9_.-]{1,64}")) {
+            plugin.languages().send(actor, "perms.msg.invalid-node");
+            if (afterwards != null) afterwards.run();
             return;
         }
-        if (!actor.hasPermission(Permissions.PERMISSIONS_ESCALATE)
-                && !actor.hasPermission("group." + group.toLowerCase(Locale.ROOT))) {
-            plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "group." + group));
+        if (!bridge.groupExists(key)) {
+            plugin.languages().send(actor, "perms.msg.no-group", Placeholders.of("group", key));
+            if (afterwards != null) afterwards.run();
             return;
         }
-        run(actor, subject, "parent.remove", group, bridge.removeParent(subject, group), afterwards);
+        if (!hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)
+                && !hasGlobal(actor, "group." + key.toLowerCase(Locale.ROOT))) {
+            plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "group." + key));
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        run(actor, subject, "parent.remove", key, bridge.removeParent(subject, key), afterwards);
     }
 
     public void promote(CommandSender actor, Subject user, String track, boolean up, Runnable afterwards) {
-        if (!canEdit(actor, user) || user.group()) {
+        if (!canEdit(actor, user)) {
+            if (afterwards != null) afterwards.run();
             return;
         }
-        if (!actor.hasPermission(Permissions.PERMISSIONS_ESCALATE)) {
-            plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "track." + track));
+        String key = track == null ? "" : track.trim();
+        if (user.group() || !bridge.tracks().stream().anyMatch(value -> value.equalsIgnoreCase(key))) {
+            plugin.languages().send(actor, "perms.msg.invalid-node");
+            if (afterwards != null) afterwards.run();
             return;
         }
-        run(actor, user, up ? "track.promote" : "track.demote", track,
-                up ? bridge.promote(user.uuid(), track) : bridge.demote(user.uuid(), track), afterwards);
+        if (!hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)) {
+            plugin.languages().send(actor, "perms.msg.escalation", Placeholders.of("node", "track." + key));
+            if (afterwards != null) afterwards.run();
+            return;
+        }
+        run(actor, user, up ? "track.promote" : "track.demote", key,
+                up ? bridge.promote(user.uuid(), key) : bridge.demote(user.uuid(), key), afterwards);
     }
 }

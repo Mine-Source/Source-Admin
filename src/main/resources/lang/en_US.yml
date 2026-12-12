@@ -48,6 +48,7 @@ messages:
     logs: Browses the audit log
   module-disabled: <red>That module is disabled or unavailable.
   player-offline: <red>That player is not online.
+  player-in-game: <red>That player is enrolled in or playing a minigame; wait until it ends before changing their state or inventory.
   prompt:
     cancelled: <yellow>Cancelled.
     expired: <red>The input expired. Try again.
@@ -66,6 +67,10 @@ gui:
   modules:
     title: <dark_blue><bold>Modules and integrations</bold>
   confirm:
+    arm-name: <gold><bold>Confirm again to execute
+    arm-lore:
+    - <yellow>This is a high-impact action.
+    - <yellow>Click once more to continue.
     reload:
       title: <dark_red><bold>Reload SourceAdmin?</bold>
       description:
@@ -113,6 +118,10 @@ gui:
       description:
       - '<gray>Reason: <white>{reason}</white>'
       - '<gray>Duration: <white>{duration}</white>'
+    maintenance:
+      title: <dark_red><bold>Change maintenance mode?</bold>
+      description:
+      - <gray>Players may be kicked or blocked from joining without bypass.
     note-delete:
       title: <dark_red><bold>Delete note of {player}?</bold>
       description:
@@ -258,6 +267,13 @@ gui:
     none: (none)
   reports:
     title: <dark_blue><bold>Report Center</bold>
+    metrics-title: <gold><bold>Operational overview</bold>
+    metrics-lore:
+    - '<gray>Pending: <white>{pending}</white> · In review: <white>{review}</white>'
+    - '<gray>Open: <white>{open}</white> · Unassigned: <white>{unassigned}</white>'
+    - '<gray>Resolved: <white>{resolved}</white> · Rejected: <white>{rejected}</white>'
+    - '<gray>Duplicates: <white>{duplicate}</white>'
+    - '<gray>Average resolution: <white>{avg-minutes}</white> min'
     name: <white>Report <gold>#{id}</gold> <dark_gray>- {status}
     lore:
     - '<gray>Reporter: <white>{player}</white>'
@@ -646,21 +662,40 @@ icons:
   integration-available:
     name: <green>{name}
     lore:
-    - '<gray>Detected version: <white>{version}</white>'
+    - '<gray>Version: <white>{version}</white>'
+    - '<gray>{detail}'
+    - '<gray>Capabilities: {capabilities}'
     - ''
     - '<gray>State: <green>Available'
   integration-disabled:
     name: <yellow>{name}
     lore:
     - <gray>Disabled in integrations.yml
+    - '<gray>{detail}'
     - ''
     - '<gray>State: <yellow>Ignored'
   integration-missing:
     name: <red>{name}
     lore:
     - <gray>Optional plugin not installed.
+    - '<gray>{detail}'
     - ''
     - '<gray>State: <red>Not available'
+  integration-detected:
+    name: <gray>{name}
+    lore:
+    - '<gray>Version: <white>{version}</white>'
+    - '<gray>{detail}'
+    - '<gray>Capabilities: {capabilities}'
+    - ''
+    - '<gray>State: <gray>Detected, no adapter'
+  integration-incompatible:
+    name: <gold>{name}
+    lore:
+    - '<gray>Version: <white>{version}</white>'
+    - '<gold>{detail}'
+    - ''
+    - '<gray>State: <gold>Incompatible / disabled'
   confirm-yes:
     name: <green><bold>Confirm</bold>
     lore:
@@ -2029,6 +2064,8 @@ perms:
     done: '<green>Permissions updated for <aqua>{subject}</aqua>: <white>{detail}</white>.'
     failed: <red>The change for <aqua>{subject}</aqua> was not applied (<white>{detail}</white>).
     self: <red>You cannot edit your own permissions.
+    self-group: <red>You cannot edit a group that contributes to your own permissions.
+    context-readonly: <yellow>Contextual and temporary nodes are read-only here to prevent accidental global changes.
     escalation: <red>You cannot grant <white>{node}</white> because you do not have it yourself.
     invalid-node: <red>Invalid permission node.
     no-group: <red>The group <white>{group}</white> does not exist.
@@ -2065,3 +2102,50 @@ prompts:
   suggestion-comment: <yellow>Type the internal comment.
   suggestion-response: <yellow>Type the public response for the author.
   suggestion-text: <yellow>Type your suggestion.
+
+coreprotect:
+  gui:
+    button: <gold>CoreProtect activity
+    button-lore:
+      - <gray>View recorded blocks, containers,
+      - <gray>items and entity activity.
+    title: <dark_gray>Activity · <white>{player}
+    loading: <yellow>Loading recorded activity…
+    empty: <gray>No activity found in the last 30 days.
+    unavailable: <red>CoreProtect is unavailable or its API is disabled.
+    entry:
+      action: <white>{action}</white> · <aqua>{object}
+      actor: <gray>By <white>{actor}</white> · {date}
+      location: <dark_gray>{world} {x}, {y}, {z}
+      rolled-back: <yellow>Rolled back
+
+profile:
+  gui:
+    reports: <gold>Report history
+    reports-lore:
+      - <gray>Review reports filed against
+      - <gray>this player.
+
+profile:
+  gui:
+    reports: <gold>Report history
+    reports-lore:
+      - <gray>Review reports filed against
+      - <gray>this player.
+
+diagnostics:
+  gui:
+    platform: '<gray>Server: <white>{value}'
+    java: '<gray>Java: <white>{value}'
+    memory: '<gray>JVM memory: <white>{used}</white> / {max} MB'
+    threads: '<gray>JVM threads: <white>{value}'
+    pending: <yellow>Checking SQLite…
+    database-ok: '<green>SQLite: healthy'
+    database-failed: '<red>SQLite: health check failed'
+    module: '<gray>Module <white>{name}</white>: {state}'
+    integration: '<aqua>{name}</aqua> <dark_gray>v{version}'
+    detail: '<gray>Status: <white>{detail}'
+    adapter: '<gray>Adapter: <white>{adapter}'
+    checked: '<gray>Last checked: <white>{checked}'
+    capabilities:
+    - '<gray>Capabilities: <white>{capabilities}'

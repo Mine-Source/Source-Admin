@@ -7,6 +7,8 @@ import com.sourceadmin.gui.MenuClick;
 import com.sourceadmin.gui.PaginatedMenu;
 import com.sourceadmin.modules.community.ReportRepository.Report;
 import com.sourceadmin.modules.community.ReportRepository.Status;
+import com.sourceadmin.modules.community.ReportRepository.Metrics;
+import net.kyori.adventure.text.Component;
 import com.sourceadmin.modules.community.ReportService;
 import com.sourceadmin.utilities.DateUtil;
 import com.sourceadmin.utilities.Placeholders;
@@ -26,14 +28,16 @@ public final class ReportCenterMenu extends PaginatedMenu<Report> {
     private final Status status;
     private final boolean mine;
     private final String targetName;
+    private final Metrics metrics;
 
     private ReportCenterMenu(SourceAdmin plugin, Player viewer, Menu parent, List<Report> reports,
-                             Status status, boolean mine, String targetName) {
+                             Status status, boolean mine, String targetName, Metrics metrics) {
         super(plugin, viewer, "reports", parent);
         this.reports = reports;
         this.status = status;
         this.mine = mine;
         this.targetName = targetName;
+        this.metrics = metrics;
     }
 
     public static void open(SourceAdmin plugin, Player viewer, Menu parent, Status status, boolean mine, String targetName) {
@@ -47,7 +51,9 @@ public final class ReportCenterMenu extends PaginatedMenu<Report> {
         }
         UUID assigned = mine ? viewer.getUniqueId() : null;
         CompletableFuture<Menu> future = service.repository().search(status, assigned, targetName, 300)
-                .<Menu>thenApply(list -> new ReportCenterMenu(plugin, viewer, parent, list, status, mine, targetName));
+                .thenCombine(service.repository().metrics(),
+                        (list, metrics) -> (Menu) new ReportCenterMenu(plugin, viewer, parent, list,
+                                status, mine, targetName, metrics));
         plugin.menus().openAsync(viewer, future);
     }
 
@@ -94,6 +100,20 @@ public final class ReportCenterMenu extends PaginatedMenu<Report> {
 
     @Override
     protected void decorate() {
+        if (metrics != null) {
+            Placeholders summary = Placeholders.of(
+                    "pending", String.valueOf(metrics.pending()),
+                    "review", String.valueOf(metrics.inReview()),
+                    "open", String.valueOf(metrics.open()),
+                    "unassigned", String.valueOf(metrics.unassignedOpen()),
+                    "resolved", String.valueOf(metrics.resolved()),
+                    "rejected", String.valueOf(metrics.rejected()),
+                    "duplicate", String.valueOf(metrics.duplicate()),
+                    "avg-minutes", String.valueOf(metrics.averageResolutionMinutes()));
+            put(49, plugin.icons().simple(Material.BOOK,
+                    plugin.languages().component(viewer, "gui.reports.metrics-title", summary),
+                    plugin.languages().components(viewer, "gui.reports.metrics-lore", summary)), null);
+        }
         String statusText = status == null ? plugin.languages().raw(plugin.languages().languageOf(viewer), "gui.filter.all")
                 : plugin.languages().raw(plugin.languages().languageOf(viewer), "report.status." + status.name().toLowerCase(Locale.ROOT));
         putIcon(46, "filter-status", Placeholders.of("status", statusText), Permissions.REPORT_MANAGE, "navigate",

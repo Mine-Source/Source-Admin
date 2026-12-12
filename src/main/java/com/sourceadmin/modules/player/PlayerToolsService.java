@@ -73,6 +73,19 @@ public final class PlayerToolsService {
         return plugin.permissions().require(actor, permission);
     }
 
+    /** SourceGames owns a participant's snapshot until the match restores it. Avoid edits that would be overwritten. */
+    private boolean targetAvailable(CommandSender actor, Player target) {
+        if (target.hasMetadata("sourcegames:active-session")) {
+            plugin.languages().send(actor, "messages.player-in-game");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean allowedTarget(CommandSender actor, String permission, Player target) {
+        return allowed(actor, permission) && targetAvailable(actor, target);
+    }
+
     private void done(CommandSender actor, String action, Player target, String details) {
         plugin.languages().send(actor, "player.msg." + action, Placeholders.of("player", target.getName()));
         if (actor instanceof Player player) {
@@ -88,7 +101,7 @@ public final class PlayerToolsService {
     // ------------------------------------------------------------------ vital stats
 
     public void heal(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_HEAL)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_HEAL, target)) {
             return;
         }
         AttributeInstance maxHealth = target.getAttribute(Attribute.MAX_HEALTH);
@@ -104,7 +117,7 @@ public final class PlayerToolsService {
     }
 
     public void feed(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_FEED)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_FEED, target)) {
             return;
         }
         target.setFoodLevel(20);
@@ -113,7 +126,7 @@ public final class PlayerToolsService {
     }
 
     public void kill(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_KILL)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_KILL, target)) {
             return;
         }
         target.setHealth(0.0);
@@ -121,7 +134,7 @@ public final class PlayerToolsService {
     }
 
     public void clearInventory(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_CLEAR)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_CLEAR, target)) {
             return;
         }
         snapshots.capture(target, "CLEAR", actor.getName()).whenComplete((snapshotId, error) -> plugin.sync(() -> {
@@ -136,6 +149,9 @@ public final class PlayerToolsService {
                 plugin.languages().send(actor, "messages.player-offline");
                 return;
             }
+            if (!allowedTarget(actor, Permissions.PLAYER_CLEAR, target)) {
+                return;
+            }
             target.getInventory().clear();
             target.getInventory().setArmorContents(new ItemStack[4]);
             target.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
@@ -144,7 +160,7 @@ public final class PlayerToolsService {
     }
 
     public void setGameMode(CommandSender actor, Player target, GameMode mode) {
-        if (!allowed(actor, Permissions.PLAYER_GAMEMODE)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_GAMEMODE, target)) {
             return;
         }
         target.setGameMode(mode);
@@ -165,7 +181,7 @@ public final class PlayerToolsService {
     }
 
     public void toggleFly(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_FLY)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_FLY, target)) {
             return;
         }
         boolean enable = !target.getAllowFlight();
@@ -179,7 +195,7 @@ public final class PlayerToolsService {
     }
 
     public void toggleGod(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_GOD)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_GOD, target)) {
             return;
         }
         boolean enable = god.add(target.getUniqueId());
@@ -206,7 +222,7 @@ public final class PlayerToolsService {
     }
 
     public void adjustWalkSpeed(CommandSender actor, Player target, int delta) {
-        if (!allowed(actor, Permissions.PLAYER_SPEED)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_SPEED, target)) {
             return;
         }
         int max = Math.max(1, Math.min(10, cfg().getInt("limits.walk-speed-max-level", 5)));
@@ -216,7 +232,7 @@ public final class PlayerToolsService {
     }
 
     public void adjustFlySpeed(CommandSender actor, Player target, int delta) {
-        if (!allowed(actor, Permissions.PLAYER_SPEED)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_SPEED, target)) {
             return;
         }
         int max = Math.max(1, Math.min(10, cfg().getInt("limits.fly-speed-max-level", 5)));
@@ -226,7 +242,7 @@ public final class PlayerToolsService {
     }
 
     public void resetSpeeds(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_SPEED)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_SPEED, target)) {
             return;
         }
         target.setWalkSpeed(0.2f);
@@ -266,7 +282,7 @@ public final class PlayerToolsService {
     }
 
     public void adjustMaxHealth(CommandSender actor, Player target, int direction) {
-        if (!allowed(actor, Permissions.PLAYER_HEALTH)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_HEALTH, target)) {
             return;
         }
         double step = cfg().getDouble("limits.max-health.step", 2.0);
@@ -276,7 +292,7 @@ public final class PlayerToolsService {
     }
 
     public void resetMaxHealth(CommandSender actor, Player target) {
-        if (allowed(actor, Permissions.PLAYER_HEALTH)) {
+        if (allowedTarget(actor, Permissions.PLAYER_HEALTH, target)) {
             resetAttribute(actor, target, Attribute.MAX_HEALTH, "maxhealth");
         }
     }
@@ -286,7 +302,7 @@ public final class PlayerToolsService {
     }
 
     public void adjustAttackDamage(CommandSender actor, Player target, int direction) {
-        if (!allowed(actor, Permissions.PLAYER_ATTACK)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_ATTACK, target)) {
             return;
         }
         if (!attackDamageEnabled()) {
@@ -300,13 +316,13 @@ public final class PlayerToolsService {
     }
 
     public void resetAttackDamage(CommandSender actor, Player target) {
-        if (allowed(actor, Permissions.PLAYER_ATTACK)) {
+        if (allowedTarget(actor, Permissions.PLAYER_ATTACK, target)) {
             resetAttribute(actor, target, Attribute.ATTACK_DAMAGE, "attack");
         }
     }
 
     public void adjustJump(CommandSender actor, Player target, int direction) {
-        if (!allowed(actor, Permissions.PLAYER_SPEED)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_SPEED, target)) {
             return;
         }
         adjustAttribute(actor, target, Attribute.JUMP_STRENGTH,
@@ -316,7 +332,7 @@ public final class PlayerToolsService {
     }
 
     public void resetJump(CommandSender actor, Player target) {
-        if (allowed(actor, Permissions.PLAYER_SPEED)) {
+        if (allowedTarget(actor, Permissions.PLAYER_SPEED, target)) {
             resetAttribute(actor, target, Attribute.JUMP_STRENGTH, "jump");
         }
     }
@@ -324,7 +340,7 @@ public final class PlayerToolsService {
     // ------------------------------------------------------------------ experience and effects
 
     public void addLevels(CommandSender actor, Player target, int levels) {
-        if (!allowed(actor, Permissions.PLAYER_XP)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_XP, target)) {
             return;
         }
         target.setLevel(Math.max(0, target.getLevel() + levels));
@@ -332,7 +348,7 @@ public final class PlayerToolsService {
     }
 
     public void addPoints(CommandSender actor, Player target, int points) {
-        if (!allowed(actor, Permissions.PLAYER_XP)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_XP, target)) {
             return;
         }
         target.giveExp(points);
@@ -340,7 +356,7 @@ public final class PlayerToolsService {
     }
 
     public void resetXp(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_XP)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_XP, target)) {
             return;
         }
         target.setTotalExperience(0);
@@ -358,7 +374,7 @@ public final class PlayerToolsService {
 
     /** Adds the effect with the configured default duration, or removes it if present. */
     public void toggleEffect(CommandSender actor, Player target, PotionEffectType type, int amplifier) {
-        if (!allowed(actor, Permissions.PLAYER_EFFECTS)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_EFFECTS, target)) {
             return;
         }
         if (target.hasPotionEffect(type)) {
@@ -374,7 +390,7 @@ public final class PlayerToolsService {
     }
 
     public void clearEffects(CommandSender actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_EFFECTS)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_EFFECTS, target)) {
             return;
         }
         for (PotionEffect effect : new ArrayList<>(target.getActivePotionEffects())) {
@@ -686,7 +702,7 @@ public final class PlayerToolsService {
     }
 
     public void invsee(Player actor, Player target) {
-        if (!allowed(actor, Permissions.PLAYER_INVENTORY)) {
+        if (!allowedTarget(actor, Permissions.PLAYER_INVENTORY, target)) {
             return;
         }
         actor.openInventory(target.getInventory());

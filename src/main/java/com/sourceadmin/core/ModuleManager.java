@@ -33,7 +33,15 @@ public final class ModuleManager {
     }
 
     public void register(AdminModule module) {
-        modules.put(module.id(), new Entry(module));
+        java.util.Objects.requireNonNull(module, "module");
+        String id = module.id();
+        if (id == null || !id.matches("[a-z][a-z0-9_-]{0,31}")) {
+            throw new IllegalArgumentException("Invalid module id: " + id);
+        }
+        if (modules.containsKey(id)) {
+            throw new IllegalStateException("Duplicate module id: " + id);
+        }
+        modules.put(id, new Entry(module));
     }
 
     /** Starts or stops each module so it matches modules.yml. */
