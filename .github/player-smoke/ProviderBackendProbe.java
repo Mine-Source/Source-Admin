@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-/** CI-only test driver for official AdvancedBan/LibertyBans releases on Paper. */
+/** CI-only test driver for real punishment provider releases on Paper. */
 public final class ProviderBackendProbe extends JavaPlugin {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -48,13 +48,14 @@ public final class ProviderBackendProbe extends JavaPlugin {
             };
 
             UUID targetUuid = Bukkit.getOfflinePlayer("TargetProbe").getUniqueId();
+            // Exercise mute/warn while TargetProbe is still connected; bans intentionally kick it.
+            verifyMute(backend, targetUuid, actorUuid, actorName, "CI mute");
+            verifyTemporaryMute(backend, targetUuid, actorUuid, actorName, "CI temporary mute");
+            verifyWarn(backend, targetUuid, actorUuid, actorName, "CI warning");
             long now = System.currentTimeMillis();
             verifyBan(backend, targetUuid, actorUuid, actorName, now, null, "CI permanent ban");
             verifyBan(backend, targetUuid, actorUuid, actorName, System.currentTimeMillis(),
                     System.currentTimeMillis() + 120_000L, "CI temporary ban");
-            verifyMute(backend, targetUuid, actorUuid, actorName, "CI mute");
-            verifyTemporaryMute(backend, targetUuid, actorUuid, actorName, "CI temporary mute");
-            verifyWarn(backend, targetUuid, actorUuid, actorName, "CI warning");
 
             getLogger().info("PROVIDER_BACKEND_PROBE_OK: " + selected
                     + " permanent/temp ban, unban, mute/unmute, warning, history and counts");
