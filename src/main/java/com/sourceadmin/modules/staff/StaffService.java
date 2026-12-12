@@ -204,6 +204,11 @@ public final class StaffService {
         return recovering.contains(uuid);
     }
 
+    /** Locks gameplay while a staff-mode snapshot is being saved or restored. */
+    public boolean isTransitioning(UUID uuid) {
+        return entering.contains(uuid) || recovering.contains(uuid);
+    }
+
     public boolean isTool(ItemStack item) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
             return false;
