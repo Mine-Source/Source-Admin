@@ -4,7 +4,7 @@ SourceAdmin's LiteBans integration is compile-only and does not bundle or redist
 
 ## One-time private asset setup
 
-1. Create a **private** GitHub repository dedicated to licensed CI assets, for example `Mine-Source/litebans-ci-assets`.
+1. Create a **private** GitHub repository dedicated to licensed CI assets, for example `Mine-Source/Source-Litebans-Test-Private`.
 2. Upload the purchased JAR as `LiteBans.jar` at the repository root. Do not upload it to `Mine-Source/Source-Admin`.
 3. Confirm the uploaded file is the same build supplied for this test:
 
@@ -14,7 +14,7 @@ SourceAdmin's LiteBans integration is compile-only and does not bundle or redist
 4. Create a fine-grained personal access token scoped only to that private asset repository, with **Contents: Read-only**.
 5. In `Mine-Source/Source-Admin` → Settings → Secrets and variables → Actions, add:
 
-   - Repository variable `LITEBANS_ASSET_REPOSITORY` = `Mine-Source/litebans-ci-assets` (replace with the actual private repository).
+   - Repository variable `LITEBANS_ASSET_REPOSITORY` = `Mine-Source/Source-Litebans-Test-Private` (replace with the actual private repository).
    - Repository variable `LITEBANS_ASSET_REF` = `main` (optional; defaults to `main`).
    - Repository variable `LITEBANS_ASSET_PATH` = `LiteBans.jar` (optional; defaults to `LiteBans.jar`).
    - Repository secret `LITEBANS_ASSET_TOKEN` = the read-only token.
