@@ -136,16 +136,17 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                            removed_by_reason AS revoke_reason, active AS provider_active, 'BAN' AS type
                     FROM {bans} WHERE uuid = ?
                     UNION ALL
-                    SELECT id, uuid, reason, muted_by_uuid, muted_by_name, time, until,
+                    SELECT id, uuid, reason, banned_by_uuid, banned_by_name, time, until,
                            removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'MUTE'
                     FROM {mutes} WHERE uuid = ?
                     UNION ALL
-                    SELECT id, uuid, reason, warned_by_uuid, warned_by_name, time, until,
+                    SELECT id, uuid, reason, banned_by_uuid, banned_by_name, time, until,
                            removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'WARN'
                     FROM {warnings} WHERE uuid = ?
                     UNION ALL
-                    SELECT id, uuid, reason, kicked_by_uuid, kicked_by_name, time, until,
-                           removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'KICK'
+                    SELECT id, uuid, reason, banned_by_uuid, banned_by_name, time, until,
+                           CAST(NULL AS TIMESTAMP), CAST(NULL AS VARCHAR(128)),
+                           CAST(NULL AS VARCHAR(36)), CAST(NULL AS VARCHAR(2048)), active, 'KICK'
                     FROM {kicks} WHERE uuid = ?
                     ORDER BY created_at DESC LIMIT ?
                     """;
