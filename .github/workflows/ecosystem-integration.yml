@@ -394,6 +394,24 @@ jobs:
           if grep -E 'Error occurred while enabling SourceAdmin|NoClassDefFoundError|database is locked|Exception in thread' server.log; then
             exit 1
           fi
+          # Restart Paper with the same SourceAdmin SQLite file to prove persisted rows survive a clean shutdown.
+          printf 'stop\n' >&3
+          wait "${SERVER_PID}"
+          exec 3>&-
+          rm -f console.pipe
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          java -Xms512M -Xmx2G -jar paper.jar --nogui <&3 >server-restart.log 2>&1 &
+          SERVER_PID=$!
+          for _ in $(seq 1 180); do
+            if grep -q 'Done (' server-restart.log; then break; fi
+            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server-restart.log; exit 1; fi
+            sleep 2
+          done
+          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server-restart.log
+          if grep -E 'Error occurred while enabling SourceAdmin|NoClassDefFoundError|database is locked|Exception in thread' server-restart.log; then
+            exit 1
+          fi
           python3 - <<'PY'
           import sqlite3
           db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
@@ -404,7 +422,7 @@ jobs:
           assert all(value > 0 for value in counts.values()), f"Soak did not persist all community workflows: {counts}"
           print("PAPER_SOAK_DATABASE_OK", counts)
           PY
-          echo "PAPER_SOAK_OK: Paper 1.21.11 build ${BUILD_ID}, 15 minutes, 4 concurrent players"
+          echo "PAPER_SOAK_OK: Paper 1.21.11 build ${BUILD_ID}, 15 minutes, 4 concurrent players, clean restart persistence verified"
 
       - name: Upload soak logs and JVM snapshots
         if: always()
@@ -413,6 +431,7 @@ jobs:
           name: SourceAdmin-Paper-15m-Soak
           path: |
             smoke/server.log
+            smoke/server-restart.log
             smoke/soak-client.log
             smoke/heap-before.txt
             smoke/heap-after.txt
