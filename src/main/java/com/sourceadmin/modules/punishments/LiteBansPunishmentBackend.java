@@ -19,6 +19,7 @@ import java.util.UUID;
 import java.util.TimeZone;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 
 /**
  * LiteBans bridge. LiteBans remains the sole source of truth; reads use its public API
@@ -65,9 +66,9 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                         if (!accepted) {
                             return failed(new IllegalStateException("LiteBans rejected " + p.type() + " command"));
                         }
-                        return findEffective(p.uuid(), p.type(), System.currentTimeMillis()).thenApply(created ->
-                                Optional.of(created.orElseThrow(() -> new CompletionException(
-                                        new IllegalStateException("LiteBans accepted the command but no active entry was returned")))));
+                        return awaitEffective(p.uuid(), p.type(), true, System.nanoTime() + TimeUnit.SECONDS.toNanos(5))
+                                .thenApply(created -> Optional.of(created.orElseThrow(() -> new CompletionException(
+                                        new IllegalStateException("LiteBans accepted the command but no active entry became visible within 5 seconds")))));
                     });
                 }));
     }
@@ -85,6 +86,23 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                     .orElseThrow(() -> new CompletionException(
                             new IllegalStateException("LiteBans accepted the command but no entry was returned"))));
         }));
+    }
+
+    /**
+     * LiteBans command handlers acknowledge mutations before the async database write is
+     * necessarily visible through Database.getBan/getMute. Poll its public API briefly rather
+     * than treating that normal write/read race as a failed sanction or revocation.
+     */
+    private CompletableFuture<Optional<Punishment>> awaitEffective(
+            UUID uuid, Punishment.Type type, boolean expectedPresent, long deadlineNanos) {
+        return findEffective(uuid, type, System.currentTimeMillis()).thenCompose(current -> {
+            if (current.isPresent() == expectedPresent || System.nanoTime() >= deadlineNanos) {
+                return CompletableFuture.completedFuture(current);
+            }
+            return CompletableFuture.supplyAsync(
+                    () -> null, CompletableFuture.delayedExecutor(100, TimeUnit.MILLISECONDS))
+                    .thenCompose(ignored -> awaitEffective(uuid, type, expectedPresent, deadlineNanos));
+        });
     }
 
     @Override
@@ -122,7 +140,8 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                         if (!ok) {
                             return failed(new IllegalStateException("LiteBans rejected revoke command"));
                         }
-                        return findEffective(uuid, type, System.currentTimeMillis()).thenApply(after -> after.isEmpty());
+                        return awaitEffective(uuid, type, false, System.nanoTime() + TimeUnit.SECONDS.toNanos(5))
+                                .thenApply(after -> after.isEmpty());
                     });
         }));
     }
