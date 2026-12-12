@@ -83,7 +83,7 @@ public final class AdvancedBanPunishmentBackend implements PunishmentBackend {
             return CompletableFuture.completedFuture(Optional.empty());
         }
         return async(() -> {
-            List<?> current = query(manager(), uuid, enumValue(type == Punishment.Type.BAN ? "BAN" : "MUTE"), true);
+            List<?> current = query(manager(), uuid, null, enumValue(type == Punishment.Type.BAN ? "BAN" : "MUTE"), true);
             for (Object entry : current) {
                 Punishment found = convert(entry, true, uuid);
                 if (found.effective(now)) return Optional.of(found);
