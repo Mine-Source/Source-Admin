@@ -45,7 +45,8 @@ public interface PermissionBridge {
 
     boolean hasGlobalPermission(UUID user, String node);
 
-    boolean isUserInGroup(UUID user, String group);
+    /** Returns null when LuckPerms has not loaded the user; callers must treat unknown as denied. */
+    Boolean isUserInGroup(UUID user, String group);
 
     boolean groupExists(String name);
 

@@ -54,7 +54,7 @@ public final class PermissionService {
         }
         if (subject.group() && actor instanceof Player player
                 && !hasGlobal(actor, Permissions.PERMISSIONS_ESCALATE)
-                && bridge.isUserInGroup(player.getUniqueId(), subject.id())) {
+                && !Boolean.FALSE.equals(bridge.isUserInGroup(player.getUniqueId(), subject.id()))) {
             plugin.languages().send(actor, "perms.msg.self-group");
             return false;
         }

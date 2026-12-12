@@ -39,6 +39,8 @@ public final class LuckPermsBridgeProbe extends JavaPlugin {
             check(bridge.createGroup("sa_ci_child").get(10, TimeUnit.SECONDS), "create child group");
             check(bridge.addParent(new PermissionBridge.Subject(true, "sa_ci_child", "sa_ci_child"),
                     "sa_ci_parent").get(10, TimeUnit.SECONDS), "create group inheritance");
+            check(bridge.isUserInGroup(UUID.randomUUID(), "sa_ci_parent") == null,
+                    "unknown LuckPerms user membership must remain distinguishable from non-membership");
             check(bridge.wouldCreateGroupCycle("sa_ci_parent", "sa_ci_child"), "detect inheritance cycle");
             check(!bridge.wouldCreateGroupCycle("sa_ci_child", "sa_ci_parent"), "allow safe inheritance edge");
 

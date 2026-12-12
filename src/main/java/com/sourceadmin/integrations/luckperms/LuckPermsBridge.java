@@ -204,14 +204,15 @@ public final class LuckPermsBridge implements PermissionBridge {
     }
 
     @Override
-    public boolean isUserInGroup(UUID uuid, String groupName) {
+    public Boolean isUserInGroup(UUID uuid, String groupName) {
         if (uuid == null || groupName == null || groupName.isBlank()) {
-            return false;
+            return Boolean.FALSE;
         }
         User user = luckPerms.getUserManager().getUser(uuid);
-        // Fail closed when LuckPerms has not loaded this user. A missing cache entry must
-        // never be interpreted as proof that the user belongs to a protected group.
-        return user != null && user.getInheritedGroups(QueryOptions.nonContextual()).stream()
+        // Unknown is distinct from non-membership. PermissionService must deny protected
+        // group edits until LuckPerms has loaded enough data to establish membership.
+        if (user == null) return null;
+        return user.getInheritedGroups(QueryOptions.nonContextual()).stream()
                 .anyMatch(group -> group.getName().equalsIgnoreCase(groupName));
     }
 
