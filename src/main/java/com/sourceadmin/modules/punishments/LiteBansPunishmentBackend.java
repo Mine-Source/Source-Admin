@@ -169,8 +169,7 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                                 Calendar.getInstance(TimeZone.getTimeZone("UTC")));
                         Long revokedAt = revocationTimestamp(revokedBy, revokedByUuid, revokedTimestamp);
                         Punishment.Type entryType = Punishment.Type.valueOf(rs.getString("type"));
-                        boolean active = entryType != Punishment.Type.KICK
-                                && historyActive(rs.getBoolean("provider_active"), expiresAt, now);
+                        boolean active = historyActive(entryType, rs.getBoolean("provider_active"), expiresAt, now);
                         result.add(new Punishment(rs.getLong("id"), uuid, playerName, entryType,
                                 rs.getString("reason"), parseUuid(actorUuid), rs.getString("actor_name"),
                                 rs.getLong("created_at"), expiresAt, active,
@@ -308,6 +307,10 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
 
     static boolean historyActive(boolean providerActive, Long expiresAt, long now) {
         return providerActive && (expiresAt == null || expiresAt > now);
+    }
+
+    static boolean historyActive(Punishment.Type type, boolean providerActive, Long expiresAt, long now) {
+        return type != Punishment.Type.KICK && historyActive(providerActive, expiresAt, now);
     }
 
     private static String table(Punishment.Type type) {
