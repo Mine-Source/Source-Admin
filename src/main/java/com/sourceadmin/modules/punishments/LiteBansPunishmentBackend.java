@@ -82,9 +82,9 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
             if (!ok) {
                 return failed(new IllegalStateException("LiteBans rejected " + p.type() + " command"));
             }
-            return readEntry(p.uuid(), p.type()).thenApply(entry -> entry
-                    .orElseThrow(() -> new CompletionException(
-                            new IllegalStateException("LiteBans accepted the command but no entry was returned"))));
+            return awaitEntry(p.uuid(), p.type(), System.nanoTime() + TimeUnit.SECONDS.toNanos(5))
+                    .thenApply(entry -> entry.orElseThrow(() -> new CompletionException(
+                            new IllegalStateException("LiteBans accepted the command but no entry became visible within 5 seconds"))));
         }));
     }
 
@@ -223,6 +223,18 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
     @Override
     public CompletableFuture<Integer> expireDue(long now) {
         return CompletableFuture.completedFuture(0);
+    }
+
+    private CompletableFuture<Optional<Punishment>> awaitEntry(
+            UUID uuid, Punishment.Type type, long deadlineNanos) {
+        return readEntry(uuid, type).thenCompose(current -> {
+            if (current.isPresent() || System.nanoTime() >= deadlineNanos) {
+                return CompletableFuture.completedFuture(current);
+            }
+            return CompletableFuture.supplyAsync(
+                    () -> null, CompletableFuture.delayedExecutor(100, TimeUnit.MILLISECONDS))
+                    .thenCompose(ignored -> awaitEntry(uuid, type, deadlineNanos));
+        });
     }
 
     private CompletableFuture<Optional<Punishment>> readEntry(UUID uuid, Punishment.Type type) {
