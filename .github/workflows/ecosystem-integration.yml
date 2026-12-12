@@ -379,13 +379,13 @@ jobs:
           python3 - <<'PY'
           import os, pathlib, re
           modules = pathlib.Path("src/main/resources/modules.yml").read_text()
-          updated, count = re.subn(r"(  punishments:\n    enabled: )false", r"\\g<1>true", modules, count=1)
+          updated, count = re.subn(r"(  punishments:\n    enabled: )false", r"\g<1>true", modules, count=1)
           assert count == 1, "Could not enable punishments module in CI fixture"
           pathlib.Path("smoke/plugins/SourceAdmin").mkdir(parents=True, exist_ok=True)
           pathlib.Path("smoke/plugins/SourceAdmin/modules.yml").write_text(updated)
           punishments = pathlib.Path("src/main/resources/punishments.yml").read_text()
           key = re.escape(os.environ["ACCEPTANCE_KEY"])
-          updated, count = re.subn(rf'(^  {key}: )""', rf'\\g<1>"{os.environ["ACCEPTED_VERSION"]}"', punishments, count=1, flags=re.M)
+          updated, count = re.subn(rf'(^  {key}: )""', rf'\g<1>"{os.environ["ACCEPTED_VERSION"]}"', punishments, count=1, flags=re.M)
           assert count == 1, "Could not set exact provider acceptance version"
           pathlib.Path("smoke/plugins/SourceAdmin/punishments.yml").write_text(updated)
           PY
