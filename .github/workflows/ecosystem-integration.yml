@@ -390,7 +390,7 @@ jobs:
           jcmd "${SERVER_PID}" GC.heap_info | tee heap-before.txt
           (while kill -0 "${SERVER_PID}" 2>/dev/null; do printf 'tps\n' >&3; sleep 60; done) &
           TPS_PID=$!
-          node ../.github/player-smoke/smoke.mjs --soak | tee soak-client.log
+          SMOKE_PORT=25568 node ../.github/player-smoke/smoke.mjs --soak | tee soak-client.log
           kill "${TPS_PID}" 2>/dev/null || true
           jcmd "${SERVER_PID}" GC.heap_info | tee heap-after.txt
           grep -q 'PAPER_SOAK_PLAYERS_OK' soak-client.log
@@ -614,7 +614,7 @@ jobs:
           grep -q "${PROVIDER} adapter enabled after exact version acceptance" server.log
           printf 'op StaffProbe\n' >&3
           sleep 2
-          node ../.github/player-smoke/smoke.mjs --provider
+          SMOKE_PORT=25567 node ../.github/player-smoke/smoke.mjs --provider
           grep -q "PROVIDER_BACKEND_PROBE_OK: ${PROVIDER}" server.log
           if grep -E 'NoClassDefFoundError|Error occurred while enabling SourceAdmin|PROVIDER_BACKEND_PROBE_FAILED' server.log; then
             exit 1
