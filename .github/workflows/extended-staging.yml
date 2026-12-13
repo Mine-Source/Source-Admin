@@ -65,7 +65,7 @@ jobs:
           from pathlib import Path
           import re
           modules = Path("src/main/resources/modules.yml").read_text()
-          updated, count = re.subn(r"(  world:\\n    enabled: )false", r"\\g<1>true", modules, count=1)
+          updated, count = re.subn(r"(  world:\n    enabled: )false", r"\g<1>true", modules, count=1)
           assert count == 1, "Could not enable the optional world module in the disposable staging fixture"
           config = Path("staging/plugins/SourceAdmin")
           config.mkdir(parents=True, exist_ok=True)
