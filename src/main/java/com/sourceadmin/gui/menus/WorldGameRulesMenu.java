@@ -39,7 +39,7 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
         // entries which the world's NMS GameRules instance cannot resolve; reading those
         // through World#getGameRuleValue throws "Tried to access invalid game rule" on Paper.
         return Arrays.stream(world.getGameRules())
-                .map(GameRule::getByName)
+                .map(name -> (GameRule<?>) GameRule.getByName(name))
                 .filter(Objects::nonNull)
                 .distinct()
                 .sorted(Comparator.comparing(rule -> rule.getKey().asString()))
