@@ -143,6 +143,50 @@ async function runProviderProbe() {
   }
 }
 
+async function clickMenuAndWait(bot, slotIndex, description) {
+  const previous = bot.currentWindow;
+  await bot.clickWindow(slotIndex, 0, 0);
+  await waitUntil(() => bot.currentWindow !== null && bot.currentWindow !== previous,
+    description, 12000);
+  await sleep(150);
+}
+
+async function exerciseGuiNavigation(staff) {
+  staff.chat("/admin");
+  await waitUntil(() => staff.currentWindow !== null, "opening the main SourceAdmin GUI");
+  assert(staff.currentWindow.slots.length >= 45, "main GUI must have its expected inventory");
+
+  await clickMenuAndWait(staff, 24, "opening Diagnostics from the main GUI");
+  assert(staff.currentWindow.slots.length >= 54, "Diagnostics must render its paginated inventory");
+  await clickMenuAndWait(staff, 48, "returning from Diagnostics");
+
+  await clickMenuAndWait(staff, 14, "opening the Report Center");
+  await clickMenuAndWait(staff, 48, "returning from the Report Center");
+  await clickMenuAndWait(staff, 15, "opening the HelpOP queue");
+  await clickMenuAndWait(staff, 48, "returning from the HelpOP queue");
+  await clickMenuAndWait(staff, 16, "opening the Suggestions queue");
+  await clickMenuAndWait(staff, 48, "returning from the Suggestions queue");
+
+  await clickMenuAndWait(staff, 19, "opening the world selector");
+  assert(staff.currentWindow.slots[0], "world selector must display at least one loaded world");
+  await clickMenuAndWait(staff, 0, "opening the selected world's controls");
+  await clickMenuAndWait(staff, 13, "opening the selected world's game-rule browser");
+  assert(staff.currentWindow.slots.length >= 54, "game-rule browser must render its registry entries");
+  await clickMenuAndWait(staff, 48, "returning from the game-rule browser");
+  await clickMenuAndWait(staff, 31, "returning from world controls");
+  await clickMenuAndWait(staff, 48, "returning from the world selector");
+
+  await clickMenuAndWait(staff, 20, "opening the server controls");
+  await clickMenuAndWait(staff, 10, "opening worlds from server controls");
+  await clickMenuAndWait(staff, 48, "returning to server controls");
+  await clickMenuAndWait(staff, 40, "returning to the main GUI");
+
+  await clickMenuAndWait(staff, 40, "opening the module manager");
+  await clickMenuAndWait(staff, 48, "returning from the module manager");
+  staff.closeWindow(staff.currentWindow);
+  console.log("PAPER_GUI_NAVIGATION_OK: diagnostics, reports, HelpOP, suggestions, world controls, game rules, server controls and modules");
+}
+
 async function runSoak() {
   const bots = await Promise.all(["StaffProbe", "SoakUserA", "SoakUserB", "SoakUserC"].map(connect));
   const [staff, userA, userB, userC] = bots;
@@ -152,6 +196,7 @@ async function runSoak() {
     bot.on("kicked", (reason) => unexpectedDisconnects.push(bot.username + " kicked: " + String(reason)));
   }
   try {
+    await exerciseGuiNavigation(staff);
     const started = Date.now();
     const duration = Number(process.env.SOAK_DURATION_MS || 900000);
     let cycle = 0;
