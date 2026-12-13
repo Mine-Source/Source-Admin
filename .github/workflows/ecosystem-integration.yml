@@ -364,7 +364,7 @@ jobs:
           from pathlib import Path
           import re
           modules = Path("src/main/resources/modules.yml").read_text()
-          updated, count = re.subn(r"(  world:\\n    enabled: )false", r"\\g<1>true", modules, count=1)
+          updated, count = re.subn(r"(  world:\n    enabled: )false", r"\g<1>true", modules, count=1)
           assert count == 1, "Could not enable the optional world module for GUI acceptance"
           config = Path("smoke/plugins/SourceAdmin")
           config.mkdir(parents=True, exist_ok=True)
@@ -626,7 +626,7 @@ jobs:
             curl -fL --retry 5 --retry-all-errors --retry-delay 2 \
               "https://maven-central.storage-download.googleapis.com/maven2/${relative_path}" \
               -o "${destination}"
-            printf '%s  %s\\n' "${expected_sha512}" "${destination}" | sha512sum --check -
+            printf '%s  %s\n' "${expected_sha512}" "${destination}" | sha512sum --check -
             install -m 0644 "${destination}" "${LIBRARIES}/${file_name}"
           }
           # LibertyBans 1.1.4's embedded dependency manifest pins these SHA-512 hashes.
