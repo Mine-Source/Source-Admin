@@ -6,6 +6,13 @@ on:
     branches:
       - main
       - 'preproduction/**'
+    paths:
+      - '.github/workflows/extended-staging.yml'
+      - '.github/workflows/ecosystem-integration.yml'
+      - '.github/player-smoke/**'
+      - 'src/**'
+      - 'pom.xml'
+      - '.mvn/**'
   workflow_dispatch:
 
 permissions:
