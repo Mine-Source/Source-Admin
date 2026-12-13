@@ -181,4 +181,35 @@ class MigrationManagerTest {
             database.close();
         }
     }
+
+    @Test
+    void newerDatabaseSchemaIsRejectedWithoutChangingItsVersion() throws Exception {
+        DatabaseManager database = new DatabaseManager(tempDir.resolve("future-schema.db"), true,
+                Logger.getLogger("SourceAdmin-FutureSchemaTest"));
+        try {
+            database.open();
+            database.supplyBlocking(connection -> {
+                try (var statement = connection.createStatement()) {
+                    statement.execute("CREATE TABLE schema_version (version INTEGER PRIMARY KEY, description TEXT NOT NULL, applied_at INTEGER NOT NULL)");
+                    statement.execute("INSERT INTO schema_version(version, description, applied_at) VALUES(10, 'future schema', 1)");
+                }
+                return null;
+            });
+
+            MigrationManager migrations = new MigrationManager(database,
+                    Logger.getLogger("SourceAdmin-FutureSchemaTest"));
+            java.sql.SQLException failure = assertThrows(java.sql.SQLException.class, migrations::migrate);
+            assertTrue(failure.getMessage().contains("newer than this SourceAdmin build supports"));
+
+            int version = database.supplyBlocking(connection -> {
+                try (var statement = connection.createStatement();
+                     var result = statement.executeQuery("SELECT MAX(version) FROM schema_version")) {
+                    return result.next() ? result.getInt(1) : 0;
+                }
+            });
+            assertEquals(10, version, "A downgrade attempt must not rewrite or lower the stored schema version");
+        } finally {
+            database.close();
+        }
+    }
 }
