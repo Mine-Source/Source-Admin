@@ -142,3 +142,16 @@ La ejecución de integración de la rama `work/sourceadmin-notification-routing-
 - LiteBans 2.19.0: **pendiente**. El job real se omitió porque faltan `LITEBANS_ASSET_REPOSITORY` y el secreto `LITEBANS_ASSET_TOKEN`. El test stub de API ausente no cuenta como integración real.
 
 Esta evidencia automatizada no marca como completadas las verificaciones manuales que siguen en las secciones anteriores. No se ha validado una configuración de producción exacta ni una prueba de varias horas/días.
+
+## Evidencia automatizada CI — 13 de diciembre de 2026
+
+La validación de staging se amplió para ejecutarse sin un servidor aportado por el operador. GitHub Actions crea una instancia desechable de Paper 1.21.11 y conecta cuatro clientes de protocolo Minecraft.
+
+- [x] Se añadió una prueba SQLite de ciclo completo: generar backup con `VACUUM INTO`, comprobar `PRAGMA integrity_check`, abrir una base restaurada, verificar datos de auditoría y comprobar retención de copias.
+- [x] Se añadió protección de downgrade: si la base de datos tiene un `schema_version` superior al soportado por el plugin, SourceAdmin rechaza el arranque de migraciones y conserva intacta la versión almacenada.
+- [x] Se amplió la fixture de migración desde versión 4 para verificar que las sanciones históricas sobreviven al renombrado de `punishments` a `legacy_punishments`.
+- [x] El workflow `.github/workflows/extended-staging.yml` ejecuta `mvn clean verify`, descarga Paper estable y valida su SHA-256 antes de levantar el servidor aislado.
+- [ ] Completar el soak de una hora con cuatro clientes, al menos 100 ciclos de escritura por flujo, muestreo periódico de CPU/RSS y comprobación tras reinicio de versión de esquema, integridad SQLite y registros persistidos.
+- [ ] Revisar los artefactos/logs del staging y corregir cualquier fallo antes de declarar la aceptación automatizada.
+
+La ejecución extendida y la integración completa están vinculadas al PR #9. Los resultados solo se marcarán como aprobados después de que GitHub Actions termine con conclusión `success`. La validación con la configuración exacta del servidor de producción y la aceptación visual humana siguen siendo externas; no se consideran completadas por CI.
