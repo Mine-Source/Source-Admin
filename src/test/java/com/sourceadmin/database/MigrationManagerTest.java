@@ -38,12 +38,13 @@ class MigrationManagerTest {
                         "INSERT INTO schema_version(version, description, applied_at) VALUES(4, 'legacy', 1)")) {
                     version.executeUpdate();
                 }
-                try (PreparedStatement legacyPunishments = connection.prepareStatement(
-                        "CREATE TABLE punishments (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL, name TEXT NOT NULL, " +
-                                "type TEXT NOT NULL, reason TEXT NOT NULL, actor_uuid TEXT, actor_name TEXT NOT NULL, " +
-                                "created_at INTEGER NOT NULL, expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1, " +
-                                "revoked_at INTEGER, revoked_by TEXT, revoke_reason TEXT)")) {
-                    legacyPunishments.execute();
+                try (var statement = connection.createStatement()) {
+                    statement.execute("CREATE TABLE punishments (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL, name TEXT NOT NULL, "
+                            + "type TEXT NOT NULL, reason TEXT NOT NULL, actor_uuid TEXT, actor_name TEXT NOT NULL, "
+                            + "created_at INTEGER NOT NULL, expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1, "
+                            + "revoked_at INTEGER, revoked_by TEXT, revoke_reason TEXT)");
+                    statement.execute("INSERT INTO punishments(uuid, name, type, reason, actor_name, created_at) "
+                            + "VALUES('legacy-player', 'LegacyPlayer', 'BAN', 'legacy reason', 'LegacyStaff', 123)");
                 }
                 // A valid schema-v4 database already contains the community tables created by migration 3.
                 // This fixture keeps only the columns referenced by migration-7 indexes.
@@ -142,6 +143,15 @@ class MigrationManagerTest {
                     "schema_version", "legacy_punishments", "staff_mode", "inventory_snapshots",
                     "reports", "helpop_tickets", "suggestions", "audit_logs"
             )), "All owned persistence tables and the legacy sanction archive must exist after migrations");
+            int archivedPunishments = database.supplyBlocking(connection -> {
+                try (PreparedStatement statement = connection.prepareStatement(
+                        "SELECT COUNT(*) FROM legacy_punishments WHERE uuid = 'legacy-player' AND reason = 'legacy reason'");
+                     ResultSet result = statement.executeQuery()) {
+                    return result.next() ? result.getInt(1) : 0;
+                }
+            });
+            assertEquals(1, archivedPunishments,
+                    "Migration 6 must preserve historical sanctions when archiving the legacy table");
             assertFalse(tables.contains("punishments"),
                     "SourceAdmin must not retain an active native punishment table");
 
