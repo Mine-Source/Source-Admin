@@ -8,16 +8,17 @@ import com.sourceadmin.gui.PaginatedMenu;
 import com.sourceadmin.modules.world.WorldService;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.GameRule;
-import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
-/** Complete, registry-backed game-rule editor scoped to a single world. */
+/** Complete game-rule editor scoped to the rules available in a single world. */
 public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
 
     private final World world;
@@ -34,7 +35,13 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
 
     @Override
     protected List<GameRule<?>> entries() {
-        return Registry.GAME_RULE.stream()
+        // Use the rules actually available to this world. The global registry may contain
+        // entries which the world's NMS GameRules instance cannot resolve; reading those
+        // through World#getGameRuleValue throws "Tried to access invalid game rule" on Paper.
+        return Arrays.stream(world.getGameRules())
+                .map(GameRule::getByName)
+                .filter(Objects::nonNull)
+                .distinct()
                 .sorted(Comparator.comparing(rule -> rule.getKey().asString()))
                 .toList();
     }
