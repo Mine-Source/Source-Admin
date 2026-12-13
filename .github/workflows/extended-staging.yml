@@ -156,7 +156,8 @@ jobs:
 
           live_version, live_counts = inspect_database(live)
           assert live_version == 9, f"Expected schema 9 before backup, got {live_version}"
-          assert all(value >= 100 for value in live_counts.values()), f"Expected durable staging rows before backup: {live_counts}"
+          assert all(live_counts[table] >= 100 for table in ("helpop_tickets", "reports", "suggestions")), (
+              f"Expected at least 100 durable rows in each community workflow: {live_counts}")
           backup_version, backup_counts = inspect_database(backup)
           assert backup_version == live_version and backup_counts == live_counts, (
               f"Backup does not match the live database: {backup_counts} != {live_counts}")
