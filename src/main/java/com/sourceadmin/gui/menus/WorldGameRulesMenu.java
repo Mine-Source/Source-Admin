@@ -12,11 +12,10 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 /** Complete game-rule editor scoped to the rules available in a single world. */
 public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
@@ -38,12 +37,15 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
         // Use the rules actually available to this world. The global registry may contain
         // entries which the world's NMS GameRules instance cannot resolve; reading those
         // through World#getGameRuleValue throws "Tried to access invalid game rule" on Paper.
-        return Arrays.stream(world.getGameRules())
-                .map(name -> (GameRule<?>) GameRule.getByName(name))
-                .filter(Objects::nonNull)
-                .distinct()
-                .sorted(Comparator.comparing(rule -> rule.getKey().asString()))
-                .toList();
+        List<GameRule<?>> available = new ArrayList<>();
+        for (String name : world.getGameRules()) {
+            GameRule<?> rule = GameRule.getByName(name);
+            if (rule != null && !available.contains(rule)) {
+                available.add(rule);
+            }
+        }
+        available.sort(Comparator.comparing(rule -> rule.getKey().asString()));
+        return List.copyOf(available);
     }
 
     @Override
