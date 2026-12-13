@@ -360,6 +360,16 @@ jobs:
           curl -fL --retry 3 -H "User-Agent: ${USER_AGENT}" "${PAPER_URL}" -o smoke/paper.jar
           echo "${PAPER_SHA256}  smoke/paper.jar" | sha256sum --check -
           cp target/SourceAdmin-1.1.0-rc.1.jar smoke/plugins/
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          modules = Path("src/main/resources/modules.yml").read_text()
+          updated, count = re.subn(r"(  world:\\n    enabled: )false", r"\\g<1>true", modules, count=1)
+          assert count == 1, "Could not enable the optional world module for GUI acceptance"
+          config = Path("smoke/plugins/SourceAdmin")
+          config.mkdir(parents=True, exist_ok=True)
+          (config / "modules.yml").write_text(updated)
+          PY
           printf 'eula=true\n' > smoke/eula.txt
           cat > smoke/server.properties <<'EOF'
           online-mode=false
@@ -601,6 +611,32 @@ jobs:
           assert count == 1, "Could not set exact provider acceptance version"
           pathlib.Path("smoke/plugins/SourceAdmin/punishments.yml").write_text(updated)
           PY
+
+      - name: Preseed LibertyBans runtime dependencies from a checksum-verified Maven mirror
+        if: matrix.provider == 'LibertyBans'
+        run: |
+          set -Eeuo pipefail
+          LIBRARIES="smoke/plugins/LibertyBans/internal/libraries"
+          mkdir -p "${LIBRARIES}"
+          fetch_verified() {
+            local relative_path="$1"
+            local file_name="$2"
+            local expected_sha512="$3"
+            local destination="/tmp/${file_name}"
+            curl -fL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://maven-central.storage-download.googleapis.com/maven2/${relative_path}" \
+              -o "${destination}"
+            printf '%s  %s\\n' "${expected_sha512}" "${destination}" | sha512sum --check -
+            install -m 0644 "${destination}" "${LIBRARIES}/${file_name}"
+          }
+          # LibertyBans 1.1.4's embedded dependency manifest pins these SHA-512 hashes.
+          # Pre-populating its own internal cache avoids runtime Maven Central 429s.
+          fetch_verified "com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar" \
+            "com.github.ben-manes.caffeine.caffeine_3.2.4.jar" \
+            "6923d1b826e3723a9d58b092626045bdbac48dd91e758b3b78164de31105035343145d14c20a00b62658b7d1dff2a5cfb7475b200cc630dcd967c4732c2628ee"
+          fetch_verified "jakarta/inject/jakarta.inject-api/2.0.0/jakarta.inject-api-2.0.0.jar" \
+            "jakarta.inject.jakarta.inject-api_2.0.0.jar" \
+            "5512882113f8dcb70b087f01e3c11d7d3d505c1671bee6dc47208014599d7830d6f184d249b9db72b351c05dd33259c821b80b784c7b3b6e961eeb03a689644b"
 
       - name: Start Paper and exercise the official provider adapter with player senders
         if: matrix.provider != 'LiteBans' || vars.LITEBANS_ASSET_REPOSITORY != ''
