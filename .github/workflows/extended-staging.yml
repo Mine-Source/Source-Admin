@@ -128,6 +128,56 @@ jobs:
           fi
           printf 'stop\n' >&3
           wait "${SERVER_PID}"
+          python3 - <<'PY'
+          import os
+          import shutil
+          import sqlite3
+          from pathlib import Path
+
+          live = Path("plugins/SourceAdmin/sourceadmin.db")
+          backup_dir = Path("plugins/SourceAdmin/backups")
+          backup_dir.mkdir(parents=True, exist_ok=True)
+          backup = backup_dir / "staging-restore.db"
+          backup.unlink(missing_ok=True)
+
+          connection = sqlite3.connect(live)
+          connection.execute("VACUUM INTO ?", (str(backup),))
+          connection.close()
+
+          def inspect_database(path):
+              db = sqlite3.connect(path)
+              integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+              assert integrity == "ok", f"{path} integrity check failed: {integrity}"
+              version = db.execute("SELECT MAX(version) FROM schema_version").fetchone()[0]
+              counts = {table: db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                        for table in ("helpop_tickets", "reports", "suggestions", "audit_logs")}
+              db.close()
+              return version, counts
+
+          live_version, live_counts = inspect_database(live)
+          assert live_version == 9, f"Expected schema 9 before backup, got {live_version}"
+          assert all(value >= 100 for value in live_counts.values()), f"Expected durable staging rows before backup: {live_counts}"
+          backup_version, backup_counts = inspect_database(backup)
+          assert backup_version == live_version and backup_counts == live_counts, (
+              f"Backup does not match the live database: {backup_counts} != {live_counts}")
+
+          restored = live.with_name("sourceadmin.restore.db")
+          shutil.copy2(backup, restored)
+          restored_version, restored_counts = inspect_database(restored)
+          assert restored_version == live_version and restored_counts == live_counts
+
+          for suffix in ("-wal", "-shm"):
+              Path(str(live) + suffix).unlink(missing_ok=True)
+          previous = live.with_name("sourceadmin.pre-restore.db")
+          previous.unlink(missing_ok=True)
+          os.replace(live, previous)
+          os.replace(restored, live)
+          print("PAPER_STAGING_BACKUP_RESTORE_OK", {
+              "schema_version": restored_version,
+              "persisted_rows": restored_counts,
+              "backup_bytes": backup.stat().st_size,
+          })
+          PY
           exec 3>&-
           rm -f console.pipe
           mv server.log server-before-restart.log
@@ -168,6 +218,7 @@ jobs:
             staging/server-restart.log
             staging/soak-client.log
             staging/resource-samples.txt
+            staging/plugins/SourceAdmin/backups/staging-restore.db
             target/surefire-reports/*.txt
           if-no-files-found: ignore
           retention-days: 30
