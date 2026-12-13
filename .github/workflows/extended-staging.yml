@@ -61,6 +61,16 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 -H "User-Agent: ${USER_AGENT}" "${PAPER_URL}" -o staging/paper.jar
           echo "${PAPER_SHA256}  staging/paper.jar" | sha256sum --check -
           cp target/SourceAdmin-*.jar staging/plugins/
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          modules = Path("src/main/resources/modules.yml").read_text()
+          updated, count = re.subn(r"(  world:\\n    enabled: )false", r"\\g<1>true", modules, count=1)
+          assert count == 1, "Could not enable the optional world module in the disposable staging fixture"
+          config = Path("staging/plugins/SourceAdmin")
+          config.mkdir(parents=True, exist_ok=True)
+          (config / "modules.yml").write_text(updated)
+          PY
           printf 'eula=true\n' > staging/eula.txt
           cat > staging/server.properties <<'EOF'
           online-mode=false
