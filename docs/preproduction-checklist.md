@@ -151,7 +151,12 @@ La validación de staging se amplió para ejecutarse sin un servidor aportado po
 - [x] Se añadió protección de downgrade: si la base de datos tiene un `schema_version` superior al soportado por el plugin, SourceAdmin rechaza el arranque de migraciones y conserva intacta la versión almacenada.
 - [x] Se amplió la fixture de migración desde versión 4 para verificar que las sanciones históricas sobreviven al renombrado de `punishments` a `legacy_punishments`.
 - [x] El workflow `.github/workflows/extended-staging.yml` ejecuta `mvn clean verify`, descarga Paper estable y valida su SHA-256 antes de levantar el servidor aislado.
-- [ ] Completar el soak de una hora con cuatro clientes, al menos 100 ciclos de escritura por flujo, muestreo periódico de CPU/RSS y comprobación tras reinicio de versión de esquema, integridad SQLite y registros persistidos.
+- [x] Build Java 21 en el head `be807978`: 68 pruebas, 0 fallos, 0 errores y 0 omitidas ([Build #730](https://github.com/Mine-Source/Source-Admin/actions/runs/49101534439)).
+- [x] LibertyBans 1.1.4: el job real de Paper volvió a pasar después de precargar Caffeine y Jakarta Inject desde un mirror Maven con los SHA-512 fijados por el proveedor ([integración #400](https://github.com/Mine-Source/Source-Admin/actions/runs/49101099514)).
+- [x] La navegación GUI automatizada llegó al editor de reglas del mundo y detectó una regla global no disponible para el mundo seleccionado. Se corrigió el menú para enumerar las reglas disponibles en ese mundo, en lugar de leer ciegamente el registro global.
+- [ ] Confirmar la navegación GUI completa después de la corrección (Diagnostics, reportes, HelpOP, sugerencias, selector de mundos, reglas, servidor y módulos) en la integración actual ([run #408](https://github.com/Mine-Source/Source-Admin/actions/runs/49101534422)).
+- [ ] Completar el soak de una hora con cuatro clientes, al menos 100 ciclos de escritura por flujo y muestreo periódico de CPU/RSS.
+- [ ] En el staging Paper, crear una copia real de la base de datos detenida con `VACUUM INTO`, validar su integridad, restaurarla sobre la base activa y comprobar que Paper vuelve a arrancar con los registros intactos ([run #22](https://github.com/Mine-Source/Source-Admin/actions/runs/49101534406)).
 - [ ] Revisar los artefactos/logs del staging y corregir cualquier fallo antes de declarar la aceptación automatizada.
 
 La ejecución extendida y la integración completa están vinculadas al PR #9. Los resultados solo se marcarán como aprobados después de que GitHub Actions termine con conclusión `success`. La validación con la configuración exacta del servidor de producción y la aceptación visual humana siguen siendo externas; no se consideran completadas por CI.
