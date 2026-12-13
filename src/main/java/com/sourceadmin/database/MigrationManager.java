@@ -216,6 +216,12 @@ public final class MigrationManager {
              ResultSet rs = statement.executeQuery("SELECT COALESCE(MAX(version), 0) FROM schema_version")) {
             current = rs.next() ? rs.getInt(1) : 0;
         }
+        int latestSupported = latestVersion();
+        if (current > latestSupported) {
+            throw new SQLException("Database schema version " + current
+                    + " is newer than this SourceAdmin build supports (latest " + latestSupported
+                    + "). Refusing to start with an older plugin to protect existing data.");
+        }
         for (Migration migration : MIGRATIONS) {
             if (migration.version() <= current) {
                 continue;
