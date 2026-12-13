@@ -84,6 +84,15 @@ class MigrationManagerTest {
             assertEquals(null, legacy.extraData(), "Legacy recovery rows have no separate extra-slot blob");
             assertTrue(legacy.allowFlight());
             assertTrue(legacy.flying());
+            int archivedPunishments = database.supplyBlocking(connection -> {
+                try (PreparedStatement statement = connection.prepareStatement(
+                        "SELECT COUNT(*) FROM legacy_punishments WHERE uuid = 'legacy-player' AND reason = 'legacy reason'");
+                     ResultSet result = statement.executeQuery()) {
+                    return result.next() ? result.getInt(1) : 0;
+                }
+            });
+            assertEquals(1, archivedPunishments,
+                    "Migration 6 must preserve historical sanctions when archiving the legacy table");
         } finally {
             database.close();
         }
@@ -143,15 +152,6 @@ class MigrationManagerTest {
                     "schema_version", "legacy_punishments", "staff_mode", "inventory_snapshots",
                     "reports", "helpop_tickets", "suggestions", "audit_logs"
             )), "All owned persistence tables and the legacy sanction archive must exist after migrations");
-            int archivedPunishments = database.supplyBlocking(connection -> {
-                try (PreparedStatement statement = connection.prepareStatement(
-                        "SELECT COUNT(*) FROM legacy_punishments WHERE uuid = 'legacy-player' AND reason = 'legacy reason'");
-                     ResultSet result = statement.executeQuery()) {
-                    return result.next() ? result.getInt(1) : 0;
-                }
-            });
-            assertEquals(1, archivedPunishments,
-                    "Migration 6 must preserve historical sanctions when archiving the legacy table");
             assertFalse(tables.contains("punishments"),
                     "SourceAdmin must not retain an active native punishment table");
 
