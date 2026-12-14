@@ -109,6 +109,16 @@ public final class PlatformText {
      */
     private static Method publicApiMethod(Object target, String methodName, Class<?>... parameterTypes)
             throws NoSuchMethodException {
+        // CraftBukkit's ItemMeta implementations are package-private classes.
+        // Resolve Paper's Adventure methods from the public API interface first;
+        // otherwise Method.invoke can fail with IllegalAccessException on Java 21.
+        if (target instanceof ItemMeta) {
+            try {
+                return ItemMeta.class.getMethod(methodName, parameterTypes);
+            } catch (NoSuchMethodException ignored) {
+                // Spigot's ItemMeta does not expose Paper's Adventure overloads.
+            }
+        }
         for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
             for (Class<?> api : type.getInterfaces()) {
                 Method method = publicInterfaceMethod(api, methodName, parameterTypes);
