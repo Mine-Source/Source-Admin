@@ -15,6 +15,7 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <sqlite.version>3.54.1.0</sqlite.version>
+        <adventure.version>4.25.0</adventure.version>
         <server.api.groupId>io.papermc.paper</server.api.groupId>
         <server.api.artifactId>paper-api</server.api.artifactId>
         <server.api.version>1.21.11-R0.1-SNAPSHOT</server.api.version>
@@ -110,19 +111,25 @@
                 <dependency>
                     <groupId>net.kyori</groupId>
                     <artifactId>adventure-api</artifactId>
-                    <version>4.25.0</version>
+                    <version>${adventure.version}</version>
                     <scope>provided</scope>
                 </dependency>
                 <dependency>
                     <groupId>net.kyori</groupId>
                     <artifactId>adventure-text-minimessage</artifactId>
-                    <version>4.25.0</version>
+                    <version>${adventure.version}</version>
                     <scope>provided</scope>
                 </dependency>
                 <dependency>
                     <groupId>net.kyori</groupId>
                     <artifactId>adventure-text-serializer-plain</artifactId>
-                    <version>4.25.0</version>
+                    <version>${adventure.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+                <dependency>
+                    <groupId>net.kyori</groupId>
+                    <artifactId>adventure-text-serializer-legacy</artifactId>
+                    <version>${adventure.version}</version>
                     <scope>provided</scope>
                 </dependency>
             </dependencies>
