@@ -148,7 +148,7 @@ async function clickMenuAndWait(bot, slotIndex, description) {
   await bot.clickWindow(slotIndex, 0, 0);
   await waitUntil(() => bot.currentWindow !== null && bot.currentWindow !== previous,
     description, 12000);
-  await sleep(150);
+  await sleep(250);
 }
 
 async function exerciseGuiNavigation(staff) {
@@ -188,18 +188,22 @@ async function exerciseGuiNavigation(staff) {
   await staff.clickWindow(11, 0, 0);
   await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
     "arming the first module-toggle confirmation");
+  await sleep(250);
   await staff.clickWindow(11, 0, 0);
   await waitUntil(() => staff.currentWindow?.slots[6]?.name === "gray_dye",
     "confirming Suggestions module disable");
+  await sleep(250);
   assert(staff.currentWindow.slots[6]?.name === "gray_dye",
     "Suggestions module must show disabled after the confirmed live toggle");
   await clickMenuAndWait(staff, 6, "opening the disabled Suggestions module toggle");
   await staff.clickWindow(11, 0, 0);
   await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
     "arming the second module-toggle confirmation");
+  await sleep(250);
   await staff.clickWindow(11, 0, 0);
   await waitUntil(() => staff.currentWindow?.slots[6]?.name === "lime_dye",
     "confirming Suggestions module re-enable");
+  await sleep(250);
   assert(staff.currentWindow.slots[6]?.name === "lime_dye",
     "Suggestions module must return to enabled after the confirmed live toggle");
   console.log("PAPER_MODULE_LIFECYCLE_OK: Suggestions disabled and re-enabled through double-confirmation GUI");
