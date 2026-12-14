@@ -4,6 +4,7 @@ import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.commands.SubCommand;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
+import com.sourceadmin.utilities.PlatformText;
 import org.bukkit.command.CommandSender;
 
 import java.util.Collection;
@@ -41,14 +42,14 @@ public final class HelpSubCommand implements SubCommand {
 
     @Override
     public void execute(CommandSender sender, String[] args) {
-        sender.sendMessage(plugin.languages().component(sender, "messages.help.header"));
+        PlatformText.send(sender, plugin.languages().component(sender, "messages.help.header"));
         for (SubCommand sub : commands.get()) {
             if (!sender.hasPermission(sub.permission())) {
                 continue;
             }
             Placeholders placeholders = Placeholders.of("usage", sub.usage())
                     .withRaw("description", plugin.languages().template(sender, "messages.help." + sub.name()));
-            sender.sendMessage(plugin.languages().component(sender, "messages.help.line", placeholders));
+            PlatformText.send(sender, plugin.languages().component(sender, "messages.help.line", placeholders));
         }
     }
 }
