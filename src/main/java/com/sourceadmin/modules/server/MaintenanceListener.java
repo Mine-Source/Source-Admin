@@ -2,6 +2,7 @@ package com.sourceadmin.modules.server;
 
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.core.Permissions;
+import com.sourceadmin.utilities.PlatformText;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -33,9 +34,9 @@ public final class MaintenanceListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onLogin(PlayerLoginEvent event) {
         if (service.enabled() && !event.getPlayer().hasPermission(Permissions.MAINTENANCE_BYPASS)) {
-            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, plugin.languages().componentFor(
+            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, PlatformText.legacy(plugin.languages().componentFor(
                     plugin.languages().codeOf(event.getPlayer().getUniqueId()), "maintenance.kick",
-                    com.sourceadmin.utilities.Placeholders.EMPTY));
+                    com.sourceadmin.utilities.Placeholders.EMPTY)));
         }
     }
 }

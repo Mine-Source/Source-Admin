@@ -37,10 +37,15 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
         // Game rules are registry-backed in modern Bukkit. A server registry can contain
         // rules which a particular world does not support, so probe each rule against this
         // world and skip only the unsupported entries instead of opening an invalid NMS rule.
-        return Registry.GAME_RULE.stream()
-                .filter(this::isAvailableInWorld)
-                .sorted(Comparator.comparing(rule -> Registry.GAME_RULE.getKeyOrThrow(rule).asString()))
-                .toList();
+        List<GameRule<?>> available = new java.util.ArrayList<>();
+        Registry.GAME_RULE.stream().forEach(rawRule -> {
+            GameRule<?> rule = (GameRule<?>) rawRule;
+            if (isAvailableInWorld(rule)) {
+                available.add(rule);
+            }
+        });
+        available.sort(Comparator.comparing(rule -> rule.getKey().toString()));
+        return List.copyOf(available);
     }
 
     private boolean isAvailableInWorld(GameRule<?> rule) {
@@ -56,7 +61,7 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
     protected ItemStack icon(GameRule<?> rule) {
         Object current = world.getGameRuleValue(rule);
         Object defaultValue = world.getGameRuleDefault(rule);
-        String key = rule.getKey().asString();
+        String key = rule.getKey().toString();
         String display = rule.getKey().getKey().replace('_', ' ');
         display = display.substring(0, 1).toUpperCase(Locale.ROOT) + display.substring(1);
         Placeholders placeholders = Placeholders.of(
@@ -81,7 +86,7 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
     @Override
     protected void onEntryClick(GameRule<?> rule, MenuClick click) {
         Object current = world.getGameRuleValue(rule);
-        String key = rule.getKey().asString();
+        String key = rule.getKey().toString();
         String display = rule.getKey().getKey().replace('_', ' ');
         display = display.substring(0, 1).toUpperCase(Locale.ROOT) + display.substring(1);
         Placeholders placeholders = Placeholders.of(

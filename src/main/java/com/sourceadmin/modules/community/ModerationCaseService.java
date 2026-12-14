@@ -10,8 +10,8 @@ import org.bukkit.entity.Player;
 
 import java.util.UUID;
 import java.net.URI;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.TextComponent;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
@@ -174,9 +174,9 @@ public final class ModerationCaseService {
             plugin.languages().send(actor, "moderation.case.msg.attachments-title",
                     Placeholders.of("count", String.valueOf(items.size())));
             for (var item : items) {
-                Component link = Component.text("[" + item.label() + "]")
-                        .clickEvent(ClickEvent.openUrl(item.url()));
-                actor.sendMessage(link);
+                TextComponent link = new TextComponent("[" + item.label() + "]");
+                link.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, item.url()));
+                actor.spigot().sendMessage(link);
             }
         }));
     }

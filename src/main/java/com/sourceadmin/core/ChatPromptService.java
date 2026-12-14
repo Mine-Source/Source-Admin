@@ -2,12 +2,11 @@ package com.sourceadmin.core;
 
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.utilities.Placeholders;
-import io.papermc.paper.event.player.AsyncChatEvent;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Map;
@@ -46,14 +45,14 @@ public final class ChatPromptService implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
-    public void onChat(AsyncChatEvent event) {
+    public void onChat(AsyncPlayerChatEvent event) {
         Prompt prompt = prompts.remove(event.getPlayer().getUniqueId());
         if (prompt == null) {
             return;
         }
         event.setCancelled(true);
         Player player = event.getPlayer();
-        String text = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
+        String text = event.getMessage().trim();
         plugin.sync(() -> {
             if (!player.isOnline()) {
                 return;
