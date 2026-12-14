@@ -39,7 +39,7 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
         // world and skip only the unsupported entries instead of opening an invalid NMS rule.
         return Registry.GAME_RULE.stream()
                 .filter(this::isAvailableInWorld)
-                .sorted(Comparator.comparing(rule -> Registry.GAME_RULE.getKeyOrThrow(rule).asString()))
+                .sorted(Comparator.comparing(rule -> rule.getKeyOrThrow().asString()))
                 .toList();
     }
 
