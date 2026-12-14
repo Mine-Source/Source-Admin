@@ -43,7 +43,7 @@ public final class ProfileMenu extends Menu {
         ItemStack info = plugin.icons().build(viewer, "profile-info", Placeholders.of(
                 "player", target.name(), "uuid", target.uuid().toString(),
                 "first", DateUtil.format(offline.getFirstPlayed()),
-                "last", DateUtil.format(offline.getLastSeen())));
+                "last", DateUtil.format(offline.getLastPlayed())));
         put(4, Heads.withOwner(info, offline), null);
         Placeholders who = Placeholders.of("player", target.name());
         if (module("punishments")) {
