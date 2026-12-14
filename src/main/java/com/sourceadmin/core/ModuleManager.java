@@ -82,13 +82,15 @@ public final class ModuleManager {
             return false;
         }
 
-        if (enabled) start(entry); else stop(entry);
-        boolean applied = entry.active == enabled;
+        boolean lifecycleSucceeded = enabled ? start(entry) : stop(entry);
+        boolean applied = lifecycleSucceeded && entry.active == enabled;
         if (!applied) {
             cfg.set(path, previous);
             try {
                 persistModules(cfg);
-                if (previous) start(entry); else stop(entry);
+                // Reconcile only when the lifecycle callback actually changed runtime state.
+                if (previous && !entry.active) start(entry);
+                else if (!previous && entry.active) stop(entry);
             } catch (IOException ex) {
                 plugin.getLogger().log(Level.SEVERE,
                         "Could not roll back modules.yml after lifecycle failure for '" + id + "'.", ex);
@@ -125,24 +127,41 @@ public final class ModuleManager {
         }
     }
 
-    private void start(Entry entry) {
+    private boolean start(Entry entry) {
+        if (entry.active) return true;
         try {
             entry.module.onEnable();
             entry.active = true;
             plugin.getLogger().info("Module enabled: " + entry.module.id());
+            return true;
         } catch (Exception ex) {
             plugin.getLogger().log(Level.SEVERE, "Module '" + entry.module.id() + "' failed to enable", ex);
+            // onEnable may have registered listeners, tasks or services before failing.
+            // Give the module a chance to release partial resources before reporting failure.
+            try {
+                entry.module.onDisable();
+            } catch (Exception cleanup) {
+                ex.addSuppressed(cleanup);
+                plugin.getLogger().log(Level.SEVERE,
+                        "Module '" + entry.module.id() + "' also failed to clean up after startup failure.", cleanup);
+            }
+            entry.active = false;
+            return false;
         }
     }
 
-    private void stop(Entry entry) {
+    private boolean stop(Entry entry) {
+        if (!entry.active) return true;
         try {
             entry.module.onDisable();
-            plugin.getLogger().info("Module disabled: " + entry.module.id());
-        } catch (Exception ex) {
-            plugin.getLogger().log(Level.SEVERE, "Module '" + entry.module.id() + "' failed to disable cleanly", ex);
-        } finally {
             entry.active = false;
+            plugin.getLogger().info("Module disabled: " + entry.module.id());
+            return true;
+        } catch (Exception ex) {
+            // Keep the module marked active: claiming it is stopped would let the GUI persist
+            // a false state while its listeners/tasks may still be registered.
+            plugin.getLogger().log(Level.SEVERE, "Module '" + entry.module.id() + "' failed to disable cleanly", ex);
+            return false;
         }
     }
 
