@@ -52,7 +52,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Run complete Java and database verification
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp -s .mvn/settings.xml clean verify
 
       - name: Download and verify stable Paper build
         run: |

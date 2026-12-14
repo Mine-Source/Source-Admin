@@ -48,7 +48,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build and test SourceAdmin only
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp -s .mvn/settings.xml clean verify
 
       - name: Build CI-only LiteBans stub
         run: |
@@ -234,7 +234,7 @@ jobs:
       - name: Build SourceAdmin and compile the real-API probe
         run: |
           set -Eeuo pipefail
-          mvn -B -ntp clean verify
+          mvn -B -ntp -s .mvn/settings.xml clean verify
           mkdir -p probe/classes
           MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
           javac -cp "target/SourceAdmin-1.1.0-rc.1.jar:${MAVEN_CLASSPATH}" -d probe/classes .github/player-smoke/LuckPermsBridgeProbe.java
@@ -347,7 +347,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build SourceAdmin
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp -s .mvn/settings.xml clean verify
 
       - name: Start Paper and run 15-minute multi-player soak
         env:
@@ -545,7 +545,7 @@ jobs:
       - name: Build SourceAdmin and compile provider probe
         run: |
           set -Eeuo pipefail
-          mvn -B -ntp clean verify
+          mvn -B -ntp -s .mvn/settings.xml clean verify
           mkdir -p probe/classes
           MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
           javac -cp "target/SourceAdmin-1.1.0-rc.1.jar:${MAVEN_CLASSPATH}" -d probe/classes .github/player-smoke/ProviderBackendProbe.java
@@ -758,4 +758,4 @@ jobs:
 
       - name: Run full Maven verification
         working-directory: plugin
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp -s .mvn/settings.xml clean verify

@@ -28,7 +28,7 @@ jobs:
           cache: maven
 
       - name: Build plugin
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp -s .mvn/settings.xml clean verify
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v6
