@@ -206,12 +206,14 @@ async function exerciseGuiNavigation(staff) {
   await waitForModuleIcon(staff, "gray_dye", "confirming Suggestions module disable");
   assert(staff.currentWindow.slots[6]?.name === "gray_dye",
     "Suggestions module must show disabled after the confirmed live toggle");
-  // The module manager is reopened using its existing inventory instance. Mineflayer may
-  // retain the same Window object, so detect the confirmation contents rather than relying
-  // on a Window-object identity change for this second toggle.
+  // A new confirmation starts UNARMED: orange concrete arms it, then lime
+  // concrete is the separate final-confirm action. Do not mistake the second
+  // stage's initial button for the already-armed state.
+  await sleep(250);
   await staff.clickWindow(6, 0, 0);
-  await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
+  await waitUntil(() => staff.currentWindow?.slots[11]?.name === "orange_concrete",
     "opening the disabled Suggestions module confirmation");
+  await sleep(250);
   await staff.clickWindow(11, 0, 0);
   await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
     "arming the second module-toggle confirmation");
