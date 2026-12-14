@@ -30,8 +30,8 @@ public final class WorldMenu extends PaginatedMenu<World> {
     static Placeholders info(SourceAdmin plugin, Player viewer, World world) {
         String weather = world.isThundering() ? "THUNDER" : world.hasStorm() ? "RAIN" : "CLEAR";
         return Placeholders.of("world", world.getName(), "env", world.getEnvironment().name(),
-                "players", String.valueOf(world.getPlayers().size()), "entities", String.valueOf(world.getEntityCount()),
-                "chunks", String.valueOf(world.getChunkCount()), "difficulty", world.getDifficulty().name(),
+                "players", String.valueOf(world.getPlayers().size()), "entities", String.valueOf(world.getEntities().size()),
+                "chunks", String.valueOf(world.getLoadedChunks().length), "difficulty", world.getDifficulty().name(),
                 "time", String.valueOf(world.getTime()), "weather", weather, "pvp", String.valueOf(Boolean.TRUE.equals(world.getGameRuleValue(GameRule.PVP))),
                 "sleeping-percentage", String.valueOf(world.getGameRuleValue(GameRule.PLAYERS_SLEEPING_PERCENTAGE)),
                 "seed", plugin.permissions().has(viewer, Permissions.WORLD_MANAGE) ? String.valueOf(world.getSeed()) : "-");
