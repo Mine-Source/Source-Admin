@@ -182,9 +182,22 @@ async function exerciseGuiNavigation(staff) {
   await clickMenuAndWait(staff, 40, "returning to the main GUI");
 
   await clickMenuAndWait(staff, 40, "opening the module manager");
+  const suggestionsBefore = staff.currentWindow.slots[6];
+  assert(suggestionsBefore?.name === "lime_dye", "Suggestions module must start enabled in the smoke fixture");
+  await clickMenuAndWait(staff, 6, "opening the Suggestions module toggle");
+  await clickMenuAndWait(staff, 11, "arming the first module-toggle confirmation");
+  await clickMenuAndWait(staff, 11, "confirming Suggestions module disable");
+  assert(staff.currentWindow.slots[6]?.name === "gray_dye",
+    "Suggestions module must show disabled after the confirmed live toggle");
+  await clickMenuAndWait(staff, 6, "opening the disabled Suggestions module toggle");
+  await clickMenuAndWait(staff, 11, "arming the second module-toggle confirmation");
+  await clickMenuAndWait(staff, 11, "confirming Suggestions module re-enable");
+  assert(staff.currentWindow.slots[6]?.name === "lime_dye",
+    "Suggestions module must return to enabled after the confirmed live toggle");
+  console.log("PAPER_MODULE_LIFECYCLE_OK: Suggestions disabled and re-enabled through double-confirmation GUI");
   await clickMenuAndWait(staff, 48, "returning from the module manager");
   staff.closeWindow(staff.currentWindow);
-  console.log("PAPER_GUI_NAVIGATION_OK: diagnostics, reports, HelpOP, suggestions, world controls, game rules, server controls and modules");
+  console.log("PAPER_GUI_NAVIGATION_OK: diagnostics, reports, HelpOP, suggestions, world controls, game rules, server controls and module lifecycle");
 }
 
 async function runSoak() {
