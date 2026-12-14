@@ -205,6 +205,7 @@ jobs:
             sleep 2
           done
           grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server-restart.log
+          grep -q 'Module enabled: suggestions' server-restart.log
           if grep -E 'Error occurred while enabling SourceAdmin|Could not pass event .* to SourceAdmin|NoClassDefFoundError|database is locked|Exception in thread' server-restart.log; then
             exit 1
           fi
