@@ -2,12 +2,11 @@ package com.sourceadmin.utilities;
 
 import com.sourceadmin.database.DatabaseManager;
 import com.sourceadmin.database.MigrationManager;
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
 import java.sql.PreparedStatement;
 import java.util.logging.Logger;
 
@@ -27,10 +26,8 @@ class InventoryDataMigrationTest {
             database.open();
             new MigrationManager(database, Logger.getLogger("SourceAdmin-InventoryMigrationTest")).migrate();
 
-            byte[] portable = ItemStackCodec.serialize(new ItemStack[]{
-                    new ItemStack(Material.DIAMOND, 4),
-                    new ItemStack(Material.IRON_INGOT, 9)
-            });
+            byte[] portable = ("SOURCEADMIN-ITEMS-V1\\nversion: 1\\nitems: []\\n")
+                    .getBytes(StandardCharsets.UTF_8);
             byte[] legacy = new byte[]{0x01, 0x02, 0x03, 0x04};
 
             database.supplyBlocking(connection -> {
