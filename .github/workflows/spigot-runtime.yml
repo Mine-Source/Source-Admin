@@ -3,7 +3,6 @@ name: SourceAdmin Spigot runtime smoke
 on:
   push:
     branches:
-      - 'work/**'
     paths:
       - '.github/workflows/spigot-runtime.yml'
       - '.github/player-smoke/**'
@@ -67,7 +66,8 @@ jobs:
             https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar \
             -o spigot-build/BuildTools.jar
           cd spigot-build
-          java -jar BuildTools.jar --rev 1.21.11 --compile SPIGOT
+          git config --global --unset core.autocrlf || true
+          java -Xmx2G -jar BuildTools.jar --rev 1.21.11
           test -s spigot-1.21.11.jar
 
       - name: Start Spigot and exercise SourceAdmin with a real player client
