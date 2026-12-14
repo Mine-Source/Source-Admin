@@ -32,7 +32,7 @@ public final class SourceAdminExpansion extends PlaceholderExpansion {
 
     @Override
     public String getVersion() {
-        return plugin.getPluginMeta().getVersion();
+        return plugin.getDescription().getVersion();
     }
 
     @Override
