@@ -116,7 +116,7 @@ public final class WorldService {
                 org.bukkit.GameRule<Integer> typed = (org.bukkit.GameRule<Integer>) rule;
                 Integer parsed = reset ? world.getGameRuleDefault(typed) : Integer.valueOf(value);
                 if (parsed == null
-                        || (rule.getKeyOrThrow().toString().equals("minecraft:players_sleeping_percentage")
+                        || (rule.getKey().toString().equals("minecraft:players_sleeping_percentage")
                         && (parsed < 0 || parsed > 100))) {
                     plugin.languages().send(actor, "world.msg.gamerule-invalid");
                     return;
@@ -135,7 +135,7 @@ public final class WorldService {
             plugin.languages().send(actor, "world.msg.gamerule-unavailable");
             return;
         }
-        String key = rule.getKeyOrThrow().toString();
+        String key = rule.getKey().toString();
         String details = key + "=" + effectiveValue;
         plugin.languages().send(actor, "world.msg.gamerule-set",
                 Placeholders.of("world", world.getName(), "rule", key, "value", String.valueOf(effectiveValue)));
