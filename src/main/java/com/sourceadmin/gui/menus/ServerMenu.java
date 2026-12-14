@@ -59,7 +59,7 @@ public final class ServerMenu extends Menu {
                                 Placeholders.of("seconds", String.valueOf(maintenance.countdownRemaining())),
                                 Permissions.SERVER_MAINTENANCE, p -> {
                                     maintenance.cancelCountdown(p);
-                                    render();
+                                    plugin.menus().open(viewer, this);
                                 })));
             } else {
                 item("maintenance", "server-maintenance", Placeholders.EMPTY.withRaw("state",
