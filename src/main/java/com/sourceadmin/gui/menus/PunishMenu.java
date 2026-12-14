@@ -60,7 +60,9 @@ public final class PunishMenu extends Menu {
         item("unmute", "punish-unmute", who, 16, "navigate", Permissions.PUNISH_UNMUTE,
                 click -> plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "unmute", who,
                         Permissions.PUNISH_UNMUTE, p -> plugin.service(PunishmentService.class)
-                        .ifPresent(s -> s.revoke(p, target, Type.MUTE, "")))));
+                        .ifPresent(s -> s.revoke(p, target, Type.MUTE, ""));
+                    plugin.menus().open(viewer, this);
+                }));
         item("history", "player-history", who, 22, "navigate", Permissions.PUNISH_HISTORY,
                 click -> PunishmentHistoryMenu.open(plugin, viewer, this, target));
         plugin.service(PunishmentService.class).ifPresent(service ->
