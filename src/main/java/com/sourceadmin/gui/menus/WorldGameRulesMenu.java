@@ -44,7 +44,7 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
                 available.add(rule);
             }
         });
-        available.sort(Comparator.comparing(rule -> rule.getKeyOrThrow().toString()));
+        available.sort(Comparator.comparing(rule -> rule.getKey().toString()));
         return List.copyOf(available);
     }
 
