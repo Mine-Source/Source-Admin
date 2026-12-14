@@ -79,7 +79,7 @@ public final class ItemStackCodec {
             return (ItemStack[]) method.invoke(null, (Object) data);
         } catch (NoSuchMethodException ex) {
             throw new IllegalArgumentException(
-                    "This is a legacy Paper NBT inventory blob. Open and migrate it on Paper before moving the database to Spigot.",
+                    "Legacy Paper NBT inventory data is not portable. Open the database once on Paper to migrate it before using it on Spigot.",
                     ex);
         } catch (IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalArgumentException("Could not migrate legacy Paper inventory data", ex);
