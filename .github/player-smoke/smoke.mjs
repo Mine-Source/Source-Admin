@@ -224,6 +224,9 @@ async function exerciseGuiNavigation(staff) {
   assert(staff.currentWindow.slots[6]?.name === "lime_dye",
     "Suggestions module must return to enabled after the confirmed live toggle");
   console.log("PAPER_MODULE_LIFECYCLE_OK: Suggestions disabled and re-enabled through double-confirmation GUI");
+  // The final-confirm click is still inside the GUI's 150 ms rate-limit window.
+  // Wait before navigating back; otherwise the legitimate click is discarded.
+  await sleep(300);
   await clickMenuAndWait(staff, 48, "returning from the module manager");
   staff.closeWindow(staff.currentWindow);
   console.log("PAPER_GUI_NAVIGATION_OK: diagnostics, reports, HelpOP, suggestions, world controls, game rules, server controls and module lifecycle");
