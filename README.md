@@ -5,6 +5,8 @@
 
 Administración avanzada y gestión de staff para **Paper, Spigot y Purpur 1.21.11 / Java 21**. SourceAdmin concentra las herramientas del equipo administrativo: perfiles y herramientas de gestión de jugadores, staff mode, vanish, freeze, reportes, HelpOP, sugerencias, notas internas y auditoría.
 
+- **Cobertura verificada:** Paper y Spigot cuentan con pruebas de ejecución en servidor; Purpur cuenta con compilación y pruebas contra su API. Folia no está soportado.
+
 ## Límites del ecosistema Source
 
 SourceAdmin no sustituye ni duplica los dominios de los demás plugins:
@@ -68,6 +70,8 @@ SourceAdmin se distribuye bajo **GNU AGPL v3 o posterior** para cubrir la integr
 ## English
 
 Advanced administration and staff management for **Paper, Spigot and Purpur 1.21.11 / Java 21**. SourceAdmin owns staff workflows: player administration, staff mode, vanish, freeze, reports, HelpOP, suggestions, internal notes and audit logging.
+
+- **Verified coverage:** Paper and Spigot have standalone server runtime smoke tests; Purpur has API compilation and test coverage. Folia is not supported.
 
 ### Source ecosystem boundaries
 
