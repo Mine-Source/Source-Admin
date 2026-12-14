@@ -47,6 +47,8 @@ class InventoryDataMigrationTest {
                                 + "VALUES(?, ?, ?, ?, 0, 64, 0, 0, 0, 0, 0, 0, 1, NULL, NULL)")) {
                     staff.setString(1, "00000000-0000-0000-0000-000000000002");
                     staff.setBytes(2, legacy);
+                    staff.setString(3, "SURVIVAL");
+                    staff.setString(4, "world");
                     staff.executeUpdate();
                 }
                 try (PreparedStatement snapshot = connection.prepareStatement(
