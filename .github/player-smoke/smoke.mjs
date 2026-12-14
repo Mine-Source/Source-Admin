@@ -15,6 +15,18 @@ async function waitUntil(predicate, description, timeoutMs = 12000) {
   throw new Error("Timed out waiting for: " + description);
 }
 
+async function waitForModuleIcon(bot, expected, description) {
+  const started = Date.now();
+  while (Date.now() - started < 20000) {
+    if (bot.currentWindow?.slots[6]?.name === expected) return;
+    await sleep(100);
+  }
+  const window = bot.currentWindow;
+  const visible = window?.slots.slice(0, 18).map((item, index) => item ? `${index}:${item.name}` : `${index}:empty`).join(", ") ?? "no open window";
+  console.log(`MODULE_GUI_DIAGNOSTIC ${description}: window=${window?.id ?? "none"} slots=${visible}`);
+  throw new Error("Timed out waiting for: " + description);
+}
+
 function connect(username) {
   return new Promise((resolve, reject) => {
     const bot = mineflayer.createBot({ host, port, username });
@@ -189,9 +201,10 @@ async function exerciseGuiNavigation(staff) {
   await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
     "arming the first module-toggle confirmation");
   await sleep(250);
+  console.log("MODULE_GUI_ACTION: confirming Suggestions disable");
   await staff.clickWindow(11, 0, 0);
-  await waitUntil(() => staff.currentWindow?.slots[6]?.name === "gray_dye",
-    "confirming Suggestions module disable");
+  await waitForModuleIcon(staff, "gray_dye", "confirming Suggestions module disable");
+  await sleep(1000);
   await sleep(250);
   assert(staff.currentWindow.slots[6]?.name === "gray_dye",
     "Suggestions module must show disabled after the confirmed live toggle");
@@ -200,9 +213,10 @@ async function exerciseGuiNavigation(staff) {
   await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
     "arming the second module-toggle confirmation");
   await sleep(250);
+  console.log("MODULE_GUI_ACTION: confirming Suggestions re-enable");
   await staff.clickWindow(11, 0, 0);
-  await waitUntil(() => staff.currentWindow?.slots[6]?.name === "lime_dye",
-    "confirming Suggestions module re-enable");
+  await waitForModuleIcon(staff, "lime_dye", "confirming Suggestions module re-enable");
+  await sleep(1000);
   await sleep(250);
   assert(staff.currentWindow.slots[6]?.name === "lime_dye",
     "Suggestions module must return to enabled after the confirmed live toggle");
