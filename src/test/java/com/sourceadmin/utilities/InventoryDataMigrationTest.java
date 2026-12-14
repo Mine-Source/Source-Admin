@@ -26,7 +26,7 @@ class InventoryDataMigrationTest {
             database.open();
             new MigrationManager(database, Logger.getLogger("SourceAdmin-InventoryMigrationTest")).migrate();
 
-            byte[] portable = ("SOURCEADMIN-ITEMS-V1\\nversion: 1\\nitems: []\\n")
+            byte[] portable = ("SOURCEADMIN-ITEMS-V1\nversion: 1\nitems: []\n")
                     .getBytes(StandardCharsets.UTF_8);
             byte[] legacy = new byte[]{0x01, 0x02, 0x03, 0x04};
 
