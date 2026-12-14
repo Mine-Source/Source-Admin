@@ -36,32 +36,44 @@ public final class InventoryDataMigration {
             int staffRowsMigrated = 0;
             int deferred = 0;
 
-            List<SnapshotRow> snapshots = new ArrayList<>();
-            try (PreparedStatement query = connection.prepareStatement(
-                    "SELECT id, data FROM inventory_snapshots WHERE data IS NOT NULL");
-                 ResultSet rows = query.executeQuery()) {
-                while (rows.next()) {
-                    snapshots.add(new SnapshotRow(rows.getLong(1), rows.getBytes(2)));
-                }
-            }
-
-            for (SnapshotRow row : snapshots) {
-                if (ItemStackCodec.isPortable(row.data())) {
-                    continue;
-                }
-                try {
-                    byte[] portable = ItemStackCodec.serialize(ItemStackCodec.deserialize(row.data()));
-                    try (PreparedStatement update = connection.prepareStatement(
-                            "UPDATE inventory_snapshots SET data = ? WHERE id = ?")) {
-                        update.setBytes(1, portable);
-                        update.setLong(2, row.id());
-                        snapshotsMigrated += update.executeUpdate();
+            long lastSnapshotId = 0L;
+            while (true) {
+                List<SnapshotRow> batch = new ArrayList<>(100);
+                try (PreparedStatement query = connection.prepareStatement(
+                        "SELECT id, data FROM inventory_snapshots WHERE id > ? AND data IS NOT NULL "
+                                + "ORDER BY id LIMIT 100")) {
+                    query.setLong(1, lastSnapshotId);
+                    try (ResultSet rows = query.executeQuery()) {
+                        while (rows.next()) {
+                            batch.add(new SnapshotRow(rows.getLong(1), rows.getBytes(2)));
+                        }
                     }
-                } catch (RuntimeException | LinkageError ex) {
-                    deferred++;
-                    logger.log(Level.WARNING, "Inventory snapshot " + row.id()
-                            + " uses legacy or invalid data that this server cannot migrate. "
-                            + "Keep the database intact and open it once on Paper 1.21.11 to migrate it.", ex);
+                }
+                if (batch.isEmpty()) {
+                    break;
+                }
+                for (SnapshotRow row : batch) {
+                    lastSnapshotId = row.id();
+                    if (ItemStackCodec.isPortable(row.data())) {
+                        continue;
+                    }
+                    try {
+                        byte[] portable = ItemStackCodec.serialize(ItemStackCodec.deserialize(row.data()));
+                        try (PreparedStatement update = connection.prepareStatement(
+                                "UPDATE inventory_snapshots SET data = ? WHERE id = ?")) {
+                            update.setBytes(1, portable);
+                            update.setLong(2, row.id());
+                            snapshotsMigrated += update.executeUpdate();
+                        }
+                    } catch (RuntimeException | LinkageError ex) {
+                        deferred++;
+                        if (deferred <= 3) {
+                            logger.warning("Inventory snapshot " + row.id()
+                                    + " uses legacy or invalid data that this server cannot migrate. "
+                                    + "Keep the database intact and open it once on Paper 1.21.11 to migrate it. "
+                                    + "Reason: " + ex.getMessage());
+                        }
+                    }
                 }
             }
 
