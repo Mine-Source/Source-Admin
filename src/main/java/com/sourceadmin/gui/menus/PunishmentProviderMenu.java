@@ -65,7 +65,9 @@ public final class PunishmentProviderMenu extends Menu {
                     plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this,
                             "punish-command-config", commandInfo, Permissions.PUNISHMENTS_CONFIGURE,
                             actor -> {
-                                if (service.setCommandAlias(actor, action, command)) render();
+                                if (service.setCommandAlias(actor, action, command)) {
+                                    plugin.menus().open(viewer, this);
+                                }
                             }));
                 }));
         back(22);
