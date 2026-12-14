@@ -1,0 +1,174 @@
+name: SourceAdmin Spigot runtime smoke
+
+on:
+  push:
+    branches:
+      - 'work/**'
+    paths:
+      - '.github/workflows/spigot-runtime.yml'
+      - '.github/player-smoke/**'
+      - 'pom.xml'
+      - 'src/**'
+      - '.mvn/**'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+      - 'preproduction/**'
+      - 'work/**'
+    paths:
+      - '.github/workflows/spigot-runtime.yml'
+      - '.github/player-smoke/**'
+      - 'pom.xml'
+      - 'src/**'
+      - '.mvn/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sourceadmin-spigot-runtime-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spigot-runtime:
+    name: Spigot 1.21.11 standalone runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout SourceAdmin
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install isolated real-player smoke client
+        working-directory: .github/player-smoke
+        run: npm install --no-audit --no-fund
+
+      - name: Build SourceAdmin against Spigot API
+        run: mvn -B -ntp -s .mvn/settings.xml -Pspigot-compatibility clean verify
+
+      - name: Build disposable Spigot 1.21.11 server with BuildTools
+        run: |
+          set -Eeuo pipefail
+          mkdir -p spigot-build
+          curl -fsSL --retry 3 --retry-delay 2 \
+            https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar \
+            -o spigot-build/BuildTools.jar
+          cd spigot-build
+          java -jar BuildTools.jar --rev 1.21.11 --compile SPIGOT
+          test -s spigot-1.21.11.jar
+
+      - name: Start Spigot and exercise SourceAdmin with a real player client
+        run: |
+          set -Eeuo pipefail
+          mkdir -p spigot-smoke/plugins
+          cp target/SourceAdmin-*.jar spigot-smoke/plugins/
+          printf 'eula=true\n' > spigot-smoke/eula.txt
+          cat > spigot-smoke/server.properties <<'EOF'
+          online-mode=false
+          server-port=25565
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          spawn-protection=0
+          enable-rcon=false
+          EOF
+
+          cd spigot-smoke
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          cleanup() {
+            printf 'stop\n' >&3 || true
+            if [ -n "${SERVER_PID:-}" ]; then wait "${SERVER_PID}" || true; fi
+          }
+          dump_server_log_on_error() {
+            status=$?
+            if [ "${status}" -ne 0 ]; then
+              echo "Spigot standalone integration failed; server.log follows:"
+              cat server.log || true
+            fi
+            exit "${status}"
+          }
+          trap cleanup EXIT
+          trap dump_server_log_on_error ERR
+
+          start_spigot() {
+            java -Xms512M -Xmx1G -jar ../spigot-build/spigot-1.21.11.jar nogui <&3 >server.log 2>&1 &
+            SERVER_PID=$!
+            READY=false
+            for _ in $(seq 1 180); do
+              if grep -q 'Done (' server.log; then READY=true; break; fi
+              if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server.log; return 1; fi
+              sleep 2
+            done
+            if [ "${READY}" != true ]; then
+              cat server.log
+              echo "Spigot 1.21.11 did not finish startup within 6 minutes."
+              return 1
+            fi
+            grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
+            if grep -E 'Error occurred while enabling SourceAdmin|NoClassDefFoundError|ClassNotFoundException' server.log; then
+              return 1
+            fi
+          }
+
+          start_spigot
+          printf 'op StaffProbe\n' >&3
+          PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --prepare
+          wait "${SERVER_PID}" || true
+          mv server.log server-crash-recovery-setup.log
+
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
+          row = db.execute("SELECT data, armor_data, extra_data FROM staff_mode LIMIT 1").fetchone()
+          assert row is not None, "Crash simulation must leave a durable staff-mode recovery row"
+          assert row[0] and row[1] and row[2], "Recovery snapshot must contain storage, armor and extra-slot data"
+          print("SPIGOT_STAFF_MODE_SNAPSHOT_OK")
+          PY
+
+          start_spigot
+          printf 'op StaffProbe\n' >&3
+          PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --recover
+
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
+          import time
+          deadline = time.time() + 10
+          while time.time() < deadline:
+              if db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0] == 0:
+                  break
+              time.sleep(0.1)
+          assert db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0] == 0, "Recovery row must be consumed exactly once"
+          print("SPIGOT_STAFF_MODE_RECOVERY_OK")
+          PY
+
+          if grep -E 'Unknown command|Error occurred while enabling SourceAdmin|NoClassDefFoundError|ClassNotFoundException' server.log; then
+            exit 1
+          fi
+          printf 'SPIGOT_STANDALONE_OK\n'
+          printf 'stop\n' >&3
+          wait "${SERVER_PID}"
+          mv server.log server-standalone-smoke.log
+
+      - name: Upload Spigot runtime logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: SourceAdmin-Spigot-1.21.11-runtime-logs
+          path: spigot-smoke/*.log
+          if-no-files-found: ignore
+          retention-days: 7
