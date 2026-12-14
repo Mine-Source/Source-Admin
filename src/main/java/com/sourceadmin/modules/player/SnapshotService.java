@@ -1,6 +1,7 @@
 package com.sourceadmin.modules.player;
 
 import com.sourceadmin.SourceAdmin;
+import com.sourceadmin.utilities.ItemStackCodec;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.Material;
@@ -33,7 +34,7 @@ public final class SnapshotService {
         for (int i = 0; i < contents.length; i++) {
             safe[i] = contents[i] == null ? new ItemStack(Material.AIR) : contents[i];
         }
-        return ItemStack.serializeItemsAsBytes(safe);
+        return ItemStackCodec.serialize(safe);
     }
 
     /** Captures the player's complete inventory. Call on the main thread. */
@@ -139,7 +140,7 @@ public final class SnapshotService {
                             }
                             final ItemStack[] restored;
                             try {
-                                restored = ItemStack.deserializeItemsFromBytes(data.data());
+                                restored = ItemStackCodec.deserialize(data.data());
                             } catch (RuntimeException ex) {
                                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                                         "Snapshot #" + snapshotId + " contains invalid inventory data.", ex);
