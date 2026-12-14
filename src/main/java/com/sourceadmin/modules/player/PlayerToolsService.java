@@ -402,19 +402,15 @@ public final class PlayerToolsService {
 
     private void teleport(CommandSender actor, Player who, Location destination, String action, Player involved) {
         Location safeDestination = destination.clone();
-        who.teleportAsync(safeDestination).whenComplete((success, error) -> plugin.sync(() -> {
-            if (error != null) {
-                plugin.getLogger().log(java.util.logging.Level.WARNING,
-                        "Administrative teleport failed for " + who.getUniqueId(), error);
-            }
-            if (error != null || !Boolean.TRUE.equals(success)) {
+        plugin.sync(() -> {
+            if (!who.isOnline() || !who.teleport(safeDestination)) {
                 plugin.languages().send(actor, "messages.internal-error");
                 return;
             }
             plugin.languages().send(actor, "player.msg." + action,
                     Placeholders.of("player", involved.getName()));
             plugin.audit().ifPresent(audit -> audit.log(actor, "player." + action, involved.getUniqueId(), null));
-        }));
+        });
     }
 
     public void teleportTo(Player actor, Player target) {
@@ -764,7 +760,7 @@ public final class PlayerToolsService {
     }
 
     private static boolean isSafeToRemove(Entity entity) {
-        if (!(entity instanceof Mob) || entity instanceof Villager || entity.customName() != null
+        if (!(entity instanceof Mob) || entity instanceof Villager || entity.getCustomName() != null
                 || !entity.getPassengers().isEmpty()) {
             return false;
         }
