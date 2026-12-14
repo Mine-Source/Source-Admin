@@ -80,13 +80,13 @@ public final class IconFactory {
         if (meta == null) {
             return item;
         }
-        meta.displayName(noItalic(name));
+        com.sourceadmin.utilities.PlatformText.setDisplayName(meta, noItalic(name));
         if (!lore.isEmpty()) {
             List<Component> styled = new ArrayList<>();
             for (Component line : lore) {
                 styled.add(noItalic(line));
             }
-            meta.lore(styled);
+            com.sourceadmin.utilities.PlatformText.setLore(meta, styled);
         }
         int modelData = cfg.getInt(base + "custom-model-data", 0);
         if (modelData > 0) {
