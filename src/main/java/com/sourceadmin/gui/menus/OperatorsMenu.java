@@ -65,9 +65,13 @@ public final class OperatorsMenu extends PaginatedMenu<OfflinePlayer> {
                                 return;
                             }
                             Target found = target.get();
-                            plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, new OperatorsMenu(plugin, viewer, parent),
+                            OperatorsMenu menu = new OperatorsMenu(plugin, viewer, parent);
+                            plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, menu,
                                     "op-add", Placeholders.of("player", found.name()), Permissions.SERVER_OPERATORS,
-                                    p -> plugin.service(ServerService.class).ifPresent(s -> s.setOperator(p, found, true))));
+                                    p -> {
+                                        plugin.service(ServerService.class).ifPresent(s -> s.setOperator(p, found, true));
+                                        plugin.menus().open(p, menu);
+                                    }));
                         }))));
     }
 }
