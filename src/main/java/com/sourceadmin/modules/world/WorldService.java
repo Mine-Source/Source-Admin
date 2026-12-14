@@ -116,7 +116,7 @@ public final class WorldService {
                 org.bukkit.GameRule<Integer> typed = (org.bukkit.GameRule<Integer>) rule;
                 Integer parsed = reset ? world.getGameRuleDefault(typed) : Integer.valueOf(value);
                 if (parsed == null
-                        || (rule.getKeyOrThrow().asString().equals("minecraft:players_sleeping_percentage")
+                        || (rule.getKeyOrThrow().toString().equals("minecraft:players_sleeping_percentage")
                         && (parsed < 0 || parsed > 100))) {
                     plugin.languages().send(actor, "world.msg.gamerule-invalid");
                     return;
@@ -135,7 +135,7 @@ public final class WorldService {
             plugin.languages().send(actor, "world.msg.gamerule-unavailable");
             return;
         }
-        String key = rule.getKeyOrThrow().asString();
+        String key = rule.getKeyOrThrow().toString();
         String details = key + "=" + effectiveValue;
         plugin.languages().send(actor, "world.msg.gamerule-set",
                 Placeholders.of("world", world.getName(), "rule", key, "value", String.valueOf(effectiveValue)));
@@ -160,8 +160,8 @@ public final class WorldService {
             return;
         }
         boolean enabled = !Boolean.TRUE.equals(world.getGameRuleValue(GameRule.PVP));
-        world.setGameRule(GameRules.PVP, enabled);
-        done(actor, world, "pvp", String.valueOf(Boolean.TRUE.equals(world.getGameRuleValue(GameRules.PVP))));
+        world.setGameRule(GameRule.PVP, enabled);
+        done(actor, world, "pvp", String.valueOf(Boolean.TRUE.equals(world.getGameRuleValue(GameRule.PVP))));
     }
 
 }
