@@ -3,6 +3,7 @@ package com.sourceadmin.modules.server;
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
+import com.sourceadmin.utilities.PlatformText;
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
@@ -199,7 +200,7 @@ public final class MaintenanceService {
         }
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (!player.hasPermission(Permissions.MAINTENANCE_BYPASS)) {
-                player.kick(plugin.languages().component(player, "maintenance.kick"));
+                player.kickPlayer(PlatformText.legacy(plugin.languages().component(player, "maintenance.kick")));
             }
         }
     }
