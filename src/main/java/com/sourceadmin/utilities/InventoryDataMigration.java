@@ -57,7 +57,7 @@ public final class InventoryDataMigration {
                         update.setLong(2, row.id());
                         snapshotsMigrated += update.executeUpdate();
                     }
-                } catch (RuntimeException ex) {
+                } catch (RuntimeException | LinkageError ex) {
                     deferred++;
                     logger.log(Level.WARNING, "Inventory snapshot " + row.id()
                             + " uses legacy or invalid data that this server cannot migrate. "
