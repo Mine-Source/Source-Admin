@@ -59,7 +59,7 @@ public final class PlatformText {
 
     public static List<Component> lore(ItemMeta meta) {
         try {
-            Method method = meta.getClass().getMethod("lore");
+            Method method = publicApiMethod(meta, "lore");
             Object value = method.invoke(meta);
             if (value instanceof List<?> list) {
                 List<Component> result = new ArrayList<>(list.size());
@@ -91,7 +91,7 @@ public final class PlatformText {
 
     private static boolean invoke(Object target, String methodName, Class<?>[] parameterTypes, Object argument) {
         try {
-            Method method = target.getClass().getMethod(methodName, parameterTypes);
+            Method method = publicApiMethod(target, methodName, parameterTypes);
             method.invoke(target, argument);
             return true;
         } catch (NoSuchMethodException ignored) {
@@ -100,4 +100,38 @@ public final class PlatformText {
             throw new IllegalStateException("Could not invoke platform text method " + methodName, ex);
         }
     }
+
+    /**
+     * Resolve Paper's Adventure overloads from public Bukkit API interfaces,
+     * not from CraftBukkit's package-private implementation classes. Public
+     * methods declared by a non-public implementation are not reflectively
+     * accessible on modern Java runtimes.
+     */
+    private static Method publicApiMethod(Object target, String methodName, Class<?>... parameterTypes)
+            throws NoSuchMethodException {
+        for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
+            for (Class<?> api : type.getInterfaces()) {
+                Method method = publicInterfaceMethod(api, methodName, parameterTypes);
+                if (method != null) {
+                    return method;
+                }
+            }
+        }
+        return target.getClass().getMethod(methodName, parameterTypes);
+    }
+
+    private static Method publicInterfaceMethod(Class<?> api, String methodName, Class<?>... parameterTypes) {
+        try {
+            return api.getMethod(methodName, parameterTypes);
+        } catch (NoSuchMethodException ignored) {
+            for (Class<?> parent : api.getInterfaces()) {
+                Method method = publicInterfaceMethod(parent, methodName, parameterTypes);
+                if (method != null) {
+                    return method;
+                }
+            }
+            return null;
+        }
+    }
+}
 }
