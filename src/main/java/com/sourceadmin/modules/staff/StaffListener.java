@@ -4,8 +4,6 @@ import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.gui.menus.MainMenu;
 import com.sourceadmin.gui.menus.PlayerMenu;
 import com.sourceadmin.gui.menus.PlayerPickerMenu;
-import io.papermc.paper.event.player.AsyncChatEvent;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -27,6 +25,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -254,7 +253,7 @@ public final class StaffListener implements Listener {
     // ------------------------------------------------------------------ staff chat
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
-    public void onChat(AsyncChatEvent event) {
+    public void onChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
         if (service.isTransitioning(player.getUniqueId())) {
             event.setCancelled(true);
@@ -264,7 +263,7 @@ public final class StaffListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        String text = PlainTextComponentSerializer.plainText().serialize(event.message());
+        String text = event.getMessage();
         plugin.sync(() -> service.sendStaffChat(player, text));
     }
 }
