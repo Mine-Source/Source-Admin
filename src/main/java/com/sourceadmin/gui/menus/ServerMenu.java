@@ -83,7 +83,7 @@ public final class ServerMenu extends Menu {
                                         plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "maintenance",
                                                 delayInfo, Permissions.SERVER_MAINTENANCE, actor -> {
                                                     maintenance.startCountdown(actor, delay);
-                                                    render();
+                                                    plugin.menus().open(viewer, this);
                                                 }));
                                     });
                         });
