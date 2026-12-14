@@ -56,7 +56,7 @@ jobs:
           cache: maven
 
       - name: Compile and run tests against selected server API
-        run: mvn -B -ntp -P${{ matrix.profile }} clean verify
+        run: mvn -B -ntp -s .mvn/settings.xml -P${{ matrix.profile }} clean verify
 
       - name: Record API compatibility result
         run: |
