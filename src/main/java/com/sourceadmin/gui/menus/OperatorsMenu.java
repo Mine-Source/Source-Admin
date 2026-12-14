@@ -49,7 +49,10 @@ public final class OperatorsMenu extends PaginatedMenu<OfflinePlayer> {
         String name = player.getName() == null ? player.getUniqueId().toString() : player.getName();
         Target target = new Target(player.getUniqueId(), name, player.isOnline());
         plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "op-remove", Placeholders.of("player", name),
-                Permissions.SERVER_OPERATORS, p -> plugin.service(ServerService.class).ifPresent(s -> s.setOperator(p, target, false))));
+                Permissions.SERVER_OPERATORS, p -> {
+                    plugin.service(ServerService.class).ifPresent(s -> s.setOperator(p, target, false));
+                    plugin.menus().open(viewer, this);
+                }));
     }
 
     @Override
