@@ -3,6 +3,8 @@ name: SourceAdmin Spigot runtime smoke
 on:
   push:
     branches:
+      - main
+      - 'preproduction/**'
     paths:
       - '.github/workflows/spigot-runtime.yml'
       - '.github/player-smoke/**'
