@@ -5,6 +5,7 @@ import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.Difficulty;
 import org.bukkit.GameRules;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -116,7 +117,7 @@ public final class WorldService {
                 org.bukkit.GameRule<Integer> typed = (org.bukkit.GameRule<Integer>) rule;
                 Integer parsed = reset ? world.getGameRuleDefault(typed) : Integer.valueOf(value);
                 if (parsed == null
-                        || (rule.getKey().asString().equals("minecraft:players_sleeping_percentage")
+                        || (Registry.GAME_RULE.getKeyOrThrow(rule).asString().equals("minecraft:players_sleeping_percentage")
                         && (parsed < 0 || parsed > 100))) {
                     plugin.languages().send(actor, "world.msg.gamerule-invalid");
                     return;
@@ -135,7 +136,7 @@ public final class WorldService {
             plugin.languages().send(actor, "world.msg.gamerule-unavailable");
             return;
         }
-        String key = rule.getKey().asString();
+        String key = Registry.GAME_RULE.getKeyOrThrow(rule).asString();
         String details = key + "=" + effectiveValue;
         plugin.languages().send(actor, "world.msg.gamerule-set",
                 Placeholders.of("world", world.getName(), "rule", key, "value", String.valueOf(effectiveValue)));
