@@ -1,6 +1,16 @@
 name: SourceAdmin API compatibility
 
 on:
+  push:
+    branches:
+      - main
+      - 'preproduction/**'
+      - 'work/**'
+    paths:
+      - '.github/workflows/api-compatibility.yml'
+      - 'pom.xml'
+      - 'src/**'
+      - '.mvn/**'
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
@@ -48,4 +58,5 @@ jobs:
         run: mvn -B -ntp -P${{ matrix.profile }} clean verify
 
       - name: Record API compatibility result
-        run: echo "SOURCEADMIN_API_COMPILE_OK: ${{ matrix.server }}"
+        run: |
+          echo "SOURCEADMIN_API_COMPILE_OK: ${{ matrix.server }}"
