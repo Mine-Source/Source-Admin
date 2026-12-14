@@ -185,12 +185,16 @@ async function exerciseGuiNavigation(staff) {
   const suggestionsBefore = staff.currentWindow.slots[6];
   assert(suggestionsBefore?.name === "lime_dye", "Suggestions module must start enabled in the smoke fixture");
   await clickMenuAndWait(staff, 6, "opening the Suggestions module toggle");
-  await clickMenuAndWait(staff, 11, "arming the first module-toggle confirmation");
+  await staff.clickWindow(11, 0, 0);
+  await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
+    "arming the first module-toggle confirmation");
   await clickMenuAndWait(staff, 11, "confirming Suggestions module disable");
   assert(staff.currentWindow.slots[6]?.name === "gray_dye",
     "Suggestions module must show disabled after the confirmed live toggle");
   await clickMenuAndWait(staff, 6, "opening the disabled Suggestions module toggle");
-  await clickMenuAndWait(staff, 11, "arming the second module-toggle confirmation");
+  await staff.clickWindow(11, 0, 0);
+  await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
+    "arming the second module-toggle confirmation");
   await clickMenuAndWait(staff, 11, "confirming Suggestions module re-enable");
   assert(staff.currentWindow.slots[6]?.name === "lime_dye",
     "Suggestions module must return to enabled after the confirmed live toggle");
