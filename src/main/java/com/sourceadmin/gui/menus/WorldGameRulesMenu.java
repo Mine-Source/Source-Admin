@@ -37,11 +37,15 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
         // Game rules are registry-backed in modern Bukkit. A server registry can contain
         // rules which a particular world does not support, so probe each rule against this
         // world and skip only the unsupported entries instead of opening an invalid NMS rule.
-        return Registry.GAME_RULE.stream()
-                .map(rule -> (GameRule<?>) rule)
-                .filter(this::isAvailableInWorld)
-                .sorted(Comparator.comparing(rule -> rule.getKeyOrThrow().toString()))
-                .toList();
+        List<GameRule<?>> available = new java.util.ArrayList<>();
+        Registry.GAME_RULE.stream().forEach(rawRule -> {
+            GameRule<?> rule = (GameRule<?>) rawRule;
+            if (isAvailableInWorld(rule)) {
+                available.add(rule);
+            }
+        });
+        available.sort(Comparator.comparing(rule -> rule.getKeyOrThrow().toString()));
+        return List.copyOf(available);
     }
 
     private boolean isAvailableInWorld(GameRule<?> rule) {
