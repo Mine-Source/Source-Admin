@@ -92,7 +92,7 @@ public final class IntegrationManager {
     }
 
     private Integration inspect(String name, Plugin target) {
-        String version = target.getPluginMeta().getVersion();
+        String version = target.getDescription().getVersion();
         if (PUNISHMENT_PROVIDERS.stream().anyMatch(p -> p.equalsIgnoreCase(name))) {
             if (plugin.punishmentAdapterAvailable() && name.equalsIgnoreCase(plugin.activePunishmentProvider())) {
                 return available(name, version, "Selected provider adapter; exact version accepted",
