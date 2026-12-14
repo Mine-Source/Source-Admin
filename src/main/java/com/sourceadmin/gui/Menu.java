@@ -2,6 +2,7 @@ package com.sourceadmin.gui;
 
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.utilities.Placeholders;
+import com.sourceadmin.utilities.PlatformText;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -49,7 +50,7 @@ public abstract class Menu implements InventoryHolder {
     protected abstract void build();
 
     public final void open() {
-        inventory = Bukkit.createInventory(this, rows() * 9, title());
+        inventory = PlatformText.createInventory(this, rows() * 9, title());
         valid = true;
         render();
         viewer.openInventory(inventory);
