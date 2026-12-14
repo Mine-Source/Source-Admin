@@ -84,7 +84,7 @@ public final class StaffListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         if (service.isVanished(player.getUniqueId()) && service.hideJoinQuitMessages()) {
-            event.quitMessage(null);
+            event.setQuitMessage(null);
         }
         service.exitStaffMode(player, false);
         service.forget(player.getUniqueId());
