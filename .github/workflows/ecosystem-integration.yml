@@ -415,6 +415,8 @@ jobs:
           done) &
           METRICS_PID=$!
           SMOKE_PORT=25568 node ../.github/player-smoke/smoke.mjs --soak | tee soak-client.log
+          grep -q 'PAPER_GUI_NAVIGATION_OK:' soak-client.log
+          grep -q 'PAPER_MODULE_LIFECYCLE_OK:' soak-client.log
           kill "${METRICS_PID}" 2>/dev/null || true
           wait "${METRICS_PID}" 2>/dev/null || true
           jcmd "${SERVER_PID}" GC.heap_info | tee heap-after.txt
