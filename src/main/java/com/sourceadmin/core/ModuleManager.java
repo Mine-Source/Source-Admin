@@ -158,8 +158,10 @@ public final class ModuleManager {
             plugin.getLogger().info("Module disabled: " + entry.module.id());
             return true;
         } catch (Exception ex) {
-            // Keep the module marked active: claiming it is stopped would let the GUI persist
-            // a false state while its listeners/tasks may still be registered.
+            // BaseModule guarantees listener/service cleanup in a finally block even when its
+            // stop hook fails. Mark the runtime inactive so setEnabled can roll back the saved
+            // configuration and attempt to restore the previous enabled state.
+            entry.active = false;
             plugin.getLogger().log(Level.SEVERE, "Module '" + entry.module.id() + "' failed to disable cleanly", ex);
             return false;
         }
