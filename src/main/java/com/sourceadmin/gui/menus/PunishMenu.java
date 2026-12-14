@@ -54,7 +54,9 @@ public final class PunishMenu extends Menu {
         item("unban", "punish-unban", who, 15, "navigate", Permissions.PUNISH_UNBAN,
                 click -> plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "unban", who,
                         Permissions.PUNISH_UNBAN, p -> plugin.service(PunishmentService.class)
-                        .ifPresent(s -> s.revoke(p, target, Type.BAN, "")))));
+                        .ifPresent(s -> s.revoke(p, target, Type.BAN, ""));
+                    plugin.menus().open(viewer, this);
+                }));
         item("unmute", "punish-unmute", who, 16, "navigate", Permissions.PUNISH_UNMUTE,
                 click -> plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "unmute", who,
                         Permissions.PUNISH_UNMUTE, p -> plugin.service(PunishmentService.class)
