@@ -8,11 +8,11 @@ import com.sourceadmin.gui.PaginatedMenu;
 import com.sourceadmin.modules.world.WorldService;
 import com.sourceadmin.utilities.Placeholders;
 import org.bukkit.GameRule;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -34,18 +34,22 @@ public final class WorldGameRulesMenu extends PaginatedMenu<GameRule<?>> {
 
     @Override
     protected List<GameRule<?>> entries() {
-        // Use the rules actually available to this world. The global registry may contain
-        // entries which the world's NMS GameRules instance cannot resolve; reading those
-        // through World#getGameRuleValue throws "Tried to access invalid game rule" on Paper.
-        List<GameRule<?>> available = new ArrayList<>();
-        for (String name : world.getGameRules()) {
-            GameRule<?> rule = GameRule.getByName(name);
-            if (rule != null && !available.contains(rule)) {
-                available.add(rule);
-            }
+        // Game rules are registry-backed in modern Bukkit. A server registry can contain
+        // rules which a particular world does not support, so probe each rule against this
+        // world and skip only the unsupported entries instead of opening an invalid NMS rule.
+        return Registry.GAME_RULE.stream()
+                .filter(this::isAvailableInWorld)
+                .sorted(Comparator.comparing(rule -> Registry.GAME_RULE.getKeyOrThrow(rule).asString()))
+                .toList();
+    }
+
+    private boolean isAvailableInWorld(GameRule<?> rule) {
+        try {
+            world.getGameRuleValue(rule);
+            return true;
+        } catch (IllegalArgumentException ignored) {
+            return false;
         }
-        available.sort(Comparator.comparing(rule -> rule.getKey().asString()));
-        return List.copyOf(available);
     }
 
     @Override
