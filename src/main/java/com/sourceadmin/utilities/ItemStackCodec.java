@@ -37,6 +37,10 @@ public final class ItemStackCodec {
         return (HEADER + yaml.saveToString()).getBytes(StandardCharsets.UTF_8);
     }
 
+    public static boolean isPortable(byte[] data) {
+        return data != null && new String(data, StandardCharsets.UTF_8).startsWith(HEADER);
+    }
+
     public static ItemStack[] deserialize(byte[] data) {
         if (data == null || data.length == 0) {
             throw new IllegalArgumentException("Inventory data is empty");
