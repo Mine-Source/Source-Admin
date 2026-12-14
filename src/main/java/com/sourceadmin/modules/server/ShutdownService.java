@@ -3,6 +3,7 @@ package com.sourceadmin.modules.server;
 import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.utilities.Placeholders;
+import com.sourceadmin.utilities.PlatformText;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
@@ -87,13 +88,19 @@ public final class ShutdownService {
             task = null;
         }
         for (Player player : plugin.getServer().getOnlinePlayers()) {
-            player.kick(plugin.languages().component(player, restart ? "server.kick.restart" : "server.kick.shutdown"));
+            player.kickPlayer(PlatformText.legacy(plugin.languages().component(player, restart ? "server.kick.restart" : "server.kick.shutdown")));
         }
         if (restart) {
-            plugin.getServer().restart();
-        } else {
-            plugin.getServer().shutdown();
+            try {
+                plugin.getServer().getClass().getMethod("restart").invoke(plugin.getServer());
+                return;
+            } catch (NoSuchMethodException ignored) {
+                plugin.getLogger().warning("This server does not expose a restart API; shutting down so the host panel can restart it.");
+            } catch (ReflectiveOperationException ex) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "Server restart API failed; falling back to shutdown.", ex);
+            }
         }
+        plugin.getServer().shutdown();
     }
 
     public void stop() {
