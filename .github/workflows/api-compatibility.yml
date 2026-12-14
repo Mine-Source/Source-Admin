@@ -16,6 +16,7 @@ on:
     branches:
       - main
       - 'preproduction/**'
+      - 'work/**'
     paths:
       - '.github/workflows/api-compatibility.yml'
       - 'pom.xml'
