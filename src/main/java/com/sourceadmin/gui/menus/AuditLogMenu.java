@@ -9,6 +9,7 @@ import com.sourceadmin.gui.Menu;
 import com.sourceadmin.modules.audit.AuditService;
 import com.sourceadmin.utilities.DateUtil;
 import com.sourceadmin.utilities.Placeholders;
+import com.sourceadmin.utilities.PlatformText;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -163,7 +164,7 @@ public final class AuditLogMenu extends Menu {
     }
 
     private void details(AuditEntry e) {
-        viewer.sendMessage(plugin.languages().component(viewer, "logs.msg.detail", Placeholders.of(
+        PlatformText.send(viewer, plugin.languages().component(viewer, "logs.msg.detail", Placeholders.of(
                 "id", String.valueOf(e.id()), "date", DateUtil.format(e.timestamp()), "actor", e.actorName(),
                 "actor-uuid", e.actorUuid() == null ? "-" : e.actorUuid().toString(), "action", e.action(),
                 "target", e.targetUuid() == null ? "-" : e.targetUuid().toString(),
