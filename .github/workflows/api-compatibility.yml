@@ -1,0 +1,51 @@
+name: SourceAdmin API compatibility
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+      - 'preproduction/**'
+    paths:
+      - '.github/workflows/api-compatibility.yml'
+      - 'pom.xml'
+      - 'src/**'
+      - '.mvn/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sourceadmin-api-compatibility-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-compile:
+    name: Compile against ${{ matrix.server }} API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - server: Spigot 1.21.11
+            profile: spigot-compatibility
+          - server: Purpur 1.21.11
+            profile: purpur-compatibility
+    steps:
+      - name: Checkout SourceAdmin
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Compile and run tests against selected server API
+        run: mvn -B -ntp -P${{ matrix.profile }} clean verify
+
+      - name: Record API compatibility result
+        run: echo "SOURCEADMIN_API_COMPILE_OK: ${{ matrix.server }}"
