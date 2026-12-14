@@ -758,4 +758,4 @@ jobs:
 
       - name: Run full Maven verification
         working-directory: plugin
-        run: mvn -B -ntp -s ../.mvn/settings.xml clean verify
+        run: mvn -B -ntp clean verify
