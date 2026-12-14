@@ -1,6 +1,7 @@
 package com.sourceadmin.modules.staff;
 
 import com.sourceadmin.SourceAdmin;
+import com.sourceadmin.utilities.ItemStackCodec;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.modules.player.SnapshotService;
 import com.sourceadmin.utilities.Placeholders;
@@ -446,7 +447,7 @@ public final class StaffService {
             final ItemStack[] armor;
             final ItemStack[] extra;
             try {
-                ItemStack[] legacy = ItemStack.deserializeItemsFromBytes(data.data());
+                ItemStack[] legacy = ItemStackCodec.deserialize(data.data());
                 int storageSize = player.getInventory().getStorageContents().length;
                 int armorSize = player.getInventory().getArmorContents().length;
                 int extraSize = player.getInventory().getExtraContents().length;
@@ -459,10 +460,10 @@ public final class StaffService {
                 ItemStack[] legacyExtra = copySection(legacy, storageSize + armorSize, extraSize);
                 armor = data.armorData() == null
                         ? legacyArmor
-                        : normalizeItems(ItemStack.deserializeItemsFromBytes(data.armorData()), armorSize);
+                        : normalizeItems(ItemStackCodec.deserialize(data.armorData()), armorSize);
                 extra = data.extraData() == null
                         ? legacyExtra
-                        : normalizeItems(ItemStack.deserializeItemsFromBytes(data.extraData()), extraSize);
+                        : normalizeItems(ItemStackCodec.deserialize(data.extraData()), extraSize);
             } catch (RuntimeException ex) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                         "Staff-mode recovery data is invalid for " + id, ex);
