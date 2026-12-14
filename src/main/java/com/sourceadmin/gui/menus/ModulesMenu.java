@@ -73,7 +73,9 @@ public final class ModulesMenu extends PaginatedMenu<ModulesMenu.Entry> {
                         next ? "gui.state.on" : "gui.state.off")),
                 Permissions.MODULES_MANAGE, actor -> {
                     plugin.modules().setEnabled(actor, info.id(), next);
-                    render();
+                    // ConfirmationMenu closes its inventory before invoking this callback.
+                    // Reopen this parent menu so the operator sees the resulting module state.
+                    plugin.menus().open(viewer, this);
                 }));
     }
 }
