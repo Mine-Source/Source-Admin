@@ -120,6 +120,7 @@ jobs:
           kill "${METRICS_PID}" 2>/dev/null || true
           wait "${METRICS_PID}" 2>/dev/null || true
           grep -q 'PAPER_GUI_NAVIGATION_OK:' soak-client.log
+          grep -q 'PAPER_MODULE_LIFECYCLE_OK:' soak-client.log
           grep -q 'PAPER_SOAK_PLAYERS_OK: 4 concurrent clients' soak-client.log
           python3 - <<'PY'
           from pathlib import Path
