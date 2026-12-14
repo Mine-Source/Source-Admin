@@ -15,6 +15,9 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <sqlite.version>3.54.1.0</sqlite.version>
+        <server.api.groupId>io.papermc.paper</server.api.groupId>
+        <server.api.artifactId>paper-api</server.api.artifactId>
+        <server.api.version>1.21.11-R0.1-SNAPSHOT</server.api.version>
     </properties>
 
     <repositories>
@@ -44,9 +47,9 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>io.papermc.paper</groupId>
-            <artifactId>paper-api</artifactId>
-            <version>1.21.11-R0.1-SNAPSHOT</version>
+            <groupId>${server.api.groupId}</groupId>
+            <artifactId>${server.api.artifactId}</artifactId>
+            <version>${server.api.version}</version>
             <scope>provided</scope>
         </dependency>
         <!-- Loaded at runtime by the server through "libraries:" in plugin.yml (not shaded) -->
@@ -89,6 +92,35 @@
             </exclusions>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <profile>
+            <id>spigot-compatibility</id>
+            <properties>
+                <server.api.groupId>org.spigotmc</server.api.groupId>
+                <server.api.artifactId>spigot-api</server.api.artifactId>
+            </properties>
+            <repositories>
+                <repository>
+                    <id>spigotmc-snapshots</id>
+                    <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
+                </repository>
+            </repositories>
+        </profile>
+        <profile>
+            <id>purpur-compatibility</id>
+            <properties>
+                <server.api.groupId>org.purpurmc.purpur</server.api.groupId>
+                <server.api.artifactId>purpur-api</server.api.artifactId>
+            </properties>
+            <repositories>
+                <repository>
+                    <id>purpur-snapshots</id>
+                    <url>https://repo.purpurmc.org/snapshots</url>
+                </repository>
+            </repositories>
+        </profile>
+    </profiles>
 
     <build>
         <finalName>SourceAdmin-${project.version}</finalName>
