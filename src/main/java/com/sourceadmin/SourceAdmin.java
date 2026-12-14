@@ -13,6 +13,7 @@ import com.sourceadmin.core.ServiceRegistry;
 import com.sourceadmin.core.SoundManager;
 import com.sourceadmin.database.DatabaseManager;
 import com.sourceadmin.database.MigrationManager;
+import com.sourceadmin.utilities.InventoryDataMigration;
 import com.sourceadmin.database.repository.AuditRepository;
 import com.sourceadmin.database.repository.PlayerRepository;
 import com.sourceadmin.database.repository.PreferenceRepository;
@@ -102,6 +103,7 @@ public final class SourceAdmin extends JavaPlugin {
 
         database = openDatabase();
         new MigrationManager(database, getLogger()).migrate();
+        InventoryDataMigration.migrate(database, getLogger());
 
         playerRepository = new PlayerRepository(database);
         preferences = new PreferenceService(this, new PreferenceRepository(database));
