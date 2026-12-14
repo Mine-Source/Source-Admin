@@ -87,7 +87,7 @@ public final class SourceAdmin extends JavaPlugin {
     public void onEnable() {
         try {
             bootstrap();
-            getLogger().info("SourceAdmin " + getPluginMeta().getVersion() + " enabled.");
+            getLogger().info("SourceAdmin " + getDescription().getVersion() + " enabled.");
         } catch (Exception ex) {
             getLogger().log(Level.SEVERE, "SourceAdmin could not start and will be disabled.", ex);
             getServer().getPluginManager().disablePlugin(this);
@@ -132,7 +132,7 @@ public final class SourceAdmin extends JavaPlugin {
         if (externalPunishmentProviders.size() == 1) {
             String providerName = externalPunishmentProviders.getFirst();
             Plugin provider = getServer().getPluginManager().getPlugin(providerName);
-            String installedVersion = provider == null ? "" : provider.getPluginMeta().getVersion();
+            String installedVersion = provider == null ? "" : provider.getDescription().getVersion();
             String acceptedVersion = configuration.get("punishments.yml")
                     .getString("provider-acceptance." + providerName.toLowerCase(java.util.Locale.ROOT) + "-version", "").trim();
             boolean apiPresent = switch (providerName) {
