@@ -7,6 +7,39 @@ provider-acceptance:
   advancedban-version: ""
   libertybans-version: ""
 
+
+# Provider command aliases used only by the selected official adapter.
+# Use the provider's namespaced command for LiteBans/LibertyBans to avoid ambiguous commands.
+# AdvancedBan uses its CommandManager action names. Arguments, targets and reasons remain generated safely.
+provider-commands:
+  litebans:
+    ban: "litebans:ban"
+    tempban: "litebans:tempban"
+    unban: "litebans:unban"
+    mute: "litebans:mute"
+    tempmute: "litebans:tempmute"
+    unmute: "litebans:unmute"
+    kick: "litebans:kick"
+    warn: "litebans:warn"
+  advancedban:
+    ban: "ban"
+    tempban: "tempban"
+    unban: "unban"
+    mute: "mute"
+    tempmute: "tempmute"
+    unmute: "unmute"
+    kick: "kick"
+    warn: "warn"
+  libertybans:
+    ban: "libertybans:libertybans ban"
+    tempban: "libertybans:libertybans ban"
+    unban: "libertybans:libertybans unban"
+    mute: "libertybans:libertybans mute"
+    tempmute: "libertybans:libertybans mute"
+    unmute: "libertybans:libertybans unmute"
+    kick: "libertybans:libertybans kick"
+    warn: "libertybans:libertybans warn"
+
 default-reason: "No reason specified"
 max-reason-length: 200
 

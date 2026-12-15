@@ -28,6 +28,12 @@ class LiteBansHistoryStateTest {
         assertFalse(LiteBansPunishmentBackend.historyActive(true, 2_000L, 2_000L));
     }
     @Test
+    void kickEventsAreNeverMarkedAsActivePunishments() {
+        assertFalse(LiteBansPunishmentBackend.historyActive(
+                Punishment.Type.KICK, true, null, 1_000L));
+    }
+
+    @Test
     void defaultTimestampWithoutRevokerIsNotReportedAsARevocation() {
         assertNull(LiteBansPunishmentBackend.revocationTimestamp(
                 null, null, Timestamp.valueOf("2026-01-01 00:00:00")));

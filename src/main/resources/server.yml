@@ -3,6 +3,10 @@
 announcement:
   format: "<gradient:#1E90FF:#00E5FF><bold>ANNOUNCEMENT</bold></gradient> <dark_gray>»</dark_gray> <white>{message}"
 
+maintenance:
+  # Grace period before maintenance becomes active; 0 activates immediately.
+  countdown-seconds: 30
+
 restart:
   # Countdown used by "restart" and "shutdown" in the server menu.
   countdown-seconds: 30

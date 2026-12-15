@@ -14,7 +14,7 @@ Esta lista es la puerta de aceptación manual antes de producción. CI demuestra
 
 - [ ] Probar en Paper **1.21.11** y Java **21**, con copia completa del servidor y de `plugins/SourceAdmin/`.
 - [ ] Confirmar que una instalación nueva crea archivos YAML, SQLite y copias de seguridad sin errores.
-- [ ] Confirmar que las migraciones llegan a schema version **7** y son idempotentes.
+- [ ] Confirmar que las migraciones llegan a schema version **9** y son idempotentes.
 - [ ] Confirmar que los registros antiguos de sanciones se conservan en `legacy_punishments` y que no queda una tabla activa `punishments` ni un backend nativo de sanciones.
 - [ ] Reiniciar dos veces y comprobar que no se duplican registros ni backups fuera de la política de retención.
 - [ ] Verificar que SQLite y las tareas asíncronas no bloquean el hilo principal.
@@ -127,3 +127,36 @@ Folia, dashboard web, bot de Discord y adaptadores universales de sanciones no f
 - [ ] Con SourceGames instalado, mientras un jugador esté inscrito o en una partida, SourceAdmin bloquea cambios de estado/inventario que el snapshot del juego restauraría.
 - [ ] Al salir de la inscripción o terminar/restaurar la partida, el marcador se retira y SourceAdmin vuelve a permitir las acciones.
 - [ ] Reportes, notas, sanciones y consultas de historial siguen disponibles durante la partida.
+
+
+## Evidencia automatizada CI — 12 de diciembre de 2026
+
+La ejecución de integración de la rama `work/sourceadmin-notification-routing-final` (Paper 1.21.11 build 132, Java 21) terminó correctamente:
+
+- `mvn clean verify`: 66 pruebas, 0 fallos, 0 errores, 0 omitidas.
+- Smoke independiente de Paper: correcto; SourceAdmin funcionó sin SourceChat ni proveedor de sanciones. Clientes de prueba verificaron GUI, recuperación de Staff Mode, reportes, HelpOP, sugerencias, chat privado y persistencia SQLite tras reinicio.
+- LuckPerms 5.5.95: probe de API real aprobado.
+- AdvancedBan 2.3.0: integración real aprobada con jugadores staff/objetivo conectados.
+- LibertyBans 1.1.4: integración real aprobada con jugadores staff/objetivo conectados.
+- Soak automatizado de 15 minutos: cuatro clientes, 30 ciclos de escritura, 32 muestras TPS, 16 MSPT, 18 RSS y 54 heap. Pico RSS 1287.7 MiB y heap usado 582.3 MiB. Tras reinicio: 5 sugerencias, 1 reporte y 3 tickets HelpOP conservados.
+- LiteBans 2.19.0: **pendiente**. El job real se omitió porque faltan `LITEBANS_ASSET_REPOSITORY` y el secreto `LITEBANS_ASSET_TOKEN`. El test stub de API ausente no cuenta como integración real.
+
+Esta evidencia automatizada no marca como completadas las verificaciones manuales que siguen en las secciones anteriores. No se ha validado una configuración de producción exacta ni una prueba de varias horas/días.
+
+## Evidencia automatizada CI — 13 de diciembre de 2026
+
+La validación de staging se amplió para ejecutarse sin un servidor aportado por el operador. GitHub Actions crea una instancia desechable de Paper 1.21.11 y conecta cuatro clientes de protocolo Minecraft.
+
+- [x] Se añadió una prueba SQLite de ciclo completo: generar backup con `VACUUM INTO`, comprobar `PRAGMA integrity_check`, abrir una base restaurada, verificar datos de auditoría y comprobar retención de copias.
+- [x] Se añadió protección de downgrade: si la base de datos tiene un `schema_version` superior al soportado por el plugin, SourceAdmin rechaza el arranque de migraciones y conserva intacta la versión almacenada.
+- [x] Se amplió la fixture de migración desde versión 4 para verificar que las sanciones históricas sobreviven al renombrado de `punishments` a `legacy_punishments`.
+- [x] El workflow `.github/workflows/extended-staging.yml` ejecuta `mvn clean verify`, descarga Paper estable y valida su SHA-256 antes de levantar el servidor aislado.
+- [x] Build Java 21 en el head `be807978`: 68 pruebas, 0 fallos, 0 errores y 0 omitidas ([Build #730](https://github.com/Mine-Source/Source-Admin/actions/runs/49101534439)).
+- [x] LibertyBans 1.1.4: el job real de Paper volvió a pasar después de precargar Caffeine y Jakarta Inject desde un mirror Maven con los SHA-512 fijados por el proveedor ([integración #400](https://github.com/Mine-Source/Source-Admin/actions/runs/49101099514)).
+- [x] La navegación GUI automatizada llegó al editor de reglas del mundo y detectó una regla global no disponible para el mundo seleccionado. Se corrigió el menú para enumerar las reglas disponibles en ese mundo, en lugar de leer ciegamente el registro global.
+- [ ] Confirmar la navegación GUI completa después de la corrección (Diagnostics, reportes, HelpOP, sugerencias, selector de mundos, reglas, servidor y módulos) en la integración actual ([run #408](https://github.com/Mine-Source/Source-Admin/actions/runs/49101534422)).
+- [ ] Completar el soak de una hora con cuatro clientes, al menos 100 ciclos de escritura por flujo y muestreo periódico de CPU/RSS.
+- [ ] En el staging Paper, crear una copia real de la base de datos detenida con `VACUUM INTO`, validar su integridad, restaurarla sobre la base activa y comprobar que Paper vuelve a arrancar con los registros intactos ([run #22](https://github.com/Mine-Source/Source-Admin/actions/runs/49101534406)).
+- [ ] Revisar los artefactos/logs del staging y corregir cualquier fallo antes de declarar la aceptación automatizada.
+
+La ejecución extendida y la integración completa están vinculadas al PR #9. Los resultados solo se marcarán como aprobados después de que GitHub Actions termine con conclusión `success`. La validación con la configuración exacta del servidor de producción y la aceptación visual humana siguen siendo externas; no se consideran completadas por CI.

@@ -45,6 +45,9 @@ public final class WorldDetailMenu extends Menu {
         put(4, plugin.icons().build(viewer, "world-info", ph), null);
         item("difficulty", "world-difficulty", ph, 11, "navigate", perm, act(s -> s.cycleDifficulty(viewer, world)));
         item("pvp", "world-pvp", ph, 12, "toggle", perm, act(s -> s.togglePvp(viewer, world)));
+        item("gamerules", "world-gamerules", Placeholders.of("world", world.getName()), 13,
+                "navigate", perm, click -> plugin.menus().open(viewer,
+                        new WorldGameRulesMenu(plugin, viewer, this, world)));
         item("time-day", "time-day", ph, 19, "navigate", perm, act(s -> s.setTime(viewer, world, 1000L, "day")));
         item("time-noon", "time-noon", ph, 20, "navigate", perm, act(s -> s.setTime(viewer, world, 6000L, "noon")));
         item("time-night", "time-night", ph, 21, "navigate", perm, act(s -> s.setTime(viewer, world, 13000L, "night")));

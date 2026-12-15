@@ -1,6 +1,8 @@
 package com.sourceadmin.modules.staff;
 
 import com.sourceadmin.SourceAdmin;
+import com.sourceadmin.utilities.ItemStackCodec;
+import com.sourceadmin.utilities.PlatformText;
 import com.sourceadmin.core.Permissions;
 import com.sourceadmin.modules.player.SnapshotService;
 import com.sourceadmin.utilities.Placeholders;
@@ -154,7 +156,9 @@ public final class StaffService {
         }
         plugin.languages().send(actor, on ? "staff.msg.frozen" : "staff.msg.unfrozen",
                 Placeholders.of("player", target.getName()));
-        plugin.languages().send(target, on ? "staff.msg.you-frozen" : "staff.msg.you-unfrozen");
+        if (!actor.equals(target)) {
+            plugin.languages().send(target, on ? "staff.msg.you-frozen" : "staff.msg.you-unfrozen");
+        }
         plugin.audit().ifPresent(a -> a.log(actor, "staff.freeze", target.getUniqueId(), String.valueOf(on)));
     }
 
@@ -184,11 +188,12 @@ public final class StaffService {
                 "player", sender.getName(), "message", message).apply(TextUtil.legacyToMiniMessage(format)));
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (player.hasPermission(Permissions.STAFF_CHAT)) {
-                player.sendMessage(line);
+                PlatformText.send(player, line);
             }
         }
-        plugin.getServer().getConsoleSender().sendMessage(line);
-        plugin.discord().send("staff-chat", "[Staff] " + sender.getName() + ": " + message);
+        // Staff chat is restricted to staff-permission holders and the trusted server console.
+        // Never forward private staff conversations to an external webhook.
+        PlatformText.send(plugin.getServer().getConsoleSender(), line);
     }
 
     // ------------------------------------------------------------------ staff mode
@@ -199,6 +204,11 @@ public final class StaffService {
 
     public boolean isRecovering(UUID uuid) {
         return recovering.contains(uuid);
+    }
+
+    /** Locks gameplay while a staff-mode snapshot is being saved or restored. */
+    public boolean isTransitioning(UUID uuid) {
+        return entering.contains(uuid) || recovering.contains(uuid);
     }
 
     public boolean isTool(ItemStack item) {
@@ -339,7 +349,7 @@ public final class StaffService {
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
                     "Staff-mode state restore failed for " + id + "; disconnecting while preserving recovery data.", ex);
             if (player.isOnline()) {
-                player.kick(plugin.languages().component(player, "messages.internal-error"));
+                player.kickPlayer(PlatformText.legacy(plugin.languages().component(player, "messages.internal-error")));
             }
             return;
         }
@@ -350,7 +360,7 @@ public final class StaffService {
                         "Could not clear staff-mode recovery data for " + id + "; disconnecting for safe retry.",
                         error == null ? new IllegalStateException("Recovery row was not deleted") : error);
                 if (player.isOnline()) {
-                    player.kick(plugin.languages().component(player, "messages.internal-error"));
+                    player.kickPlayer(PlatformText.legacy(plugin.languages().component(player, "messages.internal-error")));
                 }
                 return;
             }
@@ -424,7 +434,7 @@ public final class StaffService {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                         "Could not load staff-mode recovery data for " + id, error);
                 if (player.isOnline()) {
-                    player.kick(plugin.languages().component(player, "messages.internal-error"));
+                    player.kickPlayer(PlatformText.legacy(plugin.languages().component(player, "messages.internal-error")));
                 }
                 return;
             }
@@ -438,7 +448,7 @@ public final class StaffService {
             final ItemStack[] armor;
             final ItemStack[] extra;
             try {
-                ItemStack[] legacy = ItemStack.deserializeItemsFromBytes(data.data());
+                ItemStack[] legacy = ItemStackCodec.deserialize(data.data());
                 int storageSize = player.getInventory().getStorageContents().length;
                 int armorSize = player.getInventory().getArmorContents().length;
                 int extraSize = player.getInventory().getExtraContents().length;
@@ -451,14 +461,14 @@ public final class StaffService {
                 ItemStack[] legacyExtra = copySection(legacy, storageSize + armorSize, extraSize);
                 armor = data.armorData() == null
                         ? legacyArmor
-                        : normalizeItems(ItemStack.deserializeItemsFromBytes(data.armorData()), armorSize);
+                        : normalizeItems(ItemStackCodec.deserialize(data.armorData()), armorSize);
                 extra = data.extraData() == null
                         ? legacyExtra
-                        : normalizeItems(ItemStack.deserializeItemsFromBytes(data.extraData()), extraSize);
+                        : normalizeItems(ItemStackCodec.deserialize(data.extraData()), extraSize);
             } catch (RuntimeException ex) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                         "Staff-mode recovery data is invalid for " + id, ex);
-                player.kick(plugin.languages().component(player, "messages.internal-error"));
+                player.kickPlayer(PlatformText.legacy(plugin.languages().component(player, "messages.internal-error")));
                 return;
             }
             String worldName = data.world();
@@ -484,7 +494,7 @@ public final class StaffService {
             } catch (RuntimeException ex) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                         "Could not restore staff-mode state for " + id, ex);
-                player.kick(plugin.languages().component(player, "messages.internal-error"));
+                player.kickPlayer(PlatformText.legacy(plugin.languages().component(player, "messages.internal-error")));
                 return;
             }
 
@@ -494,7 +504,7 @@ public final class StaffService {
                             "Could not finish staff-mode recovery for " + id + "; disconnecting for safe retry.",
                             deleteError == null ? new IllegalStateException("Recovery row was not deleted") : deleteError);
                     if (player.isOnline()) {
-                        player.kick(plugin.languages().component(player, "messages.internal-error"));
+                        player.kickPlayer(PlatformText.legacy(plugin.languages().component(player, "messages.internal-error")));
                     }
                     return;
                 }

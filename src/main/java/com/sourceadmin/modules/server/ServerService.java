@@ -6,6 +6,7 @@ import com.sourceadmin.core.PlayerLookupService.Target;
 import com.sourceadmin.modules.world.WorldService;
 import com.sourceadmin.utilities.Placeholders;
 import com.sourceadmin.utilities.TextUtil;
+import com.sourceadmin.utilities.PlatformText;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
@@ -164,7 +165,7 @@ public final class ServerService {
         }
         String format = cfg().getString("announcement.format", "{message}");
         String text = Placeholders.of("message", message).apply(TextUtil.legacyToMiniMessage(format));
-        Bukkit.broadcast(TextUtil.deserialize(text));
+        Bukkit.broadcastMessage(PlatformText.legacy(TextUtil.deserialize(text)));
         audit(actor, "announce", message);
     }
 

@@ -118,7 +118,7 @@ public final class SuggestionService {
             plugin.notifications().notifyStaff(Permissions.SUGGEST_MANAGE, player.getUniqueId(), "suggest.notify.new",
                     Placeholders.of("id", String.valueOf(id), "player", player.getName(), "text", cleaned));
             plugin.audit().ifPresent(a -> a.log(player, "suggestion.create", player.getUniqueId(), "#" + id));
-            plugin.discord().send("suggestions", "New suggestion #" + id + " from **" + player.getName() + "**: " + cleaned);
+            plugin.discord().send("suggestions", "New suggestion #" + id + " submitted. Review it in the in-game Suggestions center.");
         }));
     }
 
@@ -159,8 +159,7 @@ public final class SuggestionService {
                 Suggestion s = found.get();
                 plugin.languages().send(actor, "suggest.msg.status", Placeholders.of("id", String.valueOf(id), "status", status.name()));
                 plugin.audit().ifPresent(a -> a.log(actor, "suggestion.status", s.authorUuid(), "#" + id + " " + status));
-                plugin.discord().send("suggestions", "Suggestion #" + id + " marked **" + status.name()
-                        + "** by **" + actor.getName() + "**" + (cleaned == null ? "" : ". Response: " + cleaned));
+                plugin.discord().send("suggestions", "Suggestion #" + id + " status changed to " + status.name() + ".");
                 Player author = plugin.getServer().getPlayer(s.authorUuid());
                 if (author != null) {
                     notifyAuthor(author, s);

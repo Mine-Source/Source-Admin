@@ -8,6 +8,7 @@ import com.sourceadmin.modules.world.WorldService;
 public final class ServerModule extends BaseModule {
 
     private ShutdownService shutdown;
+    private MaintenanceService maintenance;
 
     public ServerModule(SourceAdmin plugin) {
         super(plugin);
@@ -22,15 +23,14 @@ public final class ServerModule extends BaseModule {
     protected void start() {
         WorldService worlds = plugin.service(WorldService.class).orElseGet(() -> new WorldService(plugin));
         provide(ServerService.class, new ServerService(plugin, worlds));
-        MaintenanceService maintenance = provide(MaintenanceService.class, new MaintenanceService(plugin));
+        maintenance = provide(MaintenanceService.class, new MaintenanceService(plugin));
         shutdown = provide(ShutdownService.class, new ShutdownService(plugin));
         listen(new MaintenanceListener(plugin, maintenance));
     }
 
     @Override
     protected void stop() {
-        if (shutdown != null) {
-            shutdown.stop();
-        }
+        if (shutdown != null) shutdown.stop();
+        if (maintenance != null) maintenance.stop();
     }
 }

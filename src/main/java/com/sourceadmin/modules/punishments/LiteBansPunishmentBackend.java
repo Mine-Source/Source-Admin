@@ -1,5 +1,6 @@
 package com.sourceadmin.modules.punishments;
 
+import com.sourceadmin.SourceAdmin;
 import litebans.api.Database;
 import litebans.api.Entry;
 import org.bukkit.Bukkit;
@@ -18,6 +19,7 @@ import java.util.UUID;
 import java.util.TimeZone;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 
 /**
  * LiteBans bridge. LiteBans remains the sole source of truth; reads use its public API
@@ -25,11 +27,11 @@ import java.util.concurrent.CompletionException;
  */
 public final class LiteBansPunishmentBackend implements PunishmentBackend {
 
-    private final Plugin owner;
+    private final SourceAdmin owner;
     private final com.sourceadmin.utilities.AsyncKeyedSerialExecutor<UUID> mutationSerial =
             new com.sourceadmin.utilities.AsyncKeyedSerialExecutor<>();
 
-    public LiteBansPunishmentBackend(Plugin owner) {
+    public LiteBansPunishmentBackend(SourceAdmin owner) {
         this.owner = owner;
         if (Bukkit.getPluginManager().getPlugin("LiteBans") == null
                 || !Bukkit.getPluginManager().isPluginEnabled("LiteBans")) {
@@ -64,9 +66,9 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                         if (!accepted) {
                             return failed(new IllegalStateException("LiteBans rejected " + p.type() + " command"));
                         }
-                        return findEffective(p.uuid(), p.type(), System.currentTimeMillis()).thenApply(created ->
-                                Optional.of(created.orElseThrow(() -> new CompletionException(
-                                        new IllegalStateException("LiteBans accepted the command but no active entry was returned")))));
+                        return awaitEffective(p.uuid(), p.type(), true, System.nanoTime() + TimeUnit.SECONDS.toNanos(5))
+                                .thenApply(created -> Optional.of(created.orElseThrow(() -> new CompletionException(
+                                        new IllegalStateException("LiteBans accepted the command but no active entry became visible within 5 seconds")))));
                     });
                 }));
     }
@@ -80,10 +82,27 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
             if (!ok) {
                 return failed(new IllegalStateException("LiteBans rejected " + p.type() + " command"));
             }
-            return readEntry(p.uuid(), p.type()).thenApply(entry -> entry
-                    .orElseThrow(() -> new CompletionException(
-                            new IllegalStateException("LiteBans accepted the command but no entry was returned"))));
+            return awaitEntry(p.uuid(), p.type(), System.nanoTime() + TimeUnit.SECONDS.toNanos(5))
+                    .thenApply(entry -> entry.orElseThrow(() -> new CompletionException(
+                            new IllegalStateException("LiteBans accepted the command but no entry became visible within 5 seconds"))));
         }));
+    }
+
+    /**
+     * LiteBans command handlers acknowledge mutations before the async database write is
+     * necessarily visible through Database.getBan/getMute. Poll its public API briefly rather
+     * than treating that normal write/read race as a failed sanction or revocation.
+     */
+    private CompletableFuture<Optional<Punishment>> awaitEffective(
+            UUID uuid, Punishment.Type type, boolean expectedPresent, long deadlineNanos) {
+        return findEffective(uuid, type, System.currentTimeMillis()).thenCompose(current -> {
+            if (current.isPresent() == expectedPresent || System.nanoTime() >= deadlineNanos) {
+                return CompletableFuture.completedFuture(current);
+            }
+            return CompletableFuture.supplyAsync(
+                    () -> null, CompletableFuture.delayedExecutor(100, TimeUnit.MILLISECONDS))
+                    .thenCompose(ignored -> awaitEffective(uuid, type, expectedPresent, deadlineNanos));
+        });
     }
 
     @Override
@@ -104,7 +123,7 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
     }
 
     @Override
-    public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type, String revokedBy, String reason, long now) {
+    public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type, UUID revokedByUuid, String revokedBy, String reason, long now) {
         if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("Only BAN and MUTE can be revoked"));
         }
@@ -112,13 +131,17 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
             if (existing.isEmpty()) {
                 return CompletableFuture.completedFuture(false);
             }
-            String command = type == Punishment.Type.BAN ? "litebans:unban " : "litebans:unmute ";
-            return dispatch(command + uuid + " --sender=" + safeToken(revokedBy) + " " + safeReason(reason))
+            String command = configuredCommand(type == Punishment.Type.BAN ? "unban" : "unmute",
+                    type == Punishment.Type.BAN ? "litebans:unban" : "litebans:unmute") + " ";
+            String sender = "--sender=" + safeToken(revokedBy);
+            if (revokedByUuid != null) sender += " --sender-uuid=" + revokedByUuid;
+            return dispatch(command + uuid + " " + sender + " " + safeReason(reason))
                     .thenCompose(ok -> {
                         if (!ok) {
                             return failed(new IllegalStateException("LiteBans rejected revoke command"));
                         }
-                        return findEffective(uuid, type, System.currentTimeMillis()).thenApply(after -> after.isEmpty());
+                        return awaitEffective(uuid, type, false, System.nanoTime() + TimeUnit.SECONDS.toNanos(5))
+                                .thenApply(after -> after.isEmpty());
                     });
         }));
     }
@@ -134,16 +157,16 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                            removed_by_reason AS revoke_reason, active AS provider_active, 'BAN' AS type
                     FROM {bans} WHERE uuid = ?
                     UNION ALL
-                    SELECT id, uuid, reason, muted_by_uuid, muted_by_name, time, until,
+                    SELECT id, uuid, reason, banned_by_uuid, banned_by_name, time, until,
                            removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'MUTE'
                     FROM {mutes} WHERE uuid = ?
                     UNION ALL
-                    SELECT id, uuid, reason, warned_by_uuid, warned_by_name, time, until,
+                    SELECT id, uuid, reason, banned_by_uuid, banned_by_name, time, until,
                            removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'WARN'
                     FROM {warnings} WHERE uuid = ?
                     UNION ALL
-                    SELECT id, uuid, reason, kicked_by_uuid, kicked_by_name, time, until,
-                           removed_by_date, removed_by_name, removed_by_uuid, removed_by_reason, active, 'KICK'
+                    SELECT id, uuid, reason, banned_by_uuid, banned_by_name, time, until,
+                           NULL, NULL, NULL, NULL, active, 'KICK'
                     FROM {kicks} WHERE uuid = ?
                     ORDER BY created_at DESC LIMIT ?
                     """;
@@ -165,11 +188,11 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                         Timestamp revokedTimestamp = rs.getTimestamp("revoked_at",
                                 Calendar.getInstance(TimeZone.getTimeZone("UTC")));
                         Long revokedAt = revocationTimestamp(revokedBy, revokedByUuid, revokedTimestamp);
-                        result.add(new Punishment(rs.getLong("id"), uuid,
-                                playerName,
-                                Punishment.Type.valueOf(rs.getString("type")), rs.getString("reason"),
-                                parseUuid(actorUuid), rs.getString("actor_name"), rs.getLong("created_at"),
-                                expiresAt, historyActive(rs.getBoolean("provider_active"), expiresAt, now),
+                        Punishment.Type entryType = Punishment.Type.valueOf(rs.getString("type"));
+                        boolean active = historyActive(entryType, rs.getBoolean("provider_active"), expiresAt, now);
+                        result.add(new Punishment(rs.getLong("id"), uuid, playerName, entryType,
+                                rs.getString("reason"), parseUuid(actorUuid), rs.getString("actor_name"),
+                                rs.getLong("created_at"), expiresAt, active,
                                 revokedAt, revokedBy, rs.getString("revoke_reason")));
                     }
                 }
@@ -202,6 +225,18 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
         return CompletableFuture.completedFuture(0);
     }
 
+    private CompletableFuture<Optional<Punishment>> awaitEntry(
+            UUID uuid, Punishment.Type type, long deadlineNanos) {
+        return readEntry(uuid, type).thenCompose(current -> {
+            if (current.isPresent() || System.nanoTime() >= deadlineNanos) {
+                return CompletableFuture.completedFuture(current);
+            }
+            return CompletableFuture.supplyAsync(
+                    () -> null, CompletableFuture.delayedExecutor(100, TimeUnit.MILLISECONDS))
+                    .thenCompose(ignored -> awaitEntry(uuid, type, deadlineNanos));
+        });
+    }
+
     private CompletableFuture<Optional<Punishment>> readEntry(UUID uuid, Punishment.Type type) {
         return async(() -> {
             Database db = Database.get();
@@ -232,16 +267,24 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
                 entry.isActive(), null, null, null);
     }
 
+    private String configuredCommand(String key, String fallback) {
+        String command = owner.configuration().get("punishments.yml")
+                .getString("provider-commands.litebans." + key, fallback).trim();
+        if (!command.matches("litebans:[A-Za-z0-9_-]{1,64}"))
+            throw new IllegalArgumentException("Invalid LiteBans command mapping: " + key);
+        return command;
+    }
+
     private String mutationCommand(Punishment p) {
         String actor = "--sender=" + safeToken(p.actorName());
         if (p.actorUuid() != null) {
             actor += " --sender-uuid=" + p.actorUuid();
         }
         String base = switch (p.type()) {
-            case BAN -> p.expiresAt() == null ? "litebans:ban " : "litebans:tempban ";
-            case MUTE -> p.expiresAt() == null ? "litebans:mute " : "litebans:tempmute ";
-            case KICK -> "litebans:kick ";
-            case WARN -> "litebans:warn ";
+            case BAN -> configuredCommand(p.expiresAt() == null ? "ban" : "tempban", p.expiresAt() == null ? "litebans:ban" : "litebans:tempban") + " ";
+            case MUTE -> configuredCommand(p.expiresAt() == null ? "mute" : "tempmute", p.expiresAt() == null ? "litebans:mute" : "litebans:tempmute") + " ";
+            case KICK -> configuredCommand("kick", "litebans:kick") + " ";
+            case WARN -> configuredCommand("warn", "litebans:warn") + " ";
         };
         String duration = p.expiresAt() == null ? "" : compactDuration(Math.max(1L, p.expiresAt() - p.createdAt())) + " ";
         return base + p.uuid() + " " + duration + actor + " " + safeReason(p.reason());
@@ -296,6 +339,10 @@ public final class LiteBansPunishmentBackend implements PunishmentBackend {
 
     static boolean historyActive(boolean providerActive, Long expiresAt, long now) {
         return providerActive && (expiresAt == null || expiresAt > now);
+    }
+
+    static boolean historyActive(Punishment.Type type, boolean providerActive, Long expiresAt, long now) {
+        return type != Punishment.Type.KICK && historyActive(providerActive, expiresAt, now);
     }
 
     private static String table(Punishment.Type type) {

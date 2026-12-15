@@ -50,7 +50,10 @@ public final class WhitelistMenu extends PaginatedMenu<OfflinePlayer> {
         Target target = new Target(player.getUniqueId(), name, player.isOnline());
         plugin.menus().open(viewer, new ConfirmationMenu(plugin, viewer, this, "whitelist-remove",
                 Placeholders.of("player", name), Permissions.SERVER_MANAGE,
-                p -> plugin.service(ServerService.class).ifPresent(s -> s.setWhitelisted(p, target, false))));
+                p -> {
+                    plugin.service(ServerService.class).ifPresent(s -> s.setWhitelisted(p, target, false));
+                    plugin.menus().open(viewer, this);
+                }));
     }
 
     @Override

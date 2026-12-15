@@ -121,6 +121,8 @@ public final class ReportCenterMenu extends PaginatedMenu<Report> {
         putIcon(47, "filter-mine", Placeholders.EMPTY.withRaw("state",
                 plugin.languages().template(viewer, mine ? "gui.state.on" : "gui.state.off")), Permissions.REPORT_MANAGE, "toggle",
                 click -> open(plugin, viewer, parent, status, !mine, targetName));
+        putIcon(52, "moderation-cases", Placeholders.EMPTY, Permissions.MODERATION_CASES_VIEW, "navigate",
+                click -> ModerationCasesMenu.open(plugin, viewer, this));
         putIcon(51, "filter-player", Placeholders.of("player", targetName == null ? "-" : targetName), Permissions.REPORT_MANAGE, "navigate",
                 click -> {
                     if (click.type().isRightClick()) {

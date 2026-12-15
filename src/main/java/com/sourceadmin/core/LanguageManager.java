@@ -4,6 +4,7 @@ import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.utilities.Placeholders;
 import com.sourceadmin.utilities.TextUtil;
 import net.kyori.adventure.text.Component;
+import com.sourceadmin.utilities.PlatformText;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -293,7 +294,7 @@ public final class LanguageManager {
     /** Sends a prefixed message in the receiver's language. */
     public void send(CommandSender sender, String key, Placeholders placeholders) {
         String code = languageOf(sender);
-        sender.sendMessage(parse(raw(code, "prefix") + raw(code, key), placeholders));
+        PlatformText.send(sender, parse(raw(code, "prefix") + raw(code, key), placeholders));
     }
 
     public void send(CommandSender sender, String key) {

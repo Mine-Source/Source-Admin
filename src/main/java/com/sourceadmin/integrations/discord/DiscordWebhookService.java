@@ -50,7 +50,7 @@ public final class DiscordWebhookService {
     public DiscordWebhookService(SourceAdmin plugin) {
         this.plugin = plugin;
         this.scheduler = plugin.getServer().getScheduler();
-        this.pluginVersion = plugin.getPluginMeta().getVersion();
+        this.pluginVersion = plugin.getDescription().getVersion();
     }
 
     /** Loads and validates webhook settings. Invalid URLs disable delivery rather than being attempted. */

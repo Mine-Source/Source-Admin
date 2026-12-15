@@ -57,3 +57,21 @@ El adaptador LiteBans conserva su API pública y comandos namespaced. Solo se re
 ## Independencia de SourceChat
 
 SourceAdmin no importa clases de SourceChat, no registra permisos puente, no comparte almacenamiento y no necesita que esté instalado.
+
+## Comandos configurables
+
+Los alias de ejecución se pueden editar desde la GUI del proveedor (permiso `sourceadmin.punishments.configure`) y también desde `punishments.yml` bajo `provider-commands`. Hay una clave por acción y proveedor:
+- LiteBans: comandos namespaced separados para ban/tempban/unban/mute/tempmute/unmute/kick/warn.
+- AdvancedBan: acciones que recibe su CommandManager (ban/tempban/unban/mute/tempmute/unmute/kick/warn).
+- LibertyBans: ruta namespaced y subcomando para cada acción.
+
+Solo se permiten tokens del proveedor correcto: LiteBans debe permanecer en el namespace `litebans:`, LibertyBans en `libertybans:`, y AdvancedBan usa identificadores de acción de su CommandManager. Se rechazan comandos arbitrarios, argumentos, separadores y placeholders ejecutables. SourceAdmin sigue generando UUID/objetivo, duración, remitente y motivo mediante su adaptador. Cambiar un alias no altera el proveedor autoritativo ni evita sus permisos y exenciones. Si un proveedor cambia su sintaxis, actualiza el mapping correspondiente en `punishments.yml`.
+
+
+## Evidencia de integración automatizada
+
+En Paper 1.21.11 build 132 / Java 21, los probes reales de CI aprobaron LuckPerms 5.5.95, AdvancedBan 2.3.0 y LibertyBans 1.1.4. El smoke independiente y el soak de 15 minutos también pasaron.
+
+**LiteBans 2.19.0 permanece pendiente de prueba real.** El job opcional se omitió porque no están configurados el repositorio privado de assets y su token de solo lectura; el stub de API ausente solo valida el comportamiento fail-closed y no demuestra compatibilidad funcional con LiteBans. Consulta `docs/litebans-ci-setup.md` para habilitar el job sin publicar el JAR comprado.
+
+Las pruebas CI no sustituyen staging con la configuración exacta del servidor ni la aceptación manual del operador.

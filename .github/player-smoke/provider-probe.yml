@@ -1,0 +1,12 @@
+name: SourceAdminProviderProbe
+version: 1.0.0
+main: com.minesource.sourceadminprobe.ProviderBackendProbe
+api-version: '1.21'
+depend: [SourceAdmin, __PROVIDER__]
+commands:
+  providerprobe:
+    description: CI-only SourceAdmin punishment adapter test
+    permission: sourceadmin.ci.providerprobe
+permissions:
+  sourceadmin.ci.providerprobe:
+    default: op

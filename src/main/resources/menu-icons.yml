@@ -447,6 +447,11 @@ icons:
     name: lang:icons.tool-my-eq.name
     lore:
     - lang:icons.tool-my-eq.lore
+  punish-provider:
+    material: BOOK
+    name: lang:icons.punish-provider.name
+    lore:
+    - lang:icons.punish-provider.lore
   punish-ban:
     material: BARRIER
     name: lang:icons.punish-ban.name
@@ -747,6 +752,16 @@ icons:
     name: lang:icons.world-pvp.name
     lore:
     - lang:icons.world-pvp.lore
+  world-gamerules:
+    material: KNOWLEDGE_BOOK
+    name: lang:icons.world-gamerules.name
+    lore:
+    - lang:icons.world-gamerules.lore
+  world-gamerule:
+    material: COMMAND_BLOCK
+    name: lang:icons.world-gamerule.name
+    lore:
+    - lang:icons.world-gamerule.lore
   time-day:
     material: YELLOW_CONCRETE
     name: lang:icons.time-day.name
@@ -887,6 +902,31 @@ icons:
     name: lang:icons.perms-search.name
     lore:
     - lang:icons.perms-search.lore
+  perms-group-weight:
+    material: ANVIL
+    name: lang:icons.perms-group-weight.name
+    lore:
+    - lang:icons.perms-group-weight.lore
+  perms-group-display:
+    material: NAME_TAG
+    name: lang:icons.perms-group-display.name
+    lore:
+    - lang:icons.perms-group-display.lore
+  perms-group-rename:
+    material: NAME_TAG
+    name: lang:icons.perms-group-rename.name
+    lore:
+    - lang:icons.perms-group-rename.lore
+  perms-group-delete:
+    material: BARRIER
+    name: lang:icons.perms-group-delete.name
+    lore:
+    - lang:icons.perms-group-delete.lore
+  perms-group-create:
+    material: EMERALD
+    name: lang:icons.perms-group-create.name
+    lore:
+    - lang:icons.perms-group-create.lore
   perms-groups:
     material: CHEST
     name: lang:icons.perms-groups.name
@@ -917,6 +957,11 @@ icons:
     name: lang:icons.perms-add.name
     lore:
     - lang:icons.perms-add.lore
+  perms-temp-add:
+    material: CLOCK
+    name: lang:icons.perms-temp-add.name
+    lore:
+    - lang:icons.perms-temp-add.lore
   perms-registered:
     material: BOOKSHELF
     name: lang:icons.perms-registered.name
@@ -1010,3 +1055,132 @@ icons:
     name: lang:icons.integration-incompatible.name
     lore:
     - lang:icons.integration-incompatible.lore
+
+  moderation-cases:
+    material: WRITABLE_BOOK
+    name: lang:moderation.case.gui.queue-button
+    lore:
+    - lang:moderation.case.gui.queue-lore
+  moderation-case-create:
+    material: BOOK
+    name: lang:moderation.case.gui.create
+    lore:
+    - lang:moderation.case.gui.create-lore
+  moderation-case-info:
+    material: BOOK
+    name: lang:moderation.case.gui.info
+    lore:
+    - lang:moderation.case.gui.info-lore
+  moderation-case-assign:
+    material: PLAYER_HEAD
+    name: lang:moderation.case.gui.assign
+    lore:
+    - lang:moderation.case.gui.assign-lore
+  moderation-case-note:
+    material: WRITABLE_BOOK
+    name: lang:moderation.case.gui.note
+    lore:
+    - lang:moderation.case.gui.note-lore
+  moderation-case-resolve:
+    material: LIME_DYE
+    name: lang:moderation.case.gui.resolve
+    lore:
+    - lang:moderation.case.gui.resolve-lore
+  moderation-case-close:
+    material: BARRIER
+    name: lang:moderation.case.gui.close
+    lore:
+    - lang:moderation.case.gui.close-lore
+  moderation-case-evidence:
+    material: PAPER
+    name: lang:moderation.case.gui.evidence
+    lore:
+    - lang:moderation.case.gui.evidence-lore
+
+  perms-group-prefix:
+    material: NAME_TAG
+    name: lang:icons.perms-group-prefix.name
+    lore:
+    - lang:icons.perms-group-prefix.lore
+  perms-group-suffix:
+    material: NAME_TAG
+    name: lang:icons.perms-group-suffix.name
+    lore:
+    - lang:icons.perms-group-suffix.lore
+  perms-group-meta:
+    material: BOOK
+    name: lang:icons.perms-group-meta.name
+    lore:
+    - lang:icons.perms-group-meta.lore
+
+  perms-tracks-admin:
+    material: RAIL
+    name: lang:icons.perms-tracks-admin.name
+    lore:
+    - lang:icons.perms-tracks-admin.lore
+  perms-track-create:
+    material: EMERALD
+    name: lang:icons.perms-track-create.name
+    lore:
+    - lang:icons.perms-track-create.lore
+  perms-track-add-group:
+    material: NAME_TAG
+    name: lang:icons.perms-track-add-group.name
+    lore:
+    - lang:icons.perms-track-add-group.lore
+  perms-track-delete:
+    material: BARRIER
+    name: lang:icons.perms-track-delete.name
+    lore:
+    - lang:icons.perms-track-delete.lore
+
+  moderation-case-attach:
+    material: MAP
+    name: lang:moderation.case.gui.attach
+    lore:
+    - lang:moderation.case.gui.attach-lore
+  moderation-case-attachments:
+    material: FILLED_MAP
+    name: lang:moderation.case.gui.attachments
+    lore:
+    - lang:moderation.case.gui.attachments-lore
+
+  perms-context-add:
+    material: COMPASS
+    name: lang:icons.perms-context-add.name
+    lore:
+    - lang:icons.perms-context-add.lore
+
+  perms-temp-parent:
+    material: CLOCK
+    name: lang:icons.perms-temp-parent.name
+    lore:
+    - lang:icons.perms-temp-parent.lore
+
+  punish-provider-command:
+    material: COMMAND_BLOCK
+    name: lang:icons.punish-provider-command.name
+    lore:
+    - lang:icons.punish-provider-command.lore
+
+  perms-ultra:
+    material: ENCHANTED_BOOK
+    name: lang:icons.perms-ultra.name
+    lore:
+    - lang:icons.perms-ultra.lore
+
+  perms-user-prefix:
+    material: NAME_TAG
+    name: lang:icons.perms-user-prefix.name
+    lore:
+    - lang:icons.perms-user-prefix.lore
+  perms-user-suffix:
+    material: NAME_TAG
+    name: lang:icons.perms-user-suffix.name
+    lore:
+    - lang:icons.perms-user-suffix.lore
+  perms-user-meta:
+    material: BOOK
+    name: lang:icons.perms-user-meta.name
+    lore:
+    - lang:icons.perms-user-meta.lore

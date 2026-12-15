@@ -3,7 +3,9 @@
 **Versión de preproducción:** `1.1.0-rc.1`  
 **ES** · [English below](#english)
 
-Administración avanzada y gestión de staff para **Paper 1.21.11 / Java 21**. SourceAdmin concentra las herramientas del equipo administrativo: perfiles y herramientas de gestión de jugadores, staff mode, vanish, freeze, reportes, HelpOP, sugerencias, notas internas y auditoría.
+Administración avanzada y gestión de staff para **Paper, Spigot y Purpur 1.21.11 / Java 21**. SourceAdmin concentra las herramientas del equipo administrativo: perfiles y herramientas de gestión de jugadores, staff mode, vanish, freeze, reportes, HelpOP, sugerencias, notas internas y auditoría.
+
+- **Cobertura verificada:** Paper y Spigot cuentan con pruebas de ejecución en servidor; Purpur cuenta con compilación y pruebas contra su API. Folia no está soportado.
 
 ## Límites del ecosistema Source
 
@@ -37,7 +39,7 @@ SourceAdmin se distribuye bajo **GNU AGPL v3 o posterior** para cubrir la integr
 
 ## Requisitos e instalación
 
-- Paper **1.21.11** y Java **21**.
+- Paper, Spigot y Purpur **1.21.11**, con Java **21**.
 - Para compilar: JDK **21 o superior** y Maven **3.9.6 o superior** (comprobado por Maven Enforcer).
 - SQLite se carga mediante la sección `libraries` de `plugin.yml`.
 - LuckPerms, CoreProtect 25.0+ y PlaceholderAPI son opcionales. CoreProtect no es dependencia de compilación ni se empaqueta dentro del JAR.
@@ -67,7 +69,9 @@ SourceAdmin se distribuye bajo **GNU AGPL v3 o posterior** para cubrir la integr
 
 ## English
 
-Advanced administration and staff management for **Paper 1.21.11 / Java 21**. SourceAdmin owns staff workflows: player administration, staff mode, vanish, freeze, reports, HelpOP, suggestions, internal notes and audit logging.
+Advanced administration and staff management for **Paper, Spigot and Purpur 1.21.11 / Java 21**. SourceAdmin owns staff workflows: player administration, staff mode, vanish, freeze, reports, HelpOP, suggestions, internal notes and audit logging.
+
+- **Verified coverage:** Paper and Spigot have standalone server runtime smoke tests; Purpur has API compilation and test coverage. Folia is not supported.
 
 ### Source ecosystem boundaries
 
@@ -83,7 +87,7 @@ SourceAdmin is distributed under **GNU AGPL v3 or later** to cover the optional 
 
 ### Requirements and installation
 
-Paper **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. For standalone pre-production, download the `SourceAdmin-Preproduction-1.1.0-rc.1` artifact from a successful `SourceAdmin standalone integration` run; for a tagged release, download the JAR from GitHub Releases and place it in `plugins/`.
+Paper, Spigot and Purpur **1.21.11**, Java **21**. SQLite is loaded through `plugin.yml`; LuckPerms and PlaceholderAPI are optional. For standalone pre-production, download the `SourceAdmin-Preproduction-1.1.0-rc.1` artifact from a successful `SourceAdmin standalone integration` run; for a tagged release, download the JAR from GitHub Releases and place it in `plugins/`.
 
 
 ### GitHub Actions
@@ -92,7 +96,7 @@ Pushes and pull requests build the JAR and upload it as an artifact; they do not
 
 ### Known limitations
 
-SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 adapters require exact manual version acceptance and only one active provider. LuckPerms is the only full permission adapter currently supported; other permission plugins need a provider-specific adapter. CoreProtect 25.0+ is read-only (30-day window, up to 100 displayed events; no chat/command history or rollback/restore). Discord is outbound-webhook-only (no bot or web panel); Paper 1.21.11 is the target (no Folia support); offline inventories are not modified; the optional LiteBans adapter requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
+SQLite for SourceAdmin-owned data only; no native punishment store. Optional LiteBans, AdvancedBan 2.3.0 and LibertyBans 1.1.4 adapters require exact manual version acceptance and only one active provider. LuckPerms is the only full permission adapter currently supported; other permission plugins need a provider-specific adapter. CoreProtect 25.0+ is read-only (30-day window, up to 100 displayed events; no chat/command history or rollback/restore). Discord is outbound-webhook-only (no bot or web panel); Paper, Spigot and Purpur 1.21.11 are supported (no Folia support); offline inventories are not modified; the optional LiteBans adapter requires a known UUID; advanced item templates/cloning/attribute editing, world loading/unloading, Vault economy and profiling integrations are not included. The world-control module is disabled by default; region protection and spawn ownership are excluded to preserve Source ecosystem boundaries. Server restart requires an external process supervisor/start script.
 
 
 The ecosystem-boundary regression test verifies that SourceAdmin has no peer Source plugin dependencies and does not register economy, teleport, chat or provider-owned punishment commands.

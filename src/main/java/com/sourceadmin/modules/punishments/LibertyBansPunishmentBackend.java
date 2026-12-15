@@ -1,5 +1,6 @@
 package com.sourceadmin.modules.punishments;
 
+import com.sourceadmin.SourceAdmin;
 import com.sourceadmin.utilities.AsyncKeyedSerialExecutor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -29,12 +30,12 @@ import java.util.concurrent.TimeUnit;
  * duration and exemption checks remain authoritative.
  */
 public final class LibertyBansPunishmentBackend implements PunishmentBackend {
-    private final Plugin owner;
+    private final SourceAdmin owner;
     private final Plugin provider;
     private final LibertyBans api;
     private final AsyncKeyedSerialExecutor<UUID> serial = new AsyncKeyedSerialExecutor<>();
 
-    public LibertyBansPunishmentBackend(Plugin owner) {
+    public LibertyBansPunishmentBackend(SourceAdmin owner) {
         this.owner = owner;
         provider = Bukkit.getPluginManager().getPlugin("LibertyBans");
         if (provider == null || !provider.isEnabled() || !PunishmentProviderGuard.hasLibertyBansApi(provider)) {
@@ -83,15 +84,16 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
 
     @Override
     public CompletableFuture<Boolean> revoke(UUID uuid, String targetName, Punishment.Type type,
-                                             String revokedBy, String reason, long now) {
+                                             UUID revokedByUuid, String revokedBy, String reason, long now) {
         if (type != Punishment.Type.BAN && type != Punishment.Type.MUTE) {
             return failed(new IllegalArgumentException("Only BAN and MUTE can be revoked"));
         }
         return serial.submit(uuid, () -> findEffective(uuid, type, now).thenCompose(existing -> {
             if (existing.isEmpty()) return CompletableFuture.completedFuture(false);
-            String command = "libertybans:libertybans " + (type == Punishment.Type.BAN ? "unban " : "unmute ")
+            String action = type == Punishment.Type.BAN ? "unban" : "unmute";
+            String command = configuredCommand(action, "libertybans:libertybans " + action) + " "
                     + safeTarget(targetName);
-            return dispatch(null, revokedBy, command).thenCompose(ignored -> awaitRevoked(uuid, type));
+            return dispatch(revokedByUuid, revokedBy, command).thenCompose(ignored -> awaitRevoked(uuid, type));
         }));
     }
 
@@ -139,6 +141,8 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
                     List<Punishment> entries = history(draft.uuid(), 200).join();
                     Optional<Punishment> created = entries.stream()
                             .filter(entry -> !before.contains(entry.id()))
+                            .filter(entry -> entry.uuid().equals(draft.uuid()))
+                            .filter(entry -> entry.type() == draft.type())
                             .filter(entry -> entry.createdAt() >= draft.createdAt() - 10_000L)
                             .filter(entry -> java.util.Objects.equals(entry.actorUuid(), draft.actorUuid()))
                             .max((a, b) -> Long.compare(a.createdAt(), b.createdAt()));
@@ -171,8 +175,18 @@ public final class LibertyBansPunishmentBackend implements PunishmentBackend {
         });
     }
 
+    private String configuredCommand(String key, String fallback) {
+        String command = owner.configuration().get("punishments.yml")
+                .getString("provider-commands.libertybans." + key, fallback).trim();
+        if (!command.matches("libertybans:[A-Za-z0-9_-]{1,64}(?:\\s+[A-Za-z0-9_-]{1,64})?"))
+            throw new IllegalArgumentException("Invalid LibertyBans command mapping: " + key);
+        return command;
+    }
+
     private String createCommand(Punishment draft) {
-        String command = "libertybans:libertybans " + draft.type().name().toLowerCase(java.util.Locale.ROOT)
+        String action = draft.type().name().toLowerCase(java.util.Locale.ROOT);
+        String commandKey = draft.expiresAt() == null ? action : "temp" + action;
+        String command = configuredCommand(commandKey, "libertybans:libertybans " + action)
                 + " " + safeTarget(draft.name());
         if (draft.expiresAt() != null) {
             long millis = draft.expiresAt() - draft.createdAt();

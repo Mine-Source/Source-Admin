@@ -38,12 +38,13 @@ class MigrationManagerTest {
                         "INSERT INTO schema_version(version, description, applied_at) VALUES(4, 'legacy', 1)")) {
                     version.executeUpdate();
                 }
-                try (PreparedStatement legacyPunishments = connection.prepareStatement(
-                        "CREATE TABLE punishments (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL, name TEXT NOT NULL, " +
-                                "type TEXT NOT NULL, reason TEXT NOT NULL, actor_uuid TEXT, actor_name TEXT NOT NULL, " +
-                                "created_at INTEGER NOT NULL, expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1, " +
-                                "revoked_at INTEGER, revoked_by TEXT, revoke_reason TEXT)")) {
-                    legacyPunishments.execute();
+                try (var statement = connection.createStatement()) {
+                    statement.execute("CREATE TABLE punishments (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL, name TEXT NOT NULL, "
+                            + "type TEXT NOT NULL, reason TEXT NOT NULL, actor_uuid TEXT, actor_name TEXT NOT NULL, "
+                            + "created_at INTEGER NOT NULL, expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1, "
+                            + "revoked_at INTEGER, revoked_by TEXT, revoke_reason TEXT)");
+                    statement.execute("INSERT INTO punishments(uuid, name, type, reason, actor_name, created_at) "
+                            + "VALUES('legacy-player', 'LegacyPlayer', 'BAN', 'legacy reason', 'LegacyStaff', 123)");
                 }
                 // A valid schema-v4 database already contains the community tables created by migration 3.
                 // This fixture keeps only the columns referenced by migration-7 indexes.
@@ -83,6 +84,15 @@ class MigrationManagerTest {
             assertEquals(null, legacy.extraData(), "Legacy recovery rows have no separate extra-slot blob");
             assertTrue(legacy.allowFlight());
             assertTrue(legacy.flying());
+            int archivedPunishments = database.supplyBlocking(connection -> {
+                try (PreparedStatement statement = connection.prepareStatement(
+                        "SELECT COUNT(*) FROM legacy_punishments WHERE uuid = 'legacy-player' AND reason = 'legacy reason'");
+                     ResultSet result = statement.executeQuery()) {
+                    return result.next() ? result.getInt(1) : 0;
+                }
+            });
+            assertEquals(1, archivedPunishments,
+                    "Migration 6 must preserve historical sanctions when archiving the legacy table");
         } finally {
             database.close();
         }
@@ -177,6 +187,37 @@ class MigrationManagerTest {
             assertEquals("world", loaded.world());
             assertEquals(64.0, loaded.y(), 0.001);
             assertTrue(repository.delete(uuid).join(), "Recovery snapshot should be deleted asynchronously");
+        } finally {
+            database.close();
+        }
+    }
+
+    @Test
+    void newerDatabaseSchemaIsRejectedWithoutChangingItsVersion() throws Exception {
+        DatabaseManager database = new DatabaseManager(tempDir.resolve("future-schema.db"), true,
+                Logger.getLogger("SourceAdmin-FutureSchemaTest"));
+        try {
+            database.open();
+            database.supplyBlocking(connection -> {
+                try (var statement = connection.createStatement()) {
+                    statement.execute("CREATE TABLE schema_version (version INTEGER PRIMARY KEY, description TEXT NOT NULL, applied_at INTEGER NOT NULL)");
+                    statement.execute("INSERT INTO schema_version(version, description, applied_at) VALUES(10, 'future schema', 1)");
+                }
+                return null;
+            });
+
+            MigrationManager migrations = new MigrationManager(database,
+                    Logger.getLogger("SourceAdmin-FutureSchemaTest"));
+            java.sql.SQLException failure = assertThrows(java.sql.SQLException.class, migrations::migrate);
+            assertTrue(failure.getMessage().contains("newer than this SourceAdmin build supports"));
+
+            int version = database.supplyBlocking(connection -> {
+                try (var statement = connection.createStatement();
+                     var result = statement.executeQuery("SELECT MAX(version) FROM schema_version")) {
+                    return result.next() ? result.getInt(1) : 0;
+                }
+            });
+            assertEquals(10, version, "A downgrade attempt must not rewrite or lower the stored schema version");
         } finally {
             database.close();
         }

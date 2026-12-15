@@ -2,7 +2,8 @@ import mineflayer from "mineflayer";
 
 const phase = process.argv[2];
 const host = "127.0.0.1";
-const port = 25565;
+const port = Number(process.env.SMOKE_PORT || 25565);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("SMOKE_PORT must be a valid TCP port");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function waitUntil(predicate, description, timeoutMs = 12000) {
@@ -11,6 +12,18 @@ async function waitUntil(predicate, description, timeoutMs = 12000) {
     if (predicate()) return;
     await sleep(100);
   }
+  throw new Error("Timed out waiting for: " + description);
+}
+
+async function waitForModuleIcon(bot, expected, description) {
+  const started = Date.now();
+  while (Date.now() - started < 20000) {
+    if (bot.currentWindow?.slots[6]?.name === expected) return;
+    await sleep(100);
+  }
+  const window = bot.currentWindow;
+  const visible = window?.slots.slice(0, 18).map((item, index) => item ? `${index}:${item.name}` : `${index}:empty`).join(", ") ?? "no open window";
+  console.log(`MODULE_GUI_DIAGNOSTIC ${description}: window=${window?.id ?? "none"} slots=${visible}`);
   throw new Error("Timed out waiting for: " + description);
 }
 
@@ -126,10 +139,143 @@ async function verifyStandaloneAdministration() {
   }
 }
 
+async function runProviderProbe() {
+  const staff = await connect("StaffProbe");
+  const target = await connect("TargetProbe");
+  const messages = [];
+  staff.on("messagestr", (message) => messages.push(message));
+  try {
+    staff.chat("/providerprobe");
+    await waitUntil(() => messages.some((message) => message.includes("PROVIDER_BACKEND_PROBE_OK")),
+      "official punishment provider backend integration probe", 90000);
+    console.log("PROVIDER_PLAYER_SMOKE_OK: online staff and target clients remained connected through provider test");
+  } finally {
+    try { staff.quit(); } catch {}
+    try { target.quit(); } catch {}
+  }
+}
+
+async function clickMenuAndWait(bot, slotIndex, description) {
+  const previous = bot.currentWindow;
+  await bot.clickWindow(slotIndex, 0, 0);
+  await waitUntil(() => bot.currentWindow !== null && bot.currentWindow !== previous,
+    description, 12000);
+  await sleep(250);
+}
+
+async function exerciseGuiNavigation(staff) {
+  staff.chat("/admin");
+  await waitUntil(() => staff.currentWindow !== null, "opening the main SourceAdmin GUI");
+  assert(staff.currentWindow.slots.length >= 45, "main GUI must have its expected inventory");
+
+  await clickMenuAndWait(staff, 24, "opening Diagnostics from the main GUI");
+  assert(staff.currentWindow.slots.length >= 54, "Diagnostics must render its paginated inventory");
+  await clickMenuAndWait(staff, 48, "returning from Diagnostics");
+
+  await clickMenuAndWait(staff, 14, "opening the Report Center");
+  await clickMenuAndWait(staff, 48, "returning from the Report Center");
+  await clickMenuAndWait(staff, 15, "opening the HelpOP queue");
+  await clickMenuAndWait(staff, 48, "returning from the HelpOP queue");
+  await clickMenuAndWait(staff, 16, "opening the Suggestions queue");
+  await clickMenuAndWait(staff, 48, "returning from the Suggestions queue");
+
+  await clickMenuAndWait(staff, 19, "opening the world selector");
+  assert(staff.currentWindow.slots[0], "world selector must display at least one loaded world");
+  await clickMenuAndWait(staff, 0, "opening the selected world's controls");
+  await clickMenuAndWait(staff, 13, "opening the selected world's game-rule browser");
+  assert(staff.currentWindow.slots.length >= 54, "game-rule browser must render its registry entries");
+  await clickMenuAndWait(staff, 48, "returning from the game-rule browser");
+  await clickMenuAndWait(staff, 31, "returning from world controls");
+  await clickMenuAndWait(staff, 48, "returning from the world selector");
+
+  await clickMenuAndWait(staff, 20, "opening the server controls");
+  await clickMenuAndWait(staff, 10, "opening worlds from server controls");
+  await clickMenuAndWait(staff, 48, "returning to server controls");
+  await clickMenuAndWait(staff, 40, "returning to the main GUI");
+
+  await clickMenuAndWait(staff, 40, "opening the module manager");
+  const suggestionsBefore = staff.currentWindow.slots[6];
+  assert(suggestionsBefore?.name === "lime_dye", "Suggestions module must start enabled in the smoke fixture");
+  await clickMenuAndWait(staff, 6, "opening the Suggestions module toggle");
+  await staff.clickWindow(11, 0, 0);
+  await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
+    "arming the first module-toggle confirmation");
+  await sleep(1000);
+  console.log("MODULE_GUI_ACTION: confirming Suggestions disable");
+  await staff.clickWindow(11, 0, 0);
+  await waitForModuleIcon(staff, "gray_dye", "confirming Suggestions module disable");
+  assert(staff.currentWindow.slots[6]?.name === "gray_dye",
+    "Suggestions module must show disabled after the confirmed live toggle");
+  // A new confirmation starts UNARMED: orange concrete arms it, then lime
+  // concrete is the separate final-confirm action. Do not mistake the second
+  // stage's initial button for the already-armed state.
+  await sleep(250);
+  await staff.clickWindow(6, 0, 0);
+  await waitUntil(() => staff.currentWindow?.slots[11]?.name === "orange_concrete",
+    "opening the disabled Suggestions module confirmation");
+  await sleep(250);
+  await staff.clickWindow(11, 0, 0);
+  await waitUntil(() => staff.currentWindow?.slots[11]?.name === "lime_concrete",
+    "arming the second module-toggle confirmation");
+  await sleep(1000);
+  console.log("MODULE_GUI_ACTION: confirming Suggestions re-enable");
+  await staff.clickWindow(11, 0, 0);
+  await waitForModuleIcon(staff, "lime_dye", "confirming Suggestions module re-enable");
+  assert(staff.currentWindow.slots[6]?.name === "lime_dye",
+    "Suggestions module must return to enabled after the confirmed live toggle");
+  console.log("PAPER_MODULE_LIFECYCLE_OK: Suggestions disabled and re-enabled through double-confirmation GUI");
+  // The final-confirm click is still inside the GUI's 150 ms rate-limit window.
+  // Wait before navigating back; otherwise the legitimate click is discarded.
+  await sleep(300);
+  await clickMenuAndWait(staff, 48, "returning from the module manager");
+  staff.closeWindow(staff.currentWindow);
+  console.log("PAPER_GUI_NAVIGATION_OK: diagnostics, reports, HelpOP, suggestions, world controls, game rules, server controls and module lifecycle");
+}
+
+async function runSoak() {
+  const bots = await Promise.all(["StaffProbe", "SoakUserA", "SoakUserB", "SoakUserC"].map(connect));
+  const [staff, userA, userB, userC] = bots;
+  const unexpectedDisconnects = [];
+  for (const bot of bots) {
+    bot.on("end", () => unexpectedDisconnects.push(bot.username));
+    bot.on("kicked", (reason) => unexpectedDisconnects.push(bot.username + " kicked: " + String(reason)));
+  }
+  try {
+    await exerciseGuiNavigation(staff);
+    const started = Date.now();
+    const duration = Number(process.env.SOAK_DURATION_MS || 900000);
+    let cycle = 0;
+    while (Date.now() - started < duration) {
+      cycle++;
+      userA.chat("/helpop SourceAdmin soak cycle " + cycle);
+      userB.chat("/suggest SourceAdmin soak cycle " + cycle);
+      staff.chat("/report SoakUserA SourceAdmin soak cycle " + cycle);
+      if (cycle % 4 === 0) {
+        staff.chat("/admin");
+        await sleep(250);
+        if (staff.currentWindow) staff.closeWindow(staff.currentWindow);
+      }
+      await sleep(30000);
+      if (unexpectedDisconnects.length) {
+        throw new Error("Soak clients disconnected unexpectedly: " + unexpectedDisconnects.join(", "));
+      }
+    }
+    console.log("PAPER_SOAK_PLAYERS_OK: " + bots.length + " concurrent clients, " + cycle + " write cycles");
+  } finally {
+    for (const bot of bots) {
+      try { bot.quit(); } catch {}
+    }
+  }
+}
+
 if (phase === "--prepare") {
   await prepareCrashRecovery();
 } else if (phase === "--recover") {
   await verifyStandaloneAdministration();
+} else if (phase === "--provider") {
+  await runProviderProbe();
+} else if (phase === "--soak") {
+  await runSoak();
 } else {
-  throw new Error("Usage: node smoke.mjs --prepare|--recover");
+  throw new Error("Usage: node smoke.mjs --prepare|--recover|--provider|--soak");
 }
