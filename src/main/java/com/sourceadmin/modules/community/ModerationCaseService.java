@@ -147,16 +147,24 @@ public final class ModerationCaseService {
             return;
         }
         repository.addAttachment(caseId, uuid(actor), actor.getName(), cleanLabel, cleanUrl)
-                .whenComplete((ignored, error) -> plugin.sync(() -> {
-                    if (error != null) {
-                        plugin.languages().send(actor, "messages.internal-error");
-                        return;
-                    }
-                    plugin.audit().ifPresent(audit -> audit.log(actor, "moderation.case.attachment",
-                            null, "case #" + caseId + "; label=" + cleanLabel));
-                    plugin.languages().send(actor, "moderation.case.msg.attachment-added");
-                    if (afterwards != null) afterwards.run();
-                }));
+                .whenComplete((ignored, error) -> plugin.sync(() -> completeAttachment(
+                        () -> {
+                            if (error != null) {
+                                plugin.languages().send(actor, "messages.internal-error");
+                                return;
+                            }
+                            plugin.audit().ifPresent(audit -> audit.log(actor, "moderation.case.attachment",
+                                    null, "case #" + caseId + "; label=" + cleanLabel));
+                            plugin.languages().send(actor, "moderation.case.msg.attachment-added");
+                        }, afterwards)));
+    }
+
+    static void completeAttachment(Runnable completion, Runnable afterwards) {
+        try {
+            if (completion != null) completion.run();
+        } finally {
+            if (afterwards != null) afterwards.run();
+        }
     }
 
     /** Lists evidence as clickable HTTPS links only to staff with case-view permission. */
