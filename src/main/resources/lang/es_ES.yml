@@ -48,6 +48,7 @@ messages:
     logs: Consulta el registro de auditoría
   module-disabled: <red>Ese módulo está desactivado o no disponible.
   player-offline: <red>Ese jugador no está conectado.
+  player-in-game: <red>Ese jugador está inscrito o participando en un minijuego; espera a que termine para modificar su estado o inventario.
   prompt:
     cancelled: <yellow>Cancelado.
     expired: <red>La entrada expiró. Inténtalo de nuevo.
@@ -66,6 +67,10 @@ gui:
   modules:
     title: <dark_blue><bold>Módulos e integraciones</bold>
   confirm:
+    arm-name: <gold><bold>Confirma otra vez para ejecutar
+    arm-lore:
+    - <yellow>Esta acción tiene impacto alto.
+    - <yellow>Haz clic otra vez para continuar.
     reload:
       title: <dark_red><bold>¿Recargar SourceAdmin?</bold>
       description:
@@ -113,6 +118,10 @@ gui:
       description:
       - '<gray>Motivo: <white>{reason}</white>'
       - '<gray>Duración: <white>{duration}</white>'
+    maintenance:
+      title: <dark_red><bold>¿Cambiar el modo mantenimiento?</bold>
+      description:
+      - <gray>Los jugadores pueden ser expulsados o no entrar sin bypass.
     note-delete:
       title: <dark_red><bold>¿Eliminar nota de {player}?</bold>
       description:
@@ -258,6 +267,13 @@ gui:
     none: (ninguna)
   reports:
     title: <dark_blue><bold>Centro de Reportes</bold>
+    metrics-title: <gold><bold>Estado operativo</bold>
+    metrics-lore:
+    - '<gray>Pendientes: <white>{pending}</white> · En revisión: <white>{review}</white>'
+    - '<gray>Abiertos: <white>{open}</white> · Sin asignar: <white>{unassigned}</white>'
+    - '<gray>Resueltos: <white>{resolved}</white> · Rechazados: <white>{rejected}</white>'
+    - '<gray>Duplicados: <white>{duplicate}</white>'
+    - '<gray>Tiempo medio de cierre: <white>{avg-minutes}</white> min'
     name: <white>Reporte <gold>#{id}</gold> <dark_gray>- {status}
     lore:
     - '<gray>Reportó: <white>{player}</white>'
@@ -646,7 +662,9 @@ icons:
   integration-available:
     name: <green>{name}
     lore:
-    - '<gray>Versión detectada: <white>{version}</white>'
+    - '<gray>Versión: <white>{version}</white>'
+    - '<gray>{detail}'
+    - '<gray>Capacidades: {capabilities}'
     - ''
     - '<gray>Estado: <green>Disponible'
   integration-disabled:
@@ -659,8 +677,24 @@ icons:
     name: <red>{name}
     lore:
     - <gray>Plugin opcional no instalado.
+    - '<gray>{detail}'
     - ''
     - '<gray>Estado: <red>No disponible'
+  integration-detected:
+    name: <gray>{name}
+    lore:
+    - '<gray>Versión: <white>{version}</white>'
+    - '<gray>{detail}'
+    - '<gray>Capacidades: {capabilities}'
+    - ''
+    - '<gray>Estado: <gray>Detectado, sin adaptador'
+  integration-incompatible:
+    name: <gold>{name}
+    lore:
+    - '<gray>Versión: <white>{version}</white>'
+    - '<gold>{detail}'
+    - ''
+    - '<gray>Estado: <gold>Incompatible / desactivado'
   confirm-yes:
     name: <green><bold>Confirmar</bold>
     lore:
@@ -2029,6 +2063,8 @@ perms:
     done: '<green>Permisos actualizados para <aqua>{subject}</aqua>: <white>{detail}</white>.'
     failed: <red>El cambio para <aqua>{subject}</aqua> no se aplicó (<white>{detail}</white>).
     self: <red>No puedes editar tus propios permisos.
+    self-group: <red>No puedes editar un grupo que forma parte de tus propios permisos.
+    context-readonly: <yellow>Los permisos contextuales y temporales son de solo lectura aquí para evitar cambios globales accidentales.
     escalation: <red>No puedes conceder <white>{node}</white> porque tú no lo tienes.
     invalid-node: <red>Nodo de permiso inválido.
     no-group: <red>El grupo <white>{group}</white> no existe.
@@ -2065,3 +2101,50 @@ prompts:
   suggestion-comment: <yellow>Escribe el comentario interno.
   suggestion-response: <yellow>Escribe la respuesta pública para el autor.
   suggestion-text: <yellow>Escribe tu sugerencia.
+
+coreprotect:
+  gui:
+    button: <gold>Actividad de CoreProtect
+    button-lore:
+      - <gray>Consulta bloques, contenedores,
+      - <gray>objetos y actividad de entidades.
+    title: <dark_gray>Actividad · <white>{player}
+    loading: <yellow>Cargando actividad registrada…
+    empty: <gray>No se encontró actividad en los últimos 30 días.
+    unavailable: <red>CoreProtect no está disponible o su API está desactivada.
+    entry:
+      action: <white>{action}</white> · <aqua>{object}
+      actor: <gray>Por <white>{actor}</white> · {date}
+      location: <dark_gray>{world} {x}, {y}, {z}
+      rolled-back: <yellow>Revertido
+
+profile:
+  gui:
+    reports: <gold>Historial de reportes
+    reports-lore:
+      - <gray>Consulta reportes realizados
+      - <gray>contra este jugador.
+
+profile:
+  gui:
+    reports: <gold>Historial de reportes
+    reports-lore:
+      - <gray>Consulta reportes realizados
+      - <gray>contra este jugador.
+
+diagnostics:
+  gui:
+    platform: '<gray>Servidor: <white>{value}'
+    java: '<gray>Java: <white>{value}'
+    memory: '<gray>Memoria JVM: <white>{used}</white> / {max} MB'
+    threads: '<gray>Hilos JVM: <white>{value}'
+    pending: <yellow>Comprobando SQLite…
+    database-ok: '<green>SQLite: operativo'
+    database-failed: '<red>SQLite: error de salud'
+    module: '<gray>Módulo <white>{name}</white>: {state}'
+    integration: '<aqua>{name}</aqua> <dark_gray>v{version}'
+    detail: '<gray>Estado: <white>{detail}'
+    adapter: '<gray>Adaptador: <white>{adapter}'
+    checked: '<gray>Última comprobación: <white>{checked}'
+    capabilities:
+    - '<gray>Capacidades: <white>{capabilities}'

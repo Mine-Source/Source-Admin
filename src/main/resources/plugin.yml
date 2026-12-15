@@ -4,7 +4,7 @@ version: '${project.version}'
 api-version: '1.21'
 authors: [SourceAdmin]
 description: Advanced administration and staff management plugin
-softdepend: [PlaceholderAPI, LuckPerms]
+softdepend: [PlaceholderAPI, LuckPerms, CoreProtect, LiteBans, AdvancedBan, LibertyBans]
 libraries:
   - org.xerial:sqlite-jdbc:${sqlite.version}
 
@@ -22,30 +22,6 @@ commands:
   suggest:
     description: "Send a suggestion"
     usage: "/suggest [suggestion]"
-  ban:
-    description: "Ban a player"
-    usage: "/ban <player> [reason]"
-  tempban:
-    description: "Temporarily ban a player"
-    usage: "/tempban <player> <duration> [reason]"
-  unban:
-    description: "Unban a player"
-    usage: "/unban <player> [reason]"
-  mute:
-    description: "Mute a player"
-    usage: "/mute <player> [reason]"
-  tempmute:
-    description: "Temporarily mute a player"
-    usage: "/tempmute <player> <duration> [reason]"
-  unmute:
-    description: "Unmute a player"
-    usage: "/unmute <player> [reason]"
-  kick:
-    description: "Kick a player"
-    usage: "/kick <player> [reason]"
-  warn:
-    description: "Warn a player"
-    usage: "/warn <player> [reason]"
   freeze:
     description: "Freeze or unfreeze a player"
     usage: "/freeze <player>"
@@ -73,6 +49,7 @@ permissions:
       sourceadmin.settings.language: true
       sourceadmin.settings.sounds: true
       sourceadmin.modules.view: true
+      sourceadmin.diagnostics.view: true
       sourceadmin.reload: true
       sourceadmin.player.view: true
       sourceadmin.player.teleport: true
@@ -96,6 +73,7 @@ permissions:
       sourceadmin.player.attackdamage: true
       sourceadmin.player.snapshots: true
       sourceadmin.player.notes: true
+      sourceadmin.coreprotect.lookup: true
       sourceadmin.tools.anvil: true
       sourceadmin.tools.enchanting: true
       sourceadmin.tools.workbench: true
@@ -225,6 +203,9 @@ permissions:
   sourceadmin.modules.view:
     description: "View modules and integrations"
     default: false
+  sourceadmin.diagnostics.view:
+    description: "View server and integration diagnostics"
+    default: false
   sourceadmin.reload:
     description: "Reload configuration"
     default: false
@@ -293,6 +274,9 @@ permissions:
     default: false
   sourceadmin.player.notes:
     description: "Manage internal player notes"
+    default: false
+  sourceadmin.coreprotect.lookup:
+    description: "View player activity recorded by CoreProtect"
     default: false
   sourceadmin.tools.anvil:
     description: "Open a virtual anvil"

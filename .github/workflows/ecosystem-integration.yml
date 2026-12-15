@@ -1,0 +1,255 @@
+name: SourceAdmin standalone integration
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sourceadmin-standalone-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  paper-standalone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PAPER_VERSION: "1.21.11"
+    steps:
+      - name: Checkout SourceAdmin
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Set up Node.js 24 for real-player smoke tests
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install isolated Mineflayer smoke client
+        working-directory: .github/player-smoke
+        run: npm install --no-audit --no-fund
+
+      - name: Build and test SourceAdmin only
+        run: mvn -B -ntp clean verify
+
+      - name: Build CI-only LiteBans stub
+        run: |
+          set -Eeuo pipefail
+          mkdir -p provider-stub/classes
+          MAVEN_CLASSPATH="$(find ~/.m2/repository -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print | paste -sd: -)"
+          test -n "${MAVEN_CLASSPATH}"
+          javac -cp "${MAVEN_CLASSPATH}" -d provider-stub/classes .github/player-smoke/LiteBansStub.java
+          cp .github/player-smoke/litebans-plugin.yml provider-stub/classes/plugin.yml
+          jar --create --file provider-stub/LiteBansStub.jar -C provider-stub/classes .
+
+
+      - name: Start standalone Paper 1.21.11 and exercise SourceAdmin with real player clients
+        run: |
+          set -Eeuo pipefail
+          USER_AGENT="Mine-Source-SourceAdmin-CI/1.0 (https://github.com/Mine-Source/Source-Admin)"
+          BUILDS_JSON="$(curl -fsSL -H "User-Agent: ${USER_AGENT}" "https://fill.papermc.io/v3/projects/paper/versions/${PAPER_VERSION}/builds")"
+          BUILD_ID="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .id // empty' <<< "${BUILDS_JSON}")"
+          PAPER_URL="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".url // empty' <<< "${BUILDS_JSON}")"
+          PAPER_SHA256="$(jq -r 'first(.[] | select(.channel == "STABLE")) | .downloads."server:default".checksums.sha256 // empty' <<< "${BUILDS_JSON}")"
+          test -n "${BUILD_ID}" && test -n "${PAPER_URL}" && test -n "${PAPER_SHA256}"
+          echo "PAPER_BUILD_ID=${BUILD_ID}" >> "${GITHUB_ENV}"
+          curl -fL --retry 3 --retry-delay 2 -H "User-Agent: ${USER_AGENT}" "${PAPER_URL}" -o paper.jar
+          echo "${PAPER_SHA256}  paper.jar" | sha256sum --check -
+
+          mkdir -p smoke/plugins
+          cp target/SourceAdmin-*.jar smoke/plugins/
+          printf 'eula=true\n' > smoke/eula.txt
+          cat > smoke/server.properties <<'EOF'
+          online-mode=false
+          server-port=25565
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          spawn-protection=0
+          enable-rcon=false
+          EOF
+
+          cd smoke
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          cleanup() {
+            printf 'stop\n' >&3 || true
+            if [ -n "${SERVER_PID:-}" ]; then wait "${SERVER_PID}" || true; fi
+          }
+          dump_server_log_on_error() {
+            status=$?
+            if [ "${status}" -ne 0 ]; then
+              echo "Paper standalone integration failed; server.log follows:"
+              cat server.log || true
+            fi
+            exit "${status}"
+          }
+          trap cleanup EXIT
+          trap dump_server_log_on_error ERR
+
+          start_paper() {
+            java -Xms512M -Xmx1G -jar ../paper.jar --nogui <&3 >server.log 2>&1 &
+            SERVER_PID=$!
+            READY=false
+            for _ in $(seq 1 180); do
+              if grep -q 'Done (' server.log; then READY=true; break; fi
+              if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server.log; return 1; fi
+              sleep 2
+            done
+            if [ "${READY}" != true ]; then
+              cat server.log
+              echo "Paper 1.21.11 did not finish startup within 6 minutes."
+              return 1
+            fi
+            grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
+            if grep -q 'Enabling SourceChat' server.log; then
+              echo "SourceChat must not be installed for standalone SourceAdmin validation."
+              return 1
+            fi
+          }
+
+          start_paper
+          printf 'op StaffProbe\n' >&3
+          PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --prepare
+          wait "${SERVER_PID}" || true
+          mv server.log server-crash-recovery-setup.log
+
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
+          row = db.execute("SELECT data, armor_data, extra_data FROM staff_mode LIMIT 1").fetchone()
+          assert row is not None, "Crash simulation must leave a durable staff-mode recovery row"
+          assert row[0] and row[1] and row[2], "Recovery snapshot must contain storage, armor and extra-slot data"
+          print("STAFF_MODE_CRASH_SNAPSHOT_OK")
+          PY
+
+          start_paper
+          printf 'op StaffProbe\n' >&3
+          PAPER_PID="${SERVER_PID}" node ../.github/player-smoke/smoke.mjs --recover
+
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("plugins/SourceAdmin/sourceadmin.db")
+          import time
+          deadline = time.time() + 10
+          while time.time() < deadline:
+              if db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0] == 0:
+                  break
+              time.sleep(0.1)
+          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          counts = {
+              "staff_mode": db.execute("SELECT COUNT(*) FROM staff_mode").fetchone()[0],
+              "helpop": db.execute("SELECT COUNT(*) FROM helpop_tickets").fetchone()[0],
+              "reports": db.execute("SELECT COUNT(*) FROM reports").fetchone()[0],
+              "suggestions": db.execute("SELECT COUNT(*) FROM suggestions").fetchone()[0],
+          }
+          assert counts["staff_mode"] == 0, f"Recovery row should be consumed exactly once: {counts}"
+          assert counts["helpop"] >= 1 and counts["reports"] >= 1 and counts["suggestions"] >= 1, f"Community workflows were not persisted: {counts}"
+          assert "legacy_punishments" in tables and "punishments" not in tables, f"Native sanction table must be archived, not active: {tables}"
+          print("STANDALONE_PERSISTENCE_OK", counts)
+          PY
+
+          if grep -E 'Unknown command|Error occurred while enabling SourceAdmin|NoClassDefFoundError' server.log; then
+            exit 1
+          fi
+
+          printf 'stop\n' >&3
+          wait "${SERVER_PID}"
+          mv server.log server-standalone-player-integration.log
+
+          # Install a CI-only LiteBans-shaped provider without its public API.
+          # SourceAdmin must keep every core module active and must not claim a fake adapter.
+          cp ../provider-stub/LiteBansStub.jar plugins/
+          start_paper
+          grep -q 'LITEBANS_STUB_ENABLED' server.log
+          grep -q 'Specialist punishment provider(s) detected: LiteBans' server.log
+          grep -q 'Punishment integration remains unavailable until a compatible public-API adapter is installed' server.log
+          grep -q 'Enabling SourceAdmin v1.1.0-rc.1' server.log
+          printf 'ban TargetProbe provider-guard-test\n' >&3
+          for _ in $(seq 1 30); do
+            if grep -q 'LITEBANS_STUB_COMMAND:ban' server.log; then break; fi
+            sleep 0.25
+          done
+          grep -q 'LITEBANS_STUB_COMMAND:ban' server.log
+          echo "SourceAdmin standalone and optional-provider ownership checks passed on Paper ${PAPER_VERSION} build ${BUILD_ID}."
+
+      - name: Generate checksums and preproduction manifest
+        run: |
+          set -Eeuo pipefail
+          sha256sum target/SourceAdmin-1.1.0-rc.1.jar > SHA256SUMS.txt
+          {
+            echo "SourceAdmin=1.1.0-rc.1"
+            echo "Paper=${PAPER_VERSION} build ${PAPER_BUILD_ID}"
+            echo "Java=$(java -version 2>&1 | head -n 1)"
+            echo "SourceAdmin commit=${GITHUB_SHA}"
+            echo "Standalone validation: no SourceChat or punishment plugin required"
+          } > PREPRODUCTION-BUILD-INFO.txt
+
+      - name: Upload standalone preproduction bundle
+        uses: actions/upload-artifact@v6
+        with:
+          name: SourceAdmin-Preproduction-1.1.0-rc.1
+          path: |
+            target/SourceAdmin-1.1.0-rc.1.jar
+            SHA256SUMS.txt
+            PREPRODUCTION-BUILD-INFO.txt
+            docs/architecture.md
+            docs/preproduction-checklist.md
+          if-no-files-found: error
+          retention-days: 30
+
+  ecosystem-build:
+    name: Build ${{ matrix.plugin }} on Java 21
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plugin: SourceChat
+            repository: Mine-Source/Source-Chat
+            ref: preproduction/4.2.0-admin-boundary
+          - plugin: SourceEconomy
+            repository: Mine-Source/Source-Economy
+            ref: audit/poka-yoke-production-hardening
+          - plugin: SourceWarp
+            repository: Mine-Source/Source-Warp
+            ref: audit/final-hardening
+          - plugin: SourceGames
+            repository: Mine-Source/Source-Games
+            ref: audit/final-production-hardening
+          - plugin: SourceCore
+            repository: Mine-Source/Source-Core
+            ref: work/sourcecore-preproduction-hardening
+          - plugin: SourceCosmetics
+            repository: Mine-Source/Source-Cosmetics
+            ref: audit/source-ecosystem-integration
+    steps:
+      - name: Checkout public ecosystem repository
+        env:
+          PLUGIN_REPOSITORY: ${{ matrix.repository }}
+          PLUGIN_REF: ${{ matrix.ref }}
+        run: |
+          set -Eeuo pipefail
+          git clone --depth 1 --branch "${PLUGIN_REF}" "https://github.com/${PLUGIN_REPOSITORY}.git" plugin
+          git -C plugin log -1 --format="Checked out %H (%s)"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: plugin/pom.xml
+
+      - name: Run full Maven verification
+        working-directory: plugin
+        run: mvn -B -ntp clean verify

@@ -20,12 +20,15 @@ import com.sourceadmin.gui.IconFactory;
 import com.sourceadmin.gui.MenuLayout;
 import com.sourceadmin.gui.MenuManager;
 import com.sourceadmin.integrations.IntegrationManager;
+import com.sourceadmin.integrations.discord.DiscordWebhookService;
 import com.sourceadmin.listeners.PlayerConnectionListener;
 import com.sourceadmin.modules.audit.AuditModule;
 import com.sourceadmin.modules.audit.AuditService;
+import com.sourceadmin.modules.coreprotect.CoreProtectModule;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -33,17 +36,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Optional;
+import java.util.Arrays;
+import java.util.List;
 import com.sourceadmin.core.ChatPromptService;
 import com.sourceadmin.core.PlayerLookupService;
 import com.sourceadmin.commands.CommunityCommands;
 import com.sourceadmin.commands.InspectCommands;
-import com.sourceadmin.commands.PunishCommand;
 import com.sourceadmin.commands.StaffCommands;
 import com.sourceadmin.modules.PlaceholderModule;
 import com.sourceadmin.modules.community.CommunityModules;
 import com.sourceadmin.modules.permissions.PermissionsModule;
 import com.sourceadmin.modules.player.PlayerToolsModule;
 import com.sourceadmin.modules.punishments.PunishmentModule;
+import com.sourceadmin.modules.punishments.PunishmentProviderGuard;
 import com.sourceadmin.modules.server.ServerModule;
 import com.sourceadmin.modules.staff.StaffModule;
 import com.sourceadmin.modules.staff.StaffService;
@@ -70,9 +75,13 @@ public final class SourceAdmin extends JavaPlugin {
     private PlayerSettingsService settings;
     private ReloadService reloader;
     private IntegrationManager integrations;
+    private DiscordWebhookService discord;
     private ModuleManager modules;
     private ChatPromptService prompts;
     private PlayerLookupService lookup;
+    private List<String> externalPunishmentProviders = List.of();
+    private boolean punishmentAdapterAvailable;
+    private String activePunishmentProvider;
 
     @Override
     public void onEnable() {
@@ -88,6 +97,8 @@ public final class SourceAdmin extends JavaPlugin {
     private void bootstrap() throws Exception {
         configuration = new ConfigurationManager(this);
         configuration.reload();
+        discord = new DiscordWebhookService(this);
+        discord.reload();
 
         database = openDatabase();
         new MigrationManager(database, getLogger()).migrate();
@@ -113,7 +124,42 @@ public final class SourceAdmin extends JavaPlugin {
         modules = new ModuleManager(this);
         modules.register(new AuditModule(this, new AuditRepository(database)));
         modules.register(new PlayerToolsModule(this));
-        modules.register(new PunishmentModule(this));
+        externalPunishmentProviders = PunishmentProviderGuard.detect(Arrays.stream(getServer().getPluginManager().getPlugins())
+                .map(plugin -> new PunishmentProviderGuard.ProviderPlugin(plugin.getName(), plugin.isEnabled()))
+                .toList());
+        activePunishmentProvider = null;
+        punishmentAdapterAvailable = false;
+        if (externalPunishmentProviders.size() == 1) {
+            String providerName = externalPunishmentProviders.getFirst();
+            Plugin provider = getServer().getPluginManager().getPlugin(providerName);
+            String installedVersion = provider == null ? "" : provider.getPluginMeta().getVersion();
+            String acceptedVersion = configuration.get("punishments.yml")
+                    .getString("provider-acceptance." + providerName.toLowerCase(java.util.Locale.ROOT) + "-version", "").trim();
+            boolean apiPresent = switch (providerName) {
+                case "LiteBans" -> PunishmentProviderGuard.hasLiteBansApi(getClass().getClassLoader());
+                case "AdvancedBan" -> PunishmentProviderGuard.hasAdvancedBanApi(provider);
+                case "LibertyBans" -> PunishmentProviderGuard.hasLibertyBansApi(provider);
+                default -> false;
+            };
+            if (apiPresent && PunishmentProviderGuard.isExactVersionAccepted(installedVersion, acceptedVersion)) {
+                activePunishmentProvider = providerName;
+                punishmentAdapterAvailable = true;
+            }
+        }
+        if (punishmentAdapterAvailable) {
+            modules.register(new PunishmentModule(this));
+            getLogger().info(activePunishmentProvider + " adapter enabled after exact version acceptance. "
+                    + activePunishmentProvider + " remains the sole sanction authority.");
+        } else if (externalPunishmentProviders.isEmpty()) {
+            getLogger().info("No specialist punishment provider detected. Punishment management is unavailable; "
+                    + "all other SourceAdmin modules continue normally.");
+        } else {
+            getLogger().warning("Specialist punishment provider(s) detected: "
+                    + String.join(", ", externalPunishmentProviders)
+                    + ". Punishment integration remains unavailable until a compatible public-API adapter is installed "
+                    + "and its exact version is accepted in punishments.yml. No native fallback or provider auto-selection is performed.");
+        }
+        integrations.refresh(); // Refresh after punishment-provider selection so the hub reports the real adapter state.
         modules.register(new StaffModule(this));
         modules.register(new CommunityModules.Reports(this));
         modules.register(new CommunityModules.Helpop(this));
@@ -121,6 +167,9 @@ public final class SourceAdmin extends JavaPlugin {
         modules.register(new WorldModule(this));
         modules.register(new ServerModule(this));
         modules.register(new PermissionsModule(this));
+        if (integrations.isAvailable("CoreProtect")) {
+            modules.register(new CoreProtectModule(this));
+        }
         modules.register(new PlaceholderModule(this));
         modules.applyConfiguration();
 
@@ -173,14 +222,6 @@ public final class SourceAdmin extends JavaPlugin {
         bind("report", new CommunityCommands.Report(this));
         bind("helpop", new CommunityCommands.Helpop(this));
         bind("suggest", new CommunityCommands.Suggest(this));
-        bind("ban", PunishCommand.ban(this));
-        bind("tempban", PunishCommand.tempban(this));
-        bind("unban", PunishCommand.unban(this));
-        bind("mute", PunishCommand.mute(this));
-        bind("tempmute", PunishCommand.tempmute(this));
-        bind("unmute", PunishCommand.unmute(this));
-        bind("kick", PunishCommand.kick(this));
-        bind("warn", PunishCommand.warn(this));
         bind("freeze", new StaffCommands.Freeze(this));
         bind("vanish", new StaffCommands.Vanish(this));
         bind("staffchat", new StaffCommands.Chat(this));
@@ -201,6 +242,9 @@ public final class SourceAdmin extends JavaPlugin {
     public void onDisable() {
         if (menus != null) {
             menus.closeAll();
+        }
+        if (discord != null) {
+            discord.disable();
         }
         if (modules != null) {
             modules.disableAll();
@@ -272,6 +316,10 @@ public final class SourceAdmin extends JavaPlugin {
         return integrations;
     }
 
+    public DiscordWebhookService discord() {
+        return discord;
+    }
+
     public ModuleManager modules() {
         return modules;
     }
@@ -294,6 +342,21 @@ public final class SourceAdmin extends JavaPlugin {
     /** A module's service, empty while the module is disabled or unavailable. */
     public <T> Optional<T> service(Class<T> type) {
         return services.get(type);
+    }
+
+    /** Installed specialist sanction providers, in stable detection order. */
+    public List<String> externalPunishmentProviders() {
+        return externalPunishmentProviders;
+    }
+
+    /** True only when a verified optional specialist-provider adapter can be offered. */
+    public boolean punishmentAdapterAvailable() {
+        return punishmentAdapterAvailable;
+    }
+
+    /** Provider selected at startup after exact version and API checks; null when unavailable. */
+    public String activePunishmentProvider() {
+        return activePunishmentProvider;
     }
 
     public Optional<StaffService> staff() {

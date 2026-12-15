@@ -64,14 +64,16 @@ public final class AdminCommand implements TabExecutor {
                     plugin.menus().open(player, online != null ? new PlayerMenu(plugin, player, null, online)
                             : new ProfileMenu(plugin, player, null, target.get()));
                 }))));
-        register(new GuiSubCommand(plugin, "punish", Permissions.MENU, "/admin punish <player>", "punishments", true,
-                (player, args) -> plugin.lookup().resolve(args[0]).whenComplete((target, error) -> plugin.sync(() -> {
-                    if (error != null || target.isEmpty()) {
-                        plugin.languages().send(player, "punish.msg.unknown-player", Placeholders.of("player", args[0]));
-                        return;
-                    }
-                    plugin.menus().open(player, new PunishMenu(plugin, player, null, target.get()));
-                }))));
+        if (plugin.punishmentAdapterAvailable()) {
+            register(new GuiSubCommand(plugin, "punish", Permissions.MENU, "/admin punish <player>", "punishments", true,
+                    (player, args) -> plugin.lookup().resolve(args[0]).whenComplete((target, error) -> plugin.sync(() -> {
+                        if (error != null || target.isEmpty()) {
+                            plugin.languages().send(player, "punish.msg.unknown-player", Placeholders.of("player", args[0]));
+                            return;
+                        }
+                        plugin.menus().open(player, new PunishMenu(plugin, player, null, target.get()));
+                    }))));
+        }
         register(new GuiSubCommand(plugin, "reports", Permissions.REPORT_MANAGE, "/admin reports", "reports", false,
                 (player, args) -> ReportCenterMenu.open(plugin, player, null, null, false, null)));
         register(new GuiSubCommand(plugin, "helpop", Permissions.HELPOP_MANAGE, "/admin helpop", "helpop", false,

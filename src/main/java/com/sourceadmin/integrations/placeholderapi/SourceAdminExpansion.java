@@ -1,7 +1,6 @@
 package com.sourceadmin.integrations.placeholderapi;
 
 import com.sourceadmin.SourceAdmin;
-import com.sourceadmin.modules.punishments.PunishmentService;
 import com.sourceadmin.modules.staff.StaffService;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
@@ -9,9 +8,9 @@ import org.bukkit.OfflinePlayer;
 import java.util.UUID;
 
 /**
- * %sourceadmin_language%, %sourceadmin_muted%, %sourceadmin_vanished%, %sourceadmin_frozen% and
- * %sourceadmin_staffmode%. Values come from in-memory state only (no database access) so they are safe to
- * request from any thread. Modules that are disabled answer "false".
+ * %sourceadmin_language%, %sourceadmin_vanished%, %sourceadmin_frozen% and %sourceadmin_staffmode%.
+ * Values come from in-memory state only (no database access) so they are safe to request from any thread.
+ * Modules that are disabled answer "false". Sanction state belongs to the external provider and is not exposed here.
  */
 public final class SourceAdminExpansion extends PlaceholderExpansion {
 
@@ -50,8 +49,6 @@ public final class SourceAdminExpansion extends PlaceholderExpansion {
         switch (params.toLowerCase(java.util.Locale.ROOT)) {
             case "language":
                 return plugin.languages().codeOf(id);
-            case "muted":
-                return String.valueOf(plugin.service(PunishmentService.class).map(s -> s.isMuted(id)).orElse(false));
             case "vanished":
                 return String.valueOf(plugin.service(StaffService.class).map(s -> s.isVanished(id)).orElse(false));
             case "frozen":

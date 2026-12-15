@@ -17,6 +17,10 @@ import java.util.concurrent.CompletableFuture;
 
 public final class HelpopRepository {
 
+    static int safeLimit(int requested) {
+        return Math.max(1, Math.min(300, requested));
+    }
+
     public enum Status { PENDING, CLAIMED, IN_PROGRESS, RESOLVED, CLOSED }
 
     public enum Priority { LOW, NORMAL, HIGH, URGENT }
@@ -48,9 +52,25 @@ public final class HelpopRepository {
                 assigned == null ? null : UUID.fromString(assigned), rs.getString(9), rs.getLong(10), rs.getLong(11));
     }
 
-    /** Creates the ticket and its first message in one transaction. */
-    public CompletableFuture<Long> create(UUID player, String name, String category, Priority priority, String text) {
+    /**
+     * Enforces the per-player open-ticket limit in the same transaction as the insert.
+     * Counting in the service before creating allowed two concurrent submissions to exceed the limit.
+     */
+    public CompletableFuture<Optional<Long>> createIfBelowLimit(UUID player, String name, String category,
+                                                                  Priority priority, String text, int maxOpen) {
+        int safeLimit = Math.max(1, Math.min(20, maxOpen));
         return database.transaction(conn -> {
+            try (PreparedStatement count = conn.prepareStatement(
+                    "SELECT COUNT(*) FROM helpop_tickets WHERE player_uuid = ? "
+                            + "AND status IN ('PENDING','CLAIMED','IN_PROGRESS')")) {
+                count.setString(1, player.toString());
+                try (ResultSet rs = count.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) >= safeLimit) {
+                        return Optional.empty();
+                    }
+                }
+            }
+
             long now = System.currentTimeMillis();
             long id;
             try (PreparedStatement ps = conn.prepareStatement(
@@ -65,11 +85,14 @@ public final class HelpopRepository {
                 ps.setLong(7, now);
                 ps.executeUpdate();
                 try (ResultSet keys = ps.getGeneratedKeys()) {
-                    id = keys.next() ? keys.getLong(1) : -1L;
+                    if (!keys.next()) {
+                        throw new SQLException("HelpOP ticket insert did not return a generated ID");
+                    }
+                    id = keys.getLong(1);
                 }
             }
             insertMessage(conn, id, player, name, false, text, true);
-            return id;
+            return Optional.of(id);
         });
     }
 
@@ -149,7 +172,7 @@ public final class HelpopRepository {
                 for (String arg : args) {
                     ps.setString(index++, arg);
                 }
-                ps.setInt(index, limit);
+                ps.setInt(index, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(read(rs));
@@ -222,7 +245,7 @@ public final class HelpopRepository {
                     "SELECT id, ticket_id, author_name, staff, text, created_at FROM helpop_messages "
                             + "WHERE ticket_id = ? ORDER BY id DESC LIMIT ?")) {
                 ps.setLong(1, ticketId);
-                ps.setInt(2, limit);
+                ps.setInt(2, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(new Message(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getInt(4) != 0,

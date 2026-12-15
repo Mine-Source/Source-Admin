@@ -16,6 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 
 /** Permission nodes of a subject with value and context. Left click toggles the value, right click removes. */
@@ -54,9 +55,13 @@ public final class NodeListMenu extends PaginatedMenu<NodeInfo> {
     protected ItemStack icon(NodeInfo node) {
         Placeholders ph = Placeholders.of("node", node.key(), "context", node.contexts(),
                 "expires", node.expiryEpochSeconds() == null ? "-" : DateUtil.format(node.expiryEpochSeconds() * 1000L));
+        List<Component> lore = new ArrayList<>(plugin.languages().components(viewer, "gui.perms-nodes.lore", ph));
+        if (!isGlobalPermanent(node)) {
+            lore.addAll(plugin.languages().components(viewer, "gui.perms-nodes.read-only", Placeholders.EMPTY));
+        }
         return plugin.icons().simple(node.value() ? Material.LIME_DYE : Material.RED_DYE,
                 plugin.languages().component(viewer, node.value() ? "gui.perms-nodes.name-true" : "gui.perms-nodes.name-false", ph),
-                plugin.languages().components(viewer, "gui.perms-nodes.lore", ph));
+                lore);
     }
 
     @Override
@@ -69,8 +74,18 @@ public final class NodeListMenu extends PaginatedMenu<NodeInfo> {
         return Permissions.PERMISSIONS_MANAGE;
     }
 
+    private static boolean isGlobalPermanent(NodeInfo node) {
+        return node.expiryEpochSeconds() == null
+                && (node.contexts() == null || node.contexts().isBlank()
+                || node.contexts().equalsIgnoreCase("global"));
+    }
+
     @Override
     protected void onEntryClick(NodeInfo node, MenuClick click) {
+        if (!isGlobalPermanent(node)) {
+            plugin.languages().send(viewer, "perms.msg.context-readonly");
+            return;
+        }
         PermissionService service = plugin.service(PermissionService.class).orElse(null);
         if (service == null) {
             return;

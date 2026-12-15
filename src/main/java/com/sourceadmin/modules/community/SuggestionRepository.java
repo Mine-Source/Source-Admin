@@ -15,6 +15,10 @@ import java.util.concurrent.CompletableFuture;
 
 public final class SuggestionRepository {
 
+    static int safeLimit(int requested) {
+        return Math.max(1, Math.min(300, requested));
+    }
+
     public enum Status { PENDING, UNDER_REVIEW, APPROVED, REJECTED, PLANNED, IMPLEMENTED }
 
     public record Suggestion(long id, UUID authorUuid, String authorName, String category, String text,
@@ -40,24 +44,60 @@ public final class SuggestionRepository {
                 rs.getInt(10));
     }
 
+    private static long insert(java.sql.Connection conn, UUID author, String name, String category,
+                               String text, String normalized) throws SQLException {
+        long now = System.currentTimeMillis();
+        try (PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO suggestions(author_uuid, author_name, category, text, text_norm, status, created_at, updated_at) "
+                        + "VALUES(?, ?, ?, ?, ?, 'PENDING', ?, ?)", Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, author.toString());
+            ps.setString(2, name);
+            ps.setString(3, category);
+            ps.setString(4, text);
+            ps.setString(5, normalized);
+            ps.setLong(6, now);
+            ps.setLong(7, now);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new SQLException("Suggestion insert did not return a generated ID");
+                }
+                return keys.getLong(1);
+            }
+        }
+    }
+
     public CompletableFuture<Long> create(UUID author, String name, String category, String text, String normalized) {
-        return database.supply(conn -> {
-            long now = System.currentTimeMillis();
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO suggestions(author_uuid, author_name, category, text, text_norm, status, created_at, updated_at) "
-                            + "VALUES(?, ?, ?, ?, ?, 'PENDING', ?, ?)", Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, author.toString());
-                ps.setString(2, name);
-                ps.setString(3, category);
-                ps.setString(4, text);
-                ps.setString(5, normalized);
-                ps.setLong(6, now);
-                ps.setLong(7, now);
-                ps.executeUpdate();
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    return keys.next() ? keys.getLong(1) : -1L;
+        return database.transaction(conn -> insert(conn, author, name, category, text, normalized));
+    }
+
+    /**
+     * Checks the pending quota and normalized duplicate in the same transaction as insertion.
+     * Returns -1 for quota reached and -2 for a duplicate suggestion.
+     */
+    public CompletableFuture<Long> createIfAllowed(UUID author, String name, String category, String text,
+                                                    String normalized, int maxPending) {
+        int safeLimit = Math.max(1, Math.min(50, maxPending));
+        return database.transaction(conn -> {
+            try (PreparedStatement count = conn.prepareStatement(
+                    "SELECT COUNT(*) FROM suggestions WHERE author_uuid = ? AND status IN ('PENDING','UNDER_REVIEW')")) {
+                count.setString(1, author.toString());
+                try (ResultSet rs = count.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) >= safeLimit) {
+                        return -1L;
+                    }
                 }
             }
+            try (PreparedStatement duplicate = conn.prepareStatement(
+                    "SELECT 1 FROM suggestions WHERE text_norm = ? LIMIT 1")) {
+                duplicate.setString(1, normalized);
+                try (ResultSet rs = duplicate.executeQuery()) {
+                    if (rs.next()) {
+                        return -2L;
+                    }
+                }
+            }
+            return insert(conn, author, name, category, text, normalized);
         });
     }
 
@@ -108,7 +148,7 @@ public final class SuggestionRepository {
                 for (String arg : args) {
                     ps.setString(index++, arg);
                 }
-                ps.setInt(index, limit);
+                ps.setInt(index, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(read(rs));
@@ -190,7 +230,7 @@ public final class SuggestionRepository {
                     "SELECT id, author_name, text, created_at FROM suggestion_comments WHERE suggestion_id = ? "
                             + "ORDER BY id DESC LIMIT ?")) {
                 ps.setLong(1, id);
-                ps.setInt(2, limit);
+                ps.setInt(2, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(new Comment(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getLong(4)));

@@ -43,11 +43,13 @@ public final class ReportService {
     }
 
     public void reload() {
-        cooldown.setCooldownMillis(cfg().getLong("cooldown-seconds", 60L) * 1000L);
+        long seconds = Math.max(0L, Math.min(3600L, cfg().getLong("cooldown-seconds", 60L)));
+        cooldown.setCooldownMillis(seconds * 1000L);
     }
 
     public void forget(UUID uuid) {
-        cooldown.remove(uuid);
+        // Retain active cooldowns across reconnects; only discard expired entries.
+        cooldown.cleanup();
     }
 
     /** Plain-text label for a reason id from reports.yml, or the id itself for free text. */
@@ -59,7 +61,7 @@ public final class ReportService {
     }
 
     public int maxDescription() {
-        return Math.max(10, cfg().getInt("max-description-length", 200));
+        return Math.max(10, Math.min(2000, cfg().getInt("max-description-length", 200)));
     }
 
     public void submit(Player reporter, Player target, String reason, String description) {
@@ -74,6 +76,7 @@ public final class ReportService {
             plugin.languages().send(reporter, "report.msg.offline");
             return;
         }
+        cooldown.cleanup();
         if (!cooldown.tryAcquire(reporter.getUniqueId())) {
             plugin.languages().send(reporter, "report.msg.cooldown");
             return;
@@ -85,36 +88,33 @@ public final class ReportService {
         Report draft = new Report(0L, reporter.getUniqueId(), reporter.getName(), target.getUniqueId(),
                 target.getName(), reasonText(reason), text, Status.PENDING, null, null,
                 where.getWorld().getName(), true, where.getX(), where.getY(), where.getZ(), now, now, null);
-        int max = Math.max(1, cfg().getInt("max-pending-per-player", 3));
+        int max = Math.max(1, Math.min(50, cfg().getInt("max-pending-per-player", 3)));
         boolean detect = cfg().getBoolean("detect-duplicates", true);
-
-        CompletableFuture<Long> chain = repository.countOpen(reporter.getUniqueId()).thenCompose(open -> {
-            if (open >= max) {
-                return CompletableFuture.<Long>completedFuture(LIMIT);
-            }
-            CompletableFuture<Boolean> dup = detect
-                    ? repository.hasOpenAgainst(reporter.getUniqueId(), target.getUniqueId())
-                    : CompletableFuture.<Boolean>completedFuture(false);
-            return dup.thenCompose(isDup -> isDup ? CompletableFuture.<Long>completedFuture(DUPLICATE) : repository.create(draft));
-        });
+        CompletableFuture<Long> chain = repository.createIfEligible(draft, max, detect);
         chain.whenComplete((id, error) -> plugin.sync(() -> {
             if (error != null) {
                 cooldown.remove(reporter.getUniqueId());
-                plugin.languages().send(reporter, "messages.internal-error");
+                if (reporter.isOnline()) plugin.languages().send(reporter, "messages.internal-error");
                 return;
             }
             if (id == LIMIT || id == DUPLICATE) {
                 cooldown.remove(reporter.getUniqueId());
-                plugin.languages().send(reporter, id == LIMIT ? "report.msg.limit" : "report.msg.duplicate");
-                plugin.sounds().play(reporter, "error");
+                if (reporter.isOnline()) {
+                    plugin.languages().send(reporter, id == LIMIT ? "report.msg.limit" : "report.msg.duplicate");
+                    plugin.sounds().play(reporter, "error");
+                }
                 return;
             }
-            plugin.languages().send(reporter, "report.msg.sent", Placeholders.of("id", String.valueOf(id)));
-            plugin.sounds().play(reporter, "success");
+            if (reporter.isOnline()) {
+                plugin.languages().send(reporter, "report.msg.sent", Placeholders.of("id", String.valueOf(id)));
+                plugin.sounds().play(reporter, "success");
+            }
             plugin.notifications().notifyStaff(Permissions.REPORT_MANAGE, reporter.getUniqueId(), "report.notify.new",
                     Placeholders.of("id", String.valueOf(id), "player", reporter.getName(),
                             "target", target.getName(), "reason", draft.reason()));
             plugin.audit().ifPresent(a -> a.log(reporter, "report.create", target.getUniqueId(), "#" + id + " " + draft.reason()));
+            plugin.discord().send("reports", "New report #" + id + ": **" + reporter.getName() + "** reported **"
+                    + target.getName() + "**. Reason: " + draft.reason());
         }));
     }
 
@@ -122,6 +122,7 @@ public final class ReportService {
 
     public void claim(CommandSender actor, long id, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.REPORT_MANAGE)) {
+            afterwards.run();
             return;
         }
         UUID uuid = actor instanceof Player p ? p.getUniqueId() : new UUID(0L, 0L);
@@ -140,6 +141,7 @@ public final class ReportService {
 
     public void setStatus(CommandSender actor, long id, Status status, String resolution, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.REPORT_MANAGE)) {
+            afterwards.run();
             return;
         }
         String note = resolution == null ? null : CommunityText.limit(resolution, 200);
@@ -154,6 +156,9 @@ public final class ReportService {
                     plugin.languages().send(actor, "report.msg.status", Placeholders.of("id", String.valueOf(id),
                             "status", status.name()));
                     plugin.audit().ifPresent(a -> a.log(actor, "report.status", r.targetUuid(), "#" + id + " " + status.name()));
+                    plugin.discord().send("reports", "Report #" + id + " marked **" + status.name()
+                            + "** by **" + actor.getName() + "**. Target: " + r.targetName()
+                            + (note == null ? "" : ". Resolution: " + note));
                     if (status == Status.RESOLVED || status == Status.REJECTED || status == Status.DUPLICATE) {
                         notifyReporter(r);
                     }
@@ -179,6 +184,7 @@ public final class ReportService {
 
     public void comment(CommandSender actor, long id, String text, Runnable afterwards) {
         if (!plugin.permissions().require(actor, Permissions.REPORT_MANAGE)) {
+            afterwards.run();
             return;
         }
         UUID author = actor instanceof Player p ? p.getUniqueId() : null;

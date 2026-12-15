@@ -6,14 +6,21 @@ import net.luckperms.api.context.Context;
 import net.luckperms.api.context.ImmutableContextSet;
 import net.luckperms.api.model.PermissionHolder;
 import net.luckperms.api.model.group.Group;
+import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.Node;
+import net.luckperms.api.query.QueryOptions;
 import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.node.types.PermissionNode;
 import net.luckperms.api.track.Track;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -77,7 +84,9 @@ public final class LuckPermsBridge implements PermissionBridge {
             List<String> list = new ArrayList<>();
             if (holder != null) {
                 for (InheritanceNode node : holder.getNodes(NodeType.INHERITANCE)) {
-                    list.add(node.getGroupName());
+                    if (!node.hasExpiry() && node.getContexts().isEmpty()) {
+                        list.add(node.getGroupName());
+                    }
                 }
             }
             list.sort(String.CASE_INSENSITIVE_ORDER);
@@ -97,7 +106,7 @@ public final class LuckPermsBridge implements PermissionBridge {
                 return false;
             }
             for (PermissionNode existing : new ArrayList<>(holder.getNodes(NodeType.PERMISSION))) {
-                if (existing.getKey().equalsIgnoreCase(key) && !existing.hasExpiry()) {
+                if (existing.getKey().equalsIgnoreCase(key) && !existing.hasExpiry() && existing.getContexts().isEmpty()) {
                     holder.data().remove(existing);
                 }
             }
@@ -113,7 +122,7 @@ public final class LuckPermsBridge implements PermissionBridge {
             }
             boolean removed = false;
             for (PermissionNode existing : new ArrayList<>(holder.getNodes(NodeType.PERMISSION))) {
-                if (existing.getKey().equalsIgnoreCase(key)) {
+                if (existing.getKey().equalsIgnoreCase(key) && existing.getContexts().isEmpty()) {
                     removed |= holder.data().remove(existing).wasSuccessful();
                 }
             }
@@ -135,7 +144,7 @@ public final class LuckPermsBridge implements PermissionBridge {
             }
             boolean removed = false;
             for (InheritanceNode existing : new ArrayList<>(holder.getNodes(NodeType.INHERITANCE))) {
-                if (existing.getGroupName().equalsIgnoreCase(group)) {
+                if (existing.getGroupName().equalsIgnoreCase(group) && existing.getContexts().isEmpty()) {
                     removed |= holder.data().remove(existing).wasSuccessful();
                 }
             }
@@ -144,8 +153,58 @@ public final class LuckPermsBridge implements PermissionBridge {
     }
 
     @Override
+    public boolean isUserInGroup(UUID uuid, String groupName) {
+        User user = luckPerms.getUserManager().getUser(uuid);
+        return user == null || user.getInheritedGroups(QueryOptions.nonContextual()).stream()
+                .anyMatch(group -> group.getName().equalsIgnoreCase(groupName));
+    }
+
+    @Override
+    public boolean hasGlobalPermission(UUID uuid, String node) {
+        User user = luckPerms.getUserManager().getUser(uuid);
+        return user != null && user.getCachedData()
+                .getPermissionData(QueryOptions.nonContextual()).checkPermission(node).asBoolean();
+    }
+
+    @Override
     public boolean groupExists(String name) {
         return luckPerms.getGroupManager().getGroup(name) != null;
+    }
+
+    @Override
+    public boolean wouldCreateGroupCycle(String child, String parent) {
+        if (child == null || parent == null || child.equalsIgnoreCase(parent)) {
+            return true;
+        }
+        return reachesGroup(parent, child, new HashSet<>());
+    }
+
+    private boolean reachesGroup(String current, String target, Set<String> visited) {
+        String targetKey = target.toLowerCase(Locale.ROOT);
+        Deque<String> pending = new ArrayDeque<>();
+        pending.add(current);
+        while (!pending.isEmpty()) {
+            String name = pending.removeFirst();
+            String key = name.toLowerCase(Locale.ROOT);
+            if (key.equals(targetKey)) {
+                return true;
+            }
+            if (!visited.add(key)) {
+                continue;
+            }
+            // Fail closed on an unexpectedly large graph instead of risking unbounded work.
+            if (visited.size() > 10_000) {
+                return true;
+            }
+            Group group = luckPerms.getGroupManager().getGroup(name);
+            if (group == null) {
+                continue;
+            }
+            for (InheritanceNode parent : group.getNodes(NodeType.INHERITANCE)) {
+                pending.addLast(parent.getGroupName());
+            }
+        }
+        return false;
     }
 
     @Override

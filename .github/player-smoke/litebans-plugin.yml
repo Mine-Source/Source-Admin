@@ -1,0 +1,21 @@
+name: LiteBans
+main: smoke.litebans.LiteBansStub
+version: 0.0.1
+api-version: '1.21'
+commands:
+  ban:
+    description: CI-only LiteBans command ownership probe
+  tempban:
+    description: CI-only LiteBans command ownership probe
+  unban:
+    description: CI-only LiteBans command ownership probe
+  mute:
+    description: CI-only LiteBans command ownership probe
+  tempmute:
+    description: CI-only LiteBans command ownership probe
+  unmute:
+    description: CI-only LiteBans command ownership probe
+  kick:
+    description: CI-only LiteBans command ownership probe
+  warn:
+    description: CI-only LiteBans command ownership probe

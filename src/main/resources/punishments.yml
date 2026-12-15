@@ -1,10 +1,14 @@
-# Punishment system. Applies with /admin reload.
+# Specialist punishment integration. No native sanction backend or fallback exists.
+# Exactly one known provider must be enabled. API presence and exact version must both match.
+# Changing provider acceptance requires a full server restart; /admin reload cannot switch providers.
+# Leave each value blank until that exact release has been validated on a staging copy.
+provider-acceptance:
+  litebans-version: ""
+  advancedban-version: ""
+  libertybans-version: ""
 
 default-reason: "No reason specified"
 max-reason-length: 200
-
-# Commands a muted player cannot use (without the leading slash).
-muted-blocked-commands: [msg, tell, w, whisper, r, reply, me, say, minecraft:msg, minecraft:tell, minecraft:me, minecraft:say]
 
 # Reasons shown in the punishment GUI. "label" is plain text or "lang:<key>".
 # ban / mute: duration such as 30m, 12h, 7d, 2w or "permanent". Kick and warn ignore durations.

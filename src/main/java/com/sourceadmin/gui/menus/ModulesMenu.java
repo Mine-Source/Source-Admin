@@ -33,10 +33,14 @@ public final class ModulesMenu extends PaginatedMenu<ModulesMenu.Entry> {
             String iconId = switch (integration.status()) {
                 case AVAILABLE -> "integration-available";
                 case DISABLED -> "integration-disabled";
+                case DETECTED -> "integration-detected";
                 case NOT_INSTALLED -> "integration-missing";
+                case INCOMPATIBLE -> "integration-incompatible";
             };
             result.add(new Entry(iconId,
-                    Placeholders.of("name", integration.name(), "version", integration.version())));
+                    Placeholders.of("name", integration.name(), "version", integration.version(),
+                            "detail", integration.detail(), "adapter", integration.adapterId(),
+                            "capabilities", String.join(", ", integration.capabilities()))));
         }
         return result;
     }

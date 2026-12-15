@@ -105,6 +105,12 @@ public final class ReportDetailMenu extends Menu {
 
         item("teleport", "report-teleport", ph, 19, "navigate", Permissions.PLAYER_TELEPORT, click -> teleport());
         item("profile", "report-profile", ph, 20, "navigate", Permissions.PLAYER_VIEW, click -> profile());
+        if (module("coreprotect") && plugin.permissions().has(viewer, Permissions.COREPROTECT_LOOKUP)) {
+            item("coreprotect", "coreprotect-history", ph, 22, "navigate", Permissions.COREPROTECT_LOOKUP,
+                    click -> CoreProtectHistoryMenu.open(plugin, viewer, this,
+                            new Target(report.targetUuid(), report.targetName(),
+                                    plugin.getServer().getPlayer(report.targetUuid()) != null)));
+        }
         if (module("punishments")) {
             item("punish", "player-punish", ph, 21, "navigate", Permissions.PUNISH_WARN, click -> plugin.menus().open(viewer,
                     new PunishMenu(plugin, viewer, this, new Target(report.targetUuid(), report.targetName(),

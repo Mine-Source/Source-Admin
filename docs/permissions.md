@@ -2,9 +2,9 @@
 
 `sourceadmin.admin` (default: op) grants every administrative node below except `sourceadmin.permissions.self` and `sourceadmin.permissions.escalate`.
 Player-facing nodes (`report`, `helpop`, `suggest`) default to **true**; everything else defaults to **false**.
-Wildcards `sourceadmin.player.*`, `tools.*`, `items.*`, `punishments.*`, `staff.*`, `world.*`, `permissions.*`, `server.*`, `logs.*` are declared in `plugin.yml`.
+Wildcards `sourceadmin.player.*`, `sourceadmin.tools.*`, `sourceadmin.items.*`, `sourceadmin.punishments.*`, `sourceadmin.staff.*`, `sourceadmin.world.*`, `sourceadmin.server.*` and `sourceadmin.logs.*` are declared in `plugin.yml`.
 
-Permissions are checked when a menu opens **and** again on every click, confirmation and command execution.
+Permissions are checked when a menu opens **and** again on every click, confirmation and command execution. The `sourceadmin.punishments.*` nodes only govern the optional LiteBans management GUI when its adapter/module is active; they do not register or override LiteBans commands.
 
 | Node | Description |
 |---|---|

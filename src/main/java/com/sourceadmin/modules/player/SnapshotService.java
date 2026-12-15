@@ -67,8 +67,17 @@ public final class SnapshotService {
     }
 
     /** Restores a snapshot into an online player. */
+    private boolean targetAvailable(CommandSender actor, Player target) {
+        if (target.hasMetadata("sourcegames:active-session")) {
+            plugin.languages().send(actor, "messages.player-in-game");
+            return false;
+        }
+        return true;
+    }
+
     public void restore(CommandSender actor, long snapshotId, Player target) {
-        if (!plugin.permissions().require(actor, Permissions.PLAYER_SNAPSHOTS)) {
+        if (!plugin.permissions().require(actor, Permissions.PLAYER_SNAPSHOTS)
+                || !targetAvailable(actor, target)) {
             return;
         }
         if (!target.isOnline()) {
@@ -88,6 +97,10 @@ public final class SnapshotService {
                 plugin.languages().send(actor, "messages.player-offline");
                 return;
             }
+            if (!targetAvailable(actor, target)
+                    || !plugin.permissions().require(actor, Permissions.PLAYER_SNAPSHOTS)) {
+                return;
+            }
             // Never consume the one-shot snapshot until the current inventory has been
             // durably captured as a rollback point.
             capture(target, "PRE_RESTORE", actor.getName(), 1).whenComplete((backupId, backupError) ->
@@ -98,6 +111,10 @@ public final class SnapshotService {
                         }
                         if (!target.isOnline()) {
                             plugin.languages().send(actor, "messages.player-offline");
+                            return;
+                        }
+                        if (!targetAvailable(actor, target)
+                                || !plugin.permissions().require(actor, Permissions.PLAYER_SNAPSHOTS)) {
                             return;
                         }
                         repository.claim(snapshotId).whenComplete((claimed, claimError) -> plugin.sync(() -> {
@@ -113,6 +130,11 @@ public final class SnapshotService {
                             if (!target.isOnline() || !target.getUniqueId().equals(data.uuid())) {
                                 releaseClaim(snapshotId);
                                 plugin.languages().send(actor, "messages.player-offline");
+                                return;
+                            }
+                            if (!targetAvailable(actor, target)
+                                    || !plugin.permissions().require(actor, Permissions.PLAYER_SNAPSHOTS)) {
+                                releaseClaim(snapshotId);
                                 return;
                             }
                             final ItemStack[] restored;

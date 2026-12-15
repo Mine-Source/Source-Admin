@@ -14,38 +14,41 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
 
 /**
- * Bans, mutes, kicks and warnings. Commands and menus both call {@link #punish}. All database work is
- * asynchronous; Bukkit interaction (kicking, messages) always happens on the main thread.
+ * Administrative presentation layer over a specialist punishment provider.
+ * The provider exclusively owns enforcement, persistence, expiration and player-facing sanction feedback.
  */
 public final class PunishmentService {
 
     private final SourceAdmin plugin;
-    private final PunishmentRepository repository;
-    private final Map<UUID, Punishment> activeMutes = new ConcurrentHashMap<>();
+    private final PunishmentBackend backend;
     private final java.util.Set<String> invalidPresetWarnings = ConcurrentHashMap.newKeySet();
 
-    public PunishmentService(SourceAdmin plugin, PunishmentRepository repository) {
+    public PunishmentService(SourceAdmin plugin, PunishmentBackend backend) {
         this.plugin = plugin;
-        this.repository = repository;
+        this.backend = backend;
     }
 
     private FileConfiguration cfg() {
         return plugin.configuration().get("punishments.yml");
     }
 
-    public PunishmentRepository repository() {
-        return repository;
+    public CompletableFuture<List<Punishment>> history(UUID uuid, int limit) {
+        return backend.history(uuid, Math.max(1, Math.min(limit, 200)));
     }
 
-    // ------------------------------------------------------------------ permissions
+    public String backendId() {
+        return backend.providerId();
+    }
+
+    public PunishmentCapabilities capabilities() {
+        return backend.capabilities();
+    }
 
     private static String permissionFor(Type type) {
         return switch (type) {
@@ -55,8 +58,6 @@ public final class PunishmentService {
             case WARN -> Permissions.PUNISH_WARN;
         };
     }
-
-    // ------------------------------------------------------------------ reasons
 
     public String defaultReason() {
         return cfg().getString("default-reason", "No reason specified");
@@ -71,7 +72,6 @@ public final class PunishmentService {
         return text.length() > max ? text.substring(0, max) : text;
     }
 
-    /** Plain text of a configured reason label (translated in the server default language). */
     public String reasonText(String reasonId) {
         String label = cfg().getString("reasons." + reasonId + ".label", reasonId);
         if (label.startsWith("lang:")) {
@@ -82,24 +82,20 @@ public final class PunishmentService {
         return label;
     }
 
-    /** Duration configured for a reason and type ("ban"/"mute"), or empty when permanent or not configured. */
     public String presetDurationInput(String reasonId, Type type) {
         return cfg().getString("reasons." + reasonId + "." + type.name().toLowerCase(java.util.Locale.ROOT), "permanent");
     }
 
     public boolean presetDurationValid(String reasonId, Type type) {
         String value = presetDurationInput(reasonId, type);
-        if ("permanent".equalsIgnoreCase(value)) {
-            return true;
-        }
-        if (DurationParser.parse(value).isPresent()) {
+        if ("permanent".equalsIgnoreCase(value) || DurationParser.parse(value).isPresent()) {
             return true;
         }
         String key = reasonId + ":" + type.name();
         if (invalidPresetWarnings.add(key)) {
-            plugin.getLogger().warning("Invalid punishment duration in punishments.yml at reasons."
+            plugin.getLogger().warning("Invalid provider duration preset at punishments.yml reasons."
                     + reasonId + "." + type.name().toLowerCase(java.util.Locale.ROOT) + ": " + value
-                    + ". This preset will be disabled instead of becoming a permanent punishment.");
+                    + ". The preset is disabled instead of silently becoming permanent.");
         }
         return false;
     }
@@ -115,11 +111,7 @@ public final class PunishmentService {
         return List.copyOf(plugin.configuration().childKeys("punishments.yml", "reasons"));
     }
 
-    // ------------------------------------------------------------------ punishing
-
-    /**
-     * @param durationMillis null for permanent (BAN/MUTE) and ignored for KICK/WARN
-     */
+    /** Requests an action from the provider; SourceAdmin never performs the sanction itself. */
     public void punish(CommandSender actor, Target target, Type type, String reason, Long durationMillis) {
         if (!plugin.permissions().require(actor, permissionFor(type))) {
             return;
@@ -137,20 +129,29 @@ public final class PunishmentService {
             plugin.languages().send(actor, "messages.player-offline");
             return;
         }
-        final String cleaned = cleanReason(reason);
-        final long now = System.currentTimeMillis();
-        final Long expires = (type == Type.BAN || type == Type.MUTE) && durationMillis != null ? now + durationMillis : null;
-        final boolean active = type == Type.BAN || type == Type.MUTE || type == Type.WARN;
-        UUID actorUuid = actor instanceof Player p ? p.getUniqueId() : null;
-        Punishment draft = new Punishment(0L, target.uuid(), target.name(), type, cleaned, actorUuid,
-                actor.getName(), now, expires, active, null, null, null);
 
+        String cleaned = cleanReason(reason);
+        long now = System.currentTimeMillis();
+        final Long expires;
+        try {
+            expires = Punishment.expiryAt(type, now, durationMillis);
+        } catch (IllegalArgumentException | ArithmeticException ex) {
+            plugin.languages().send(actor, "punish.msg.bad-duration",
+                    Placeholders.of("input", String.valueOf(durationMillis)));
+            return;
+        }
+
+        UUID actorUuid = actor instanceof Player player ? player.getUniqueId() : null;
+        Punishment draft = new Punishment(0L, target.uuid(), target.name(), type, cleaned, actorUuid,
+                actor.getName(), now, expires, true, null, null, null);
         CompletableFuture<Optional<Punishment>> result = (type == Type.BAN || type == Type.MUTE)
-                ? repository.createExclusive(draft, now)
-                : repository.record(draft).thenApply(Optional::of);
+                ? backend.createExclusive(draft, now)
+                : backend.record(draft).thenApply(Optional::of);
 
         result.whenComplete((stored, error) -> plugin.sync(() -> {
             if (error != null) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING,
+                        "Specialist provider operation failed (" + backend.providerId() + ")", error);
                 plugin.languages().send(actor, "messages.internal-error");
                 return;
             }
@@ -163,149 +164,73 @@ public final class PunishmentService {
         }));
     }
 
-    /** Applies the effect of a stored punishment and informs everyone. Main thread. */
-    private void applied(CommandSender actor, Target target, Punishment p) {
-        Player online = plugin.getServer().getPlayer(target.uuid());
-        Placeholders ph = describe(p);
-        switch (p.type()) {
-            case BAN -> {
-                if (online != null) {
-                    online.kick(screen(online.getUniqueId(), "punish.screen.ban", p));
-                }
-            }
-            case MUTE -> {
-                activeMutes.put(p.uuid(), p);
-                if (online != null) {
-                    plugin.languages().send(online, "punish.msg.you-muted", ph);
-                }
-            }
-            case KICK -> {
-                if (online != null) {
-                    online.kick(screen(online.getUniqueId(), "punish.screen.kick", p));
-                }
-            }
-            case WARN -> {
-                if (online != null) {
-                    plugin.languages().send(online, "punish.msg.you-warned", ph);
-                    plugin.sounds().play(online, "error");
-                }
-            }
-        }
-        String key = "punish.msg." + p.type().name().toLowerCase(java.util.Locale.ROOT) + (p.temporary() ? "-temp" : "");
-        plugin.languages().send(actor, key, ph);
+    /** Records staff-facing feedback only; the specialist provider handles the target player. */
+    private void applied(CommandSender actor, Target target, Punishment punishment) {
+        Placeholders placeholders = describe(punishment);
+        String type = punishment.type().name().toLowerCase(java.util.Locale.ROOT);
+        String message = "punish.msg." + type + (punishment.temporary() ? "-temp" : "");
+        plugin.languages().send(actor, message, placeholders);
         if (actor instanceof Player player) {
             plugin.sounds().play(player, "success");
         }
         plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY,
-                actor instanceof Player player ? player.getUniqueId() : null, "punish.notify." + p.type().name().toLowerCase(java.util.Locale.ROOT), ph);
-        plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + p.type().name().toLowerCase(java.util.Locale.ROOT),
-                p.uuid(), "#" + p.id() + " " + p.reason() + (p.temporary() ? " until " + DateUtil.format(p.expiresAt()) : "")));
-        repository.count(p.uuid(), p.type()).thenAccept(count -> {
+                actor instanceof Player player ? player.getUniqueId() : null,
+                "punish.notify." + type, placeholders);
+        plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + type, punishment.uuid(),
+                "#" + punishment.id() + " " + punishment.reason()
+                        + (punishment.temporary() ? " until " + DateUtil.format(punishment.expiresAt()) : "")));
+        plugin.discord().send("punishments", "Punishment " + punishment.type() + " requested for **"
+                + target.name() + "** by **" + actor.getName() + "**. Reason: " + punishment.reason()
+                + (punishment.temporary() ? " | Expires: " + DateUtil.format(punishment.expiresAt()) : " | Permanent"));
+        backend.count(punishment.uuid(), punishment.type()).thenAccept(count -> {
             if (count > 1) {
                 plugin.sync(() -> plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY, null,
-                        "punish.notify.repeat", ph.with("count", String.valueOf(count))));
+                        "punish.notify.repeat", placeholders.with("count", String.valueOf(count))));
             }
         });
     }
 
-    private Placeholders describe(Punishment p) {
+    private Placeholders describe(Punishment punishment) {
         long now = System.currentTimeMillis();
-        return Placeholders.of("player", p.name(), "reason", p.reason(), "by", p.actorName(),
-                "id", String.valueOf(p.id()), "type", p.type().name(),
-                "date", DateUtil.format(p.createdAt()),
-                "expires", p.expiresAt() == null ? "-" : DateUtil.format(p.expiresAt()),
-                "remaining", p.expiresAt() == null ? "-" : DurationParser.format(p.expiresAt() - now));
+        return Placeholders.of("player", punishment.name(), "reason", punishment.reason(),
+                "by", punishment.actorName(), "id", String.valueOf(punishment.id()),
+                "type", punishment.type().name(), "date", DateUtil.format(punishment.createdAt()),
+                "expires", punishment.expiresAt() == null ? "-" : DateUtil.format(punishment.expiresAt()),
+                "remaining", punishment.expiresAt() == null ? "-"
+                        : DurationParser.format(punishment.expiresAt() - now));
     }
-
-    private Component screen(UUID uuid, String key, Punishment p) {
-        return plugin.languages().componentFor(plugin.languages().codeOf(uuid), key, describe(p));
-    }
-
-    // ------------------------------------------------------------------ revoking
 
     public void revoke(CommandSender actor, Target target, Type type, String reason) {
         String permission = type == Type.BAN ? Permissions.PUNISH_UNBAN : Permissions.PUNISH_UNMUTE;
         if (!plugin.permissions().require(actor, permission)) {
             return;
         }
-        final String cleaned = cleanReason(reason);
-        repository.revoke(target.uuid(), type, actor.getName(), cleaned, System.currentTimeMillis())
+        String cleaned = cleanReason(reason);
+        backend.revoke(target.uuid(), target.name(), type, actor.getName(), cleaned, System.currentTimeMillis())
                 .whenComplete((changed, error) -> plugin.sync(() -> {
                     if (error != null) {
+                        plugin.getLogger().log(java.util.logging.Level.WARNING,
+                                "Specialist provider revocation failed (" + backend.providerId() + ")", error);
                         plugin.languages().send(actor, "messages.internal-error");
                         return;
                     }
                     if (!changed) {
-                        plugin.languages().send(actor, type == Type.BAN ? "punish.msg.not-banned" : "punish.msg.not-muted",
+                        plugin.languages().send(actor,
+                                type == Type.BAN ? "punish.msg.not-banned" : "punish.msg.not-muted",
                                 Placeholders.of("player", target.name()));
                         return;
                     }
-                    activeMutes.remove(target.uuid());
-                    Placeholders ph = Placeholders.of("player", target.name(), "by", actor.getName(), "reason", cleaned);
-                    String name = type == Type.BAN ? "unban" : "unmute";
-                    plugin.languages().send(actor, "punish.msg." + name, ph);
-                    Player online = plugin.getServer().getPlayer(target.uuid());
-                    if (online != null && type == Type.MUTE) {
-                        plugin.languages().send(online, "punish.msg.you-unmuted", ph);
-                    }
+                    Placeholders placeholders = Placeholders.of("player", target.name(),
+                            "by", actor.getName(), "reason", cleaned);
+                    String action = type == Type.BAN ? "unban" : "unmute";
+                    plugin.languages().send(actor, "punish.msg." + action, placeholders);
                     plugin.notifications().notifyStaff(Permissions.PUNISH_NOTIFY,
-                            actor instanceof Player player ? player.getUniqueId() : null, "punish.notify." + name, ph);
-                    plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + name, target.uuid(), cleaned));
+                            actor instanceof Player player ? player.getUniqueId() : null,
+                            "punish.notify." + action, placeholders);
+                    plugin.audit().ifPresent(audit -> audit.log(actor, "punishment." + action, target.uuid(), cleaned));
+                    plugin.discord().send("punishments", "Punishment " + action.toUpperCase(java.util.Locale.ROOT)
+                            + " requested for **" + target.name() + "** by **" + actor.getName()
+                            + "**. Reason: " + cleaned);
                 }));
-    }
-
-    // ------------------------------------------------------------------ login and chat checks
-
-    /** Called on the async pre-login thread: returns the ban screen message if the player is banned. */
-    public Optional<Component> checkLogin(UUID uuid) {
-        long now = System.currentTimeMillis();
-        try {
-            Optional<Punishment> ban = repository.findEffective(uuid, Type.BAN, now).get(5, TimeUnit.SECONDS);
-            Optional<Punishment> mute = repository.findEffective(uuid, Type.MUTE, now).get(5, TimeUnit.SECONDS);
-            mute.ifPresent(m -> activeMutes.put(uuid, m));
-            return ban.map(b -> screen(uuid, "punish.screen.ban", b));
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Login punishment verification was interrupted for " + uuid + "; denying login to fail closed.", ex);
-            return Optional.of(plugin.languages().componentFor(plugin.languages().defaultLanguage(),
-                    "messages.internal-error", Placeholders.EMPTY));
-        } catch (Exception ex) {
-            plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Could not verify login punishments for " + uuid + "; denying login to fail closed.", ex);
-            // Never let a database timeout or I/O error silently bypass an active ban.
-            return Optional.of(plugin.languages().componentFor(plugin.languages().defaultLanguage(),
-                    "messages.internal-error", Placeholders.EMPTY));
-        }
-    }
-
-    /** @return the effective mute of the player, clearing it if it has expired */
-    public Optional<Punishment> activeMute(UUID uuid) {
-        Punishment mute = activeMutes.get(uuid);
-        if (mute == null) {
-            return Optional.empty();
-        }
-        if (mute.expired(System.currentTimeMillis())) {
-            activeMutes.remove(uuid);
-            repository.expireDue(System.currentTimeMillis());
-            return Optional.empty();
-        }
-        return Optional.of(mute);
-    }
-
-    public Placeholders placeholders(Punishment p) {
-        return describe(p);
-    }
-
-    public void loadMute(Punishment mute) {
-        activeMutes.put(mute.uuid(), mute);
-    }
-
-    public void forget(UUID uuid) {
-        activeMutes.remove(uuid);
-    }
-
-    public boolean isMuted(UUID uuid) {
-        return activeMute(uuid).isPresent();
     }
 }

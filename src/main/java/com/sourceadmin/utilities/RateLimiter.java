@@ -35,6 +35,14 @@ public final class RateLimiter<K> {
         last.remove(key);
     }
 
+    /** Removes expired keys without resetting active cooldowns (safe to call on player quit or periodically). */
+    public int cleanup() {
+        long now = System.nanoTime();
+        int before = last.size();
+        last.entrySet().removeIf(entry -> now - entry.getValue() >= cooldownNanos);
+        return before - last.size();
+    }
+
     public void clear() {
         last.clear();
     }

@@ -70,6 +70,10 @@ public final class SnapshotsMenu extends PaginatedMenu<Snapshot> {
 
     @Override
     protected void onEntryClick(Snapshot snapshot, MenuClick click) {
+        if (target.hasMetadata("sourcegames:active-session")) {
+            plugin.languages().send(viewer, "messages.player-in-game");
+            return;
+        }
         if (snapshot.restored()) {
             plugin.languages().send(viewer, "player.snapshots.already-restored");
             return;

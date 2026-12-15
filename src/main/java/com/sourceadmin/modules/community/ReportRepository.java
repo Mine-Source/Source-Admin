@@ -16,6 +16,10 @@ import java.util.concurrent.CompletableFuture;
 
 public final class ReportRepository {
 
+    static int safeLimit(int requested) {
+        return Math.max(1, Math.min(300, requested));
+    }
+
     public enum Status { PENDING, IN_REVIEW, RESOLVED, REJECTED, DUPLICATE }
 
     public record Report(long id, UUID reporterUuid, String reporterName, UUID targetUuid, String targetName,
@@ -28,6 +32,12 @@ public final class ReportRepository {
     }
 
     public record Comment(long id, long reportId, String authorName, String text, long createdAt) {
+    }
+
+    /** Aggregate moderation workload; never exposes player content or ranks staff by punishment volume. */
+    public record Metrics(long pending, long inReview, long resolved, long rejected,
+                          long duplicate, long unassignedOpen, long averageResolutionMinutes) {
+        public long open() { return pending + inReview; }
     }
 
     private static final String COLUMNS = "id, reporter_uuid, reporter_name, target_uuid, target_name, reason, description, "
@@ -51,41 +61,79 @@ public final class ReportRepository {
                 rs.getLong(15), rs.getLong(16), rs.getString(17));
     }
 
+    private static long insert(Connection conn, Report r) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO reports(reporter_uuid, reporter_name, target_uuid, target_name, reason, description, "
+                        + "status, world, x, y, z, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, r.reporterUuid().toString());
+            ps.setString(2, r.reporterName());
+            ps.setString(3, r.targetUuid().toString());
+            ps.setString(4, r.targetName());
+            ps.setString(5, r.reason());
+            if (r.description() == null) {
+                ps.setNull(6, Types.VARCHAR);
+            } else {
+                ps.setString(6, r.description());
+            }
+            ps.setString(7, Status.PENDING.name());
+            if (r.hasLocation()) {
+                ps.setString(8, r.world());
+                ps.setDouble(9, r.x());
+                ps.setDouble(10, r.y());
+                ps.setDouble(11, r.z());
+            } else {
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.REAL);
+                ps.setNull(10, Types.REAL);
+                ps.setNull(11, Types.REAL);
+            }
+            ps.setLong(12, r.createdAt());
+            ps.setLong(13, r.createdAt());
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new SQLException("Report insert did not return a generated ID");
+                }
+                return keys.getLong(1);
+            }
+        }
+    }
+
     public CompletableFuture<Long> create(Report r) {
-        return database.supply(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO reports(reporter_uuid, reporter_name, target_uuid, target_name, reason, description, "
-                            + "status, world, x, y, z, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, r.reporterUuid().toString());
-                ps.setString(2, r.reporterName());
-                ps.setString(3, r.targetUuid().toString());
-                ps.setString(4, r.targetName());
-                ps.setString(5, r.reason());
-                if (r.description() == null) {
-                    ps.setNull(6, Types.VARCHAR);
-                } else {
-                    ps.setString(6, r.description());
-                }
-                ps.setString(7, Status.PENDING.name());
-                if (r.hasLocation()) {
-                    ps.setString(8, r.world());
-                    ps.setDouble(9, r.x());
-                    ps.setDouble(10, r.y());
-                    ps.setDouble(11, r.z());
-                } else {
-                    ps.setNull(8, Types.VARCHAR);
-                    ps.setNull(9, Types.REAL);
-                    ps.setNull(10, Types.REAL);
-                    ps.setNull(11, Types.REAL);
-                }
-                ps.setLong(12, r.createdAt());
-                ps.setLong(13, r.createdAt());
-                ps.executeUpdate();
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    return keys.next() ? keys.getLong(1) : -1L;
+        return database.transaction(conn -> insert(conn, r));
+    }
+
+    /**
+     * Checks the open-report quota and duplicate target inside the same transaction as insertion.
+     * Returns -1 for quota reached and -2 for an existing open report against this target.
+     */
+    public CompletableFuture<Long> createIfEligible(Report report, int maxOpen, boolean detectDuplicates) {
+        int safeLimit = Math.max(1, Math.min(50, maxOpen));
+        return database.transaction(conn -> {
+            try (PreparedStatement count = conn.prepareStatement(
+                    "SELECT COUNT(*) FROM reports WHERE reporter_uuid = ? AND status IN ('PENDING','IN_REVIEW')")) {
+                count.setString(1, report.reporterUuid().toString());
+                try (ResultSet rs = count.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) >= safeLimit) {
+                        return -1L;
+                    }
                 }
             }
+            if (detectDuplicates) {
+                try (PreparedStatement duplicate = conn.prepareStatement(
+                        "SELECT 1 FROM reports WHERE reporter_uuid = ? AND target_uuid = ? "
+                                + "AND status IN ('PENDING','IN_REVIEW') LIMIT 1")) {
+                    duplicate.setString(1, report.reporterUuid().toString());
+                    duplicate.setString(2, report.targetUuid().toString());
+                    try (ResultSet rs = duplicate.executeQuery()) {
+                        if (rs.next()) {
+                            return -2L;
+                        }
+                    }
+                }
+            }
+            return insert(conn, report);
         });
     }
 
@@ -109,6 +157,26 @@ public final class ReportRepository {
 
     public CompletableFuture<Integer> countByStatus(Status status) {
         return database.supply(conn -> scalar(conn, "SELECT COUNT(*) FROM reports WHERE status = ?", status.name()));
+    }
+
+    /** One bounded aggregate query for the live report workload dashboard. */
+    public CompletableFuture<Metrics> metrics() {
+        return database.supply(conn -> {
+            String sql = "SELECT "
+                    + "COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status = 'IN_REVIEW' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status = 'RESOLVED' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status = 'DUPLICATE' THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(SUM(CASE WHEN status IN ('PENDING','IN_REVIEW') AND assigned_uuid IS NULL THEN 1 ELSE 0 END), 0), "
+                    + "COALESCE(AVG(CASE WHEN status IN ('RESOLVED','REJECTED','DUPLICATE') "
+                    + "THEN MAX(0, updated_at - created_at) END), 0) FROM reports";
+            try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return new Metrics(0, 0, 0, 0, 0, 0, 0);
+                return new Metrics(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getLong(4),
+                        rs.getLong(5), rs.getLong(6), rs.getLong(7) / 60_000L);
+            }
+        });
     }
 
     private static int scalar(Connection conn, String sql, String arg) throws SQLException {
@@ -144,7 +212,7 @@ public final class ReportRepository {
                 for (String arg : args) {
                     ps.setString(index++, arg);
                 }
-                ps.setInt(index, limit);
+                ps.setInt(index, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(read(rs));
@@ -161,7 +229,7 @@ public final class ReportRepository {
             try (PreparedStatement ps = conn.prepareStatement(
                     "SELECT " + COLUMNS + " FROM reports WHERE reporter_uuid = ? ORDER BY id DESC LIMIT ?")) {
                 ps.setString(1, reporter.toString());
-                ps.setInt(2, limit);
+                ps.setInt(2, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(read(rs));
@@ -244,7 +312,7 @@ public final class ReportRepository {
                     "SELECT id, report_id, author_name, text, created_at FROM report_comments "
                             + "WHERE report_id = ? ORDER BY id DESC LIMIT ?")) {
                 ps.setLong(1, reportId);
-                ps.setInt(2, limit);
+                ps.setInt(2, safeLimit(limit));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         result.add(new Comment(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getLong(5)));
