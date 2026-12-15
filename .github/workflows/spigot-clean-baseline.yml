@@ -1,0 +1,126 @@
+name: Spigot clean baseline control
+
+on:
+  push:
+    branches:
+      - 'preproduction/spigot-clean-baseline'
+    paths:
+      - '.github/workflows/spigot-clean-baseline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-spigot:
+    name: Clean Spigot 1.21.11 without SourceAdmin
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install isolated player client
+        working-directory: .github/player-smoke
+        run: npm install --no-audit --no-fund
+
+      - name: Build disposable clean Spigot 1.21.11
+        run: |
+          set -Eeuo pipefail
+          mkdir -p clean-spigot
+          curl -fsSL --retry 3 --retry-delay 2 \
+            https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar \
+            -o clean-spigot/BuildTools.jar
+          cd clean-spigot
+          java -Xmx2G -jar BuildTools.jar --rev 1.21.11
+          test -s spigot-1.21.11.jar
+
+      - name: Run same lifecycle against clean server
+        run: |
+          set -Eeuo pipefail
+          mkdir -p clean-runtime
+          printf 'eula=true\n' > clean-runtime/eula.txt
+          cat > clean-runtime/server.properties <<'EOF'
+          online-mode=false
+          server-port=25565
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          spawn-protection=0
+          enable-rcon=false
+          EOF
+          cd clean-runtime
+          mkfifo console.pipe
+          exec 3<>console.pipe
+          SERVER_PID=""
+          cleanup() {
+            if [ -n "${SERVER_PID}" ] && kill -0 "${SERVER_PID}" 2>/dev/null; then
+              printf 'stop\n' >&3 || true
+              wait "${SERVER_PID}" || true
+            fi
+          }
+          trap cleanup EXIT
+          java -Xms512M -Xmx1G -jar ../clean-spigot/spigot-1.21.11.jar nogui <&3 >server.log 2>&1 &
+          SERVER_PID=$!
+          READY=false
+          for _ in $(seq 1 180); do
+            if grep -q 'Done (' server.log; then READY=true; break; fi
+            if ! kill -0 "${SERVER_PID}" 2>/dev/null; then cat server.log; exit 1; fi
+            sleep 2
+          done
+          test "${READY}" = true
+          ! grep -E 'Enabling SourceAdmin|SourceAdmin' server.log
+
+          cd ../.github/player-smoke
+          node --input-type=module <<'JS'
+          import mineflayer from "mineflayer";
+          const bot = mineflayer.createBot({host:"127.0.0.1",port:25565,username:"CleanBaseline"});
+          await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(new Error("clean Spigot player spawn timeout")),20000);
+            bot.once("spawn",()=>{clearTimeout(timer);resolve();});
+            bot.once("error",reject);
+          });
+          bot.setControlState("forward",true);
+          await new Promise(resolve=>setTimeout(resolve,8000));
+          bot.clearControlStates();
+          bot.quit();
+          console.log("CLEAN_SPIGOT_PLAYER_LIFECYCLE_OK");
+          JS
+
+          cd ../../clean-runtime
+          printf 'stop\n' >&3
+          set +e
+          wait "${SERVER_PID}"
+          SERVER_STATUS=$?
+          set -e
+          SERVER_PID=""
+          cat server.log
+          if grep -q 'AsyncStructureSpawnEvent cannot be triggered asynchronously' server.log; then
+            echo 'CLEAN_SPIGOT_REPRODUCES_ASYNC_STRUCTURE_EVENT_FAILURE'
+            exit 20
+          fi
+          if [ "${SERVER_STATUS}" -ne 0 ]; then
+            echo "Clean Spigot exited with status ${SERVER_STATUS}"
+            exit "${SERVER_STATUS}"
+          fi
+          echo 'CLEAN_SPIGOT_BASELINE_OK'
+
+      - name: Upload clean Spigot logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: SourceAdmin-Spigot-clean-baseline-logs
+          path: clean-runtime/server.log
+          if-no-files-found: ignore
+          retention-days: 7
