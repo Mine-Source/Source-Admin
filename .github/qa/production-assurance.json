@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "pluginName": "SourceAdmin",
+  "descriptor": "src/main/resources/plugin.yml",
+  "artifactGlob": "target/SourceAdmin-*.jar",
+  "dataDirectory": "SourceAdmin",
+  "yamlRoots": [
+    "src/main/resources"
+  ],
+  "commandCoverage": {
+    "enumerateAll": true
+  },
+  "permissionCoverage": {
+    "auditAllDeclared": true
+  },
+  "runtime": {
+    "paperVersion": "1.21.11",
+    "bots": 10,
+    "durationSeconds": 60,
+    "maxRssMb": 3072
+  },
+  "guiRoots": [
+    {
+      "id": "admin-main",
+      "command": "/admin"
+    }
+  ],
+  "featureProbes": [
+    {
+      "id": "admin-main",
+      "command": "/admin",
+      "actor": "admin",
+      "kind": "gui"
+    }
+  ],
+  "features": [
+    {
+      "id": "administration-dashboard",
+      "probes": [
+        "admin-main"
+      ]
+    },
+    {
+      "id": "staff-and-moderation",
+      "probes": [
+        "admin-main"
+      ]
+    },
+    {
+      "id": "reports-and-helpop",
+      "probes": [
+        "admin-main"
+      ]
+    },
+    {
+      "id": "punishment-provider-integration",
+      "probes": [
+        "admin-main"
+      ]
+    },
+    {
+      "id": "database-and-recovery",
+      "probes": [
+        "admin-main"
+      ]
+    }
+  ]
+}
