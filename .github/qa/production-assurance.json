@@ -71,5 +71,39 @@
     "maxMenus": 20,
     "maxButtons": 120
   },
-  "runnerContract": 2
+  "runnerContract": 2,
+  "scenarios": [
+    {
+      "id": "helpop-ticket-create-and-owner-cancel",
+      "stateChanges": true,
+      "steps": [
+        {
+          "id": "guest-opens-helpop-ticket",
+          "actor": "guest",
+          "command": "/helpop QA_HELP_TEST_TICKET_001",
+          "waitMs": 1200,
+          "expectedMessagePattern": "Solicitud\\s+#\\d+ enviada|Request\\s+#\\d+ sent",
+          "capture": {
+            "name": "ticketId",
+            "pattern": "#(\\d+)",
+            "group": 1
+          }
+        },
+        {
+          "id": "guest-cancels-own-pending-ticket",
+          "actor": "guest",
+          "command": "/helpop cancel {ticketId}",
+          "waitMs": 1000,
+          "expectedMessagePattern": "Solicitud\\s+#\\d+ cancelada|Request\\s+#\\d+ cancelled"
+        }
+      ],
+      "cleanupSteps": [
+        {
+          "actor": "guest",
+          "command": "/helpop cancel {ticketId}",
+          "waitMs": 400
+        }
+      ]
+    }
+  ]
 }
