@@ -30,6 +30,11 @@ jobs:
       - name: Build plugin
         run: mvn -B -ntp -s .mvn/settings.xml clean verify
 
+      - name: Shared synthetic-player production assurance
+        uses: Mine-Source/Source-Core/.github/actions/production-assurance@qa/universal-production-assurance
+        with:
+          manifest: .github/qa/production-assurance.json
+
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v6
         with:
