@@ -2434,12 +2434,6 @@ profile:
       - <gray>Consulta reportes realizados
       - <gray>contra este jugador.
 
-profile:
-  gui:
-    reports: <gold>Historial de reportes
-    reports-lore:
-      - <gray>Consulta reportes realizados
-      - <gray>contra este jugador.
 
 diagnostics:
   gui:
