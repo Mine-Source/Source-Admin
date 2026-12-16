@@ -65,5 +65,10 @@
         "admin-main"
       ]
     }
-  ]
+  ],
+  "guiCoverage": {
+    "maxDepth": 2,
+    "maxMenus": 20,
+    "maxButtons": 120
+  }
 }
