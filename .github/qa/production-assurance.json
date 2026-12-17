@@ -67,9 +67,9 @@
     }
   ],
   "guiCoverage": {
-    "maxDepth": 2,
-    "maxMenus": 40,
-    "maxButtons": 500
+    "maxDepth": 3,
+    "maxMenus": 60,
+    "maxButtons": 800
   },
   "runnerContract": 2,
   "scenarios": [
@@ -106,5 +106,5 @@
       ]
     }
   ],
-  "assuranceRevision": "shared-runner-80feaa8"
+  "assuranceRevision": "shared-runner-2c26e41"
 }
