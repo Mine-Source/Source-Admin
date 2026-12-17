@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pluginName": "SourceAdmin",
+  "descriptor": "src/main/resources/plugin.yml",
+  "artifactGlob": "target/SourceAdmin-*.jar",
+  "dataDirectory": "SourceAdmin",
+  "yamlRoots": [
+    "src/main/resources"
+  ],
+  "commandCoverage": {
+    "enumerateAll": true
+  },
+  "permissionCoverage": {
+    "auditAllDeclared": true,
+    "requireDescriptions": false
+  },
+  "runtime": {
+    "paperVersion": "1.21.11",
+    "bots": 10,
+    "durationSeconds": 60,
+    "maxRssMb": 3072
+  },
+  "guiRoots": [
+    {
+      "id": "admin-main",
+      "command": "/admin"
+    }
+  ],
+  "featureProbes": [
+    {
+      "id": "admin-main",
+      "command": "/admin",
+      "actor": "admin",
+      "kind": "gui"
+    }
+  ],
+  "features": [
+    {
+      "id": "administration-dashboard",
+      "probes": [
+        "admin-main"
+      ]
+    },
+    {
+      "id": "staff-and-moderation",
+      "probes": [
+        "admin-main"
+      ]
+    },
+    {
+      "id": "reports-and-helpop",
+      "probes": [
+        "admin-main"
+      ]
+    },
+    {
+      "id": "punishment-provider-integration",
+      "probes": [
+        "admin-main"
+      ]
+    },
+    {
+      "id": "database-and-recovery",
+      "probes": [
+        "admin-main"
+      ]
+    }
+  ],
+  "guiCoverage": {
+    "maxDepth": 3,
+    "maxMenus": 60,
+    "maxButtons": 800
+  },
+  "runnerContract": 2,
+  "scenarios": [
+    {
+      "id": "helpop-ticket-create-and-owner-cancel",
+      "stateChanges": true,
+      "steps": [
+        {
+          "id": "guest-opens-helpop-ticket",
+          "actor": "guest",
+          "command": "/helpop QA_HELP_TEST_TICKET_001",
+          "waitMs": 1200,
+          "expectedMessagePattern": "Solicitud\\s+#\\d+ enviada|Request\\s+#\\d+ sent",
+          "capture": {
+            "name": "ticketId",
+            "pattern": "#(\\d+)",
+            "group": 1
+          }
+        },
+        {
+          "id": "guest-cancels-own-pending-ticket",
+          "actor": "guest",
+          "command": "/helpop cancel {ticketId}",
+          "waitMs": 1000,
+          "expectedMessagePattern": "Solicitud\\s+#\\d+ cancelada|Request\\s+#\\d+ cancelled"
+        }
+      ],
+      "cleanupSteps": [
+        {
+          "actor": "guest",
+          "command": "/helpop cancel {ticketId}",
+          "waitMs": 400
+        }
+      ]
+    }
+  ],
+  "assuranceRevision": "shared-runner-2c26e41"
+}

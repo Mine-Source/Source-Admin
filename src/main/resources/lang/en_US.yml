@@ -2435,12 +2435,6 @@ profile:
       - <gray>Review reports filed against
       - <gray>this player.
 
-profile:
-  gui:
-    reports: <gold>Report history
-    reports-lore:
-      - <gray>Review reports filed against
-      - <gray>this player.
 
 diagnostics:
   gui:
